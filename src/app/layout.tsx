@@ -26,11 +26,11 @@ export const metadata: Metadata = {
     template: "%s · Shane Weickum",
   },
   description:
-    "Shane Weickum is a sustainable AI engineer focused on edge computing and energy efficiency — building technology that's efficient, reliable, and easy on the planet. Also runs Nodylus Automat/ons, a sustainable AI & automation consultancy for small businesses.",
+    "Shane Weickum offers tarot, runes, I Ching and oracle readings, energy cleansing, and spiritual education through DreamWell School of Magick.",
   openGraph: {
     title: "Shane Weickum",
     description:
-      "A sustainable AI engineer focused on edge computing and energy efficiency — building technology that's efficient, reliable, and easy on the planet.",
+      "Divination, energy cleansing, and spiritual education. Ancient wisdom, modern understanding.",
     type: "website",
   },
 };

@@ -24,7 +24,7 @@ export default function Home() {
             <span className="text-sm text-accent-signal">Welcome to your spiritual journey</span>
           </div>
 
-          <h1 className="mb-6 font-display text-5xl md:text-7xl font-bold text-foreground">
+          <h1 className="mb-6 font-display text-4xl sm:text-5xl md:text-7xl font-bold text-foreground break-words">
             Ancient Wisdom<br />Modern Understanding
           </h1>
 

@@ -33,15 +33,11 @@ export function Logo() {
       <AnimatePresence mode="wait">
         {collapsed ? (
           <motion.span key="collapsed" className="inline-block" {...crossfade}>
-            {"<N"}
-            <span className="text-wonder">/</span>
-            {"A>"}
+            S<span className="text-wonder">/</span>W
           </motion.span>
         ) : (
           <motion.span key="expanded" className="inline-block" {...crossfade}>
-            Nodylus Automat
-            <span className="text-wonder">/</span>
-            ons
+            Shane <span className="text-wonder">/</span> Weickum
           </motion.span>
         )}
       </AnimatePresence>
