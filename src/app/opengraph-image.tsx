@@ -1,12 +1,11 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ImageResponse } from "next/og";
-import { heroLede, positioning } from "@/data/engineering-philosophy";
 
 export const runtime = "nodejs";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "Shane Weickum — AI Systems Engineer & AI Consulting";
+export const alt = "ShaneWeickum.com — Spiritual Guidance & Divination";
 
 async function loadGoogleFont(weight: 400 | 700): Promise<ArrayBuffer | null> {
   try {
@@ -78,7 +77,7 @@ export default async function Image() {
               color: "#e3a857",
             }}
           >
-            AI Systems Engineering · AI Consulting
+            Spiritual Guidance · Divination · Energy Work
           </div>
           <div
             style={{
@@ -102,7 +101,7 @@ export default async function Image() {
               maxWidth: 980,
             }}
           >
-            {heroLede.title}
+            Ancient Wisdom, Modern Understanding
           </div>
           <div
             style={{
@@ -114,7 +113,7 @@ export default async function Image() {
               maxWidth: 900,
             }}
           >
-            {positioning.title}
+            Discover your inner wisdom through divination and spiritual guidance
           </div>
         </div>
       </div>

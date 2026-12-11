@@ -5,25 +5,23 @@ export function SiteFooter() {
     <footer className="mt-24 border-t border-border">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-6 py-10 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
         <p>
-          &copy; {new Date().getFullYear()} Nodylus Automat
-          <span className="text-wonder">/</span>
-          ons.
+          &copy; {new Date().getFullYear()} Shane Weickum.
         </p>
         <div className="flex flex-wrap gap-5">
-          <Link href="/engineering" className="hover:text-foreground">
-            Philosophy
+          <Link href="/home" className="hover:text-foreground">
+            Home
           </Link>
-          <Link href="/projects" className="hover:text-foreground">
-            Case Studies
+          <Link href="/divination" className="hover:text-foreground">
+            Divination
           </Link>
-          <Link href="/consulting" className="hover:text-foreground">
-            Consulting
+          <Link href="/cleansing" className="hover:text-foreground">
+            Cleansing
           </Link>
-          <Link href="/about" className="hover:text-foreground">
-            Get to Know Me
+          <Link href="/dreamwell" className="hover:text-foreground">
+            Learn
           </Link>
-          <Link href="/intake" className="hover:text-foreground">
-            Work With Me
+          <Link href="/appointments" className="hover:text-foreground">
+            Book
           </Link>
         </div>
       </div>

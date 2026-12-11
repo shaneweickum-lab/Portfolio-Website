@@ -7,11 +7,11 @@ import { Menu, X } from "lucide-react";
 import { Logo } from "@/components/logo";
 
 const NAV_ITEMS = [
-  { href: "/engineering", label: "Philosophy" },
-  { href: "/projects", label: "Case Studies" },
-  { href: "/consulting", label: "Consulting" },
-  { href: "/about", label: "Get to Know Me" },
-  { href: "/intake", label: "Work With Me" },
+  { href: "/home", label: "Home" },
+  { href: "/divination", label: "Divination" },
+  { href: "/cleansing", label: "Cleansing" },
+  { href: "/dreamwell", label: "Learn" },
+  { href: "/appointments", label: "Book" },
 ];
 
 export function SiteNav() {

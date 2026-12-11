@@ -19,8 +19,7 @@ export async function GET(
 
     const { data: appointment, error } = await supabase
       .from("appointments")
-      .select(
-        `
+      .select(`
         id,
         status,
         scheduled_at,
@@ -30,10 +29,11 @@ export async function GET(
         payment_received_at,
         reading_summary,
         client_notes,
-        services:service_id (name, description),
-        clients:client_id (name, email)
-      `
-      )
+        created_at,
+        updated_at,
+        client:clients(id, name, email, timezone),
+        service:services(id, name, description)
+      `)
       .eq("id", id)
       .single();
 
@@ -44,7 +44,7 @@ export async function GET(
       );
     }
 
-    return NextResponse.json({ appointment }, { status: 200 });
+    return NextResponse.json(appointment, { status: 200 });
   } catch (error) {
     console.error("API error:", error);
     return NextResponse.json(
@@ -62,39 +62,58 @@ export async function POST(
     const { id } = await params;
     const body = await request.json();
 
-    // Verify admin token
-    const token = request.headers.get("authorization")?.replace("Bearer ", "");
-    if (!token) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
     const supabase = supabaseServer();
 
-    // Update appointment status to confirmed
+    // Build update object dynamically
+    const updateData: any = {};
+
+    if (body.status === "confirmed") {
+      updateData.status = "confirmed";
+      updateData.payment_received_at = new Date().toISOString();
+    }
+
+    if (body.reading_summary !== undefined) {
+      updateData.reading_summary = body.reading_summary;
+    }
+
+    if (Object.keys(updateData).length === 0) {
+      return NextResponse.json(
+        { error: "No fields to update" },
+        { status: 400 }
+      );
+    }
+
+    // Update appointment
     const { data: appointment, error } = await supabase
       .from("appointments")
-      .update({
-        status: "confirmed",
-        payment_received_at: new Date().toISOString(),
-      })
+      .update(updateData)
       .eq("id", id)
-      .select()
+      .select(`
+        id,
+        status,
+        scheduled_at,
+        duration_minutes,
+        timezone,
+        amount_usd,
+        payment_received_at,
+        reading_summary,
+        client_notes,
+        created_at,
+        updated_at,
+        client:clients(id, name, email, timezone),
+        service:services(id, name, description)
+      `)
       .single();
 
     if (error) {
       console.error("Update error:", error);
       return NextResponse.json(
-        { error: "Failed to confirm payment" },
+        { error: "Failed to update appointment" },
         { status: 500 }
       );
     }
 
-    // TODO: Send confirmation email to client
-
-    return NextResponse.json(
-      { appointment, message: "Appointment confirmed" },
-      { status: 200 }
-    );
+    return NextResponse.json(appointment, { status: 200 });
   } catch (error) {
     console.error("API error:", error);
     return NextResponse.json(
