@@ -3,6 +3,7 @@ import { Cormorant_Garamond, Inter, JetBrains_Mono, Noto_Sans_Runic } from "next
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { MagicBackdrop } from "@/components/magic/magic-backdrop";
+import { SiteChrome } from "@/components/site-chrome";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -53,9 +54,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col font-sans">
         <MagicBackdrop />
-        <SiteNav />
+        <SiteChrome><SiteNav /></SiteChrome>
         <main className="relative z-10 flex-1">{children}</main>
-        <SiteFooter />
+        <SiteChrome><SiteFooter /></SiteChrome>
       </body>
     </html>
   );

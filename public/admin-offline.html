@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <title>Offline · Observatory</title>
+  <style>
+    html,body{height:100%;margin:0}
+    body{display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;
+      background:radial-gradient(ellipse at 50% 30%,#1b2a26,#0a100f 70%);color:#e9e2cf;
+      font-family:Georgia,"Times New Roman",serif;text-align:center}
+    .moon{font-size:56px;color:#d4af6a;margin-bottom:8px}
+    h1{font-weight:500;font-size:30px;margin:0 0 10px;color:#f0e6c8}
+    p{margin:0 auto 24px;max-width:28rem;line-height:1.6;color:#a9b3ad;font-family:system-ui,sans-serif;font-size:16px}
+    button{background:linear-gradient(135deg,#ecd9a0,#c5a363);color:#14110a;border:0;border-radius:999px;
+      padding:12px 26px;font:600 15px system-ui,sans-serif}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="moon">☾</div>
+    <h1>You're offline</h1>
+    <p>The Observatory needs a connection to show your sessions and clients. Check your signal, then try again.</p>
+    <button onclick="location.reload()">Try again</button>
+  </main>
+</body>
+</html>

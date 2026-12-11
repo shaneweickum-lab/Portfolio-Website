@@ -28,7 +28,7 @@ export function AdminLogin() {
     setBusy(false);
     if (r.status === 401) setError("Those credentials don't match.");
     else if (r.status === 429) setError(r.error ?? "Too many attempts. Please wait a few minutes.");
-    else if (r.status === 503) setError("Admin login isn't configured on this server yet (ADMIN_EMAIL / ADMIN_PASSWORD_HASH).");
+    else if (r.status === 503) setError("Admin login isn't available right now.");
     else setError(r.error ?? "Something went wrong. Please try again.");
   }
 
@@ -45,6 +45,8 @@ export function AdminLogin() {
           onChange={(e) => setEmail(e.target.value)}
           className="field"
           placeholder="you@example.com"
+          autoCapitalize="none"
+          autoCorrect="off"
         />
       </div>
       <div>

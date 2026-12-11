@@ -13,7 +13,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   if (!session) redirect("/admin");
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
+    <div className="mx-auto w-full max-w-6xl px-4 pb-28 pt-[max(1.25rem,env(safe-area-inset-top))] sm:px-6 md:pb-12 md:pt-8">
       <AdminNav email={session.email} />
       {children}
     </div>
