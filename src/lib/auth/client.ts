@@ -14,6 +14,22 @@ export interface ClientSession {
   exp: number;
 }
 
+/** True when sessions can be signed. Check this BEFORE creating any account
+ *  rows so a missing JWT_SECRET can't leave a half-created account behind. */
+export function sessionConfigured(): boolean {
+  try {
+    requireSecret("JWT_SECRET");
+    return true;
+  } catch (err) {
+    console.error("[auth] Sanctuary sessions are not configured:", err instanceof Error ? err.message : err);
+    return false;
+  }
+}
+
+export const SESSION_MISCONFIGURED = {
+  error: "Sanctuary sign-in is temporarily unavailable. Please try again soon.",
+};
+
 export async function createSession(clientId: string, email: string): Promise<void> {
   const token = jwt.sign({ clientId, email }, requireSecret("JWT_SECRET"), { expiresIn: MAX_AGE });
   (await cookies()).set(COOKIE, token, {
