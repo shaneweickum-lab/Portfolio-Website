@@ -25,11 +25,12 @@ export async function POST(request: NextRequest) {
 
   const { data: service } = await supabase
     .from("services")
-    .select("duration_minutes")
+    .select("duration_minutes, coming_soon")
     .eq("id", body.service_id)
     .eq("active", true)
     .single();
   if (!service) return NextResponse.json({ error: "Service not found" }, { status: 404 });
+  if (service.coming_soon) return NextResponse.json({ error: "This service isn't open for booking yet" }, { status: 409 });
 
   await expireStaleHolds(supabase);
 

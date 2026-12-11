@@ -2,6 +2,11 @@ import { Metadata } from "next";
 import { Heart, Flame } from "lucide-react";
 import Link from "next/link";
 import { Reveal } from "@/components/magic/reveal";
+import { ComingSoonTag } from "@/components/coming-soon";
+import { isBookable, loadBookableNames } from "@/lib/services";
+
+// Availability follows the Services tab in the admin; refresh the page data every minute.
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Energy Cleansing Services | ShaneWeickum.com",
@@ -37,7 +42,8 @@ const NOT_REPLACEMENT = [
   "Professional environmental remediation",
 ];
 
-export default function CleansingPage() {
+export default async function CleansingPage() {
+  const bookable = await loadBookableNames();
   return (
     <div>
       <div className="mx-auto max-w-4xl px-6 py-16 md:py-28">
@@ -79,12 +85,16 @@ export default function CleansingPage() {
                 <Heart className="mb-4 text-signal" size={30} />
                 <h3 className="mb-3 font-display text-2xl font-semibold text-foreground">{s.title}</h3>
                 <p className="mb-6 text-muted">{s.body}</p>
-                <Link
-                  href="/appointments"
-                  className="mt-auto inline-block font-medium text-signal transition-colors hover:text-bright"
-                >
-                  {s.cta}
-                </Link>
+                {isBookable(bookable, s.title) ? (
+                  <Link
+                    href="/appointments"
+                    className="mt-auto inline-block font-medium text-signal transition-colors hover:text-bright"
+                  >
+                    {s.cta}
+                  </Link>
+                ) : (
+                  <div className="mt-auto"><ComingSoonTag /></div>
+                )}
               </div>
             </Reveal>
           ))}
@@ -103,9 +113,13 @@ export default function CleansingPage() {
             <p className="mb-8 text-muted">
               <strong className="text-ember">Customizable Options:</strong> Candle-based, smoke-based (incense), or flameless/smokeless alternatives for sensitivities.
             </p>
-            <Link href="/appointments" className="btn-gold">
-              Learn more about Five-Point Cleansing
-            </Link>
+            {isBookable(bookable, "The Five-Point Cleansing") ? (
+              <Link href="/appointments" className="btn-gold">
+                Learn more about Five-Point Cleansing
+              </Link>
+            ) : (
+              <ComingSoonTag />
+            )}
           </div>
         </Reveal>
 
