@@ -27,6 +27,10 @@ See `.env.example`. Required in production: Supabase URL + keys, `JWT_SECRET`, `
 - The admin is an installable phone app (PWA): open `/admin` on your phone and use Add to Home Screen.
 - `BUSINESS_TIMEZONE` sets the zone sessions are offered in (9:00–18:00); clients see their own time.
 
+## The Workshop (hidden by default)
+
+The technical wing (AI tutoring, glossary, courses, articles, projects) is built but switched off. While off, `/` redirects to the spiritual home, `/workshop/**` returns 404, the wing switch and Workshop links disappear, tech booking (`?wing=tech`), tech services and tech courses are unavailable. Set `NEXT_PUBLIC_WORKSHOP_ENABLED=true` and redeploy to bring everything back. See `src/lib/features.ts`.
+
 ## Structure
 
 - `src/app/(marketing)` — public pages (home, divination, cleansing, DreamWell, Grimoire, booking…)

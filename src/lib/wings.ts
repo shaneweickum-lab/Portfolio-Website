@@ -1,7 +1,11 @@
+import { WORKSHOP_ENABLED } from "@/lib/features";
+
 /** The site has two wings sharing one login, one booking system and one visual DNA. */
 export type WingKey = "spiritual" | "workshop" | "neutral";
 
 export function wingForPath(pathname: string): WingKey {
+  // With the Workshop hidden there is only one wing, so every page uses the spiritual nav and footer.
+  if (!WORKSHOP_ENABLED) return "spiritual";
   if (pathname === "/workshop" || pathname.startsWith("/workshop/")) return "workshop";
   // The gateway and shared tools (booking, accounts) belong to neither wing.
   if (pathname === "/" || pathname.startsWith("/appointments") || pathname.startsWith("/client")) return "neutral";

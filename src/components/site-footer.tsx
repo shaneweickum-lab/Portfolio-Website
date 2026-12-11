@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { WORKSHOP_ENABLED } from "@/lib/features";
 import { WING_FOOTER, wingForPath } from "@/lib/wings";
 
 export function SiteFooter() {
@@ -23,10 +24,14 @@ export function SiteFooter() {
             ))}
           </nav>
           <p className="text-xs text-faint">
-            <Link href="/home" className="hover:text-bright">Spiritual wing</Link>
-            <span className="mx-2">·</span>
-            <Link href="/workshop" className="hover:text-bright">The Workshop</Link>
-            <span className="mx-2">·</span>
+            {WORKSHOP_ENABLED && (
+              <>
+                <Link href="/home" className="hover:text-bright">Spiritual wing</Link>
+                <span className="mx-2">·</span>
+                <Link href="/workshop" className="hover:text-bright">The Workshop</Link>
+                <span className="mx-2">·</span>
+              </>
+            )}
             &copy; {new Date().getFullYear()} Shane Weickum
           </p>
         </div>

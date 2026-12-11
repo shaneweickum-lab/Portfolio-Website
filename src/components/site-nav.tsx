@@ -6,9 +6,11 @@ import { useState } from "react";
 import { Cpu, Menu, Moon, X } from "lucide-react";
 import { motion } from "framer-motion";
 import { Logo } from "@/components/logo";
+import { WORKSHOP_ENABLED } from "@/lib/features";
 import { WING_NAV, wingForPath, type WingKey } from "@/lib/wings";
 
 function WingSwitch({ wing, onNavigate }: { wing: WingKey; onNavigate?: () => void }) {
+  if (!WORKSHOP_ENABLED) return null;
   const base = "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium tracking-wide transition-colors";
   return (
     <div role="group" aria-label="Switch wing" className="flex items-center rounded-full border border-signal/25 bg-background/60 p-0.5">

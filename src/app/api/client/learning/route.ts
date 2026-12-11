@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { WORKSHOP_ENABLED } from "@/lib/features";
 import { requireClient } from "@/lib/auth/client";
 import { supabaseServer } from "@/lib/supabase/server";
 
@@ -15,7 +16,7 @@ export async function GET() {
 
   const rows = (enrollments ?? []).flatMap((e) => {
     const course = Array.isArray(e.course) ? e.course[0] : e.course;
-    return course && course.published ? [{ ...e, course }] : [];
+    return course && course.published && (WORKSHOP_ENABLED || course.wing !== "tech") ? [{ ...e, course }] : [];
   });
   const counts = new Map<string, number>();
   const ids = rows.map((r) => r.course.id);
