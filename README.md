@@ -51,4 +51,7 @@ than each client's chosen retention period.
 
 ## Seeding reference data
 
-`npm run seed:oracle` (with `.env.local` loaded) inserts the Major Arcana and Elder Futhark runes.
+`npm run seed:oracle` (with `.env.local` loaded) seeds the full tarot deck (22 Major + 56 Minor Arcana), the 24
+Elder Futhark runes and the 64 I Ching hexagrams. Content lives in `src/data/` (`oracle.ts`, `minor-arcana.ts`,
+`iching.ts`). The script is idempotent per row (matched on arcana/suit/number, rune name and hexagram number), so
+it is safe to re-run and only inserts what is missing.

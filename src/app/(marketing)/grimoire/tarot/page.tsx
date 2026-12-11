@@ -38,7 +38,7 @@ export default function TarotLibraryPage() {
       <LibraryHeader
         icon={<span className="font-display">☾</span>}
         title="Tarot Library"
-        blurb="Meanings, symbols and keywords for each card. The Major Arcana are here now; the Minor Arcana are on their way."
+        blurb="Meanings, symbols and keywords for each card. All 78 cards are here: the Major Arcana and the four suits of the Minor Arcana."
         count={cards.length}
         countLabel="cards"
       />
@@ -91,7 +91,7 @@ export default function TarotLibraryPage() {
               <Reveal key={card.id} delay={(i % 6) * 0.06}>
                 <article className="arcane-card flex h-full flex-col p-6">
                   <p className="eyebrow mb-2">
-                    {card.arcana === "major" ? `Major Arcana · ${card.number}` : `${card.suit ?? "Minor"} · ${card.number}`}
+                    {card.arcana === "major" ? `Major Arcana · ${card.number}` : `Minor Arcana · ${card.suit ? card.suit[0].toUpperCase() + card.suit.slice(1) : "Suit"}`}
                   </p>
                   <h2 className="mb-4 text-2xl font-semibold text-foreground">{card.name}</h2>
                   <KeywordChips words={card.keywords} />

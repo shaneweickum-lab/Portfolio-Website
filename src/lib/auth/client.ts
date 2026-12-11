@@ -2,6 +2,7 @@ import jwt from "jsonwebtoken";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { requireSecret } from "@/lib/secrets";
+import { supabaseServer } from "@/lib/supabase/server";
 
 const COOKIE = "client_session";
 const MAX_AGE = 7 * 24 * 60 * 60;
@@ -43,6 +44,13 @@ export async function requireClient(): Promise<
 > {
   const session = await getSession();
   if (!session) {
+    return { session: null, error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }) };
+  }
+  // A signed token outlives the account (e.g. one deleted from another device),
+  // so confirm the login still exists before trusting it.
+  const { data } = await supabaseServer()
+    .from("auth_users").select("id").eq("client_id", session.clientId).maybeSingle();
+  if (!data) {
     return { session: null, error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }) };
   }
   return { session, error: null };
