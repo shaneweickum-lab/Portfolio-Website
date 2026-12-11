@@ -388,8 +388,8 @@ You will need three identical coins. The classic method assigns a value to each 
 For each of six throws, toss all three coins and add the numbers.
 
 - **6** (three tails): **old yin**, a *changing* broken line.
-- **7** (two heads, one tail): **young yang**, a stable solid line.
-- **8** (two tails, one head): **young yin**, a stable broken line.
+- **7** (one head, two tails): **young yang**, a stable solid line.
+- **8** (two heads, one tail): **young yin**, a stable broken line.
 - **9** (three heads): **old yang**, a *changing* solid line.
 
 Record each throw from the **bottom of the page upwards**, so that the first throw becomes the first (lowest) line.
