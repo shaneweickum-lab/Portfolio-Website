@@ -1,0 +1,80 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { ArrowRight, GraduationCap } from "lucide-react";
+import { Reveal } from "@/components/magic/reveal";
+import { PageSkeleton } from "@/components/client/skeleton";
+import { ErrorNote, PageHeader } from "@/components/client/page-header";
+import { api } from "@/components/client/api";
+import { ProgressBar } from "@/components/learning/progress-bar";
+
+interface Enrollment {
+  enrolled_at: string;
+  completed_at: string | null;
+  progress_percent: number;
+  course: { title: string; slug: string; description: string | null; level: string | null; duration_weeks: number | null; lesson_count: number };
+}
+
+export default function LearningPage() {
+  const [items, setItems] = useState<Enrollment[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    api<{ enrollments: Enrollment[] }>("/api/client/learning")
+      .then((d) => !cancelled && setItems(d.enrollments))
+      .catch((e) => !cancelled && setError(e instanceof Error ? e.message : "Failed to load your courses"));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (error) return <ErrorNote message={error} />;
+  if (!items) return <PageSkeleton rows={2} />;
+
+  return (
+    <div>
+      <PageHeader eyebrow="DreamWell School" title="Your studies" subtitle="Pick up where you left off, at your own pace." />
+
+      {items.length === 0 ? (
+        <Reveal>
+          <div className="arcane-card static p-8 text-center sm:p-12">
+            <GraduationCap size={40} className="mx-auto mb-4 text-signal" />
+            <h2 className="font-display text-2xl font-semibold text-foreground">No courses yet</h2>
+            <p className="mx-auto mt-2 max-w-md text-muted">
+              Our first course, <em>Foundations of Divination</em>, is free to enrol in.
+            </p>
+            <Link href="/academy" className="btn-gold mt-6">
+              Browse courses <ArrowRight size={16} />
+            </Link>
+          </div>
+        </Reveal>
+      ) : (
+        <div className="space-y-5">
+          {items.map((e, i) => (
+            <Reveal key={e.course.slug} delay={i * 0.06}>
+              <article className="arcane-card static p-6 sm:p-8">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <h2 className="min-w-0 font-display text-2xl font-semibold text-gilded sm:text-3xl">{e.course.title}</h2>
+                  {e.completed_at && <span className="badge badge-confirmed">Completed</span>}
+                </div>
+                {e.course.description && <p className="mt-3 line-clamp-3 text-muted">{e.course.description}</p>}
+                <div className="mt-6">
+                  <div className="mb-2 flex justify-between text-sm text-muted">
+                    <span>{e.course.lesson_count} lessons</span>
+                    <span>{e.progress_percent}% complete</span>
+                  </div>
+                  <ProgressBar percent={e.progress_percent} label={`${e.course.title} progress`} />
+                </div>
+                <Link href={`/client/learning/${e.course.slug}`} className="btn-gold mt-6">
+                  {e.completed_at ? "Review the course" : e.progress_percent > 0 ? "Continue learning" : "Begin"} <ArrowRight size={16} />
+                </Link>
+              </article>
+            </Reveal>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,81 @@
+import { NextResponse } from "next/server";
+import { supabaseServer } from "@/lib/supabase/server";
+
+export const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const isSlug = (v: unknown): v is string => typeof v === "string" && v.length <= 120 && SLUG_RE.test(v);
+
+export interface CourseRow {
+  id: string;
+  title: string;
+  slug: string;
+  description: string | null;
+  level: string | null;
+  duration_weeks: number | null;
+  price_usd: number | null;
+  featured: boolean | null;
+}
+
+export const COURSE_COLUMNS = "id, title, slug, description, level, duration_weeks, price_usd, featured";
+/** Deliberately omits `content` — lesson text is only for enrolled clients. */
+export const LESSON_LIST_COLUMNS = "id, title, slug, description, duration_minutes, order_index";
+
+export async function findPublishedCourse(slug: string): Promise<CourseRow | null> {
+  const { data } = await supabaseServer()
+    .from("courses").select(COURSE_COLUMNS).eq("slug", slug).eq("published", true).maybeSingle();
+  return (data as CourseRow | null) ?? null;
+}
+
+export type EnrollmentCheck =
+  | { ok: true; course: CourseRow; enrollmentId: string }
+  | { ok: false; response: NextResponse };
+
+/** 404 for unknown/unpublished courses, 403 when the client isn't enrolled. */
+export async function requireEnrollment(clientId: string, slug: string): Promise<EnrollmentCheck> {
+  if (!isSlug(slug)) {
+    return { ok: false, response: NextResponse.json({ error: "Course not found" }, { status: 404 }) };
+  }
+  const course = await findPublishedCourse(slug);
+  if (!course) return { ok: false, response: NextResponse.json({ error: "Course not found" }, { status: 404 }) };
+  const { data: enrollment } = await supabaseServer()
+    .from("enrollments").select("id").eq("client_id", clientId).eq("course_id", course.id).maybeSingle();
+  if (!enrollment) {
+    return { ok: false, response: NextResponse.json({ error: "Enroll in this course to read its lessons" }, { status: 403 }) };
+  }
+  return { ok: true, course, enrollmentId: enrollment.id };
+}
+
+/**
+ * Recalculate progress from the source of truth (completed rows for currently
+ * published lessons), set completion once, and issue the certificate once.
+ */
+export async function recomputeProgress(enrollmentId: string, courseId: string) {
+  const supabase = supabaseServer();
+  const { data: lessons } = await supabase
+    .from("lessons").select("id").eq("course_id", courseId).eq("published", true);
+  const ids = (lessons ?? []).map((l) => l.id as string);
+  const { data: done } = ids.length
+    ? await supabase
+        .from("student_progress").select("lesson_id")
+        .eq("enrollment_id", enrollmentId).not("completed_at", "is", null).in("lesson_id", ids)
+    : { data: [] as { lesson_id: string }[] };
+  const completed = new Set((done ?? []).map((d) => d.lesson_id)).size;
+  const percent = ids.length === 0 ? 0 : Math.round((completed / ids.length) * 100);
+  const finished = ids.length > 0 && completed === ids.length;
+
+  await supabase.from("enrollments").update({ progress_percent: percent }).eq("id", enrollmentId);
+
+  let certificateId: string | null = null;
+  if (finished) {
+    await supabase.from("enrollments").update({ completed_at: new Date().toISOString() })
+      .eq("id", enrollmentId).is("completed_at", null);
+    // UNIQUE(enrollment_id) makes this safe under concurrent completions.
+    await supabase.from("certificates").upsert(
+      { enrollment_id: enrollmentId, course_id: courseId },
+      { onConflict: "enrollment_id", ignoreDuplicates: true }
+    );
+    const { data: cert } = await supabase
+      .from("certificates").select("id").eq("enrollment_id", enrollmentId).maybeSingle();
+    certificateId = cert?.id ?? null;
+  }
+  return { percent, completed, total: ids.length, finished, certificateId };
+}

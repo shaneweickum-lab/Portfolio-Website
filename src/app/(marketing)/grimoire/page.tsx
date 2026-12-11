@@ -82,7 +82,7 @@ export default function GrimoirePage() {
               <Feather size={32} className="mx-auto mb-4 text-signal" />
               <h2 className="mb-3 text-3xl font-semibold text-foreground">Writings &amp; Teachings</h2>
               <p className="mx-auto mb-8 max-w-xl text-muted">
-                Articles, interpretations and reflections on practice, published as they are ready.
+                Articles on tarot, runes, the I Ching, practice and ethics, with honest history and gentle guidance.
               </p>
               <Link href="/grimoire/entries" className="btn-ghost">
                 Read the entries <ArrowRight size={16} />
