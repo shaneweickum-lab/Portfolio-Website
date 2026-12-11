@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { CalendarDays, LayoutDashboard, LogOut, Moon, Settings, Sparkles, Users } from "lucide-react";
+import { CalendarDays, GraduationCap, LayoutDashboard, LogOut, Moon, Settings, Sparkles, Users } from "lucide-react";
 import { motion } from "framer-motion";
 import { adminRequest } from "@/components/admin/api";
 
 const ITEMS = [
   { href: "/admin/dashboard", label: "Dashboard", short: "Home", icon: LayoutDashboard },
   { href: "/admin/appointments", label: "Appointments", short: "Sessions", icon: CalendarDays },
+  { href: "/admin/courses", label: "Courses", short: "Courses", icon: GraduationCap },
   { href: "/admin/clients", label: "Clients", short: "Clients", icon: Users },
   { href: "/admin/services", label: "Services", short: "Services", icon: Sparkles },
   { href: "/admin/account", label: "Account", short: "Account", icon: Settings },
@@ -71,7 +72,7 @@ export function AdminNav({ email }: { email: string }) {
       {/* Bottom tab bar (phones) */}
       <nav
         aria-label="Admin"
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-signal/20 bg-background/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-signal/20 bg-background/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
       >
         {ITEMS.map(({ href, short, icon: Icon }) => (
           <Link

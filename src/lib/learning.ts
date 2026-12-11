@@ -15,12 +15,13 @@ export interface CourseRow {
   price_usd: number | null;
   featured: boolean | null;
   wing: Wing;
+  video_edition_price_usd: number | string | null;
 }
 
 export type Wing = "spiritual" | "tech";
 export const isWing = (v: unknown): v is Wing => v === "spiritual" || (v === "tech" && WORKSHOP_ENABLED);
 
-export const COURSE_COLUMNS = "id, title, slug, description, level, duration_weeks, price_usd, featured, wing";
+export const COURSE_COLUMNS = "id, title, slug, description, level, duration_weeks, price_usd, featured, wing, video_edition_price_usd";
 /** Deliberately omits `content` — lesson text is only for enrolled clients. */
 export const LESSON_LIST_COLUMNS = "id, title, slug, description, duration_minutes, order_index";
 
@@ -45,9 +46,13 @@ export async function requireEnrollment(clientId: string, slug: string): Promise
   const course = await findPublishedCourse(slug);
   if (!course) return { ok: false, response: NextResponse.json({ error: "Course not found" }, { status: 404 }) };
   const { data: enrollment } = await supabaseServer()
-    .from("enrollments").select("id").eq("client_id", clientId).eq("course_id", course.id).maybeSingle();
+    .from("enrollments").select("id, status").eq("client_id", clientId).eq("course_id", course.id).maybeSingle();
   if (!enrollment) {
     return { ok: false, response: NextResponse.json({ error: "Enroll in this course to read its lessons" }, { status: 403 }) };
+  }
+  // Paid courses open only after the admin confirms the payment.
+  if (enrollment.status !== "active") {
+    return { ok: false, response: NextResponse.json({ error: "This course unlocks once your payment is confirmed" }, { status: 403 }) };
   }
   return { ok: true, course, enrollmentId: enrollment.id };
 }
@@ -117,12 +122,22 @@ export async function loadCatalogue(wing: Wing) {
   return { list, lessonsByCourse };
 }
 
-/** The ids (from `courseIds`) this client is enrolled in. */
+/** The ids (from `courseIds`) this client can open (active enrolments only). */
 export async function loadEnrolledIds(clientId: string, courseIds: string[]): Promise<Set<string>> {
   const enrolled = new Set<string>();
   if (!courseIds.length) return enrolled;
   const { data } = await supabaseServer()
-    .from("enrollments").select("course_id").eq("client_id", clientId).in("course_id", courseIds);
+    .from("enrollments").select("course_id").eq("client_id", clientId).eq("status", "active").in("course_id", courseIds);
   for (const e of data ?? []) enrolled.add(e.course_id);
   return enrolled;
+}
+
+/** Course ids this client has asked to buy but not yet been confirmed for. */
+export async function loadPendingIds(clientId: string, courseIds: string[]): Promise<Set<string>> {
+  const pending = new Set<string>();
+  if (!courseIds.length) return pending;
+  const { data } = await supabaseServer()
+    .from("enrollments").select("course_id").eq("client_id", clientId).eq("status", "pending_payment").in("course_id", courseIds);
+  for (const e of data ?? []) pending.add(e.course_id);
+  return pending;
 }

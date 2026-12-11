@@ -43,11 +43,14 @@ function configure(): boolean {
   return true;
 }
 
-/** How many booking requests are waiting on payment (the app-icon badge). */
+/** How many booking requests and course purchases are waiting on payment (the app-icon badge). */
 export async function pendingCount(): Promise<number> {
-  const { count } = await supabaseServer()
-    .from("appointments").select("id", { count: "exact", head: true }).eq("status", "pending_payment");
-  return count ?? 0;
+  const db = supabaseServer();
+  const [a, e] = await Promise.all([
+    db.from("appointments").select("id", { count: "exact", head: true }).eq("status", "pending_payment"),
+    db.from("enrollments").select("id", { count: "exact", head: true }).eq("status", "pending_payment"),
+  ]);
+  return (a.count ?? 0) + (e.count ?? 0);
 }
 
 /**

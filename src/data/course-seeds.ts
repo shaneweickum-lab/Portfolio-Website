@@ -532,7 +532,7 @@ Re-reading your entries after a few months is revealing. You may notice that you
 - Explore the **Grimoire** for free reference entries on tarot, runes and the I Ching.
 - Use your **Sanctuary journal** to keep your practice notes.
 - If you would like a personal reading, you are welcome to book a session; the aim is always to support your own wisdom rather than replace it.
-- Watch for further DreamWell courses as the School grows.
+- Go deeper with the complete DreamWell courses on **tarot**, the **Elder Futhark runes** and the **I Ching**: one detailed course for each tool, in the School.
 
 Thank you for studying here. The most important instrument in all of these traditions is you: your attention, your honesty and your willingness to keep asking better questions.
 

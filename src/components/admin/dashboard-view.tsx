@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { CalendarCheck, Coins, Hourglass, ScrollText, Check, Loader2 } from "lucide-react";
 import { Reveal } from "@/components/magic/reveal";
 import { sparkleBurst } from "@/lib/magic-events";
@@ -31,15 +31,6 @@ export function DashboardView() {
       revenue: sum(["confirmed", "completed"]),
     };
   }, [data, now]);
-
-  // Keep the app-icon badge equal to the number of requests awaiting payment.
-  const pendingTotal = stats.pending.length;
-  const haveData = data !== null;
-  useEffect(() => {
-    if (!haveData || !("setAppBadge" in navigator)) return;
-    const nav = navigator as Navigator & { setAppBadge: (n: number) => Promise<void>; clearAppBadge: () => Promise<void> };
-    (pendingTotal > 0 ? nav.setAppBadge(pendingTotal) : nav.clearAppBadge()).catch(() => {});
-  }, [pendingTotal, haveData]);
 
   async function confirm(row: AppointmentRow, e: React.MouseEvent<HTMLButtonElement>) {
     const rect = e.currentTarget.getBoundingClientRect();
