@@ -3,35 +3,23 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "node scripts/build-skills.mjs && node scripts/generate-og-image.mjs && next dev",
-    "build": "node scripts/build-skills.mjs && node scripts/generate-og-image.mjs && next build",
-    "build:skills": "node scripts/build-skills.mjs",
+    "dev": "next dev",
+    "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "seed:oracle": "node scripts/seed-oracle.mjs"
   },
   "dependencies": {
-    "@huggingface/transformers": "^3.8.1",
     "@supabase/supabase-js": "^2.114.0",
-    "@tailwindcss/typography": "^0.5.20",
     "bcryptjs": "^3.0.3",
     "clsx": "^2.1.1",
     "framer-motion": "^13.0.0",
-    "gray-matter": "^4.0.3",
     "jsonwebtoken": "^9.0.3",
-    "kokoro-js": "^1.2.1",
     "lucide-react": "^1.28.0",
-    "mammoth": "^1.12.0",
-    "marked": "^18.0.9",
-    "mathjs": "^15.2.0",
-    "next": "16.3.0",
-    "next-mdx-remote": "^6.0.0",
-    "pg": "^8.23.1",
+    "next": "16.5.1",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "reading-time": "^1.5.0",
-    "remark-gfm": "^4.0.1",
-    "resend": "^6.25.0",
-    "tesseract.js": "^7.0.0"
+    "resend": "^6.25.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -40,12 +28,9 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "archiver": "^8.0.0",
     "eslint": "^9",
-    "eslint-config-next": "16.3.0",
-    "sharp": "^0.34.5",
+    "eslint-config-next": "16.5.1",
     "tailwindcss": "^4",
-    "tsx": "^4.23.9",
     "typescript": "^5"
   }
 }

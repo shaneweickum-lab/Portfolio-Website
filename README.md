@@ -1,53 +1,54 @@
-# Portfolio Website
+# ShaneWeickum.com
 
-Shane Weickum's personal site — a platform for AI engineering projects,
-books, fictional worlds, and creative work, alongside a "get to know me"
-page.
+A spiritual services and education platform: divination (tarot, runes, I Ching, oracle), energy cleansing,
+custom booking with Cash App payment, a client "Sanctuary" portal with a private journal, an admin panel,
+the Grimoire reference library, and (later) DreamWell School.
 
-Built with Next.js (App Router), TypeScript, and Tailwind CSS, deployed on
-Vercel.
+Built with Next.js (App Router), React, TypeScript, Tailwind CSS 4 and Supabase. Deployed on Vercel.
 
-## Structure
+> This project uses a newer Next.js than most documentation covers. Read the guides in
+> `node_modules/next/dist/docs/` before changing framework-level code (see `AGENTS.md`).
 
-- `/` — home, with highlights pulled from each section
-- `/projects` — AI engineering projects
-- `/books` — novels and long-form fiction
-- `/worlds` — worldbuilding entries (settings, factions, history)
-- `/creativity` — shorter creative experiments (poems, flash fiction, essays)
-- `/about` — bio, skills, and background
-
-## Content model
-
-There's no CMS wired up yet — content lives as MDX files with frontmatter
-under `content/<category>/*.mdx`, loaded at build time by
-`src/lib/content.ts`. This is intentionally a flat-file "content layer": add
-a new project by creating a new `.mdx` file, no code changes needed.
-
-Frontmatter shape per category is defined in `src/lib/types.ts`. Set
-`draft: true` on any entry to hide it in production builds while still
-seeing it in `next dev`.
-
-This structure is designed to be swapped out later — if a custom, purpose-built
-CMS replaces the flat files (e.g. a lightweight PWA for editing content),
-only `src/lib/content.ts` needs to change; every page reads through that
-module.
-
-## Development
+## Running locally
 
 ```bash
 npm install
+cp .env.example .env.local   # then fill in values (never commit .env.local)
 npm run dev
 ```
 
-## Deploying to Vercel
+## Environment
 
-This is a stock Next.js app — no special configuration required.
+See `.env.example`. Required in production: Supabase URL + keys, `JWT_SECRET`, `ADMIN_JWT_SECRET`,
+`ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH_B64`, `CRON_SECRET`. Production refuses to start without the secrets.
 
-1. Push this repo to GitHub (already done if you're reading this from the repo).
-2. In Vercel, "Add New Project" → import this repository.
-3. Framework preset: Next.js (auto-detected). No environment variables are
-   required for the current content model.
-4. Deploy.
+- Create the admin password hash: `node scripts/hash-password.mjs "<12+ character password>"`
+- `BUSINESS_TIMEZONE` sets the zone sessions are offered in (9:00–18:00); clients see their own time.
 
-Every push to the connected branch gets a preview deployment; pushes to the
-production branch deploy to production.
+## Structure
+
+- `src/app/(marketing)` — public pages (home, divination, cleansing, DreamWell, Grimoire, booking…)
+- `src/app/client` — client Sanctuary (login/signup + guarded portal: appointments, readings, journal, settings)
+- `src/app/admin` — admin login and panel (dashboard, appointments, clients, services)
+- `src/app/api` — route handlers; every `/api/admin/*` route requires an admin session
+- `src/lib` — auth, rate limiting, validation, booking-slot rules (`slots.ts`)
+- `src/components/magic` — starfield backdrop, sigil, reveal and oracle-card animations
+- `supabase/migrations` — SQL migrations, applied in order
+
+## Database & security model
+
+All database access happens server-side with the service-role key. Row-level security is enabled on every
+table; private tables (clients, appointments, journal, accounts…) have **no** policies, and anon/authenticated
+roles are revoked. Only `services`, published courses and Grimoire reference tables are publicly readable.
+
+Booking rules: one practitioner, so no two live appointments may overlap (enforced by an exclusion constraint,
+migration 007). Unpaid requests hold a slot for 48 hours, then expire.
+
+## Scheduled jobs
+
+`vercel.json` runs `/api/cron/journal-retention` nightly (Bearer `CRON_SECRET`), removing journal entries older
+than each client's chosen retention period.
+
+## Seeding reference data
+
+`npm run seed:oracle` (with `.env.local` loaded) inserts the Major Arcana and Elder Futhark runes.

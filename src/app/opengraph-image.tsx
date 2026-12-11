@@ -1,18 +1,17 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { ImageResponse } from "next/og";
 
 export const runtime = "nodejs";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "ShaneWeickum.com — Spiritual Guidance & Divination";
+export const alt = "Shane Weickum — Divination, Energy Cleansing & Spiritual Education";
 
-async function loadGoogleFont(weight: 400 | 700): Promise<ArrayBuffer | null> {
+async function loadFont(weight: 500 | 600): Promise<ArrayBuffer | null> {
   try {
     const css = await fetch(
-      `https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@${weight}&display=swap`,
+      `https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@${weight}&display=swap`,
+      { headers: { "User-Agent": "Mozilla/5.0 (compatible; og-image)" } },
     ).then((res) => res.text());
-    const match = css.match(/src: url\((.+?)\) format\('(?:woff2|truetype)'\)/);
+    const match = css.match(/src: url\((.+?)\) format\('(?:woff2|truetype|opentype)'\)/);
     if (!match) return null;
     return await fetch(match[1]).then((res) => res.arrayBuffer());
   } catch {
@@ -20,23 +19,18 @@ async function loadGoogleFont(weight: 400 | 700): Promise<ArrayBuffer | null> {
   }
 }
 
-export default async function Image() {
-  const [heroImage, regular, bold] = await Promise.all([
-    // Pre-cropped to the exact OG frame and re-encoded via `sharp` ahead of
-    // time (see scripts/generate-og-hero.mjs) -- the source hero file's
-    // AI-generation metadata chunks aren't parseable by the PNG decoder
-    // ImageResponse renders through, so the raw file fails at request time.
-    readFile(path.join(process.cwd(), "public/images/og-hero.png")),
-    loadGoogleFont(400),
-    loadGoogleFont(700),
-  ]);
-  const heroImageSrc = `data:image/png;base64,${heroImage.toString("base64")}`;
+const STARS = [
+  [120, 90, 3], [260, 210, 2], [980, 120, 3], [1090, 260, 2], [860, 70, 2], [90, 420, 2],
+  [210, 540, 3], [1010, 500, 3], [1120, 410, 2], [720, 560, 2], [420, 70, 2], [560, 150, 2],
+];
 
+export default async function Image() {
+  const [regular, bold] = await Promise.all([loadFont(500), loadFont(600)]);
   const fonts = [
-    regular && { name: "Space Grotesk", data: regular, weight: 400 as const, style: "normal" as const },
-    bold && { name: "Space Grotesk", data: bold, weight: 700 as const, style: "normal" as const },
+    regular && { name: "Cormorant", data: regular, weight: 500 as const, style: "normal" as const },
+    bold && { name: "Cormorant", data: bold, weight: 600 as const, style: "normal" as const },
   ].filter((f): f is NonNullable<typeof f> => Boolean(f));
-  const fontFamily = fonts.length > 0 ? "Space Grotesk" : "sans-serif";
+  const fontFamily = fonts.length > 0 ? "Cormorant" : "serif";
 
   return new ImageResponse(
     (
@@ -46,75 +40,47 @@ export default async function Image() {
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          justifyContent: "flex-end",
+          alignItems: "center",
+          justifyContent: "center",
           position: "relative",
-          backgroundColor: "#0d1117",
           fontFamily,
+          background: "radial-gradient(ellipse at 50% 40%, #1b2a26 0%, #0c1412 60%, #080d0c 100%)",
         }}
       >
-        <img
-          src={heroImageSrc}
-          alt=""
-          width={1200}
-          height={630}
-          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
+        {STARS.map(([x, y, r], i) => (
+          <div
+            key={i}
+            style={{ position: "absolute", left: x, top: y, width: r * 2, height: r * 2, borderRadius: 999, background: "#e8d9a8", opacity: 0.7 }}
+          />
+        ))}
+        <div
+          style={{
+            position: "absolute",
+            width: 520,
+            height: 520,
+            borderRadius: 999,
+            border: "1px solid rgba(212,175,106,0.28)",
+            display: "flex",
+          }}
         />
         <div
           style={{
             position: "absolute",
-            inset: 0,
-            background: "linear-gradient(0deg, #0d1117 18%, rgba(13,17,23,0.55) 55%, rgba(13,17,23,0.35) 100%)",
+            width: 400,
+            height: 400,
+            borderRadius: 999,
+            border: "1px solid rgba(212,175,106,0.16)",
+            display: "flex",
           }}
         />
-        <div style={{ position: "relative", display: "flex", flexDirection: "column", padding: "64px 72px" }}>
-          <div
-            style={{
-              display: "flex",
-              fontSize: 26,
-              fontWeight: 700,
-              letterSpacing: 4,
-              textTransform: "uppercase",
-              color: "#e3a857",
-            }}
-          >
-            Spiritual Guidance · Divination · Energy Work
-          </div>
-          <div
-            style={{
-              display: "flex",
-              marginTop: 20,
-              fontSize: 88,
-              fontWeight: 700,
-              color: "#f3f6f9",
-              letterSpacing: -1,
-            }}
-          >
-            Shane Weickum
-          </div>
-          <div
-            style={{
-              display: "flex",
-              marginTop: 24,
-              fontSize: 34,
-              fontWeight: 400,
-              color: "rgba(243,246,249,0.88)",
-              maxWidth: 980,
-            }}
-          >
-            Ancient Wisdom, Modern Understanding
-          </div>
-          <div
-            style={{
-              display: "flex",
-              marginTop: 16,
-              fontSize: 22,
-              fontWeight: 400,
-              color: "rgba(243,246,249,0.6)",
-              maxWidth: 900,
-            }}
-          >
-            Discover your inner wisdom through divination and spiritual guidance
-          </div>
+        <div style={{ display: "flex", fontSize: 26, letterSpacing: 8, textTransform: "uppercase", color: "#d4af6a", fontWeight: 500 }}>
+          Divination · Energy Cleansing · Education
+        </div>
+        <div style={{ display: "flex", marginTop: 22, fontSize: 124, fontWeight: 600, color: "#f0e6c8", letterSpacing: -1 }}>
+          Shane Weickum
+        </div>
+        <div style={{ display: "flex", marginTop: 14, fontSize: 40, fontWeight: 500, color: "rgba(240,230,200,0.78)", fontStyle: "italic" }}>
+          Ancient Wisdom, Modern Understanding
         </div>
       </div>
     ),

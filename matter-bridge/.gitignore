@@ -1,6 +1,0 @@
-node_modules/
-dist/
-.env
-.matter-storage/
-cloudflared/config.yml
-*.log
