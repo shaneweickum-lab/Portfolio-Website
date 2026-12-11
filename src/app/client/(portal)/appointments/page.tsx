@@ -15,7 +15,7 @@ import {
   type ClientAppointment,
 } from "@/components/client/api";
 
-function AppointmentCard({ a, index }: { a: ClientAppointment; index: number }) {
+function AppointmentCard({ a, index, upcoming = false }: { a: ClientAppointment; index: number; upcoming?: boolean }) {
   return (
     <Reveal delay={Math.min(index, 5) * 0.06}>
       <article className="arcane-card static p-5 sm:p-6">
@@ -32,6 +32,11 @@ function AppointmentCard({ a, index }: { a: ClientAppointment; index: number }) 
             <p className="mt-2 font-display text-2xl text-signal">${Number(a.amount_usd).toFixed(2)}</p>
           </div>
         </div>
+        {upcoming && (a.status === "pending_payment" || a.status === "confirmed") && (
+          <a href={`/api/client/appointments/${a.id}/calendar`} className="btn-ghost btn-sm mt-4 inline-flex">
+            Add to calendar
+          </a>
+        )}
         {a.status === "pending_payment" && (
           <p className="mt-4 rounded-lg border border-signal/20 bg-signal/5 px-3 py-2 text-xs text-muted">
             Your time is held once your Cash App payment is received and confirmed by Shane.
@@ -92,7 +97,7 @@ export default function ClientAppointmentsPage() {
               <h2 className="eyebrow mb-4">✦ Upcoming</h2>
               <div className="space-y-4">
                 {upcoming.map((a, i) => (
-                  <AppointmentCard key={a.id} a={a} index={i} />
+                  <AppointmentCard key={a.id} a={a} index={i} upcoming />
                 ))}
               </div>
             </section>

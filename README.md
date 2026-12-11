@@ -50,10 +50,19 @@ roles are revoked. Only `services`, published courses and Grimoire reference tab
 Booking rules: one practitioner, so no two live appointments may overlap (enforced by an exclusion constraint,
 migration 007). Unpaid requests hold a slot for 48 hours, then expire.
 
+## Admin phone app: notifications & badge
+
+The Observatory (`/admin`) is an installable PWA. With the VAPID keys set (see `.env.example`) it can send web-push
+notifications to the phone: a ping for each new booking request (text omits the client's name) and a morning agenda
+around 8 AM (cron `/api/cron/admin-agenda`). Each device chooses which it wants on the Account page. The app icon shows
+the number of requests awaiting payment (Badging API). iPhones need the app added to the home screen first (iOS 16.4+).
+Subscriptions live in `admin_push_subscriptions` (migration 011; private, service-role only).
+
 ## Scheduled jobs
 
 `vercel.json` runs `/api/cron/journal-retention` nightly (Bearer `CRON_SECRET`), removing journal entries older
-than each client's chosen retention period.
+than each client's chosen retention period. `/api/cron/admin-agenda` runs daily at 12:00 UTC (8 AM Eastern in summer,
+7 AM in winter) and sends the admin morning agenda.
 
 ## Seeding reference data
 
