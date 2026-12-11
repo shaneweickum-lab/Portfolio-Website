@@ -1,109 +1,104 @@
 import { Metadata } from "next";
 import { Users, BookOpen } from "lucide-react";
-import Link from "next/link";
+import { Reveal } from "@/components/magic/reveal";
 
 export const metadata: Metadata = {
   title: "The DreamWell School of Magick | ShaneWeickum.com",
   description: "An immersive spiritual academy exploring divination, ritual, consciousness, and ancient wisdom traditions.",
 };
 
+const DEPARTMENTS = [
+  "Department of Divination",
+  "Department of Energy & Ritual",
+  "Department of Crystal Studies",
+  "Department of Botanical Magick",
+  "Department of Ancient Wisdom",
+  "Department of Consciousness Studies",
+  "Department of Magickal Ethics",
+];
+
+const PATH = [
+  { name: "Seeker", note: "Introductory courses and explorations" },
+  { name: "Apprentice", note: "Foundational courses with assignments" },
+  { name: "Adept", note: "Advanced coursework and practice" },
+  { name: "Practitioner", note: "Mastery and teaching (future)" },
+];
+
 export default function DreamwellPage() {
   return (
-    <div className="min-h-screen bg-background">
-      <div className="mx-auto max-w-4xl px-6 py-20 md:py-32">
-        <div className="mb-12">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-accent-signal/30 bg-accent-signal/5 px-4 py-2">
-            <Users size={16} className="text-accent-signal" />
-            <span className="text-sm text-accent-signal">Academy & Learning</span>
-          </div>
-          <h1 className="mb-6 font-display text-5xl font-bold text-foreground">
-            The DreamWell School of Magick
-          </h1>
-          <p className="text-xl text-muted max-w-2xl">
-            An immersive spiritual academy for learning ancient traditions and developing your own practice.
-          </p>
-        </div>
+    <div>
+      <div className="mx-auto max-w-4xl px-6 py-16 md:py-28">
+        <header className="mb-14">
+          <Reveal>
+            <span className="eyebrow">
+              <Users size={14} /> Academy & Learning
+            </span>
+          </Reveal>
+          <Reveal delay={0.08}>
+            <h1 className="mt-4 mb-6 font-display text-5xl font-semibold leading-[1.05] sm:text-6xl">
+              The DreamWell School of <span className="text-gilded">Magick</span>
+            </h1>
+          </Reveal>
+          <Reveal delay={0.16}>
+            <p className="max-w-2xl text-xl text-muted">
+              An immersive spiritual academy for learning ancient traditions and developing your own practice.
+            </p>
+          </Reveal>
+        </header>
 
-        <div className="prose prose-invert max-w-none mb-16">
-          <p className="text-lg text-muted mb-8">
+        <Reveal className="mb-14 space-y-6 text-lg text-muted">
+          <p>
             The DreamWell School of Magick is an educational platform inspired by historical schools of wisdom, ancient libraries, and academies of spiritual learning. We explore divination traditions, ritual practices, crystal wisdom, botanical knowledge, consciousness studies, and the ethical foundations of spiritual work.
           </p>
-
-          <p className="text-lg text-muted">
+          <p>
             Learning at DreamWell is not about claims of supernatural power or initiation into secret societies. It&apos;s about honest study, genuine practice, intellectual curiosity, and personal spiritual development—grounded in research and respect for the traditions we explore.
           </p>
-        </div>
+        </Reveal>
 
-        <div className="rounded-lg border border-accent-signal/20 bg-surface/40 p-12 text-center mb-16">
-          <BookOpen size={48} className="mx-auto mb-4 text-accent-signal/50" />
-          <h3 className="font-display text-2xl font-bold text-foreground mb-4">
-            Coming Soon
-          </h3>
-          <p className="text-muted text-lg mb-8 max-w-2xl mx-auto">
-            The DreamWell School is launching with our first course. Watch this space for announcements.
-          </p>
-        </div>
-
-        <div className="grid md:grid-cols-2 gap-8">
-          <div className="rounded-lg border border-accent-signal/20 bg-surface p-8">
-            <h3 className="font-display text-xl font-bold text-foreground mb-4">
-              Planned Departments
-            </h3>
-            <ul className="space-y-3 text-muted">
-              <li className="flex gap-3">
-                <span className="text-accent-signal flex-shrink-0">◆</span>
-                <span>Department of Divination</span>
-              </li>
-              <li className="flex gap-3">
-                <span className="text-accent-signal flex-shrink-0">◆</span>
-                <span>Department of Energy & Ritual</span>
-              </li>
-              <li className="flex gap-3">
-                <span className="text-accent-signal flex-shrink-0">◆</span>
-                <span>Department of Crystal Studies</span>
-              </li>
-              <li className="flex gap-3">
-                <span className="text-accent-signal flex-shrink-0">◆</span>
-                <span>Department of Botanical Magick</span>
-              </li>
-              <li className="flex gap-3">
-                <span className="text-accent-signal flex-shrink-0">◆</span>
-                <span>Department of Ancient Wisdom</span>
-              </li>
-              <li className="flex gap-3">
-                <span className="text-accent-signal flex-shrink-0">◆</span>
-                <span>Department of Consciousness Studies</span>
-              </li>
-              <li className="flex gap-3">
-                <span className="text-accent-signal flex-shrink-0">◆</span>
-                <span>Department of Magickal Ethics</span>
-              </li>
-            </ul>
+        <Reveal className="mb-14">
+          <div className="arcane-card static relative overflow-hidden p-10 text-center md:p-14">
+            <div aria-hidden className="pointer-events-none absolute left-1/2 top-0 h-48 w-72 -translate-x-1/2 rounded-full bg-wonder/30 blur-3xl glow-orb" />
+            <BookOpen size={44} className="relative mx-auto mb-4 text-signal" style={{ animation: "float 6s ease-in-out infinite" }} />
+            <h3 className="relative mb-4 font-display text-3xl font-semibold text-gilded">Coming Soon</h3>
+            <p className="relative mx-auto max-w-2xl text-lg text-muted">
+              The DreamWell School is launching with our first course. Watch this space for announcements.
+            </p>
           </div>
+        </Reveal>
 
-          <div className="rounded-lg border border-accent-signal/20 bg-surface p-8">
-            <h3 className="font-display text-xl font-bold text-foreground mb-4">
-              Learning Path
-            </h3>
-            <div className="space-y-4 text-muted">
-              <div>
-                <p className="font-medium text-foreground mb-1">Seeker</p>
-                <p className="text-sm">Introductory courses and explorations</p>
-              </div>
-              <div>
-                <p className="font-medium text-foreground mb-1">Apprentice</p>
-                <p className="text-sm">Foundational courses with assignments</p>
-              </div>
-              <div>
-                <p className="font-medium text-foreground mb-1">Adept</p>
-                <p className="text-sm">Advanced coursework and practice</p>
-              </div>
-              <div>
-                <p className="font-medium text-foreground mb-1">Practitioner</p>
-                <p className="text-sm">Mastery and teaching (future)</p>
-              </div>
+        <div className="grid gap-6 md:grid-cols-2">
+          <Reveal>
+            <div className="arcane-card static h-full p-8">
+              <h3 className="mb-5 font-display text-2xl font-semibold text-foreground">Planned Departments</h3>
+              <ul className="space-y-3 text-muted">
+                {DEPARTMENTS.map((d) => (
+                  <li key={d} className="flex gap-3">
+                    <span className="flex-shrink-0 text-signal">◆</span>
+                    <span>{d}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
-          </div>
+          </Reveal>
+
+          <Reveal delay={0.1}>
+            <div className="arcane-card static h-full p-8">
+              <h3 className="mb-5 font-display text-2xl font-semibold text-foreground">Learning Path</h3>
+              <ol className="relative space-y-5 border-l border-signal/30 pl-6">
+                {PATH.map((p, i) => (
+                  <li key={p.name} className="relative">
+                    <span
+                      aria-hidden
+                      className="absolute -left-[1.95rem] top-1.5 h-2.5 w-2.5 rounded-full bg-signal shadow-[0_0_12px_rgba(197,163,99,0.9)]"
+                      style={{ opacity: 1 - i * 0.18 }}
+                    />
+                    <p className="mb-0.5 font-display text-lg font-semibold text-foreground">{p.name}</p>
+                    <p className="text-sm text-muted">{p.note}</p>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </Reveal>
         </div>
       </div>
     </div>

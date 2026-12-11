@@ -61,7 +61,7 @@ export async function POST(request: NextRequest) {
       const slotEnd = new Date(slotTime.getTime() + service.duration_minutes * 60000);
 
       // Check if this slot conflicts with any booking
-      const isBooked = bookedAppointments.some(({ scheduled_at, duration_minutes }: any) => {
+      const isBooked = bookedAppointments.some(({ scheduled_at, duration_minutes }: { scheduled_at: string; duration_minutes: number }) => {
         const appointmentStart = new Date(scheduled_at);
         const appointmentEnd = new Date(appointmentStart.getTime() + duration_minutes * 60000);
 

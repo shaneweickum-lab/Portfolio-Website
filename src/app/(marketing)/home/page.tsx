@@ -1,6 +1,9 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { Sparkles, BookOpen, Users, Heart, Moon, Compass } from "lucide-react";
+import { ArrowRight, BookOpen, Flame, Moon, Sparkles } from "lucide-react";
+import { Reveal } from "@/components/magic/reveal";
+import { Sigil } from "@/components/magic/sigil";
+import { DailyReflection } from "@/components/home/daily-reflection";
 
 export const metadata: Metadata = {
   title: "ShaneWeickum.com | Spiritual Guidance & Divination",
@@ -8,224 +11,159 @@ export const metadata: Metadata = {
     "Discover your inner wisdom through divination, energy cleansing, and spiritual guidance. Ancient wisdom. Modern understanding.",
 };
 
+const PILLARS = [
+  {
+    icon: Moon,
+    title: "Divination",
+    href: "/divination",
+    text: "Tarot, Elder Futhark runes, I Ching and oracle readings to reflect on your path and gain clarity.",
+  },
+  {
+    icon: Flame,
+    title: "Energy Cleansing",
+    href: "/cleansing",
+    text: "Ceremonies to clear, protect and prepare people and spaces for new chapters of life.",
+  },
+  {
+    icon: BookOpen,
+    title: "The DreamWell School",
+    href: "/dreamwell",
+    text: "Courses in divination, ritual and spiritual philosophy for the practitioner in you.",
+  },
+];
+
 export default function Home() {
   return (
-    <div className="min-h-screen bg-background">
-      {/* Hero Section */}
-      <section className="relative px-6 py-20 md:py-32 overflow-hidden">
-        <div className="absolute inset-0 opacity-20">
-          <div className="absolute top-0 left-1/4 w-96 h-96 bg-accent-signal/10 rounded-full blur-3xl" />
-          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-accent-wonder/10 rounded-full blur-3xl" />
-        </div>
+    <div>
+      {/* Hero */}
+      <section className="relative overflow-hidden px-6 pb-24 pt-20 md:pb-36 md:pt-32">
+        <Sigil className="absolute left-1/2 top-1/2 aspect-square w-[min(95vw,680px)] -translate-x-1/2 -translate-y-1/2 text-signal opacity-40" />
 
         <div className="relative mx-auto max-w-3xl text-center">
-          <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-accent-signal/30 bg-accent-signal/5 px-4 py-2">
-            <Sparkles size={16} className="text-accent-signal" />
-            <span className="text-sm text-accent-signal">Welcome to your spiritual journey</span>
-          </div>
+          <Reveal>
+            <div className="eyebrow mb-8 rounded-full border border-signal/30 bg-signal/5 px-4 py-2">
+              <Sparkles size={14} />
+              Welcome to your spiritual journey
+            </div>
+          </Reveal>
 
-          <h1 className="mb-6 font-display text-4xl sm:text-5xl md:text-7xl font-bold text-foreground break-words">
-            Ancient Wisdom<br />Modern Understanding
-          </h1>
+          <Reveal delay={0.1}>
+            <h1 className="text-gilded mb-6 break-words text-4xl font-semibold leading-[1.05] sm:text-5xl md:text-7xl">
+              <span className="block">Ancient Wisdom,</span>
+              <span className="block">Modern Understanding</span>
+            </h1>
+          </Reveal>
 
-          <p className="mb-12 text-xl text-muted max-w-2xl mx-auto leading-relaxed">
-            I am here to help you discover the wisdom within yourself, illuminate the possibilities before you, and empower you to walk your own path.
-          </p>
+          <Reveal delay={0.2}>
+            <p className="mx-auto mb-10 max-w-2xl text-lg leading-relaxed text-muted md:text-xl">
+              I am here to help you discover the wisdom within yourself, illuminate the possibilities before you, and
+              empower you to walk your own path.
+            </p>
+          </Reveal>
 
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link
-              href="/divination"
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-accent-signal px-8 py-3 font-medium text-onaccent transition-opacity hover:opacity-90"
-            >
-              <Moon size={18} />
-              Divination Services
-            </Link>
-            <Link
-              href="/cleansing"
-              className="inline-flex items-center justify-center gap-2 rounded-lg border border-accent-signal/50 px-8 py-3 font-medium text-foreground transition-colors hover:border-accent-signal hover:bg-accent-signal/10"
-            >
-              <Heart size={18} />
-              Energy Cleansing
-            </Link>
-          </div>
+          <Reveal delay={0.3}>
+            <div className="flex flex-col justify-center gap-4 sm:flex-row">
+              <Link href="/appointments" className="btn-gold">
+                <Sparkles size={18} />
+                Book a Session
+              </Link>
+              <Link href="/divination" className="btn-ghost">
+                <Moon size={18} />
+                Explore Divination
+              </Link>
+            </div>
+          </Reveal>
         </div>
       </section>
 
-      {/* Three Core Pillars */}
-      <section className="px-6 py-20 md:py-28">
+      {/* Pillars */}
+      <section className="px-6 py-16 md:py-24">
         <div className="mx-auto max-w-6xl">
-          <h2 className="mb-16 font-display text-4xl font-bold text-center text-foreground">
-            Three Pillars of Practice
-          </h2>
+          <Reveal>
+            <p className="eyebrow mb-3 justify-center">The Practice</p>
+            <h2 className="mb-14 text-center text-4xl font-semibold text-foreground md:text-5xl">Three Pillars</h2>
+          </Reveal>
 
-          <div className="grid md:grid-cols-3 gap-8">
-            {/* Divination */}
-            <div className="rounded-lg border border-accent-signal/20 bg-surface p-8 hover:border-accent-signal/40 transition-colors">
-              <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-lg bg-accent-signal/10">
-                <Compass className="text-accent-signal" size={24} />
-              </div>
-              <h3 className="mb-3 font-display text-xl font-bold text-foreground">
-                Divination
-              </h3>
-              <p className="text-muted mb-4">
-                Tarot, Elder Futhark runes, I Ching, and oracle readings to reflect on your path and gain clarity.
-              </p>
-              <Link
-                href="/divination"
-                className="text-accent-signal hover:text-accent-signal/80 transition-colors"
-              >
-                Learn more →
-              </Link>
-            </div>
-
-            {/* Energy Cleansing */}
-            <div className="rounded-lg border border-accent-signal/20 bg-surface p-8 hover:border-accent-signal/40 transition-colors">
-              <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-lg bg-accent-signal/10">
-                <Heart className="text-accent-signal" size={24} />
-              </div>
-              <h3 className="mb-3 font-display text-xl font-bold text-foreground">
-                Energy Cleansing
-              </h3>
-              <p className="text-muted mb-4">
-                Sacred ceremonies to clear, protect, and prepare spaces for new chapters of your life.
-              </p>
-              <Link
-                href="/cleansing"
-                className="text-accent-signal hover:text-accent-signal/80 transition-colors"
-              >
-                Learn more →
-              </Link>
-            </div>
-
-            {/* Learning */}
-            <div className="rounded-lg border border-accent-signal/20 bg-surface p-8 hover:border-accent-signal/40 transition-colors">
-              <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-lg bg-accent-signal/10">
-                <BookOpen className="text-accent-signal" size={24} />
-              </div>
-              <h3 className="mb-3 font-display text-xl font-bold text-foreground">
-                The DreamWell School
-              </h3>
-              <p className="text-muted mb-4">
-                Immersive courses in divination, ritual, crystal studies, and spiritual philosophy.
-              </p>
-              <Link
-                href="/dreamwell"
-                className="text-accent-signal hover:text-accent-signal/80 transition-colors"
-              >
-                Learn more →
-              </Link>
-            </div>
+          <div className="grid gap-6 md:grid-cols-3">
+            {PILLARS.map(({ icon: Icon, title, href, text }, i) => (
+              <Reveal key={title} delay={i * 0.08}>
+                <Link href={href} className="arcane-card group flex h-full flex-col p-8">
+                  <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-full border border-signal/40 bg-signal/10 text-signal transition-all duration-500 group-hover:scale-110 group-hover:shadow-[0_0_24px_rgba(197,163,99,0.5)]">
+                    <Icon size={22} />
+                  </div>
+                  <h3 className="mb-3 text-2xl font-semibold text-foreground">{title}</h3>
+                  <p className="mb-6 flex-1 text-muted">{text}</p>
+                  <span className="inline-flex items-center gap-2 text-sm text-signal transition-all group-hover:gap-3 group-hover:text-bright">
+                    Learn more <ArrowRight size={16} />
+                  </span>
+                </Link>
+              </Reveal>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Daily Draw Section */}
-      <section className="px-6 py-20 md:py-28 bg-surface/40">
+      {/* Daily reflection */}
+      <section className="px-6 py-16 md:py-24">
         <div className="mx-auto max-w-4xl">
-          <h2 className="mb-6 font-display text-4xl font-bold text-center text-foreground">
-            Daily Reflection
-          </h2>
-          <p className="text-center text-muted mb-12 max-w-2xl mx-auto">
-            Begin each day with wisdom. Draw a tarot card, rune, or I Ching hexagram for reflection and guidance.
-          </p>
-
-          <div className="grid md:grid-cols-3 gap-6">
-            <Link
-              href="/grimoire/daily-tarot"
-              className="p-8 rounded-lg border border-accent-signal/20 bg-surface hover:border-accent-signal/40 transition-all text-center group"
-            >
-              <Moon size={32} className="mx-auto mb-4 text-accent-signal group-hover:scale-110 transition-transform" />
-              <h3 className="font-display text-lg font-bold text-foreground mb-2">Today&apos;s Tarot</h3>
-              <p className="text-sm text-muted">Draw a card for reflection</p>
-            </Link>
-
-            <Link
-              href="/grimoire/daily-rune"
-              className="p-8 rounded-lg border border-accent-signal/20 bg-surface hover:border-accent-signal/40 transition-all text-center group"
-            >
-              <Sparkles size={32} className="mx-auto mb-4 text-accent-signal group-hover:scale-110 transition-transform" />
-              <h3 className="font-display text-lg font-bold text-foreground mb-2">Today&apos;s Rune</h3>
-              <p className="text-sm text-muted">Wisdom from the Elder Futhark</p>
-            </Link>
-
-            <Link
-              href="/grimoire/daily-iching"
-              className="p-8 rounded-lg border border-accent-signal/20 bg-surface hover:border-accent-signal/40 transition-all text-center group"
-            >
-              <Compass size={32} className="mx-auto mb-4 text-accent-signal group-hover:scale-110 transition-transform" />
-              <h3 className="font-display text-lg font-bold text-foreground mb-2">Today&apos;s I Ching</h3>
-              <p className="text-sm text-muted">Cast the coins for guidance</p>
-            </Link>
-          </div>
+          <Reveal>
+            <div className="divider-ornate mb-10" aria-hidden>
+              <span>✦</span>
+            </div>
+            <h2 className="mb-4 text-center text-4xl font-semibold text-foreground md:text-5xl">Daily Reflection</h2>
+            <p className="mx-auto mb-14 max-w-2xl text-center text-lg text-muted">
+              Begin the day with a single image to reflect on. Turn over today&rsquo;s card and rune. They stay the same
+              until midnight.
+            </p>
+          </Reveal>
+          <DailyReflection />
         </div>
       </section>
 
-      {/* Grimoire Preview */}
-      <section className="px-6 py-20 md:py-28">
-        <div className="mx-auto max-w-6xl">
-          <h2 className="mb-6 font-display text-4xl font-bold text-center text-foreground">
-            The Grimoire
-          </h2>
-          <p className="text-center text-muted mb-12 max-w-2xl mx-auto">
-            A collection of spiritual wisdom, divination guides, ritual practices, and reflections on consciousness and spirituality.
-          </p>
-
-          <div className="rounded-lg border border-accent-signal/20 bg-surface p-12 text-center">
-            <BookOpen size={48} className="mx-auto mb-4 text-accent-signal/50" />
-            <h3 className="font-display text-2xl font-bold text-foreground mb-4">
-              Explore Ancient & Modern Wisdom
-            </h3>
-            <p className="text-muted mb-8 max-w-2xl mx-auto">
-              Read articles on tarot symbolism, rune meanings, I Ching philosophy, crystal wisdom, ritual practices, and the intersection of spirituality and science.
-            </p>
-            <Link
-              href="/grimoire"
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-accent-signal/10 px-6 py-3 font-medium text-accent-signal transition-colors hover:bg-accent-signal/20"
-            >
-              Enter the Grimoire
-            </Link>
-          </div>
+      {/* Grimoire preview */}
+      <section className="px-6 py-16 md:py-24">
+        <div className="mx-auto max-w-4xl">
+          <Reveal>
+            <div className="arcane-card static relative overflow-hidden px-6 py-14 text-center md:px-12">
+              <div className="pointer-events-none absolute -top-24 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-wonder/25 blur-3xl" />
+              <BookOpen size={40} className="relative mx-auto mb-5 text-signal" />
+              <h2 className="relative mb-4 text-3xl font-semibold text-foreground md:text-4xl">The Grimoire</h2>
+              <p className="relative mx-auto mb-8 max-w-2xl text-muted">
+                A growing library of the symbols behind the readings: the Major Arcana, the Elder Futhark runes and the
+                I Ching, with reflections to carry into your own practice.
+              </p>
+              <Link href="/grimoire" className="btn-ghost relative">
+                Enter the Grimoire <ArrowRight size={16} />
+              </Link>
+            </div>
+          </Reveal>
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="px-6 py-20 md:py-28 bg-gradient-to-b from-surface/40 to-background">
-        <div className="mx-auto max-w-4xl text-center">
-          <h2 className="mb-6 font-display text-4xl font-bold text-foreground">
-            Ready for Your Journey?
-          </h2>
-          <p className="text-muted mb-12 max-w-2xl mx-auto text-lg">
-            Book a session, explore the Grimoire, or learn more about my approach to spiritual guidance.
-          </p>
-
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link
-              href="/appointments"
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-accent-signal px-8 py-3 font-medium text-onaccent transition-opacity hover:opacity-90"
-            >
-              <Sparkles size={18} />
-              Book a Session
-            </Link>
-            <Link
-              href="/journey"
-              className="inline-flex items-center justify-center gap-2 rounded-lg border border-accent-signal/50 px-8 py-3 font-medium text-foreground transition-colors hover:border-accent-signal hover:bg-accent-signal/10"
-            >
-              <Compass size={18} />
-              My Journey
-            </Link>
-          </div>
-
-          <div className="mt-16 pt-16 border-t border-border">
-            <p className="text-sm text-muted mb-4">
-              A note on ethics and authenticity
+      {/* Final CTA */}
+      <section className="px-6 pb-8 pt-16 md:pt-24">
+        <div className="mx-auto max-w-3xl text-center">
+          <Reveal>
+            <h2 className="text-gilded mb-5 text-4xl font-semibold md:text-5xl">Ready for Your Journey?</h2>
+            <p className="mx-auto mb-10 max-w-xl text-lg text-muted">
+              Book a session, step into the Grimoire, or read more about my approach to spiritual guidance.
             </p>
-            <Link
-              href="/ethics"
-              className="inline-block text-accent-signal hover:text-accent-signal/80 transition-colors font-medium"
-            >
-              Read my Code of Ethics →
-            </Link>
-          </div>
+            <div className="flex flex-col justify-center gap-4 sm:flex-row">
+              <Link href="/appointments" className="btn-gold">
+                <Sparkles size={18} />
+                Book a Session
+              </Link>
+              <Link href="/journey" className="btn-ghost">
+                My Journey
+              </Link>
+            </div>
+            <p className="mt-14 text-sm text-faint">
+              Integrity matters to me.{" "}
+              <Link href="/ethics" className="text-signal underline-offset-4 hover:text-bright hover:underline">
+                Read my Code of Ethics
+              </Link>
+            </p>
+          </Reveal>
         </div>
       </section>
     </div>

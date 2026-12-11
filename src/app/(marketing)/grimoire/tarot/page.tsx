@@ -1,7 +1,11 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { useState } from "react";
+import { motion } from "framer-motion";
+import { Reveal } from "@/components/magic/reveal";
+import {
+  EmptyState, ErrorState, KeywordChips, LibraryHeader, SkeletonGrid, useLibrary,
+} from "@/components/home/library-ui";
 
 interface TarotCard {
   id: string;
@@ -9,129 +13,104 @@ interface TarotCard {
   suit: string | null;
   number: number;
   name: string;
-  keywords: string[];
+  keywords: string[] | null;
   meaning_upright: string;
   meaning_reversed: string | null;
-  description: string | null;
 }
 
+type Filter = "all" | "major" | "minor";
+
 export default function TarotLibraryPage() {
-  const [cards, setCards] = useState<TarotCard[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState<'all' | 'major' | 'minor'>('all');
+  const { data, error, loading } = useLibrary<TarotCard>("/api/grimoire/tarot");
+  const [filter, setFilter] = useState<Filter>("all");
 
-  useEffect(() => {
-    async function fetchCards() {
-      try {
-        const response = await fetch('/api/grimoire/tarot');
-        if (!response.ok) throw new Error('Failed to fetch');
-        const data = await response.json();
-        setCards(data);
-      } catch (err) {
-        console.error('Fetch error:', err);
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchCards();
-  }, []);
-
-  const filtered = cards.filter(card =>
-    filter === 'all' ? true : card.arcana === filter
-  );
+  const cards = data ?? [];
+  const count = (f: Filter) => (f === "all" ? cards.length : cards.filter((c) => c.arcana === f).length);
+  const shown = filter === "all" ? cards : cards.filter((c) => c.arcana === filter);
+  const chips: { id: Filter; label: string }[] = [
+    { id: "all", label: "All cards" },
+    { id: "major", label: "Major Arcana" },
+    { id: "minor", label: "Minor Arcana" },
+  ];
 
   return (
-    <div className="min-h-screen bg-parchment">
-      {/* Header */}
-      <section className="bg-obsidian text-parchment py-16">
-        <div className="container mx-auto px-4">
-          <Link href="/grimoire" className="text-gold hover:text-gold/80 mb-4 inline-block">
-            ← Back to Grimoire
-          </Link>
-          <div className="text-5xl mb-4">🔮</div>
-          <h1 className="text-5xl font-serif mb-4">Tarot Library</h1>
-          <p className="text-gold text-lg">
-            Explore all 78 cards with their meanings, symbolism, and interpretations
-          </p>
-        </div>
-      </section>
+    <div>
+      <LibraryHeader
+        icon={<span className="font-display">☾</span>}
+        title="Tarot Library"
+        blurb="Meanings, symbols and keywords for each card. The Major Arcana are here now; the Minor Arcana are on their way."
+        count={cards.length}
+        countLabel="cards"
+      />
 
-      {/* Filter */}
-      <section className="bg-white border-b border-forest-green/10 py-6">
-        <div className="container mx-auto px-4">
-          <div className="flex gap-4">
-            {(['all', 'major', 'minor'] as const).map(type => (
-              <button
-                key={type}
-                onClick={() => setFilter(type)}
-                className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-                  filter === type
-                    ? 'bg-gold text-obsidian'
-                    : 'bg-parchment text-obsidian hover:bg-parchment/80'
-                }`}
-              >
-                {type === 'all' ? 'All Cards' : type === 'major' ? 'Major Arcana' : 'Minor Arcana'}
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Cards Grid */}
-      <section className="py-16">
-        <div className="container mx-auto px-4">
-          {loading ? (
-            <div className="text-center py-16">
-              <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-gold mx-auto mb-4"></div>
-              <p className="text-obsidian">Loading cards...</p>
+      <section className="px-6 pb-16">
+        <div className="mx-auto max-w-6xl">
+          {!loading && !error && cards.length > 0 && (
+            <div className="mb-10 flex flex-wrap justify-center gap-2" role="tablist" aria-label="Filter cards">
+              {chips.map((c) => {
+                const active = filter === c.id;
+                return (
+                  <button
+                    key={c.id}
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setFilter(c.id)}
+                    className={`relative rounded-full px-5 py-2 text-sm transition-colors ${active ? "text-onaccent" : "text-muted hover:text-foreground"}`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="tarot-chip"
+                        className="absolute inset-0 rounded-full bg-gradient-to-br from-bright to-signal shadow-[0_0_22px_rgba(197,163,99,0.5)]"
+                        transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      />
+                    )}
+                    <span className="relative">
+                      {c.label} <span className="opacity-70">({count(c.id)})</span>
+                    </span>
+                  </button>
+                );
+              })}
             </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filtered.map(card => (
-                <div
-                  key={card.id}
-                  className="bg-white rounded-lg shadow-md border border-forest-green/10 p-6 hover:border-gold/50 transition-all"
-                >
-                  <div className="flex items-start justify-between mb-3">
-                    <div>
-                      <p className="text-xs font-medium text-forest-green uppercase">
-                        {card.arcana === 'major' ? 'Major Arcana' : `${card.suit} (${card.arcana})`}
-                      </p>
-                      <h3 className="text-2xl font-serif text-obsidian">
-                        {card.number}. {card.name}
-                      </h3>
-                    </div>
-                  </div>
+          )}
 
-                  {card.keywords && card.keywords.length > 0 && (
-                    <div className="mb-4 flex flex-wrap gap-2">
-                      {card.keywords.slice(0, 3).map(keyword => (
-                        <span
-                          key={keyword}
-                          className="px-2 py-1 bg-parchment text-obsidian text-xs rounded"
-                        >
-                          {keyword}
-                        </span>
-                      ))}
-                    </div>
-                  )}
+          {loading && <SkeletonGrid />}
+          {error && <ErrorState what="tarot library" />}
+          {!loading && !error && cards.length === 0 && (
+            <EmptyState title="The cards are being transcribed">
+              Check back soon. The first entries will appear here.
+            </EmptyState>
+          )}
+          {!loading && !error && cards.length > 0 && shown.length === 0 && (
+            <EmptyState title="Still being transcribed">
+              There are no {filter} arcana entries yet. They will be added in time.
+            </EmptyState>
+          )}
 
-                  <div className="space-y-3 text-sm">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {shown.map((card, i) => (
+              <Reveal key={card.id} delay={(i % 6) * 0.06}>
+                <article className="arcane-card flex h-full flex-col p-6">
+                  <p className="eyebrow mb-2">
+                    {card.arcana === "major" ? `Major Arcana · ${card.number}` : `${card.suit ?? "Minor"} · ${card.number}`}
+                  </p>
+                  <h2 className="mb-4 text-2xl font-semibold text-foreground">{card.name}</h2>
+                  <KeywordChips words={card.keywords} />
+                  <div className="mt-5 space-y-4 text-sm leading-relaxed">
                     <div>
-                      <p className="font-medium text-forest-green">Upright</p>
-                      <p className="text-obsidian">{card.meaning_upright}</p>
+                      <p className="label">Upright</p>
+                      <p className="text-foreground/90">{card.meaning_upright}</p>
                     </div>
                     {card.meaning_reversed && (
                       <div>
-                        <p className="font-medium text-forest-green">Reversed</p>
-                        <p className="text-obsidian">{card.meaning_reversed}</p>
+                        <p className="label">Reversed</p>
+                        <p className="text-foreground/90">{card.meaning_reversed}</p>
                       </div>
                     )}
                   </div>
-                </div>
-              ))}
-            </div>
-          )}
+                </article>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
     </div>
