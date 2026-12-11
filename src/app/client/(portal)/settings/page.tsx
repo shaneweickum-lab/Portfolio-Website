@@ -88,7 +88,7 @@ export default function SettingsPage() {
           <section className="arcane-card static p-6 sm:p-8">
             <h2 className="font-display text-2xl font-semibold text-foreground">Journal retention</h2>
             <p className="mt-2 text-sm text-muted">
-              Choose how long you&apos;d like entries kept. Entries older than this are removed automatically each night. Choose &ldquo;Forever&rdquo; to keep them until you delete them yourself.
+              Choose how long you&apos;d like entries kept. Entries older than this are removed automatically each night. Choose &ldquo;Keep forever&rdquo; to keep them until you delete them yourself.
             </p>
             <label htmlFor="retention" className="label mt-6">Keep entries for</label>
             <select
