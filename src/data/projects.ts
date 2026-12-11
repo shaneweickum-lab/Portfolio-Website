@@ -80,47 +80,33 @@ ${EARLIER_SITE_NOTE}`,
     published: true,
   },
   {
-    slug: "freeloom",
-    title: "FreeLoom",
+    slug: "moon-dreamz",
+    title: "Moon Dreamz: Website and Platform",
     summary:
-      "A transcript and portfolio app for homeschool and unschool families, built so a learning log can become a record a school or college can read.",
-    description: `FreeLoom helps homeschool and unschool families turn day-to-day learning into transcripts and portfolios.
+      "A website and booking platform for a spiritual shop in Winter Haven, Florida, with online booking, an in-store-pickup shop, an events calendar, and a calm mode for the animations.",
+    description: `Moon Dreamz is a spiritual shop in Winter Haven, Florida offering readings, energy healing, classes and community gatherings. This is its website and platform, live at moondreamz.vercel.app.
 
-## How it works
+## What's on it
 
-- **A Learning Log that doesn't call an outside AI service.** Entries are classified, related material is found by comparing feature-hashed vectors with cosine similarity, and the result is composed from hand-authored fragments and then checked for confidence. The aim is that the output stays grounded rather than inventing detail.
-- **Privacy built into the database.** Row-level security keeps each account's data to itself. Two deliberate exceptions exist: a public transcript share link, and a consent-gated, one-hour administrator access path protected by a database trigger.
-- **Careful with numbers.** Credits are stored as integer hundredths so rounding never drifts.
+- **Booking.** Visitors choose a session, then a time, then enter their details. The page says a confirmation goes out by email with a link to view or cancel the booking.
+- **A shop with in-store pickup.** Order online, pick a pickup time, and collect at the counter. Gift card amounts are listed, with online gift cards marked as coming soon.
+- **An events calendar.** Classes, circles, sound sessions, special days and sales, in a month calendar or a list, filterable by type, with new and full moons marked.
+- **Service pages.** Sacred Spaces, Herbalist and Alchemy each have their own page; Sacred Spaces is a coming-soon page with an email sign-up.
+- **An on-site assistant** named Orrin, and an admin area for running the site.
+
+## Design
+
+A dark, starry look with a particle canvas, a moon-phase readout, and a "calm the animations" switch for visitors who prefer less motion. Built with Next.js.
 
 ## Where it stands
 
-The app is live for provisioned family accounts and is still pre-launch as a public product.`,
+The site is live. Some booking and shop entries on it are still marked as test data while it is being set up.`,
     status: "active",
-    tech: ["Next.js", "TypeScript", "Tailwind CSS", "Supabase", "Postgres", "pgvector"],
-    url: "https://freeloom.io",
+    tech: ["Next.js", "Canvas API", "Online booking", "Online shop", "Admin dashboard"],
+    url: "https://moondreamz.vercel.app",
     repo_url: null,
     featured: true,
     sort_order: 30,
-    published: true,
-  },
-  {
-    slug: "brass-note-studios",
-    title: "Brass Note Studios",
-    summary:
-      "A commissioned-songwriting studio site with a hand-built chatbot and a loop that turns its unanswered questions into proposed fixes.",
-    description: `Brass Note Studios is a site for commissioned songs. The music is made with Suno AI, and the site says so plainly.
-
-## How it works
-
-- **A chatbot built by hand.** "Benny" runs on AIML 2.0, a rule-based format, with recursive pattern reduction (SRAI) up to eight levels deep.
-- **Learning from what it can't answer.** Questions Benny can't match are logged to Upstash Redis. Every 48 hours a Vercel Cron job sends the log to Claude Haiku, which writes up a proposed fix as a GitHub Issue.
-- **A person stays in charge.** Nothing changes until a human adds an \`approved\` label; that label triggers a Claude Code CLI action to implement the fix.`,
-    status: "shipped",
-    tech: ["Next.js", "TypeScript", "Tailwind CSS", "Upstash Redis", "Claude Haiku", "GitHub Actions"],
-    url: "https://brassnotestudios.com",
-    repo_url: null,
-    featured: false,
-    sort_order: 40,
     published: true,
   },
   {
