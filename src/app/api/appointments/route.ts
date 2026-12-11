@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
 import { rateLimit } from "@/lib/rate-limit";
 import { isValidTimezone, normalizeEmail, UUID_RE } from "@/lib/validate";
+import { expireStaleHolds, isOfferedSlot, MIN_LEAD_MS, overlapsAny } from "@/lib/slots";
 
 interface BookingRequest {
   service_id?: unknown;
@@ -31,7 +32,7 @@ export async function POST(request: NextRequest) {
   if (typeof body.service_id !== "string" || !UUID_RE.test(body.service_id)) {
     return NextResponse.json({ error: "Please choose a service" }, { status: 400 });
   }
-  if (!when || Number.isNaN(when.getTime()) || when.getTime() < Date.now() + 60 * 60_000) {
+  if (!when || Number.isNaN(when.getTime()) || when.getTime() < Date.now() + MIN_LEAD_MS) {
     return NextResponse.json({ error: "Please choose a time at least an hour from now" }, { status: 400 });
   }
   if (!isValidTimezone(body.timezone)) return NextResponse.json({ error: "Invalid timezone" }, { status: 400 });
@@ -43,6 +44,23 @@ export async function POST(request: NextRequest) {
   const { data: service } = await supabase
     .from("services").select("*").eq("id", body.service_id).eq("active", true).single();
   if (!service) return NextResponse.json({ error: "Service not found" }, { status: 404 });
+
+  // The time must be a slot we actually offer (business hours, on the hour,
+  // finishing before close) and must not overlap ANY other booking.
+  if (!isOfferedSlot(when.getTime(), service.duration_minutes)) {
+    return NextResponse.json({ error: "That time isn't available. Please pick one of the listed times." }, { status: 400 });
+  }
+  await expireStaleHolds(supabase);
+  const dayMs = 86_400_000;
+  const { data: nearby } = await supabase
+    .from("appointments")
+    .select("scheduled_at, duration_minutes")
+    .gte("scheduled_at", new Date(when.getTime() - dayMs).toISOString())
+    .lt("scheduled_at", new Date(when.getTime() + dayMs).toISOString())
+    .neq("status", "cancelled");
+  if (overlapsAny(when.getTime(), when.getTime() + service.duration_minutes * 60_000, nearby ?? [])) {
+    return NextResponse.json({ error: "This time slot was just taken. Please pick another." }, { status: 409 });
+  }
 
   let { data: client } = await supabase.from("clients").select("id").eq("email", email).maybeSingle();
   if (!client) {
@@ -72,8 +90,8 @@ export async function POST(request: NextRequest) {
     .single();
 
   if (appointmentError) {
-    // 23505 = unique_violation from the double-booking index
-    if (appointmentError.code === "23505") {
+    // 23505 / 23P01 = unique or exclusion violation from the double-booking guards
+    if (appointmentError.code === "23505" || appointmentError.code === "23P01") {
       return NextResponse.json({ error: "This time slot was just taken. Please pick another." }, { status: 409 });
     }
     console.error("Appointment creation error:", appointmentError);

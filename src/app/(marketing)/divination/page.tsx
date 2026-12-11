@@ -13,25 +13,25 @@ const READINGS = [
     icon: Sparkles,
     title: "Tarot Reading",
     body: "A 78-card system exploring the full spectrum of human experience, from daily challenges to profound spiritual questions.",
-    duration: "30-60 minutes",
+    duration: "45 minutes",
   },
   {
     icon: Moon,
     title: "Elder Futhark Runes",
     body: "Twenty-four ancient runes, each carrying profound wisdom rooted in Norse tradition and modern spiritual practice.",
-    duration: "30-45 minutes",
+    duration: "45 minutes",
   },
   {
     icon: Sparkles,
     title: "I Ching Inquiry",
     body: "The 64 hexagrams of the Book of Changes, offering philosophical guidance on natural cycles and transformation.",
-    duration: "45-60 minutes",
+    duration: "60 minutes",
   },
   {
     icon: Moon,
     title: "Oracle Reading",
     body: "Contemporary oracle decks offering intuitive guidance, symbolic interpretation, and spiritual affirmation.",
-    duration: "30-45 minutes",
+    duration: "45 minutes",
   },
 ];
 
