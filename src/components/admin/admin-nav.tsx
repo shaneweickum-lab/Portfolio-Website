@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { CalendarDays, GraduationCap, LayoutDashboard, LogOut, Moon, Settings, Sparkles, Users } from "lucide-react";
+import { BookOpenCheck, CalendarDays, GraduationCap, LayoutDashboard, LogOut, Moon, Settings, Sparkles, Users } from "lucide-react";
 import { motion } from "framer-motion";
 import { adminRequest } from "@/components/admin/api";
 
@@ -11,6 +11,7 @@ const ITEMS = [
   { href: "/admin/dashboard", label: "Dashboard", short: "Home", icon: LayoutDashboard },
   { href: "/admin/appointments", label: "Appointments", short: "Sessions", icon: CalendarDays },
   { href: "/admin/courses", label: "Courses", short: "Courses", icon: GraduationCap },
+  { href: "/admin/accounting", label: "Accounting", short: "Books", icon: BookOpenCheck },
   { href: "/admin/clients", label: "Clients", short: "Clients", icon: Users },
   { href: "/admin/services", label: "Services", short: "Services", icon: Sparkles },
   { href: "/admin/account", label: "Account", short: "Account", icon: Settings },
@@ -72,14 +73,14 @@ export function AdminNav({ email }: { email: string }) {
       {/* Bottom tab bar (phones) */}
       <nav
         aria-label="Admin"
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-signal/20 bg-background/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-7 border-t border-signal/20 bg-background/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
       >
         {ITEMS.map(({ href, short, icon: Icon }) => (
           <Link
             key={href}
             href={href}
             aria-current={isActive(href) ? "page" : undefined}
-            className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] transition-colors ${
+            className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-[10px] transition-colors ${
               isActive(href) ? "text-bright" : "text-muted"
             }`}
           >
