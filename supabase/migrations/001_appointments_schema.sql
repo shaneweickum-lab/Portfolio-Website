@@ -71,27 +71,9 @@ ALTER TABLE appointments ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "services_read_all" ON services
   FOR SELECT USING (active = true);
 
--- RLS Policies: Clients can only see their own records
-CREATE POLICY "clients_self_access" ON clients
-  FOR SELECT USING (auth.uid()::text = id::text OR true);
-
-CREATE POLICY "clients_insert_self" ON clients
-  FOR INSERT WITH CHECK (true);
-
--- RLS Policies: Appointments - public read by ID, authenticated write
-CREATE POLICY "appointments_read_all" ON appointments
-  FOR SELECT USING (true);
-
-CREATE POLICY "appointments_insert_all" ON appointments
-  FOR INSERT WITH CHECK (true);
-
--- Admin-only: update appointments (for payment confirmation)
-CREATE POLICY "appointments_update_admin" ON appointments
-  FOR UPDATE USING (
-    EXISTS (
-      SELECT 1 FROM admin_users WHERE admin_users.id = auth.uid()
-    )
-  );
+-- Clients and appointments have NO public policies: with RLS enabled and no
+-- policy, the public (anon) key cannot read or write them. All access goes
+-- through server routes using the service-role key.
 
 -- Insert default services
 INSERT INTO services (name, description, duration_minutes, price_usd, active)
