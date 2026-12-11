@@ -43,6 +43,12 @@ export const metadata: Metadata = {
     description:
       "Divination, energy cleansing, and spiritual education. Ancient wisdom, modern understanding.",
     type: "website",
+    siteName: "Shane Weickum",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Shane Weickum",
+    description: "Divination, energy cleansing, and spiritual education. Ancient wisdom, modern understanding.",
   },
 };
 
