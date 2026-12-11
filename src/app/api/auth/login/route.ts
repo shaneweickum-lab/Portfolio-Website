@@ -1,75 +1,42 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { supabaseServer } from '@/lib/supabase/server';
-import { createSession } from '@/lib/auth/client';
-import bcrypt from 'bcryptjs';
+import { NextRequest, NextResponse } from "next/server";
+import bcrypt from "bcryptjs";
+import { supabaseServer } from "@/lib/supabase/server";
+import { createSession } from "@/lib/auth/client";
+import { rateLimit } from "@/lib/rate-limit";
+import { normalizeEmail } from "@/lib/validate";
 
-interface LoginRequest {
-  email: string;
-  password: string;
-}
+const DUMMY_HASH = bcrypt.hashSync("timing-equalizer", 10);
 
 export async function POST(request: NextRequest) {
+  const limited = rateLimit(request, "login", 10, 15 * 60_000);
+  if (limited) return limited;
+
+  let body: { email?: unknown; password?: unknown };
   try {
-    const body: LoginRequest = await request.json();
-
-    if (!body.email || !body.password) {
-      return NextResponse.json(
-        { error: 'Email and password required' },
-        { status: 400 }
-      );
-    }
-
-    const supabase = supabaseServer();
-
-    // Get auth record
-    const { data: auth, error: authError } = await supabase
-      .from('auth_users')
-      .select(`
-        id,
-        email,
-        password_hash,
-        client:clients(id, name, email, timezone)
-      `)
-      .eq('email', body.email)
-      .single();
-
-    if (authError || !auth) {
-      return NextResponse.json(
-        { error: 'Invalid email or password' },
-        { status: 401 }
-      );
-    }
-
-    // Verify password
-    const isValid = await bcrypt.compare(body.password, auth.password_hash);
-
-    if (!isValid) {
-      return NextResponse.json(
-        { error: 'Invalid email or password' },
-        { status: 401 }
-      );
-    }
-
-    // Create session
-    const client = auth.client as any;
-    await createSession(client.id, body.email);
-
-    return NextResponse.json(
-      {
-        client: {
-          id: client.id,
-          name: client.name,
-          email: client.email,
-        },
-        message: 'Logged in successfully',
-      },
-      { status: 200 }
-    );
-  } catch (error) {
-    console.error('Login error:', error);
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    );
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
+
+  const email = normalizeEmail(body.email);
+  const password = typeof body.password === "string" ? body.password : "";
+  if (!email || !password) {
+    return NextResponse.json({ error: "Invalid email or password" }, { status: 401 });
+  }
+
+  const { data: auth } = await supabaseServer()
+    .from("auth_users")
+    .select("password_hash, verified, client:clients(id, name, email)")
+    .eq("email", email)
+    .maybeSingle();
+
+  const ok = await bcrypt.compare(password, auth?.password_hash ?? DUMMY_HASH);
+  const client = (Array.isArray(auth?.client) ? auth?.client[0] : auth?.client) as
+    | { id: string; name: string; email: string } | null | undefined;
+  if (!auth || !ok || !client) {
+    return NextResponse.json({ error: "Invalid email or password" }, { status: 401 });
+  }
+
+  await createSession(client.id, email);
+  return NextResponse.json({ client, verified: auth.verified });
 }

@@ -4,14 +4,17 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
+import { motion } from "framer-motion";
 import { Logo } from "@/components/logo";
 
 const NAV_ITEMS = [
   { href: "/home", label: "Home" },
   { href: "/divination", label: "Divination" },
   { href: "/cleansing", label: "Cleansing" },
+  { href: "/grimoire", label: "Grimoire" },
   { href: "/dreamwell", label: "Learn" },
   { href: "/appointments", label: "Book" },
+  { href: "/client/login", label: "Sanctuary" },
 ];
 
 export function SiteNav() {
@@ -19,7 +22,7 @@ export function SiteNav() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-background/85 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-signal/15 bg-background/70 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
         <div onClick={() => setOpen(false)}>
           <Logo />
@@ -33,13 +36,18 @@ export function SiteNav() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`rounded-full px-4 py-2 text-sm transition-colors ${
-                  active
-                    ? "bg-wonder/10 text-foreground"
-                    : "text-muted hover:text-foreground"
+                className={`relative rounded-full px-4 py-2 text-sm transition-colors ${
+                  active ? "text-bright" : "text-muted hover:text-foreground"
                 }`}
               >
                 {item.label}
+                {active && (
+                  <motion.span
+                    layoutId="nav-underline"
+                    className="absolute inset-x-3 -bottom-px h-px bg-gradient-to-r from-transparent via-signal to-transparent shadow-[0_0_10px_rgba(197,163,99,0.9)]"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                  />
+                )}
               </Link>
             );
           })}
@@ -58,7 +66,7 @@ export function SiteNav() {
       </div>
 
       {open && (
-        <nav className="flex flex-col gap-1 border-t border-border px-6 py-3 md:hidden">
+        <nav className="flex flex-col gap-1 border-t border-signal/15 bg-background/90 px-6 py-3 backdrop-blur-xl md:hidden">
           {NAV_ITEMS.map((item) => (
             <Link
               key={item.href}

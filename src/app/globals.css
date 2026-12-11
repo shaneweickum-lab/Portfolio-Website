@@ -2,23 +2,22 @@
 @plugin "@tailwindcss/typography";
 
 :root {
-  /* Spiritual Palette */
-  --background: #131A17; /* Obsidian */
-  --surface: #1a2420;
-  --surface-muted: #212d28;
-  --foreground: #E8DCC3; /* Parchment */
-  --muted: #8fa1b3;
-  --border: #234B3C; /* Forest Green */
-
-  --grid-line: #1e2733;
-  --faint: #5a6b7d;
+  --background: #0f1512;      /* Deep obsidian */
+  --surface: #17211c;
+  --surface-muted: #1f2c26;
+  --foreground: #e8dcc3;      /* Parchment */
+  --muted: #9aa8a0;
+  --border: #2a4a3c;          /* Forest */
+  --faint: #6b7a72;
   --ok: #5fbf9f;
 
-  --accent-signal: #C5A363; /* Antique Gold - primary */
-  --accent-ember: #A88D5F; /* Muted Gold - secondary */
-  --accent-wonder: #554268; /* Amethyst - accent */
-  --accent-dim: #3d4a42; /* Forest Green muted */
-  --onaccent: #131A17; /* text on gold = obsidian */
+  --accent-signal: #c5a363;   /* Antique gold */
+  --accent-bright: #f1dda6;   /* Candlelight */
+  --accent-ember: #a88d5f;
+  --accent-wonder: #7a5fa0;   /* Amethyst, lifted so it glows on dark */
+  --accent-dim: #3d4a42;
+  --onaccent: #131a17;
+  --danger: #d98b8b;
 }
 
 @theme inline {
@@ -32,27 +31,188 @@
   --color-ok: var(--ok);
   --color-onaccent: var(--onaccent);
   --color-signal: var(--accent-signal);
+  --color-bright: var(--accent-bright);
   --color-ember: var(--accent-ember);
   --color-wonder: var(--accent-wonder);
+  --color-danger: var(--danger);
+  /* aliases used across components */
+  --color-accent-signal: var(--accent-signal);
+  --color-accent-wonder: var(--accent-wonder);
+  --color-accent-ember: var(--accent-ember);
 
   --font-sans: var(--font-inter);
   --font-mono: var(--font-jetbrains-mono);
-  --font-display: var(--font-space-grotesk);
+  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-runic: var(--font-runic), "Noto Sans Runic", "Segoe UI Historic", "Segoe UI Symbol", serif;
+}
+
+html {
+  background: var(--background);
+  scroll-behavior: smooth;
 }
 
 body {
-  background:
-    linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 100% 44px,
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0 / 44px 100%,
-    var(--background);
-  background-attachment: local;
+  background: transparent;
   color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Fixed night-sky wash behind everything (cheaper than background-attachment: fixed) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 90% 55% at 50% -8%, rgba(122, 95, 160, 0.28), transparent 62%),
+    radial-gradient(ellipse 70% 45% at 100% 105%, rgba(42, 74, 60, 0.45), transparent 60%),
+    radial-gradient(ellipse 50% 35% at 0% 60%, rgba(197, 163, 99, 0.06), transparent 70%);
 }
 
 ::selection {
   background: var(--accent-signal);
   color: #191008;
 }
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+  font-variant-numeric: lining-nums;
+  letter-spacing: 0.005em;
+}
+.font-runic { font-family: var(--font-runic); }
+
+/* ───────── Keyframes ───────── */
+@keyframes shimmer { to { background-position: -250% center; } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+@keyframes spin-slow-reverse { to { transform: rotate(-360deg); } }
+@keyframes pulse-glow { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes sweep { from { transform: translateX(-120%) skewX(-18deg); } to { transform: translateX(220%) skewX(-18deg); } }
+
+/* ───────── Magic building blocks ───────── */
+.text-gilded {
+  background: linear-gradient(100deg, #a88d5f 0%, #f1dda6 22%, #c5a363 45%, #f6e7bd 62%, #a88d5f 100%);
+  background-size: 250% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 9s linear infinite;
+}
+
+.arcane-card {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid rgba(197, 163, 99, 0.2);
+  border-radius: 1rem;
+  background: linear-gradient(160deg, rgba(31, 44, 38, 0.72), rgba(15, 21, 18, 0.72));
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+}
+.arcane-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), rgba(241, 221, 166, 0.13), transparent 60%);
+}
+.arcane-card:hover {
+  border-color: rgba(197, 163, 99, 0.55);
+  box-shadow: 0 0 0 1px rgba(197, 163, 99, 0.12), 0 18px 50px -18px rgba(197, 163, 99, 0.35);
+  transform: translateY(-3px);
+}
+.arcane-card:hover::before { opacity: 1; }
+.arcane-card.static:hover { transform: none; }
+
+.btn-gold, .btn-ghost {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding: 0.75rem 1.75rem;
+  font-weight: 500;
+  line-height: 1.2;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease, border-color 0.25s ease, opacity 0.2s;
+  cursor: pointer;
+}
+.btn-gold {
+  color: var(--onaccent);
+  background: linear-gradient(135deg, #d8b878 0%, #c5a363 45%, #a88d5f 100%);
+  box-shadow: 0 0 0 1px rgba(241, 221, 166, 0.35) inset, 0 8px 28px -10px rgba(197, 163, 99, 0.7);
+}
+.btn-gold::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: translateX(-120%) skewX(-18deg);
+}
+.btn-gold:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(241, 221, 166, 0.5) inset, 0 12px 34px -8px rgba(197, 163, 99, 0.85); }
+.btn-gold:hover:not(:disabled)::after { animation: sweep 0.9s ease; }
+.btn-gold:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+.btn-ghost {
+  color: var(--foreground);
+  border: 1px solid rgba(197, 163, 99, 0.4);
+  background: rgba(197, 163, 99, 0.04);
+}
+.btn-ghost:hover:not(:disabled) { border-color: var(--accent-signal); background: rgba(197, 163, 99, 0.12); transform: translateY(-2px); }
+.btn-gold:disabled, .btn-ghost:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-danger { border-color: rgba(217, 139, 139, 0.5); color: var(--danger); background: rgba(217, 139, 139, 0.05); }
+.btn-danger:hover:not(:disabled) { border-color: var(--danger); background: rgba(217, 139, 139, 0.14); }
+.btn-sm { padding: 0.45rem 1.1rem; font-size: 0.875rem; }
+
+.field {
+  width: 100%;
+  border-radius: 0.65rem;
+  border: 1px solid var(--border);
+  background: rgba(15, 21, 18, 0.65);
+  padding: 0.7rem 0.95rem;
+  color: var(--foreground);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+.field::placeholder { color: var(--faint); }
+.field:focus {
+  outline: none;
+  border-color: var(--accent-signal);
+  background: rgba(23, 33, 28, 0.85);
+  box-shadow: 0 0 0 3px rgba(197, 163, 99, 0.16), 0 0 24px -6px rgba(197, 163, 99, 0.35);
+}
+select.field option { background: #17211c; color: var(--foreground); }
+
+.label { display: block; margin-bottom: 0.4rem; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-ember); }
+
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  font-size: 0.75rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--accent-signal);
+}
+
+.divider-ornate {
+  display: flex; align-items: center; gap: 1rem; color: var(--accent-signal);
+}
+.divider-ornate::before, .divider-ornate::after {
+  content: ""; height: 1px; flex: 1;
+  background: linear-gradient(90deg, transparent, rgba(197, 163, 99, 0.55), transparent);
+}
+
+.badge {
+  display: inline-block; border-radius: 999px; padding: 0.2rem 0.75rem; font-size: 0.75rem; font-weight: 500;
+  border: 1px solid currentColor; text-transform: capitalize;
+}
+.badge-pending { color: #e6c86e; background: rgba(230, 200, 110, 0.08); }
+.badge-confirmed { color: #7fd1ae; background: rgba(127, 209, 174, 0.08); }
+.badge-completed { color: #9bb8ff; background: rgba(155, 184, 255, 0.08); }
+.badge-cancelled { color: #d98b8b; background: rgba(217, 139, 139, 0.08); }
+
+.glow-orb { animation: float 9s ease-in-out infinite, pulse-glow 7s ease-in-out infinite; }
 
 .prose {
   --tw-prose-body: var(--foreground);
@@ -63,64 +223,14 @@ body {
   --tw-prose-quotes: var(--foreground);
   --tw-prose-quote-borders: var(--accent-ember);
   --tw-prose-hr: var(--border);
-  --tw-prose-code: var(--foreground);
-  --tw-prose-pre-bg: var(--surface-muted);
-  --tw-prose-th-borders: var(--border);
-  --tw-prose-td-borders: var(--border);
 }
 
-@keyframes drift {
-  from {
-    transform: translate3d(0, 0, 0);
+/* Respect users who prefer calm */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
   }
-  to {
-    transform: translate3d(-2%, -2%, 0);
-  }
-}
-
-.bg-noise {
-  background-image: radial-gradient(
-      circle at 1px 1px,
-      color-mix(in srgb, var(--foreground) 6%, transparent) 1px,
-      transparent 0
-    );
-  background-size: 22px 22px;
-}
-
-/* Bracket-corner focus decoration for form fields (see /intake) */
-.bracket-wrap {
-  position: relative;
-}
-.bracket-wrap::before,
-.bracket-wrap::after {
-  content: "";
-  position: absolute;
-  width: 8px;
-  height: 8px;
-  border-color: var(--accent-signal);
-  opacity: 0;
-  transition: opacity 0.15s ease;
-  pointer-events: none;
-}
-.bracket-wrap::before {
-  top: -1px;
-  left: -1px;
-  border-top: 1.5px solid;
-  border-left: 1.5px solid;
-}
-.bracket-wrap::after {
-  bottom: -1px;
-  right: -1px;
-  border-bottom: 1.5px solid;
-  border-right: 1.5px solid;
-}
-.bracket-wrap:focus-within::before,
-.bracket-wrap:focus-within::after {
-  opacity: 1;
-}
-.bracket-wrap:focus-within input,
-.bracket-wrap:focus-within textarea,
-.bracket-wrap:focus-within select {
-  border-color: var(--accent-dim);
-  background: var(--surface-muted);
 }

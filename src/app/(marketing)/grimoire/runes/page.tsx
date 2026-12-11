@@ -1,104 +1,72 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { Reveal } from "@/components/magic/reveal";
+import {
+  EmptyState, ErrorState, KeywordChips, LibraryHeader, SkeletonGrid, useLibrary,
+} from "@/components/home/library-ui";
 
-interface Rune {
+interface RuneRow {
   id: string;
   name: string;
   letter: string;
-  transliteration: string;
+  transliteration: string | null;
   meaning: string;
   description: string | null;
-  keywords: string[];
+  keywords: string[] | null;
   sound: string | null;
 }
 
 export default function RunesLibraryPage() {
-  const [runes, setRunes] = useState<Rune[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    async function fetchRunes() {
-      try {
-        const response = await fetch('/api/grimoire/runes');
-        if (!response.ok) throw new Error('Failed to fetch');
-        const data = await response.json();
-        setRunes(data);
-      } catch (err) {
-        console.error('Fetch error:', err);
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchRunes();
-  }, []);
+  const { data, error, loading } = useLibrary<RuneRow>("/api/grimoire/runes");
+  const runes = data ?? [];
 
   return (
-    <div className="min-h-screen bg-parchment">
-      <section className="bg-obsidian text-parchment py-16">
-        <div className="container mx-auto px-4">
-          <Link href="/grimoire" className="text-gold hover:text-gold/80 mb-4 inline-block">
-            ← Back to Grimoire
-          </Link>
-          <div className="text-5xl mb-4">ᚱ</div>
-          <h1 className="text-5xl font-serif mb-4">Elder Futhark Runes</h1>
-          <p className="text-gold text-lg">
-            24 ancient runes with meanings, phonetic values, and divinatory interpretations
-          </p>
-        </div>
-      </section>
+    <div>
+      <LibraryHeader
+        icon={<span>ᚱ</span>}
+        title="Elder Futhark Runes"
+        blurb="The oldest runic alphabet, with each rune's meaning, sound and a question to carry with you."
+        count={runes.length}
+        countLabel="runes"
+      />
 
-      <section className="py-16">
-        <div className="container mx-auto px-4">
-          {loading ? (
-            <div className="text-center py-16">
-              <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-gold mx-auto mb-4"></div>
-              <p className="text-obsidian">Loading runes...</p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {runes.map(rune => (
-                <div
-                  key={rune.id}
-                  className="bg-white rounded-lg shadow-md border border-forest-green/10 p-6 hover:border-gold/50 transition-all"
-                >
-                  <div className="flex items-start justify-between mb-4">
-                    <div>
-                      <p className="text-4xl font-serif mb-2">{rune.letter}</p>
-                      <h3 className="text-xl font-serif text-obsidian">{rune.name}</h3>
-                      <p className="text-sm text-forest-green">{rune.transliteration}</p>
-                    </div>
-                  </div>
-
-                  <div className="space-y-3">
-                    <div>
-                      <p className="font-medium text-forest-green">Meaning</p>
-                      <p className="text-obsidian">{rune.meaning}</p>
-                    </div>
-                    {rune.sound && (
-                      <div>
-                        <p className="font-medium text-forest-green">Sound</p>
-                        <p className="text-obsidian font-semibold">{rune.sound}</p>
-                      </div>
-                    )}
-                    {rune.keywords && rune.keywords.length > 0 && (
-                      <div className="flex flex-wrap gap-2">
-                        {rune.keywords.slice(0, 2).map(keyword => (
-                          <span
-                            key={keyword}
-                            className="px-2 py-1 bg-parchment text-obsidian text-xs rounded"
-                          >
-                            {keyword}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
+      <section className="px-6 pb-16">
+        <div className="mx-auto max-w-6xl">
+          {loading && <SkeletonGrid cols="sm:grid-cols-2 lg:grid-cols-3" />}
+          {error && <ErrorState what="rune library" />}
+          {!loading && !error && runes.length === 0 && (
+            <EmptyState title="The runes are being carved" icon={<div className="font-runic mb-4 text-4xl text-signal">ᛟ</div>}>
+              Check back soon. The first entries will appear here.
+            </EmptyState>
           )}
+
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {runes.map((r, i) => (
+              <Reveal key={r.id} delay={(i % 6) * 0.06}>
+                <article className="arcane-card group flex h-full flex-col p-6">
+                  <div className="flex items-center gap-5">
+                    <span
+                      className="font-runic flex h-20 w-20 shrink-0 items-center justify-center rounded-full border border-signal/30 bg-signal/5 text-5xl text-signal drop-shadow-[0_0_12px_rgba(197,163,99,0.55)] transition-transform duration-500 group-hover:scale-110 group-hover:rotate-6"
+                      aria-hidden
+                    >
+                      {r.letter}
+                    </span>
+                    <div className="min-w-0">
+                      <h2 className="text-2xl font-semibold text-foreground">{r.name}</h2>
+                      {r.sound && <p className="eyebrow mt-1">Sound · {r.sound}</p>}
+                    </div>
+                  </div>
+                  <p className="mt-5 text-foreground/90">{r.meaning}</p>
+                  {r.description && (
+                    <p className="mt-4 font-display text-lg italic leading-snug text-muted">&ldquo;{r.description}&rdquo;</p>
+                  )}
+                  <div className="mt-auto pt-5">
+                    <KeywordChips words={r.keywords} max={2} />
+                  </div>
+                </article>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
     </div>

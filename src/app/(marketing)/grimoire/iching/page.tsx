@@ -1,106 +1,80 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { Reveal } from "@/components/magic/reveal";
+import {
+  EmptyState, ErrorState, KeywordChips, LibraryHeader, SkeletonGrid, useLibrary,
+} from "@/components/home/library-ui";
 
 interface Hexagram {
   id: string;
   number: number;
   name: string;
-  trigram_above: string | null;
-  trigram_below: string | null;
   meaning: string | null;
-  description: string | null;
-  keywords: string[];
+  keywords: string[] | null;
   judgement: string | null;
 }
 
-export default function IChinPage() {
-  const [hexagrams, setHexagrams] = useState<Hexagram[]>([]);
-  const [loading, setLoading] = useState(true);
+function HexagramMark() {
+  const lines = [false, false, true, false, true, true];
+  return (
+    <svg viewBox="0 0 60 60" className="mx-auto mb-5 h-16 w-16 text-signal" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden>
+      {lines.map((solid, i) => {
+        const y = 8 + i * 8.8;
+        return solid ? (
+          <line key={i} x1="8" y1={y} x2="52" y2={y} />
+        ) : (
+          <g key={i}>
+            <line x1="8" y1={y} x2="25" y2={y} />
+            <line x1="35" y1={y} x2="52" y2={y} />
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
 
-  useEffect(() => {
-    async function fetchHexagrams() {
-      try {
-        const response = await fetch('/api/grimoire/iching');
-        if (!response.ok) throw new Error('Failed to fetch');
-        const data = await response.json();
-        setHexagrams(data);
-      } catch (err) {
-        console.error('Fetch error:', err);
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchHexagrams();
-  }, []);
+export default function IChingPage() {
+  const { data, error, loading } = useLibrary<Hexagram>("/api/grimoire/iching");
+  const hexagrams = data ?? [];
 
   return (
-    <div className="min-h-screen bg-parchment">
-      <section className="bg-obsidian text-parchment py-16">
-        <div className="container mx-auto px-4">
-          <Link href="/grimoire" className="text-gold hover:text-gold/80 mb-4 inline-block">
-            ← Back to Grimoire
-          </Link>
-          <div className="text-5xl mb-4">☯️</div>
-          <h1 className="text-5xl font-serif mb-4">I Ching Oracle</h1>
-          <p className="text-gold text-lg">
-            All 64 hexagrams with meanings, interpretations, and philosophical guidance
-          </p>
-        </div>
-      </section>
+    <div>
+      <LibraryHeader
+        icon={<span className="font-display">☯</span>}
+        title="I Ching Oracle"
+        blurb="The Book of Changes: hexagrams with their meanings, judgements and guidance for times of change."
+        count={hexagrams.length}
+        countLabel="hexagrams"
+      />
 
-      <section className="py-16">
-        <div className="container mx-auto px-4">
-          {loading ? (
-            <div className="text-center py-16">
-              <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-gold mx-auto mb-4"></div>
-              <p className="text-obsidian">Loading hexagrams...</p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {hexagrams.map(hex => (
-                <div
-                  key={hex.id}
-                  className="bg-white rounded-lg shadow-md border border-forest-green/10 p-6 hover:border-gold/50 transition-all"
-                >
-                  <div className="flex items-start justify-between mb-4">
-                    <div>
-                      <p className="text-sm font-medium text-forest-green">Hexagram {hex.number}</p>
-                      <h3 className="text-2xl font-serif text-obsidian">{hex.name}</h3>
-                    </div>
-                  </div>
-
-                  <div className="space-y-3">
-                    {hex.meaning && (
-                      <div>
-                        <p className="font-medium text-forest-green">Meaning</p>
-                        <p className="text-obsidian">{hex.meaning}</p>
-                      </div>
-                    )}
-                    {hex.judgement && (
-                      <div>
-                        <p className="font-medium text-forest-green">Judgement</p>
-                        <p className="text-obsidian italic">{hex.judgement}</p>
-                      </div>
-                    )}
-                    {hex.keywords && hex.keywords.length > 0 && (
-                      <div className="flex flex-wrap gap-2">
-                        {hex.keywords.slice(0, 3).map(keyword => (
-                          <span
-                            key={keyword}
-                            className="px-2 py-1 bg-parchment text-obsidian text-xs rounded"
-                          >
-                            {keyword}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
+      <section className="px-6 pb-16">
+        <div className="mx-auto max-w-5xl">
+          {loading && <SkeletonGrid cols="md:grid-cols-2" />}
+          {error && <ErrorState what="I Ching library" />}
+          {!loading && !error && hexagrams.length === 0 && (
+            <EmptyState title="The hexagrams are being transcribed" icon={<HexagramMark />}>
+              The sixty-four hexagrams are not in the library yet. They will be added with care, so please check back
+              soon.
+            </EmptyState>
           )}
+
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            {hexagrams.map((h, i) => (
+              <Reveal key={h.id} delay={(i % 6) * 0.06}>
+                <article className="arcane-card flex h-full flex-col p-6">
+                  <p className="eyebrow mb-2">Hexagram {h.number}</p>
+                  <h2 className="mb-3 text-2xl font-semibold text-foreground">{h.name}</h2>
+                  {h.meaning && <p className="text-foreground/90">{h.meaning}</p>}
+                  {h.judgement && (
+                    <p className="mt-4 font-display text-lg italic leading-snug text-muted">&ldquo;{h.judgement}&rdquo;</p>
+                  )}
+                  <div className="mt-auto pt-5">
+                    <KeywordChips words={h.keywords} />
+                  </div>
+                </article>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
     </div>

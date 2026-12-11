@@ -1,110 +1,103 @@
-'use client';
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRight, Feather } from "lucide-react";
+import { Reveal } from "@/components/magic/reveal";
+import { Sigil } from "@/components/magic/sigil";
 
-import Link from 'next/link';
+export const metadata: Metadata = {
+  title: "The Grimoire",
+  description: "A growing library of tarot, Elder Futhark runes, I Ching and written reflections.",
+};
+
+const COLLECTIONS = [
+  {
+    href: "/grimoire/tarot",
+    glyph: "☾",
+    title: "Tarot Library",
+    text: "Card meanings and symbolism, beginning with the Major Arcana. The Minor Arcana will follow.",
+    cta: "Open the Tarot",
+  },
+  {
+    href: "/grimoire/runes",
+    glyph: "ᚱ",
+    title: "Elder Futhark Runes",
+    text: "The twenty-four runes with their meanings, sounds and a question to sit with for each.",
+    cta: "Open the Runes",
+    runic: true,
+  },
+  {
+    href: "/grimoire/iching",
+    glyph: "☯",
+    title: "I Ching Oracle",
+    text: "The Book of Changes and its sixty-four hexagrams. This library is still being transcribed.",
+    cta: "Open the I Ching",
+  },
+];
 
 export default function GrimoirePage() {
   return (
-    <div className="min-h-screen bg-parchment">
-      {/* Hero Section */}
-      <section className="bg-obsidian text-parchment py-20">
-        <div className="container mx-auto px-4 text-center">
-          <div className="mb-6 text-6xl">📖</div>
-          <h1 className="text-5xl font-serif mb-4">The Grimoire</h1>
-          <p className="text-gold text-xl max-w-2xl mx-auto">
-            A sacred archive of spiritual wisdom, divination systems, and esoteric knowledge
+    <div>
+      <section className="relative overflow-hidden px-6 pb-20 pt-20 md:pb-28 md:pt-28">
+        <Sigil className="absolute left-1/2 top-1/2 aspect-square w-[min(95vw,620px)] -translate-x-1/2 -translate-y-1/2 text-signal opacity-30" />
+        <div className="relative mx-auto max-w-3xl text-center">
+          <Reveal>
+            <p className="eyebrow mb-6 justify-center">Sacred archive</p>
+            <h1 className="text-gilded mb-6 break-words text-5xl font-semibold md:text-7xl">The Grimoire</h1>
+            <p className="mx-auto max-w-2xl text-lg leading-relaxed text-muted md:text-xl">
+              A growing library of the symbols behind the readings: tarot, runes and the I Ching, gathered to deepen your
+              understanding and support your own practice.
+            </p>
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="px-6 pb-16">
+        <div className="mx-auto max-w-6xl">
+          <div className="grid gap-6 md:grid-cols-3">
+            {COLLECTIONS.map((c, i) => (
+              <Reveal key={c.href} delay={i * 0.08}>
+                <Link href={c.href} className="arcane-card group flex h-full flex-col p-8">
+                  <div
+                    className={`mb-5 text-5xl text-signal drop-shadow-[0_0_14px_rgba(197,163,99,0.6)] transition-transform duration-500 group-hover:scale-110 ${c.runic ? "font-runic" : ""}`}
+                    aria-hidden
+                  >
+                    {c.glyph}
+                  </div>
+                  <h2 className="mb-3 text-2xl font-semibold text-foreground">{c.title}</h2>
+                  <p className="mb-6 flex-1 text-muted">{c.text}</p>
+                  <span className="inline-flex items-center gap-2 text-sm text-signal transition-all group-hover:gap-3 group-hover:text-bright">
+                    {c.cta} <ArrowRight size={16} />
+                  </span>
+                </Link>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="px-6 py-16">
+        <div className="mx-auto max-w-3xl">
+          <Reveal>
+            <div className="arcane-card static px-8 py-12 text-center">
+              <Feather size={32} className="mx-auto mb-4 text-signal" />
+              <h2 className="mb-3 text-3xl font-semibold text-foreground">Writings &amp; Teachings</h2>
+              <p className="mx-auto mb-8 max-w-xl text-muted">
+                Articles, interpretations and reflections on practice, published as they are ready.
+              </p>
+              <Link href="/grimoire/entries" className="btn-ghost">
+                Read the entries <ArrowRight size={16} />
+              </Link>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="px-6 py-12">
+        <Reveal>
+          <p className="mx-auto max-w-2xl text-center font-display text-xl italic leading-relaxed text-muted">
+            These systems are mirrors for reflection, not certainties. Use them to ask better questions of yourself.
           </p>
-        </div>
-      </section>
-
-      {/* Libraries Grid */}
-      <section className="py-16">
-        <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-serif text-obsidian mb-12 text-center">Explore Our Collections</h2>
-          
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {/* Tarot */}
-            <Link href="/grimoire/tarot" className="group">
-              <div className="bg-white rounded-lg shadow-md border border-forest-green/10 p-8 hover:border-gold/50 transition-all h-full">
-                <div className="text-5xl mb-4">🔮</div>
-                <h3 className="text-2xl font-serif text-obsidian mb-3">Tarot Library</h3>
-                <p className="text-forest-green mb-6">
-                  All 78 cards with detailed interpretations, symbolism, and meanings for upright and reversed positions.
-                </p>
-                <div className="text-sm text-gold font-semibold group-hover:translate-x-2 transition-transform">
-                  Explore All 78 Cards →
-                </div>
-              </div>
-            </Link>
-
-            {/* Runes */}
-            <Link href="/grimoire/runes" className="group">
-              <div className="bg-white rounded-lg shadow-md border border-forest-green/10 p-8 hover:border-gold/50 transition-all h-full">
-                <div className="text-5xl mb-4">ᚱ</div>
-                <h3 className="text-2xl font-serif text-obsidian mb-3">Elder Futhark Runes</h3>
-                <p className="text-forest-green mb-6">
-                  The 24 ancient runes with their meanings, phonetic values, and divinatory interpretations.
-                </p>
-                <div className="text-sm text-gold font-semibold group-hover:translate-x-2 transition-transform">
-                  Explore All 24 Runes →
-                </div>
-              </div>
-            </Link>
-
-            {/* I Ching */}
-            <Link href="/grimoire/iching" className="group">
-              <div className="bg-white rounded-lg shadow-md border border-forest-green/10 p-8 hover:border-gold/50 transition-all h-full">
-                <div className="text-5xl mb-4">☯️</div>
-                <h3 className="text-2xl font-serif text-obsidian mb-3">I Ching Oracle</h3>
-                <p className="text-forest-green mb-6">
-                  All 64 hexagrams with their meanings, interpretations, and philosophical guidance.
-                </p>
-                <div className="text-sm text-gold font-semibold group-hover:translate-x-2 transition-transform">
-                  Explore All 64 Hexagrams →
-                </div>
-              </div>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Published Entries */}
-      <section className="py-16 bg-white">
-        <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-serif text-obsidian mb-12 text-center">Wisdom & Teachings</h2>
-          <p className="text-center text-forest-green mb-8 max-w-2xl mx-auto">
-            Explore published articles, interpretations, and spiritual teachings
-          </p>
-          <div className="text-center">
-            <Link
-              href="/grimoire/entries"
-              className="inline-block px-8 py-3 bg-gold text-obsidian rounded-lg hover:bg-gold/90 font-semibold transition-colors"
-            >
-              Read Grimoire Entries
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* About Section */}
-      <section className="py-16">
-        <div className="container mx-auto px-4 max-w-3xl">
-          <h2 className="text-3xl font-serif text-obsidian mb-6">About This Grimoire</h2>
-          <div className="space-y-4 text-forest-green leading-relaxed">
-            <p>
-              The Grimoire is a living collection of spiritual knowledge and divination systems, 
-              compiled to serve seekers on their path of self-discovery and spiritual growth.
-            </p>
-            <p>
-              Each system—Tarot, Runes, and I Ching—offers unique perspectives on life's questions 
-              and challenges. These ancient tools have guided humanity for centuries, and their wisdom 
-              remains relevant and powerful today.
-            </p>
-            <p>
-              Use these resources to deepen your understanding, support your personal readings, 
-              and integrate their teachings into your spiritual practice.
-            </p>
-          </div>
-        </div>
+        </Reveal>
       </section>
     </div>
   );

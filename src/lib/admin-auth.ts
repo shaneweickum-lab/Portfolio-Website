@@ -1,73 +1,49 @@
-import crypto from "crypto";
+import jwt from "jsonwebtoken";
+import { cookies } from "next/headers";
+import { NextResponse } from "next/server";
+import { requireSecret } from "@/lib/secrets";
 
-const jwtSecret = process.env.ADMIN_JWT_SECRET || "dev-secret-key";
+const COOKIE = "admin_session";
+const MAX_AGE = 12 * 60 * 60; // 12 hours
 
-function base64UrlEncode(data: string): string {
-  return Buffer.from(data)
-    .toString("base64")
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=/g, "");
+export interface AdminSession {
+  role: "admin";
+  email: string;
 }
 
-function base64UrlDecode(data: string): string {
-  let decoded = data.replace(/-/g, "+").replace(/_/g, "/");
-  decoded += "=".repeat((4 - (decoded.length % 4)) % 4);
-  return Buffer.from(decoded, "base64").toString();
+export async function createAdminSession(email: string) {
+  const token = jwt.sign({ role: "admin", email }, requireSecret("ADMIN_JWT_SECRET"), {
+    expiresIn: MAX_AGE,
+  });
+  const store = await cookies();
+  store.set(COOKIE, token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+    path: "/",
+    maxAge: MAX_AGE,
+  });
 }
 
-export function generateAdminToken(adminId: string): string {
-  const header = base64UrlEncode(JSON.stringify({ alg: "HS256", typ: "JWT" }));
-  const now = Math.floor(Date.now() / 1000);
-  const payload = base64UrlEncode(
-    JSON.stringify({
-      adminId,
-      iat: now,
-      exp: now + 7 * 24 * 60 * 60,
-    })
-  );
-
-  const signature = base64UrlEncode(
-    crypto
-      .createHmac("sha256", jwtSecret)
-      .update(`${header}.${payload}`)
-      .digest("hex")
-  );
-
-  return `${header}.${payload}.${signature}`;
+export async function clearAdminSession() {
+  (await cookies()).delete(COOKIE);
 }
 
-export function verifyAdminToken(token: string): { adminId: string } | null {
+export async function getAdminSession(): Promise<AdminSession | null> {
   try {
-    const parts = token.split(".");
-    if (parts.length !== 3) return null;
-
-    const [headerB64, payloadB64, signatureB64] = parts;
-
-    const expectedSignature = base64UrlEncode(
-      crypto
-        .createHmac("sha256", jwtSecret)
-        .update(`${headerB64}.${payloadB64}`)
-        .digest("hex")
-    );
-
-    if (signatureB64 !== expectedSignature) return null;
-
-    const payload = JSON.parse(base64UrlDecode(payloadB64));
-    const now = Math.floor(Date.now() / 1000);
-
-    if (payload.exp < now) return null;
-
-    return { adminId: payload.adminId };
+    const token = (await cookies()).get(COOKIE)?.value;
+    if (!token) return null;
+    const payload = jwt.verify(token, requireSecret("ADMIN_JWT_SECRET")) as AdminSession;
+    return payload.role === "admin" ? payload : null;
   } catch {
     return null;
   }
 }
 
-export function getAdminTokenFromHeaders(headers: Headers) {
-  const authHeader = headers.get("authorization");
-  if (!authHeader?.startsWith("Bearer ")) {
-    return null;
-  }
-  return authHeader.slice(7);
+/** Use at the top of every admin route handler:
+ *    const denied = await requireAdmin(); if (denied) return denied; */
+export async function requireAdmin(): Promise<NextResponse | null> {
+  const session = await getAdminSession();
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  return null;
 }
