@@ -13,8 +13,13 @@ interface Service {
   duration_minutes: number;
   price_usd: number | string;
   active: boolean;
+  coming_soon: boolean;
   category: "spiritual" | "tech";
 }
+
+type Visibility = "open" | "coming_soon" | "hidden";
+const visibility = (s: { active: boolean; coming_soon: boolean }): Visibility =>
+  s.coming_soon ? "coming_soon" : s.active ? "open" : "hidden";
 
 function ServiceCard({ service, onSaved }: { service: Service; onSaved: (s: Service) => void }) {
   const router = useRouter();
@@ -63,7 +68,7 @@ function ServiceCard({ service, onSaved }: { service: Service; onSaved: (s: Serv
   }
 
   return (
-    <article className={`arcane-card static p-5 ${service.active ? "" : "opacity-70"}`}>
+    <article className={`arcane-card static p-5 ${visibility(service) === "hidden" ? "opacity-70" : ""}`}>
       {editing ? (
         <div className="space-y-4">
           <div>
@@ -111,27 +116,31 @@ function ServiceCard({ service, onSaved }: { service: Service; onSaved: (s: Serv
             <span className={`badge ${service.category === "tech" ? "badge-completed" : "badge-confirmed"}`}>
               {service.category === "tech" ? "Workshop" : "Spiritual"}
             </span>
+            {service.coming_soon ? <span className="badge badge-pending ml-2">Coming soon</span> : null}
           </p>
           {service.description ? <p className="mt-2 text-sm text-muted">{service.description}</p> : null}
-          <div className="mt-4 flex items-end justify-between gap-3">
+          <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="font-display text-3xl font-semibold text-gilded">{money(service.price_usd)}</p>
               <p className="text-xs text-muted">{service.duration_minutes} minutes</p>
             </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={service.active}
-              aria-label={`${service.name} is ${service.active ? "bookable" : "hidden"}`}
-              disabled={busy}
-              onClick={() => send({ active: !service.active })}
-              className="flex items-center gap-2 text-sm text-muted"
-            >
-              <span className={`relative h-6 w-11 rounded-full border transition-colors ${service.active ? "border-signal bg-signal/30" : "border-border bg-surface-muted"}`}>
-                <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-bright shadow transition-all ${service.active ? "left-[1.35rem]" : "left-0.5 bg-faint"}`} />
-              </span>
-              {service.active ? "Bookable" : "Hidden"}
-            </button>
+            <div>
+              <label className="label" htmlFor={`v-${service.id}`}>On the website</label>
+              <select
+                id={`v-${service.id}`}
+                className="field"
+                disabled={busy}
+                value={visibility(service)}
+                onChange={(e) => {
+                  const v = e.target.value as Visibility;
+                  void send({ active: v !== "hidden", coming_soon: v === "coming_soon" });
+                }}
+              >
+                <option value="open">Open for booking</option>
+                <option value="coming_soon">Coming soon (shown, can&apos;t be booked)</option>
+                <option value="hidden">Hidden</option>
+              </select>
+            </div>
           </div>
           {error ? <p role="alert" className="mt-3 text-sm text-danger">{error}</p> : null}
         </>
@@ -146,7 +155,7 @@ export function ServicesView() {
   return (
     <>
       <PageHeader eyebrow="Offerings" title="Services">
-        {data ? <span className="text-sm text-muted">{data.filter((s) => s.active).length} of {data.length} bookable</span> : null}
+        {data ? <span className="text-sm text-muted">{data.filter((s) => s.active && !s.coming_soon).length} of {data.length} bookable</span> : null}
       </PageHeader>
       {loading && !data ? <LoadingState /> : error && !data ? <ErrorState message={error} onRetry={reload} /> : (
         <div className="grid gap-4 md:grid-cols-2">

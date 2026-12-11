@@ -12,6 +12,7 @@ interface Service {
   description: string;
   duration_minutes: number;
   price_usd: number;
+  coming_soon?: boolean;
 }
 
 interface TimeSlot {
@@ -103,7 +104,7 @@ export function BookingForm({ category = "spiritual" }: { category?: "spiritual"
         const res = await fetch(`/api/services?category=${category}`);
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Failed");
-        if (!cancelled) setServices(data.services || []);
+        if (!cancelled) setServices([...(data.services || [])].sort((a: Service, b: Service) => Number(!!a.coming_soon) - Number(!!b.coming_soon)));
       } catch (err) {
         console.error(err);
         if (!cancelled) setServicesFailed(true);
@@ -409,6 +410,20 @@ export function BookingForm({ category = "spiritual" }: { category?: "spiritual"
                 <div className="grid gap-4">
                   {services.map((service) => {
                     const selected = selectedService?.id === service.id;
+                    if (service.coming_soon) {
+                      return (
+                        <div key={service.id} className="arcane-card static p-5 opacity-70 sm:p-6" aria-label={`${service.name}, coming soon`}>
+                          <div className="mb-2 flex items-start justify-between gap-4">
+                            <h3 className="font-display text-xl font-semibold text-foreground sm:text-2xl">{service.name}</h3>
+                            <span className="shrink-0 rounded-full border border-signal/40 px-3 py-1 text-xs uppercase tracking-wider text-signal">Coming soon</span>
+                          </div>
+                          <p className="mb-3 text-sm text-muted">{service.description}</p>
+                          <span className="flex items-center gap-1.5 text-xs uppercase tracking-wider text-ember">
+                            <Clock size={13} /> {service.duration_minutes} min
+                          </span>
+                        </div>
+                      );
+                    }
                     return (
                       <button
                         key={service.id}

@@ -46,6 +46,7 @@ export async function POST(request: NextRequest) {
   const { data: service } = await supabase
     .from("services").select("*").eq("id", body.service_id).eq("active", true).single();
   if (!service) return NextResponse.json({ error: "Service not found" }, { status: 404 });
+  if (service.coming_soon) return NextResponse.json({ error: "This service isn't open for booking yet" }, { status: 409 });
 
   // The time must be a slot we actually offer (business hours, on the hour,
   // finishing before close) and must not overlap ANY other booking.

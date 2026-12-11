@@ -8,7 +8,7 @@ export async function GET() {
 
   const { data, error } = await supabaseServer()
     .from("services")
-    .select("id, name, description, duration_minutes, price_usd, active, category")
+    .select("id, name, description, duration_minutes, price_usd, active, coming_soon, category")
     .order("category").order("price_usd");
 
   if (error) {

@@ -22,6 +22,10 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     if (typeof body.active !== "boolean") return NextResponse.json({ error: "Invalid active" }, { status: 400 });
     update.active = body.active;
   }
+  if (body.coming_soon !== undefined) {
+    if (typeof body.coming_soon !== "boolean") return NextResponse.json({ error: "Invalid coming_soon" }, { status: 400 });
+    update.coming_soon = body.coming_soon;
+  }
   if (body.price_usd !== undefined) {
     const p = Number(body.price_usd);
     if (!Number.isFinite(p) || p < 0 || p > 10000) return NextResponse.json({ error: "Invalid price" }, { status: 400 });
@@ -48,7 +52,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
   const { data, error } = await supabaseServer()
     .from("services").update(update).eq("id", id)
-    .select("id, name, description, duration_minutes, price_usd, active, category").single();
+    .select("id, name, description, duration_minutes, price_usd, active, coming_soon, category").single();
   if (error || !data) return NextResponse.json({ error: "Failed to update service" }, { status: 500 });
   return NextResponse.json(data);
 }

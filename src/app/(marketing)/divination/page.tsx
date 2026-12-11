@@ -2,6 +2,11 @@ import { Metadata } from "next";
 import { Moon, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { Reveal } from "@/components/magic/reveal";
+import { ComingSoonTag } from "@/components/coming-soon";
+import { isBookable, loadBookableNames } from "@/lib/services";
+
+// Availability follows the Services tab in the admin; refresh the page data every minute.
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Divination Services | ShaneWeickum.com",
@@ -42,7 +47,8 @@ const PREPARATION = [
   "Trust in your own intuition and wisdom",
 ];
 
-export default function DivinationPage() {
+export default async function DivinationPage() {
+  const bookable = await loadBookableNames();
   return (
     <div>
       <div className="mx-auto max-w-4xl px-6 py-16 md:py-28">
@@ -89,12 +95,16 @@ export default function DivinationPage() {
                   <br />
                   <strong className="text-ember">Format:</strong> Virtual or in-person
                 </p>
-                <Link
-                  href="/appointments"
-                  className="mt-auto inline-block font-medium text-signal transition-colors hover:text-bright"
-                >
-                  Book a reading →
-                </Link>
+                {isBookable(bookable, r.title) ? (
+                  <Link
+                    href="/appointments"
+                    className="mt-auto inline-block font-medium text-signal transition-colors hover:text-bright"
+                  >
+                    Book a reading →
+                  </Link>
+                ) : (
+                  <div className="mt-auto"><ComingSoonTag /></div>
+                )}
               </div>
             </Reveal>
           ))}
@@ -115,9 +125,13 @@ export default function DivinationPage() {
               <br />
               <strong className="text-ember">Format:</strong> Virtual or in-person
             </p>
-            <Link href="/appointments" className="btn-gold">
-              <Sparkles size={16} /> Explore Three Paths
-            </Link>
+            {isBookable(bookable, "The Three Paths") ? (
+              <Link href="/appointments" className="btn-gold">
+                <Sparkles size={16} /> Explore Three Paths
+              </Link>
+            ) : (
+              <ComingSoonTag />
+            )}
           </div>
         </Reveal>
 

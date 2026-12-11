@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
 
     const supabase = supabaseServer();
 
-    let query = supabase.from("services").select("*").eq("active", true);
+    let query = supabase.from("services").select("*").or("active.eq.true,coming_soon.eq.true");
     if (category) query = query.eq("category", category);
     const { data: services, error } = await query.order("created_at", { ascending: true });
 
