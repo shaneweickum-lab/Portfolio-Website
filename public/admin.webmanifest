@@ -1,0 +1,21 @@
+{
+  "id": "/admin",
+  "name": "Shane Weickum — Observatory",
+  "short_name": "Observatory",
+  "description": "Private admin for managing sessions, clients and services.",
+  "start_url": "/admin/dashboard",
+  "scope": "/admin",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c1412",
+  "theme_color": "#0c1412",
+  "icons": [
+    { "src": "/icons/admin-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/admin-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/admin-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Appointments", "url": "/admin/appointments" },
+    { "name": "Clients", "url": "/admin/clients" }
+  ]
+}

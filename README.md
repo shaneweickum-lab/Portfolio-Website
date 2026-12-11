@@ -20,9 +20,11 @@ npm run dev
 ## Environment
 
 See `.env.example`. Required in production: Supabase URL + keys, `JWT_SECRET`, `ADMIN_JWT_SECRET`,
-`ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH_B64`, `CRON_SECRET`. Production refuses to start without the secrets.
+`CRON_SECRET`. Production refuses to start without the secrets.
 
-- Create the admin password hash: `node scripts/hash-password.mjs "<12+ character password>"`
+- The admin account lives in the `admin_users` table. Change the password from Admin → Account. If you are
+  locked out, run `node scripts/reset-admin-password.mjs <email> '<new password>'` with `.env.local` loaded.
+- The admin is an installable phone app (PWA): open `/admin` on your phone and use Add to Home Screen.
 - `BUSINESS_TIMEZONE` sets the zone sessions are offered in (9:00–18:00); clients see their own time.
 
 ## Structure

@@ -3,15 +3,16 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { CalendarDays, LayoutDashboard, LogOut, Sparkles, Users } from "lucide-react";
+import { CalendarDays, LayoutDashboard, LogOut, Moon, Settings, Sparkles, Users } from "lucide-react";
 import { motion } from "framer-motion";
 import { adminRequest } from "@/components/admin/api";
 
 const ITEMS = [
-  { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/admin/appointments", label: "Appointments", icon: CalendarDays },
-  { href: "/admin/clients", label: "Clients", icon: Users },
-  { href: "/admin/services", label: "Services", icon: Sparkles },
+  { href: "/admin/dashboard", label: "Dashboard", short: "Home", icon: LayoutDashboard },
+  { href: "/admin/appointments", label: "Appointments", short: "Sessions", icon: CalendarDays },
+  { href: "/admin/clients", label: "Clients", short: "Clients", icon: Users },
+  { href: "/admin/services", label: "Services", short: "Services", icon: Sparkles },
+  { href: "/admin/account", label: "Account", short: "Account", icon: Settings },
 ];
 
 export function AdminNav({ email }: { email: string }) {
@@ -26,39 +27,66 @@ export function AdminNav({ email }: { email: string }) {
     router.refresh();
   }
 
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
   return (
-    <div className="mb-8 flex flex-col gap-3 border-b border-signal/15 pb-4 md:flex-row md:items-center md:justify-between">
-      <nav className="flex flex-wrap gap-1" aria-label="Admin">
-        {ITEMS.map(({ href, label, icon: Icon }) => {
-          const active = pathname === href || pathname.startsWith(`${href}/`);
-          return (
+    <>
+      {/* Top bar: brand + sign out on phones; full navigation from md up */}
+      <div className="mb-6 flex items-center justify-between gap-3 border-b border-signal/15 pb-3 md:mb-8 md:pb-4">
+        <Link href="/admin/dashboard" className="flex items-center gap-2 font-display text-xl font-semibold text-gilded md:hidden">
+          <Moon size={18} className="text-signal" aria-hidden /> Observatory
+        </Link>
+
+        <nav className="hidden flex-wrap gap-1 md:flex" aria-label="Admin">
+          {ITEMS.map(({ href, label, icon: Icon }) => (
             <Link
               key={href}
               href={href}
-              aria-current={active ? "page" : undefined}
+              aria-current={isActive(href) ? "page" : undefined}
               className={`relative flex items-center gap-2 rounded-full px-4 py-2 text-sm transition-colors ${
-                active ? "text-bright" : "text-muted hover:text-foreground"
+                isActive(href) ? "text-bright" : "text-muted hover:text-foreground"
               }`}
             >
               <Icon size={15} aria-hidden />
               {label}
-              {active ? (
+              {isActive(href) ? (
                 <motion.span
                   layoutId="admin-nav-underline"
-                  className="absolute inset-x-3 -bottom-[17px] hidden h-px bg-gradient-to-r from-transparent via-signal to-transparent shadow-[0_0_10px_rgba(197,163,99,0.9)] md:block"
+                  className="absolute inset-x-3 -bottom-[17px] h-px bg-gradient-to-r from-transparent via-signal to-transparent shadow-[0_0_10px_rgba(197,163,99,0.9)]"
                   transition={{ type: "spring", stiffness: 380, damping: 32 }}
                 />
               ) : null}
             </Link>
-          );
-        })}
-      </nav>
-      <div className="flex items-center gap-3 text-sm text-muted">
-        <span className="max-w-[14rem] truncate" title={email}>{email}</span>
-        <button type="button" onClick={logout} disabled={busy} className="btn-ghost btn-sm">
-          <LogOut size={14} aria-hidden /> {busy ? "Leaving…" : "Log out"}
-        </button>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-3 text-sm text-muted">
+          <span className="hidden max-w-[14rem] truncate lg:inline" title={email}>{email}</span>
+          <button type="button" onClick={logout} disabled={busy} className="btn-ghost btn-sm">
+            <LogOut size={14} aria-hidden /> {busy ? "Leaving…" : "Log out"}
+          </button>
+        </div>
       </div>
-    </div>
+
+      {/* Bottom tab bar (phones) */}
+      <nav
+        aria-label="Admin"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-signal/20 bg-background/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+      >
+        {ITEMS.map(({ href, short, icon: Icon }) => (
+          <Link
+            key={href}
+            href={href}
+            aria-current={isActive(href) ? "page" : undefined}
+            className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] transition-colors ${
+              isActive(href) ? "text-bright" : "text-muted"
+            }`}
+          >
+            <Icon size={20} aria-hidden className={isActive(href) ? "drop-shadow-[0_0_8px_rgba(197,163,99,0.9)]" : ""} />
+            {short}
+          </Link>
+        ))}
+      </nav>
+    </>
   );
 }
