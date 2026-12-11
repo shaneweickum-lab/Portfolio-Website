@@ -4,12 +4,13 @@ import { Calendar, Cpu } from "lucide-react";
 import { BookingForm } from "@/components/booking-form";
 import { Reveal } from "@/components/magic/reveal";
 
+import { WORKSHOP_ENABLED } from "@/lib/features";
 type Wing = "spiritual" | "tech";
 
 async function resolveWing(searchParams: Promise<{ [key: string]: string | string[] | undefined }>): Promise<Wing> {
   const raw = (await searchParams).wing;
   const value = Array.isArray(raw) ? raw[0] : raw;
-  return value === "tech" || value === "workshop" ? "tech" : "spiritual";
+  return WORKSHOP_ENABLED && (value === "tech" || value === "workshop") ? "tech" : "spiritual";
 }
 
 export async function generateMetadata({
@@ -106,14 +107,14 @@ export default async function AppointmentsPage({
                   Book on the spiritual side →
                 </Link>
               </p>
-            ) : (
+            ) : WORKSHOP_ENABLED ? (
               <p className="mt-6 text-sm text-muted">
                 Looking for AI tutoring?{" "}
                 <Link href="/workshop" className="text-signal underline-offset-4 hover:text-bright hover:underline">
                   Visit The Workshop →
                 </Link>
               </p>
-            )}
+            ) : null}
           </Reveal>
         </header>
 

@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
+import { WORKSHOP_ENABLED } from "@/lib/features";
 
-const CATEGORIES = ["spiritual", "tech"] as const;
+const CATEGORIES = WORKSHOP_ENABLED ? (["spiritual", "tech"] as const) : (["spiritual"] as const);
 
 export async function GET(request: NextRequest) {
   try {

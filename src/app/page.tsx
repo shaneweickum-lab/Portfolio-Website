@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { WORKSHOP_ENABLED } from "@/lib/features";
 import { ArrowRight, BookOpen, Cpu, GraduationCap, Library, MessagesSquare, Moon, Sparkles, Flame, Wand2 } from "lucide-react";
 import { Reveal } from "@/components/magic/reveal";
 import { Sigil } from "@/components/magic/sigil";
@@ -26,6 +28,8 @@ const WORKSHOP = [
 ];
 
 export default function Gateway() {
+  // Workshop hidden: the front door is the spiritual home.
+  if (!WORKSHOP_ENABLED) redirect("/home");
   return (
     <div className="px-6 pb-20 pt-16 md:pt-24">
       <div className="mx-auto max-w-6xl">

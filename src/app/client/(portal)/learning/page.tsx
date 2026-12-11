@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { WORKSHOP_ENABLED } from "@/lib/features";
 import { useEffect, useState } from "react";
 import { ArrowRight, GraduationCap } from "lucide-react";
 import { Reveal } from "@/components/magic/reveal";
@@ -43,16 +44,26 @@ export default function LearningPage() {
             <GraduationCap size={40} className="mx-auto mb-4 text-signal" />
             <h2 className="font-display text-2xl font-semibold text-foreground">No courses yet</h2>
             <p className="mx-auto mt-2 max-w-md text-muted">
-              Free courses are open in both wings: <em>Foundations of Divination</em> at the DreamWell School and{" "}
-              <em>AI Foundations</em> in the Workshop.
+              {WORKSHOP_ENABLED ? (
+                <>
+                  Free courses are open in both wings: <em>Foundations of Divination</em> at the DreamWell School and{" "}
+                  <em>AI Foundations</em> in the Workshop.
+                </>
+              ) : (
+                <>
+                  <em>Foundations of Divination</em> at the DreamWell School is free to join. Enrol and your lessons will appear here.
+                </>
+              )}
             </p>
             <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
               <Link href="/academy" className="btn-gold">
                 DreamWell School <ArrowRight size={16} />
               </Link>
-              <Link href="/workshop/courses" className="btn-ghost">
-                The Workshop <ArrowRight size={16} />
-              </Link>
+              {WORKSHOP_ENABLED && (
+                <Link href="/workshop/courses" className="btn-ghost">
+                  The Workshop <ArrowRight size={16} />
+                </Link>
+              )}
             </div>
           </div>
         </Reveal>

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { WORKSHOP_ENABLED } from "@/lib/features";
 
 export const metadata: Metadata = {
   title: { default: "The Workshop · Shane Weickum", template: "%s · The Workshop" },
@@ -8,5 +10,6 @@ export const metadata: Metadata = {
 
 /** Marks everything inside as the technical wing; globals.css swaps the palette via :has([data-wing]). */
 export default function WorkshopLayout({ children }: { children: React.ReactNode }) {
+  if (!WORKSHOP_ENABLED) notFound();
   return <div data-wing="workshop">{children}</div>;
 }

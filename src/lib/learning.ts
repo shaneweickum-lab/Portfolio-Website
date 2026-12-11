@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
+import { WORKSHOP_ENABLED } from "@/lib/features";
 
 export const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const isSlug = (v: unknown): v is string => typeof v === "string" && v.length <= 120 && SLUG_RE.test(v);
@@ -17,7 +18,7 @@ export interface CourseRow {
 }
 
 export type Wing = "spiritual" | "tech";
-export const isWing = (v: unknown): v is Wing => v === "spiritual" || v === "tech";
+export const isWing = (v: unknown): v is Wing => v === "spiritual" || (v === "tech" && WORKSHOP_ENABLED);
 
 export const COURSE_COLUMNS = "id, title, slug, description, level, duration_weeks, price_usd, featured, wing";
 /** Deliberately omits `content` — lesson text is only for enrolled clients. */
@@ -26,7 +27,10 @@ export const LESSON_LIST_COLUMNS = "id, title, slug, description, duration_minut
 export async function findPublishedCourse(slug: string): Promise<CourseRow | null> {
   const { data } = await supabaseServer()
     .from("courses").select(COURSE_COLUMNS).eq("slug", slug).eq("published", true).maybeSingle();
-  return (data as CourseRow | null) ?? null;
+  const course = (data as CourseRow | null) ?? null;
+  // Workshop hidden: its courses behave as if they do not exist.
+  if (course && course.wing === "tech" && !WORKSHOP_ENABLED) return null;
+  return course;
 }
 
 export type EnrollmentCheck =
