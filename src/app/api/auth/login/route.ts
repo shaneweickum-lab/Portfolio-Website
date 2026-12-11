@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { supabaseServer } from "@/lib/supabase/server";
-import { createSession } from "@/lib/auth/client";
+import { createSession, sessionConfigured, SESSION_MISCONFIGURED } from "@/lib/auth/client";
 import { rateLimit } from "@/lib/rate-limit";
 import { normalizeEmail } from "@/lib/validate";
 
@@ -23,6 +23,8 @@ export async function POST(request: NextRequest) {
   if (!email || !password) {
     return NextResponse.json({ error: "Invalid email or password" }, { status: 401 });
   }
+
+  if (!sessionConfigured()) return NextResponse.json(SESSION_MISCONFIGURED, { status: 503 });
 
   const { data: auth } = await supabaseServer()
     .from("auth_users")

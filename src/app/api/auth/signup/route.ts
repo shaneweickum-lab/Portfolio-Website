@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { supabaseServer } from "@/lib/supabase/server";
-import { createSession } from "@/lib/auth/client";
+import { createSession, sessionConfigured, SESSION_MISCONFIGURED } from "@/lib/auth/client";
 import { rateLimit } from "@/lib/rate-limit";
 import { isValidTimezone, normalizeEmail } from "@/lib/validate";
 
@@ -26,6 +26,8 @@ export async function POST(request: NextRequest) {
   if (password.length < 8 || password.length > 72) {
     return NextResponse.json({ error: "Password must be 8-72 characters" }, { status: 400 });
   }
+
+  if (!sessionConfigured()) return NextResponse.json(SESSION_MISCONFIGURED, { status: 503 });
 
   const supabase = supabaseServer();
 
