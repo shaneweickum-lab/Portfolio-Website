@@ -1,0 +1,131 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>OG animation scene</title>
+<style>
+  html,body{margin:0;background:#070c0b}
+  #stage{position:relative;width:1200px;height:630px;overflow:hidden;font-family:"Cormorant",serif;
+    background:radial-gradient(ellipse at 28% 50%,#1d2e2a 0%,#0c1412 62%,#070c0b 100%)}
+  .abs{position:absolute}
+  .card{position:absolute;left:0;top:0;width:392px;height:574px;transform-style:preserve-3d;will-change:transform}
+  .face{position:absolute;inset:0;box-sizing:border-box;display:flex;border-radius:24px;padding:9px;
+    background:linear-gradient(135deg,#f0dfa8 0%,#b8975a 55%,#e3cd8f 100%);
+    box-shadow:0 0 60px rgba(212,175,106,.35),0 24px 50px rgba(0,0,0,.6);
+    backface-visibility:hidden;-webkit-backface-visibility:hidden}
+  .face.back{transform:rotateY(180deg)}
+  .inner{display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:100%;height:100%;box-sizing:border-box;
+    border-radius:16px;padding:12px 15px 10px;background:#efe3bd;border:2px solid rgba(42,36,24,.55)}
+  .num{font-size:38px;font-weight:600;color:#2a2418;letter-spacing:6px;line-height:1.1}
+  .name{font-size:40px;font-weight:600;color:#2a2418;letter-spacing:10px;padding-left:10px;line-height:1.1}
+  .art{display:flex;border:2px solid rgba(42,36,24,.7);line-height:0}
+  .backpanel{width:100%;height:100%;box-sizing:border-box;border-radius:16px;border:2px solid rgba(42,36,24,.55);background:#10262a;display:flex;align-items:center;justify-content:center;line-height:0}
+  .t{position:absolute;left:560px;color:#f0e6c8;white-space:nowrap}
+</style>
+<div id="stage"></div>
+<script>
+const GOLD="#d4af6a",GOLD_LIGHT="#ecd9a0";
+const svg=(inner,w=344,h=404)=>`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+const defs=`<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15322f"/><stop offset=".6" stop-color="#0b1a1b"/><stop offset="1" stop-color="#112c2d"/></linearGradient>
+ <linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4e6b4"/><stop offset="1" stop-color="#c9a45f"/></linearGradient>
+ <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#d4af6a" stop-opacity=".38"/><stop offset="1" stop-color="#d4af6a" stop-opacity="0"/></radialGradient>
+</defs>`;
+const wave=(y,o)=>{let d=`M0 ${y}`;for(let x=0;x<344;x+=43)d+=` q 10.75 -9 21.5 0 t 21.5 0`;return `<path d="${d}" stroke="${GOLD}" stroke-width="1.6" fill="none" opacity="${o}"/>`};
+const frame=`<rect x="1" y="1" width="342" height="402" fill="none" stroke="${GOLD}" stroke-width="2"/>`;
+const stars=(list)=>list.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${GOLD_LIGHT}" opacity=".85"/>`).join("");
+const ART_STARS=[[34,40,2],[86,22,1.5],[128,54,1.5],[220,28,2],[290,50,2.5],[314,112,1.5],[28,124,1.5],[52,190,2],[300,196,2],[100,96,1.5],[248,92,1.5]];
+const rays=(cx,cy,n,r1,rLong,rShort)=>Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2,r2=i%2?rShort:rLong;
+  return `<line x1="${cx+Math.cos(a)*r1}" y1="${cy+Math.sin(a)*r1}" x2="${cx+Math.cos(a)*r2}" y2="${cy+Math.sin(a)*r2}" stroke="${GOLD}" stroke-width="${i%2?1.2:2}" stroke-linecap="round" opacity=".75"/>`}).join("");
+const tower=x=>`<g><rect x="${x}" y="262" width="46" height="92" fill="#173a38" stroke="${GOLD}" stroke-width="1.5"/><path d="M${x-4} 262 h8 v-12 h8 v12 h8 v-12 h8 v12 h8 v-12 h8 v12 h6" stroke="${GOLD}" stroke-width="1.5" fill="#173a38"/><rect x="${x+18}" y="286" width="10" height="20" rx="5" fill="#0b1a1b" stroke="${GOLD}" stroke-width="1"/></g>`;
+
+const moonArt=svg(`${defs}<rect width="344" height="404" fill="url(#sky)"/><circle cx="172" cy="150" r="150" fill="url(#glow)"/>${stars(ART_STARS)}
+<circle cx="172" cy="150" r="86" fill="none" stroke="${GOLD}" stroke-width="1" opacity=".55"/>${rays(172,150,24,96,136,118)}
+<path d="M178 78 A72 72 0 1 0 178 222 A104 104 0 0 1 178 78 Z" fill="url(#gd)"/><circle cx="214" cy="150" r="3.5" fill="${GOLD_LIGHT}"/>
+${tower(48)}${tower(250)}<path d="M150 404 L194 404 L182 292 L162 292 Z" fill="#d4af6a" opacity=".28"/><path d="M150 404 L162 292 M194 404 L182 292" stroke="${GOLD}" stroke-width="1.4" opacity=".8"/>${wave(368,.7)}${wave(384,.45)}${frame}`);
+
+// The Sun: a great disc with alternating rays above a garden wall and sunflowers
+const bricks=Array.from({length:6},(_,r)=>{const y=300+r*17;let s=`<line x1="0" y1="${y}" x2="344" y2="${y}" stroke="${GOLD}" stroke-width="1" opacity=".5"/>`;
+  for(let x=(r%2)*22;x<344;x+=44)s+=`<line x1="${x}" y1="${y}" x2="${x}" y2="${y+17}" stroke="${GOLD}" stroke-width="1" opacity=".5"/>`;return s}).join("");
+const flower=(x,y,r)=>`<g><line x1="${x}" y1="${y}" x2="${x}" y2="300" stroke="${GOLD}" stroke-width="2" opacity=".7"/>${Array.from({length:10},(_,i)=>{const a=i/10*Math.PI*2;return `<ellipse cx="${x+Math.cos(a)*(r+6)}" cy="${y+Math.sin(a)*(r+6)}" rx="6" ry="3.2" transform="rotate(${a*180/Math.PI} ${x+Math.cos(a)*(r+6)} ${y+Math.sin(a)*(r+6)})" fill="url(#gd)"/>`}).join("")}<circle cx="${x}" cy="${y}" r="${r}" fill="#173a38" stroke="${GOLD}" stroke-width="1.5"/></g>`;
+const sunArt=svg(`${defs}<rect width="344" height="404" fill="url(#sky)"/><circle cx="172" cy="140" r="160" fill="url(#glow)"/>${stars(ART_STARS.slice(0,5))}
+${rays(172,140,32,78,132,108)}<circle cx="172" cy="140" r="66" fill="url(#gd)"/><circle cx="172" cy="140" r="52" fill="none" stroke="#9a7a3e" stroke-width="1.5" opacity=".6"/>
+<path d="M150 134 q6 -6 12 0 M182 134 q6 -6 12 0 M158 160 q14 12 28 0" stroke="#7a5f2c" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<rect x="0" y="300" width="344" height="104" fill="#173a38"/>${bricks}<line x1="0" y1="300" x2="344" y2="300" stroke="${GOLD}" stroke-width="2"/>
+${flower(52,262,12)}${flower(116,248,15)}${flower(228,252,15)}${flower(292,264,12)}${frame}`);
+
+// The Star: one large eight-pointed star, seven small stars, and a pool
+const star8=(cx,cy,R,r)=>{let d="";for(let i=0;i<16;i++){const a=-Math.PI/2+i*Math.PI/8,rr=i%2?r:R;d+=(i?"L":"M")+(cx+Math.cos(a)*rr)+" "+(cy+Math.sin(a)*rr)+" "}return d+"Z"};
+const star5=(cx,cy,R)=>{let d="";for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?R*0.42:R;d+=(i?"L":"M")+(cx+Math.cos(a)*rr)+" "+(cy+Math.sin(a)*rr)+" "}return d+"Z"};
+const small=[[62,70],[282,66],[44,160],[300,168],[100,214],[246,212],[172,236]].map(([x,y])=>`<path d="${star5(x,y,15)}" fill="url(#gd)" opacity=".9"/>`).join("");
+const starArt=svg(`${defs}<rect width="344" height="404" fill="url(#sky)"/><circle cx="172" cy="130" r="140" fill="url(#glow)"/>
+<circle cx="172" cy="130" r="96" fill="none" stroke="${GOLD}" stroke-width="1" opacity=".45"/>
+<path d="${star8(172,130,84,28)}" fill="url(#gd)"/><path d="${star8(172,130,60,20)}" fill="none" stroke="#9a7a3e" stroke-width="1.5" opacity=".7" transform="rotate(22.5 172 130)"/>${small}
+<path d="M0 316 Q90 292 172 306 T344 300 L344 404 L0 404 Z" fill="#173a38"/><path d="M0 316 Q90 292 172 306 T344 300" stroke="${GOLD}" stroke-width="1.6" fill="none"/>
+<ellipse cx="172" cy="352" rx="108" ry="22" fill="#0b1a1b" stroke="${GOLD}" stroke-width="1.5"/>${wave(352,.6)}${wave(372,.4)}${frame}`);
+
+// Card back: lattice of diamonds around a crescent and star
+const lattice=Array.from({length:9},(_,i)=>{const k=i*44-60;return `<line x1="${k}" y1="0" x2="${k+404}" y2="404" stroke="${GOLD}" stroke-width="1" opacity=".22"/><line x1="${k+404}" y1="0" x2="${k}" y2="404" stroke="${GOLD}" stroke-width="1" opacity=".22"/>`}).join("");
+const backArt=svg(`${defs}<rect width="344" height="404" fill="#0e2326"/>${lattice}
+<rect x="14" y="14" width="316" height="376" fill="none" stroke="${GOLD}" stroke-width="2"/><rect x="24" y="24" width="296" height="356" fill="none" stroke="${GOLD}" stroke-width="1" opacity=".6"/>
+<circle cx="172" cy="202" r="108" fill="#0e2326" stroke="${GOLD}" stroke-width="2"/><circle cx="172" cy="202" r="96" fill="none" stroke="${GOLD}" stroke-width="1" opacity=".6"/>
+${rays(172,202,24,98,122,110)}<path d="M178 152 A52 52 0 1 0 178 252 A76 76 0 0 1 178 152 Z" fill="url(#gd)"/><path d="${star5(206,202,14)}" fill="${GOLD_LIGHT}"/>
+<path d="${star8(172,52,13,5)}" fill="${GOLD}"/><path d="${star8(172,352,13,5)}" fill="${GOLD}"/>`);
+
+const stage=document.getElementById("stage");
+const bgStars=[[70,70,3],[250,40,2],[420,120,2],[90,560,3],[380,590,2],[470,40,2],[1130,70,3],[1040,150,2],[1160,330,2],[1100,580,3],[980,600,2],[900,40,2]];
+stage.innerHTML=bgStars.map(([x,y,r],i)=>`<div class="abs bgstar" data-i="${i}" style="left:${x}px;top:${y}px;width:${r*2}px;height:${r*2}px;border-radius:99px;background:${GOLD_LIGHT}"></div>`).join("")+
+ `<div id="ring1" class="abs" style="left:28px;top:75px;width:480px;height:480px;border-radius:999px;border:1px solid rgba(212,175,106,.22)"></div>
+  <div id="ring2" class="abs" style="left:-12px;top:35px;width:560px;height:560px;border-radius:999px;border:1px solid rgba(212,175,106,.12)"></div>
+  <div id="halo" class="abs" style="left:350px;top:165px;width:500px;height:300px;border-radius:999px;background:radial-gradient(ellipse,rgba(212,175,106,.16),rgba(212,175,106,0) 70%)"></div>`;
+const mk=(id,num,name,art)=>{const el=document.createElement("div");el.className="card";el.id=id;
+  el.innerHTML=`<div class="face"><div class="inner"><div class="num">${num}</div><div class="art">${art}</div><div class="name">${name}</div></div></div>
+  <div class="face back"><div class="backpanel">${backArt}</div></div>`;stage.appendChild(el);return el};
+const cMoon=mk("moon","XVIII","THE MOON",moonArt),cSun=mk("sun","XIX","THE SUN",sunArt),cStar=mk("star","XVII","THE STAR",starArt);
+// back faces use the same art box size; scale the lattice panel to fill
+document.querySelectorAll(".backpanel svg").forEach(s=>{s.setAttribute("width","362");s.setAttribute("height","425")});
+stage.insertAdjacentHTML("beforeend",`
+ <div id="t0" class="t" style="top:96px;font-size:24px;letter-spacing:7px;text-transform:uppercase;color:#d4af6a;font-weight:500">Tarot · Runes · I Ching</div>
+ <div id="t1" class="t" style="top:150px;font-size:128px;line-height:.92;font-weight:600;letter-spacing:-1px">Shane<br>Weickum</div>
+ <div id="t2" class="abs" style="left:560px;top:408px;display:flex;align-items:center"><div style="width:150px;height:1px;background:#d4af6a;opacity:.7"></div><div style="width:10px;height:10px;margin:0 12px;background:#d4af6a;transform:rotate(45deg)"></div><div style="width:150px;height:1px;background:#d4af6a;opacity:.7"></div></div>
+ <div id="t3" class="t" style="top:436px;font-size:40px;font-style:italic;font-weight:500;color:rgba(240,230,200,.82)">Ancient Wisdom, Modern Understanding</div>
+ <div id="t4" class="t" style="top:511px;font-size:22px;letter-spacing:6px;text-transform:uppercase;color:rgba(212,175,106,.8);font-weight:500">shaneweickum.com</div>`);
+
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const seg=(t,a,b)=>clamp((t-a)/(b-a));
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eout=x=>1-Math.pow(1-x,3);
+const lerp=(a,b,x)=>a+(b-a)*x;
+const S=0.64, CY=315, XS=[290,600,910];
+function place(el,{x,y,r=0,s=S,flip=180,op=1,z=1,dy=0}){
+  /* opacity goes on the faces: opacity on a preserve-3d element flattens it and shows the front through the back */
+  for(const f of el.children)f.style.opacity=op;el.style.zIndex=z;
+  el.style.transform=`translate(${x-196}px,${y+dy-287}px) rotate(${r}deg) scale(${s}) perspective(1800px) rotateY(${flip}deg)`;
+}
+window.DURATION=8.4;
+window.renderAt=function(t){
+  // 1: the centre card appears face down
+  const appear=eout(seg(t,0.0,0.9));
+  const float=Math.sin(t*2.2)*3*(1-seg(t,5.3,6.0));
+  // 2: two cards slide out from under it
+  const spread=eio(seg(t,1.0,2.1));
+  const settle=eout(seg(t,1.9,2.6));
+  // 3: flips, left to right
+  const f=i=>eio(seg(t,2.7+i*0.75,3.5+i*0.75));
+  const lift=i=>Math.sin(Math.PI*f(i))*18;
+  const lscale=i=>1+0.07*Math.sin(Math.PI*f(i));
+  // 4: sun and star fade; moon grows and tilts into place
+  const fade=eio(seg(t,5.5,6.3)), move=eio(seg(t,5.7,6.9));
+  const cardOp=1-fade;
+  place(cSun,{x:XS[1],y:CY,s:lerp(0.5,S,appear)*lscale(1)*(1-0.06*fade),flip:lerp(180,0,f(1)),op:clamp(appear*2)*cardOp,z:5,dy:float-lift(1)});
+  const fan=1-settle;
+  place(cMoon,{x:lerp(XS[1],XS[0],spread),y:CY,r:lerp(0,-4,move)+(-9*fan)*(spread>0?1:0),s:lerp(S*lscale(0),1,move),flip:lerp(180,0,f(0)),op:spread>0?1:0,z:3+(move>0?3:0),dy:float*.8-lift(0)});
+  place(cStar,{x:lerp(XS[1],XS[2],spread),y:CY,r:9*fan*(spread>0?1:0),s:S*lscale(2)*(1-0.06*fade),flip:lerp(180,0,f(2)),op:(spread>0?1:0)*cardOp,z:3,dy:float*.8-lift(2)});
+  // final-state furniture
+  const rings=eio(seg(t,6.2,7.4));
+  document.getElementById("ring1").style.opacity=rings;document.getElementById("ring2").style.opacity=rings;
+  document.getElementById("halo").style.opacity=clamp(appear)*(1-rings);
+  [0,1,2,3,4].forEach(i=>{const p=eout(seg(t,6.6+i*0.2,7.4+i*0.2)),el=document.getElementById("t"+i);
+    el.style.opacity=p;el.style.transform=`translateX(${(1-p)*28}px)`});
+  document.querySelectorAll(".bgstar").forEach(el=>{const i=+el.dataset.i;el.style.opacity=(0.35+0.3*Math.sin(t*1.6+i*1.7)+0.2)*clamp(t/0.5)});
+};
+renderAt(0);
+</script>

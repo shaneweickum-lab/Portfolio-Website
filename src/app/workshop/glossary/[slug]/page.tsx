@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SHARE_IMAGES } from "@/lib/share";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Lightbulb } from "lucide-react";
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: `${term.term}: AI glossary`,
     description: term.short_definition,
-    openGraph: { title: term.term, description: term.short_definition, type: "article" },
+    openGraph: { title: term.term, description: term.short_definition, type: "article", images: SHARE_IMAGES },
   };
 }
 
