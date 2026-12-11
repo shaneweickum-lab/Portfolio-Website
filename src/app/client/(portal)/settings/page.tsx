@@ -5,6 +5,7 @@ import { Reveal } from "@/components/magic/reveal";
 import { PageSkeleton } from "@/components/client/skeleton";
 import { ErrorNote, PageHeader } from "@/components/client/page-header";
 import { api, type ClientInfo } from "@/components/client/api";
+import { ChangePasswordSection, DeleteAccountSection, ExportSection } from "@/components/client/account-sections";
 
 const OPTIONS: { value: string; label: string }[] = [
   { value: "30", label: "30 days" },
@@ -67,7 +68,7 @@ export default function SettingsPage() {
 
   return (
     <div>
-      <PageHeader eyebrow="Preferences" title="Settings" subtitle="Your account and journal preferences." />
+      <PageHeader eyebrow="Preferences" title="Settings" subtitle="Your account, journal preferences and data." />
 
       <div className="space-y-8">
         <Reveal>
@@ -112,6 +113,18 @@ export default function SettingsPage() {
             </div>
             {saveError && <div className="mt-4"><ErrorNote message={saveError} /></div>}
           </section>
+        </Reveal>
+
+        <Reveal delay={0.12}>
+          <ChangePasswordSection />
+        </Reveal>
+
+        <Reveal delay={0.16}>
+          <ExportSection />
+        </Reveal>
+
+        <Reveal delay={0.2}>
+          <DeleteAccountSection />
         </Reveal>
       </div>
     </div>
