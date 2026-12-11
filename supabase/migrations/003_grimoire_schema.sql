@@ -79,9 +79,3 @@ CREATE POLICY "tarot_read_all" ON tarot_cards FOR SELECT USING (true);
 CREATE POLICY "runes_read_all" ON runes FOR SELECT USING (true);
 CREATE POLICY "iching_read_all" ON iching_hexagrams FOR SELECT USING (true);
 CREATE POLICY "grimoire_read_published" ON grimoire_entries FOR SELECT USING (published_at IS NOT NULL);
-
--- Admin write access (placeholder - full auth in app layer)
-CREATE POLICY "tarot_write_admin" ON tarot_cards FOR INSERT WITH CHECK (true);
-CREATE POLICY "runes_write_admin" ON runes FOR INSERT WITH CHECK (true);
-CREATE POLICY "iching_write_admin" ON iching_hexagrams FOR INSERT WITH CHECK (true);
-CREATE POLICY "grimoire_write_admin" ON grimoire_entries FOR INSERT WITH CHECK (true);

@@ -79,11 +79,14 @@ CREATE INDEX idx_enrollments_client_id ON enrollments(client_id);
 CREATE INDEX idx_enrollments_course_id ON enrollments(course_id);
 CREATE INDEX idx_student_progress_enrollment_id ON student_progress(enrollment_id);
 
--- RLS
+-- RLS: public may read published courses/lessons only; everything else is
+-- server-only (service-role key).
 ALTER TABLE courses ENABLE ROW LEVEL SECURITY;
 ALTER TABLE lessons ENABLE ROW LEVEL SECURITY;
+ALTER TABLE assessments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE enrollments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE student_progress ENABLE ROW LEVEL SECURITY;
+ALTER TABLE certificates ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "courses_read_published" ON courses FOR SELECT USING (published = true);
 CREATE POLICY "lessons_read_published" ON lessons FOR SELECT USING (published = true);
-CREATE POLICY "enrollments_read_own" ON enrollments FOR SELECT USING (client_id = auth.uid());

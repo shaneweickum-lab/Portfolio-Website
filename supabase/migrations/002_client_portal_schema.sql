@@ -6,6 +6,7 @@ CREATE TABLE auth_users (
   client_id UUID NOT NULL UNIQUE REFERENCES clients(id) ON DELETE CASCADE,
   email VARCHAR(255) NOT NULL UNIQUE,
   password_hash VARCHAR(255) NOT NULL,
+  verified BOOLEAN NOT NULL DEFAULT false, -- true once email ownership is proven
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
@@ -40,54 +41,10 @@ CREATE INDEX idx_journal_entries_client_id ON journal_entries(client_id);
 CREATE INDEX idx_journal_entries_created_at ON journal_entries(created_at DESC);
 CREATE INDEX idx_journal_entries_appointment_id ON journal_entries(appointment_id);
 
--- RLS policies for auth_users (read-only by own user)
+-- RLS on, no policies: only server routes (service-role key) can touch these.
 ALTER TABLE auth_users ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY "Users can read their own auth record"
-  ON auth_users
-  FOR SELECT
-  USING (client_id = current_user_id());
-
--- RLS policies for journal_settings
 ALTER TABLE journal_settings ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY "Users can read their own journal settings"
-  ON journal_settings
-  FOR SELECT
-  USING (client_id = current_user_id());
-
-CREATE POLICY "Users can update their own journal settings"
-  ON journal_settings
-  FOR UPDATE
-  USING (client_id = current_user_id());
-
-CREATE POLICY "Users can insert their own journal settings"
-  ON journal_settings
-  FOR INSERT
-  WITH CHECK (client_id = current_user_id());
-
--- RLS policies for journal_entries
 ALTER TABLE journal_entries ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY "Users can read their own journal entries"
-  ON journal_entries
-  FOR SELECT
-  USING (client_id = current_user_id());
-
-CREATE POLICY "Users can insert their own journal entries"
-  ON journal_entries
-  FOR INSERT
-  WITH CHECK (client_id = current_user_id());
-
-CREATE POLICY "Users can update their own journal entries"
-  ON journal_entries
-  FOR UPDATE
-  USING (client_id = current_user_id());
-
-CREATE POLICY "Users can delete their own journal entries"
-  ON journal_entries
-  FOR DELETE
-  USING (client_id = current_user_id());
 
 -- Add reading_summary to appointments if not exists
 ALTER TABLE appointments ADD COLUMN IF NOT EXISTS reading_summary TEXT;
