@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { WORKSHOP_ENABLED } from "@/lib/features";
 import { requireClient } from "@/lib/auth/client";
 import { supabaseServer } from "@/lib/supabase/server";
+import { cashAppUrl } from "@/lib/payments";
 
 // My enrolments with progress. Only ever the signed-in client's own rows.
 export async function GET() {
@@ -10,7 +11,7 @@ export async function GET() {
   const supabase = supabaseServer();
   const { data: enrollments, error: dbError } = await supabase
     .from("enrollments")
-    .select("id, enrolled_at, completed_at, progress_percent, course:courses(id, title, slug, description, level, duration_weeks, published, wing)")
+    .select("id, status, amount_usd, enrolled_at, completed_at, progress_percent, course:courses(id, title, slug, description, level, duration_weeks, published, wing)")
     .eq("client_id", session.clientId).order("enrolled_at", { ascending: false });
   if (dbError) return NextResponse.json({ error: "Could not load your courses" }, { status: 500 });
 
@@ -27,6 +28,9 @@ export async function GET() {
   }
   return NextResponse.json({
     enrollments: rows.map((r) => ({
+      status: r.status as "active" | "pending_payment",
+      amount_usd: r.status === "pending_payment" ? Number(r.amount_usd ?? 0) : null,
+      payment_url: r.status === "pending_payment" ? cashAppUrl(r.amount_usd ?? 0) : null,
       enrolled_at: r.enrolled_at,
       completed_at: r.completed_at,
       progress_percent: r.progress_percent ?? 0,

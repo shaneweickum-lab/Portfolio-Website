@@ -15,7 +15,8 @@
     { "src": "/icons/admin-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Appointments", "url": "/admin/appointments" },
+    { "name": "Awaiting payment", "short_name": "Requests", "url": "/admin/appointments?status=pending_payment" },
+    { "name": "Upcoming sessions", "short_name": "Sessions", "url": "/admin/appointments?status=confirmed" },
     { "name": "Clients", "url": "/admin/clients" }
   ]
 }

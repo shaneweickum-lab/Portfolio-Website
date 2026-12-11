@@ -5,12 +5,14 @@ import { Reveal } from "@/components/magic/reveal";
 import { Sigil } from "@/components/magic/sigil";
 import { EnrollButton } from "@/components/learning/enroll-button";
 import { getSession } from "@/lib/auth/client";
-import { loadCatalogue, loadEnrolledIds } from "@/lib/learning";
+import { loadCatalogue, loadEnrolledIds, loadPendingIds } from "@/lib/learning";
+import { PaymentPanel } from "@/components/learning/payment-panel";
+import { cashAppUrl } from "@/lib/payments";
 
 export const metadata: Metadata = {
   title: "DreamWell School",
   description:
-    "Free courses in divination and spiritual philosophy. Start with Foundations of Divination: an honest introduction to tarot, runes and the I Ching.",
+    "Courses in divination and spiritual philosophy. Start free with Foundations of Divination, then go deep with complete courses on tarot, the Elder Futhark runes and the I Ching.",
 };
 
 // Reads the visitor's session to personalise the call to action.
@@ -25,7 +27,10 @@ const LEVEL: Record<string, string> = {
 export default async function AcademyPage() {
   const [{ list, lessonsByCourse }, session] = await Promise.all([loadCatalogue("spiritual"), getSession()]);
 
-  const enrolled = session ? await loadEnrolledIds(session.clientId, list.map((c) => c.id)) : new Set<string>();
+  const ids = list.map((c) => c.id);
+  const [enrolled, pending] = session
+    ? await Promise.all([loadEnrolledIds(session.clientId, ids), loadPendingIds(session.clientId, ids)])
+    : [new Set<string>(), new Set<string>()];
 
   return (
     <section className="relative overflow-hidden px-6 pb-24 pt-20 md:pt-28">
@@ -37,7 +42,7 @@ export default async function AcademyPage() {
             <p className="eyebrow mb-4 justify-center">The doors are open</p>
             <h1 className="text-gilded mb-6 break-words text-4xl font-semibold sm:text-5xl md:text-7xl">DreamWell School</h1>
             <p className="mx-auto mb-14 max-w-xl text-lg leading-relaxed text-muted">
-              Honest, unhurried courses in divination and spiritual philosophy. Study at your own pace, keep your notes
+              Honest, unhurried courses in divination and spiritual philosophy, from a free introduction to complete, in-depth courses on each tool. Study at your own pace, keep your notes
               in your private Sanctuary journal, and take what serves you.
             </p>
           </div>
@@ -51,6 +56,9 @@ export default async function AcademyPage() {
           const lessons = lessonsByCourse.get(course.id) ?? [];
           const isFree = Number(course.price_usd ?? 0) === 0;
           const isEnrolled = enrolled.has(course.id);
+          const isPending = pending.has(course.id);
+          const price = Number(course.price_usd ?? 0);
+          const videoPrice = Number(course.video_edition_price_usd ?? 0);
           const minutes = lessons.reduce((t, l) => t + (l.duration_minutes ?? 0), 0);
           return (
             <Reveal key={course.id}>
@@ -63,7 +71,7 @@ export default async function AcademyPage() {
                   <li className="flex items-center gap-2"><Layers size={16} className="text-signal" /> {lessons.length} lessons</li>
                   {minutes > 0 && <li className="flex items-center gap-2"><Clock size={16} className="text-signal" /> About {Math.round(minutes / 60)} hours of study</li>}
                   {course.duration_weeks ? <li className="flex items-center gap-2"><Sparkles size={16} className="text-signal" /> Around {course.duration_weeks} weeks at a gentle pace</li> : null}
-                  <li><span className="badge badge-confirmed">{isFree ? "Free" : `$${course.price_usd}`}</span></li>
+                  <li><span className="badge badge-confirmed">{isFree ? "Free" : `$${price.toFixed(2)}`}</span></li>
                 </ul>
 
                 <div className="mt-8">
@@ -71,12 +79,14 @@ export default async function AcademyPage() {
                     <Link href={`/client/learning/${course.slug}`} className="btn-gold">
                       Continue learning <ArrowRight size={16} />
                     </Link>
+                  ) : isPending ? (
+                    <PaymentPanel courseTitle={course.title} amount={price} paymentUrl={cashAppUrl(price)} email={session?.email} />
                   ) : session ? (
-                    <EnrollButton slug={course.slug} />
+                    <EnrollButton slug={course.slug} price={price} title={course.title} email={session.email} />
                   ) : (
                     <div className="space-y-3">
                       <Link href="/client/signup" className="btn-gold">
-                        Create a free account to begin <ArrowRight size={16} />
+                        {isFree ? "Create a free account to begin" : "Create an account to enrol"} <ArrowRight size={16} />
                       </Link>
                       <p className="text-sm text-muted">
                         Already have an account?{" "}
@@ -85,6 +95,13 @@ export default async function AcademyPage() {
                     </div>
                   )}
                 </div>
+
+                {videoPrice > 0 && (
+                  <p className="mt-6 rounded-lg border border-signal/20 bg-signal/5 px-4 py-3 text-sm text-muted">
+                    <strong className="text-foreground">Video edition coming later (${videoPrice.toFixed(2)}).</strong> A filmed version
+                    that goes into even more detail. Enrolling in this course doesn&apos;t commit you to it.
+                  </p>
+                )}
 
                 <div className="divider-ornate my-10" />
 

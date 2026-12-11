@@ -1,4 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
+import { formatBusinessTime } from "@/lib/agenda";
+import { pendingCount, sendAdminPush } from "@/lib/push";
 import { supabaseServer } from "@/lib/supabase/server";
 import { rateLimit } from "@/lib/rate-limit";
 import { isValidTimezone, normalizeEmail, UUID_RE } from "@/lib/validate";
@@ -97,6 +99,18 @@ export async function POST(request: NextRequest) {
     console.error("Appointment creation error:", appointmentError);
     return NextResponse.json({ error: "Failed to create appointment" }, { status: 500 });
   }
+
+  // Tell Shane's phone (after the response, so a notification problem never affects the booking). The text
+  // leaves out the client's name and notes: it can appear on a lock screen.
+  after(async () => {
+    await sendAdminPush("bookings", {
+      title: "New booking request ✦",
+      body: `${service.name} · ${formatBusinessTime(when.toISOString(), true)} · $${Number(service.price_usd).toFixed(0)}`,
+      url: "/admin/appointments?status=pending_payment",
+      tag: `booking-${appointment.id}`,
+      badge: await pendingCount(),
+    });
+  });
 
   const cashAppTag = process.env.NEXT_PUBLIC_CASH_APP_TAG || "$shane0423";
   return NextResponse.json(

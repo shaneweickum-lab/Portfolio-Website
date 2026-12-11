@@ -388,8 +388,8 @@ You will need three identical coins. The classic method assigns a value to each 
 For each of six throws, toss all three coins and add the numbers.
 
 - **6** (three tails): **old yin**, a *changing* broken line.
-- **7** (two heads, one tail): **young yang**, a stable solid line.
-- **8** (two tails, one head): **young yin**, a stable broken line.
+- **7** (one head, two tails): **young yang**, a stable solid line.
+- **8** (two heads, one tail): **young yin**, a stable broken line.
 - **9** (three heads): **old yang**, a *changing* solid line.
 
 Record each throw from the **bottom of the page upwards**, so that the first throw becomes the first (lowest) line.
@@ -532,7 +532,7 @@ Re-reading your entries after a few months is revealing. You may notice that you
 - Explore the **Grimoire** for free reference entries on tarot, runes and the I Ching.
 - Use your **Sanctuary journal** to keep your practice notes.
 - If you would like a personal reading, you are welcome to book a session; the aim is always to support your own wisdom rather than replace it.
-- Watch for further DreamWell courses as the School grows.
+- Go deeper with the complete DreamWell courses on **tarot**, the **Elder Futhark runes** and the **I Ching**: one detailed course for each tool, in the School.
 
 Thank you for studying here. The most important instrument in all of these traditions is you: your attention, your honesty and your willingness to keep asking better questions.
 

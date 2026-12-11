@@ -9,8 +9,12 @@ import { PageSkeleton } from "@/components/client/skeleton";
 import { ErrorNote, PageHeader } from "@/components/client/page-header";
 import { api } from "@/components/client/api";
 import { ProgressBar } from "@/components/learning/progress-bar";
+import { PaymentPanel } from "@/components/learning/payment-panel";
 
 interface Enrollment {
+  status: "active" | "pending_payment";
+  amount_usd: number | null;
+  payment_url: string | null;
   enrolled_at: string;
   completed_at: string | null;
   progress_percent: number;
@@ -51,7 +55,7 @@ export default function LearningPage() {
                 </>
               ) : (
                 <>
-                  <em>Foundations of Divination</em> at the DreamWell School is free to join. Enrol and your lessons will appear here.
+                  Start with the free <em>Foundations of Divination</em>, or go deep with a complete course on tarot, runes or the I Ching, all at the DreamWell School.
                 </>
               )}
             </p>
@@ -78,8 +82,15 @@ export default function LearningPage() {
                     <h2 className="font-display text-2xl font-semibold text-gilded sm:text-3xl">{e.course.title}</h2>
                   </div>
                   {e.completed_at && <span className="badge badge-confirmed">Completed</span>}
+                  {e.status === "pending_payment" && <span className="badge badge-pending">Awaiting payment</span>}
                 </div>
                 {e.course.description && <p className="mt-3 line-clamp-3 text-muted">{e.course.description}</p>}
+                {e.status === "pending_payment" && e.payment_url ? (
+                  <div className="mt-6">
+                    <PaymentPanel courseTitle={e.course.title} amount={e.amount_usd ?? 0} paymentUrl={e.payment_url} />
+                  </div>
+                ) : (
+                <>
                 <div className="mt-6">
                   <div className="mb-2 flex justify-between text-sm text-muted">
                     <span>{e.course.lesson_count} lessons</span>
@@ -90,6 +101,8 @@ export default function LearningPage() {
                 <Link href={`/client/learning/${e.course.slug}`} className="btn-gold mt-6">
                   {e.completed_at ? "Review the course" : e.progress_percent > 0 ? "Continue learning" : "Begin"} <ArrowRight size={16} />
                 </Link>
+                </>
+                )}
               </article>
             </Reveal>
           ))}

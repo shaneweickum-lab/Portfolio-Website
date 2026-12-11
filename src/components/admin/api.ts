@@ -60,6 +60,17 @@ export function useAdminData<T>(url: string) {
     };
   }, [url, tick, router]);
 
+  // A home-screen app is rarely closed: refresh when it comes back to the foreground after a while.
+  useEffect(() => {
+    let hiddenAt = 0;
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") hiddenAt = Date.now();
+      else if (hiddenAt && Date.now() - hiddenAt > 30_000) setTick((t) => t + 1);
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+
   const reload = useCallback(() => {
     setLoading(true);
     setTick((t) => t + 1);
