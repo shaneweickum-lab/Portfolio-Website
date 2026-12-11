@@ -17,7 +17,59 @@
   --accent-dim: #3d4a42;
   --onaccent: #131a17;
   --danger: #d98b8b;
+
+  /* RGB triplets so glows/borders can follow the active wing */
+  --signal-rgb: 197 163 99;
+  --bright-rgb: 241 221 166;
+  --wonder-rgb: 122 95 160;
+  --wash-a: 122 95 160;
+  --wash-b: 42 74 60;
+  --glass-a: 31 44 38;
+  --glass-b: 15 21 18;
+  --gold-1: #d8b878;
+  --gold-2: #c5a363;
+  --gold-3: #a88d5f;
+  --gilded-1: #a88d5f;
+  --gilded-2: #f1dda6;
+  --gilded-3: #c5a363;
+  --gilded-4: #f6e7bd;
 }
+
+/* The Workshop (technical wing): same night sky, cooler "circuit" accents.
+   Applied purely in CSS via :has() so there is no flash and no JavaScript. */
+:root:has([data-wing="workshop"]),
+.theme-workshop {
+  --background: #0c1517;
+  --surface: #132123;
+  --surface-muted: #1a2d30;
+  --foreground: #dfeae7;
+  --muted: #93aaa8;
+  --border: #25494d;
+  --faint: #67807f;
+  --ok: #5fcfa8;
+  --accent-signal: #5eb8b2;
+  --accent-bright: #b9f0e8;
+  --accent-ember: #4d9893;
+  --accent-wonder: #5b86d9;
+  --accent-dim: #2f4747;
+  --onaccent: #08201f;
+  --signal-rgb: 94 184 178;
+  --bright-rgb: 185 240 232;
+  --wonder-rgb: 91 134 217;
+  --wash-a: 61 100 170;
+  --wash-b: 30 78 82;
+  --glass-a: 24 44 47;
+  --glass-b: 11 20 22;
+  --gold-1: #7fd0c9;
+  --gold-2: #5eb8b2;
+  --gold-3: #3f918c;
+  --gilded-1: #4d9893;
+  --gilded-2: #b9f0e8;
+  --gilded-3: #5eb8b2;
+  --gilded-4: #d6fbf5;
+}
+:root:has([data-wing="workshop"]) .eyebrow { font-family: var(--font-mono); letter-spacing: 0.18em; }
+:root:has([data-wing="workshop"]) ::selection { background: var(--accent-signal); color: #051817; }
 
 @theme inline {
   --color-background: var(--background);
@@ -64,9 +116,9 @@ body::before {
   z-index: -2;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 90% 55% at 50% -8%, rgba(122, 95, 160, 0.28), transparent 62%),
-    radial-gradient(ellipse 70% 45% at 100% 105%, rgba(42, 74, 60, 0.45), transparent 60%),
-    radial-gradient(ellipse 50% 35% at 0% 60%, rgba(197, 163, 99, 0.06), transparent 70%);
+    radial-gradient(ellipse 90% 55% at 50% -8%, rgb(var(--wash-a) / 0.28), transparent 62%),
+    radial-gradient(ellipse 70% 45% at 100% 105%, rgb(var(--wash-b) / 0.45), transparent 60%),
+    radial-gradient(ellipse 50% 35% at 0% 60%, rgb(var(--signal-rgb) / 0.06), transparent 70%);
 }
 
 ::selection {
@@ -92,7 +144,7 @@ h1, h2, h3, .font-display {
 
 /* ───────── Magic building blocks ───────── */
 .text-gilded {
-  background: linear-gradient(100deg, #a88d5f 0%, #f1dda6 22%, #c5a363 45%, #f6e7bd 62%, #a88d5f 100%);
+  background: linear-gradient(100deg, var(--gilded-1) 0%, var(--gilded-2) 22%, var(--gilded-3) 45%, var(--gilded-4) 62%, var(--gilded-1) 100%);
   background-size: 250% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -103,9 +155,9 @@ h1, h2, h3, .font-display {
 .arcane-card {
   position: relative;
   isolation: isolate;
-  border: 1px solid rgba(197, 163, 99, 0.2);
+  border: 1px solid rgb(var(--signal-rgb) / 0.2);
   border-radius: 1rem;
-  background: linear-gradient(160deg, rgba(31, 44, 38, 0.72), rgba(15, 21, 18, 0.72));
+  background: linear-gradient(160deg, rgb(var(--glass-a) / 0.72), rgb(var(--glass-b) / 0.72));
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
@@ -118,11 +170,11 @@ h1, h2, h3, .font-display {
   border-radius: inherit;
   opacity: 0;
   transition: opacity 0.35s ease;
-  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), rgba(241, 221, 166, 0.13), transparent 60%);
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), rgb(var(--bright-rgb) / 0.13), transparent 60%);
 }
 .arcane-card:hover {
-  border-color: rgba(197, 163, 99, 0.55);
-  box-shadow: 0 0 0 1px rgba(197, 163, 99, 0.12), 0 18px 50px -18px rgba(197, 163, 99, 0.35);
+  border-color: rgb(var(--signal-rgb) / 0.55);
+  box-shadow: 0 0 0 1px rgb(var(--signal-rgb) / 0.12), 0 18px 50px -18px rgb(var(--signal-rgb) / 0.35);
   transform: translateY(-3px);
 }
 .arcane-card:hover::before { opacity: 1; }
@@ -144,8 +196,8 @@ h1, h2, h3, .font-display {
 }
 .btn-gold {
   color: var(--onaccent);
-  background: linear-gradient(135deg, #d8b878 0%, #c5a363 45%, #a88d5f 100%);
-  box-shadow: 0 0 0 1px rgba(241, 221, 166, 0.35) inset, 0 8px 28px -10px rgba(197, 163, 99, 0.7);
+  background: linear-gradient(135deg, var(--gold-1) 0%, var(--gold-2) 45%, var(--gold-3) 100%);
+  box-shadow: 0 0 0 1px rgb(var(--bright-rgb) / 0.35) inset, 0 8px 28px -10px rgb(var(--signal-rgb) / 0.7);
 }
 .btn-gold::after {
   content: "";
@@ -155,15 +207,15 @@ h1, h2, h3, .font-display {
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
   transform: translateX(-120%) skewX(-18deg);
 }
-.btn-gold:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(241, 221, 166, 0.5) inset, 0 12px 34px -8px rgba(197, 163, 99, 0.85); }
+.btn-gold:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 0 0 1px rgb(var(--bright-rgb) / 0.5) inset, 0 12px 34px -8px rgb(var(--signal-rgb) / 0.85); }
 .btn-gold:hover:not(:disabled)::after { animation: sweep 0.9s ease; }
 .btn-gold:active:not(:disabled) { transform: translateY(0) scale(0.98); }
 .btn-ghost {
   color: var(--foreground);
-  border: 1px solid rgba(197, 163, 99, 0.4);
-  background: rgba(197, 163, 99, 0.04);
+  border: 1px solid rgb(var(--signal-rgb) / 0.4);
+  background: rgb(var(--signal-rgb) / 0.04);
 }
-.btn-ghost:hover:not(:disabled) { border-color: var(--accent-signal); background: rgba(197, 163, 99, 0.12); transform: translateY(-2px); }
+.btn-ghost:hover:not(:disabled) { border-color: var(--accent-signal); background: rgb(var(--signal-rgb) / 0.12); transform: translateY(-2px); }
 .btn-gold:disabled, .btn-ghost:disabled { opacity: 0.5; cursor: not-allowed; }
 .btn-danger { border-color: rgba(217, 139, 139, 0.5); color: var(--danger); background: rgba(217, 139, 139, 0.05); }
 .btn-danger:hover:not(:disabled) { border-color: var(--danger); background: rgba(217, 139, 139, 0.14); }
@@ -183,7 +235,7 @@ h1, h2, h3, .font-display {
   outline: none;
   border-color: var(--accent-signal);
   background: rgba(23, 33, 28, 0.85);
-  box-shadow: 0 0 0 3px rgba(197, 163, 99, 0.16), 0 0 24px -6px rgba(197, 163, 99, 0.35);
+  box-shadow: 0 0 0 3px rgb(var(--signal-rgb) / 0.16), 0 0 24px -6px rgb(var(--signal-rgb) / 0.35);
 }
 select.field option { background: #17211c; color: var(--foreground); }
 
@@ -199,7 +251,7 @@ select.field option { background: #17211c; color: var(--foreground); }
 }
 .divider-ornate::before, .divider-ornate::after {
   content: ""; height: 1px; flex: 1;
-  background: linear-gradient(90deg, transparent, rgba(197, 163, 99, 0.55), transparent);
+  background: linear-gradient(90deg, transparent, rgb(var(--signal-rgb) / 0.55), transparent);
 }
 
 .badge {

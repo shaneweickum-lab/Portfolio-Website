@@ -13,7 +13,7 @@ interface Enrollment {
   enrolled_at: string;
   completed_at: string | null;
   progress_percent: number;
-  course: { title: string; slug: string; description: string | null; level: string | null; duration_weeks: number | null; lesson_count: number };
+  course: { title: string; slug: string; description: string | null; level: string | null; duration_weeks: number | null; wing?: "spiritual" | "tech"; lesson_count: number };
 }
 
 export default function LearningPage() {
@@ -35,7 +35,7 @@ export default function LearningPage() {
 
   return (
     <div>
-      <PageHeader eyebrow="DreamWell School" title="Your studies" subtitle="Pick up where you left off, at your own pace." />
+      <PageHeader eyebrow="Learning" title="Your studies" subtitle="Pick up where you left off, at your own pace." />
 
       {items.length === 0 ? (
         <Reveal>
@@ -43,11 +43,17 @@ export default function LearningPage() {
             <GraduationCap size={40} className="mx-auto mb-4 text-signal" />
             <h2 className="font-display text-2xl font-semibold text-foreground">No courses yet</h2>
             <p className="mx-auto mt-2 max-w-md text-muted">
-              Our first course, <em>Foundations of Divination</em>, is free to enrol in.
+              Free courses are open in both wings: <em>Foundations of Divination</em> at the DreamWell School and{" "}
+              <em>AI Foundations</em> in the Workshop.
             </p>
-            <Link href="/academy" className="btn-gold mt-6">
-              Browse courses <ArrowRight size={16} />
-            </Link>
+            <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+              <Link href="/academy" className="btn-gold">
+                DreamWell School <ArrowRight size={16} />
+              </Link>
+              <Link href="/workshop/courses" className="btn-ghost">
+                The Workshop <ArrowRight size={16} />
+              </Link>
+            </div>
           </div>
         </Reveal>
       ) : (
@@ -56,7 +62,10 @@ export default function LearningPage() {
             <Reveal key={e.course.slug} delay={i * 0.06}>
               <article className="arcane-card static p-6 sm:p-8">
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <h2 className="min-w-0 font-display text-2xl font-semibold text-gilded sm:text-3xl">{e.course.title}</h2>
+                  <div className="min-w-0">
+                    <p className="eyebrow mb-1">{e.course.wing === "tech" ? "⌬ The Workshop" : "✦ DreamWell School"}</p>
+                    <h2 className="font-display text-2xl font-semibold text-gilded sm:text-3xl">{e.course.title}</h2>
+                  </div>
                   {e.completed_at && <span className="badge badge-confirmed">Completed</span>}
                 </div>
                 {e.course.description && <p className="mt-3 line-clamp-3 text-muted">{e.course.description}</p>}

@@ -67,7 +67,7 @@ export function JournalForm({
                 onClick={() => setDraft({ ...draft, mood: on ? "" : m.value })}
                 className={`rounded-full border px-4 py-2 text-sm transition-all ${
                   on
-                    ? "border-signal bg-signal/15 text-bright shadow-[0_0_18px_-4px_rgba(197,163,99,0.7)]"
+                    ? "border-signal bg-signal/15 text-bright shadow-[0_0_18px_-4px_rgb(var(--signal-rgb)/0.7)]"
                     : "border-border text-muted hover:border-signal/50 hover:text-foreground"
                 }`}
               >

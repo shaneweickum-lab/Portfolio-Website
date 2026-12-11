@@ -8,8 +8,8 @@ export async function GET() {
 
   const { data, error } = await supabaseServer()
     .from("services")
-    .select("id, name, description, duration_minutes, price_usd, active")
-    .order("price_usd");
+    .select("id, name, description, duration_minutes, price_usd, active, category")
+    .order("category").order("price_usd");
 
   if (error) {
     console.error("Admin services error:", error);

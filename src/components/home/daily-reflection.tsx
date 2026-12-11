@@ -49,7 +49,7 @@ export function DailyReflection() {
           back={
             rune && (
               <div className="relative flex h-full flex-col items-center justify-center gap-3">
-                <span className="font-runic text-7xl text-signal drop-shadow-[0_0_16px_rgba(197,163,99,0.7)]">{rune.glyph}</span>
+                <span className="font-runic text-7xl text-signal drop-shadow-[0_0_16px_rgb(var(--signal-rgb)/0.7)]">{rune.glyph}</span>
                 <h3 className="font-display text-2xl font-semibold text-bright">{rune.name}</h3>
                 <p className="text-xs uppercase tracking-[0.2em] text-ember">{rune.meaning}</p>
                 <p className="font-display text-lg italic leading-snug text-foreground/90">&ldquo;{rune.reflection}&rdquo;</p>

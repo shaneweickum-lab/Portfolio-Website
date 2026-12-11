@@ -52,7 +52,7 @@ export function AdminNav({ email }: { email: string }) {
               {isActive(href) ? (
                 <motion.span
                   layoutId="admin-nav-underline"
-                  className="absolute inset-x-3 -bottom-[17px] h-px bg-gradient-to-r from-transparent via-signal to-transparent shadow-[0_0_10px_rgba(197,163,99,0.9)]"
+                  className="absolute inset-x-3 -bottom-[17px] h-px bg-gradient-to-r from-transparent via-signal to-transparent shadow-[0_0_10px_rgb(var(--signal-rgb)/0.9)]"
                   transition={{ type: "spring", stiffness: 380, damping: 32 }}
                 />
               ) : null}
@@ -82,7 +82,7 @@ export function AdminNav({ email }: { email: string }) {
               isActive(href) ? "text-bright" : "text-muted"
             }`}
           >
-            <Icon size={20} aria-hidden className={isActive(href) ? "drop-shadow-[0_0_8px_rgba(197,163,99,0.9)]" : ""} />
+            <Icon size={20} aria-hidden className={isActive(href) ? "drop-shadow-[0_0_8px_rgb(var(--signal-rgb)/0.9)]" : ""} />
             {short}
           </Link>
         ))}

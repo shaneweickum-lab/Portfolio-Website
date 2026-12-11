@@ -11,7 +11,7 @@ export function ProgressBar({ percent, label }: { percent: number; label?: strin
         className="h-2 w-full overflow-hidden rounded-full bg-surface-muted"
       >
         <div
-          className="h-full rounded-full bg-gradient-to-r from-signal to-bright shadow-[0_0_12px_rgba(197,163,99,0.7)] transition-[width] duration-700"
+          className="h-full rounded-full bg-gradient-to-r from-signal to-bright shadow-[0_0_12px_rgb(var(--signal-rgb)/0.7)] transition-[width] duration-700"
           style={{ width: `${value}%` }}
         />
       </div>

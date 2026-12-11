@@ -59,7 +59,7 @@ function money(n: number) {
 
 const subscribeNoop = () => () => {};
 
-export function BookingForm() {
+export function BookingForm({ category = "spiritual" }: { category?: "spiritual" | "tech" }) {
   const reduce = useReducedMotion();
   // Timezone/date rendering depends on the browser, so wait for hydration.
   const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
@@ -100,7 +100,7 @@ export function BookingForm() {
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch("/api/services");
+        const res = await fetch(`/api/services?category=${category}`);
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Failed");
         if (!cancelled) setServices(data.services || []);
@@ -114,7 +114,7 @@ export function BookingForm() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [category]);
 
   const loadSlots = useCallback(async (serviceId: string, date: string, tz: string) => {
     const request = ++slotsRequest.current;
@@ -271,7 +271,7 @@ export function BookingForm() {
 
           <div className="relative mx-auto mb-6 flex h-20 w-20 items-center justify-center">
             <span aria-hidden className="absolute inset-0 rounded-full border border-signal/50" style={{ animation: "pulse-glow 2.4s ease-in-out infinite" }} />
-            <CheckCircle2 className="text-bright drop-shadow-[0_0_14px_rgba(241,221,166,0.8)]" size={52} />
+            <CheckCircle2 className="text-bright drop-shadow-[0_0_14px_rgb(var(--bright-rgb)/0.8)]" size={52} />
           </div>
 
           <h2 className="relative mb-3 font-display text-4xl font-semibold text-gilded">Appointment Requested</h2>
@@ -344,7 +344,7 @@ export function BookingForm() {
                 <span
                   className={`flex h-10 w-10 items-center justify-center rounded-full border font-display text-lg font-semibold transition-all duration-500 ${
                     active
-                      ? "border-signal bg-signal/15 text-bright shadow-[0_0_22px_rgba(197,163,99,0.75)]"
+                      ? "border-signal bg-signal/15 text-bright shadow-[0_0_22px_rgb(var(--signal-rgb)/0.75)]"
                       : done
                         ? "border-signal bg-signal text-onaccent"
                         : "border-border bg-surface/60 text-faint"
@@ -359,7 +359,7 @@ export function BookingForm() {
               {i < STEPS.length - 1 && (
                 <span className="relative mx-2 mb-0 h-px flex-1 bg-border sm:mb-6" aria-hidden>
                   <motion.span
-                    className="absolute inset-y-0 left-0 bg-gradient-to-r from-signal to-bright shadow-[0_0_8px_rgba(197,163,99,0.8)]"
+                    className="absolute inset-y-0 left-0 bg-gradient-to-r from-signal to-bright shadow-[0_0_8px_rgb(var(--signal-rgb)/0.8)]"
                     initial={false}
                     animate={{ width: done ? "100%" : "0%" }}
                     transition={{ duration: 0.6, ease: EASE }}
@@ -403,7 +403,7 @@ export function BookingForm() {
                 <div className="arcane-card static p-6 text-muted">
                   {servicesFailed
                     ? "We couldn't load services just now. Please refresh the page and try again."
-                    : "No services are available to book right now. Please check back soon."}
+                    : (category === "tech" ? "Tutoring sessions open for booking soon. Please check back shortly." : "No services are available to book right now. Please check back soon.")}
                 </div>
               ) : (
                 <div className="grid gap-4">
@@ -415,7 +415,7 @@ export function BookingForm() {
                         type="button"
                         onClick={() => handleServiceSelect(service)}
                         aria-pressed={selected}
-                        className={`arcane-card p-5 text-left sm:p-6 ${selected ? "!border-signal shadow-[0_0_32px_-8px_rgba(197,163,99,0.6)]" : ""}`}
+                        className={`arcane-card p-5 text-left sm:p-6 ${selected ? "!border-signal shadow-[0_0_32px_-8px_rgb(var(--signal-rgb)/0.6)]" : ""}`}
                       >
                         <div className="mb-2 flex items-start justify-between gap-4">
                           <h3 className="font-display text-xl font-semibold text-foreground sm:text-2xl">{service.name}</h3>
@@ -489,7 +489,7 @@ export function BookingForm() {
                               transition={{ delay: i * 0.04, duration: 0.35, ease: EASE }}
                               className={`rounded-xl border p-3 text-sm font-medium transition-all duration-300 ${
                                 selected
-                                  ? "border-signal bg-signal/15 text-bright shadow-[0_0_24px_-4px_rgba(197,163,99,0.75)]"
+                                  ? "border-signal bg-signal/15 text-bright shadow-[0_0_24px_-4px_rgb(var(--signal-rgb)/0.75)]"
                                   : "border-border bg-surface/60 text-foreground hover:border-signal/50 hover:bg-signal/5"
                               }`}
                             >
@@ -586,12 +586,14 @@ export function BookingForm() {
                 )}
               </button>
 
-              <p className="mt-4 text-center text-xs text-muted">
-                By booking, you agree to our{" "}
-                <Link href="/ethics" className="text-signal hover:text-bright">
-                  Code of Ethics
-                </Link>
-              </p>
+              {category === "spiritual" ? (
+                <p className="mt-4 text-center text-xs text-muted">
+                  By booking, you agree to our{" "}
+                  <Link href="/ethics" className="text-signal hover:text-bright">
+                    Code of Ethics
+                  </Link>
+                </p>
+              ) : null}
             </div>
           )}
         </motion.div>

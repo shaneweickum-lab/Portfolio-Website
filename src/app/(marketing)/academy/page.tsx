@@ -5,8 +5,7 @@ import { Reveal } from "@/components/magic/reveal";
 import { Sigil } from "@/components/magic/sigil";
 import { EnrollButton } from "@/components/learning/enroll-button";
 import { getSession } from "@/lib/auth/client";
-import { supabaseServer } from "@/lib/supabase/server";
-import { COURSE_COLUMNS, LESSON_LIST_COLUMNS, type CourseRow } from "@/lib/learning";
+import { loadCatalogue, loadEnrolledIds } from "@/lib/learning";
 
 export const metadata: Metadata = {
   title: "DreamWell School",
@@ -17,49 +16,16 @@ export const metadata: Metadata = {
 // Reads the visitor's session to personalise the call to action.
 export const dynamic = "force-dynamic";
 
-interface SyllabusLesson {
-  id: string;
-  title: string;
-  slug: string;
-  description: string | null;
-  duration_minutes: number | null;
-}
-
 const LEVEL: Record<string, string> = {
   beginner: "Seeker · Beginner",
   intermediate: "Apprentice · Intermediate",
   advanced: "Adept · Advanced",
 };
 
-async function loadCatalogue() {
-  const supabase = supabaseServer();
-  const { data: courses } = await supabase
-    .from("courses").select(COURSE_COLUMNS).eq("published", true)
-    .order("featured", { ascending: false }).order("created_at", { ascending: true });
-  const list = (courses ?? []) as CourseRow[];
-  const lessonsByCourse = new Map<string, SyllabusLesson[]>();
-  if (list.length) {
-    const { data: lessons } = await supabase
-      .from("lessons").select(`course_id, ${LESSON_LIST_COLUMNS}`)
-      .in("course_id", list.map((c) => c.id)).eq("published", true).order("order_index", { ascending: true });
-    for (const l of (lessons ?? []) as unknown as (SyllabusLesson & { course_id: string })[]) {
-      const arr = lessonsByCourse.get(l.course_id) ?? [];
-      arr.push(l);
-      lessonsByCourse.set(l.course_id, arr);
-    }
-  }
-  return { list, lessonsByCourse };
-}
-
 export default async function AcademyPage() {
-  const [{ list, lessonsByCourse }, session] = await Promise.all([loadCatalogue(), getSession()]);
+  const [{ list, lessonsByCourse }, session] = await Promise.all([loadCatalogue("spiritual"), getSession()]);
 
-  const enrolled = new Set<string>();
-  if (session && list.length) {
-    const { data } = await supabaseServer()
-      .from("enrollments").select("course_id").eq("client_id", session.clientId).in("course_id", list.map((c) => c.id));
-    for (const e of data ?? []) enrolled.add(e.course_id);
-  }
+  const enrolled = session ? await loadEnrolledIds(session.clientId, list.map((c) => c.id)) : new Set<string>();
 
   return (
     <section className="relative overflow-hidden px-6 pb-24 pt-20 md:pt-28">
@@ -67,7 +33,7 @@ export default async function AcademyPage() {
       <div className="relative mx-auto max-w-3xl">
         <Reveal>
           <div className="text-center">
-            <GraduationCap size={44} className="mx-auto mb-6 text-signal drop-shadow-[0_0_14px_rgba(197,163,99,0.6)]" />
+            <GraduationCap size={44} className="mx-auto mb-6 text-signal drop-shadow-[0_0_14px_rgb(var(--signal-rgb)/0.6)]" />
             <p className="eyebrow mb-4 justify-center">The doors are open</p>
             <h1 className="text-gilded mb-6 break-words text-4xl font-semibold sm:text-5xl md:text-7xl">DreamWell School</h1>
             <p className="mx-auto mb-14 max-w-xl text-lg leading-relaxed text-muted">

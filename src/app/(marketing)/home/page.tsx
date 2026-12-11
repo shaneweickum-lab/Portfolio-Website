@@ -88,7 +88,7 @@ export default function Home() {
             {PILLARS.map(({ icon: Icon, title, href, text }, i) => (
               <Reveal key={title} delay={i * 0.08}>
                 <Link href={href} className="arcane-card group flex h-full flex-col p-8">
-                  <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-full border border-signal/40 bg-signal/10 text-signal transition-all duration-500 group-hover:scale-110 group-hover:shadow-[0_0_24px_rgba(197,163,99,0.5)]">
+                  <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-full border border-signal/40 bg-signal/10 text-signal transition-all duration-500 group-hover:scale-110 group-hover:shadow-[0_0_24px_rgb(var(--signal-rgb)/0.5)]">
                     <Icon size={22} />
                   </div>
                   <h3 className="mb-3 text-2xl font-semibold text-foreground">{title}</h3>

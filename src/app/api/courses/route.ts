@@ -1,12 +1,16 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
-import { COURSE_COLUMNS } from "@/lib/learning";
+import { COURSE_COLUMNS, isWing } from "@/lib/learning";
 
-// Public catalogue: published courses with a lesson count. Never returns lesson content.
-export async function GET() {
+// Public catalogue: published courses for one wing (default "spiritual"; pass ?wing=tech for the
+// Workshop) with a lesson count. Never returns lesson content.
+export async function GET(request: NextRequest) {
+  const wingParam = request.nextUrl.searchParams.get("wing") ?? "spiritual";
+  if (!isWing(wingParam)) return NextResponse.json({ error: "Unknown wing" }, { status: 400 });
+
   const supabase = supabaseServer();
   const { data: courses, error } = await supabase
-    .from("courses").select(COURSE_COLUMNS).eq("published", true)
+    .from("courses").select(COURSE_COLUMNS).eq("published", true).eq("wing", wingParam)
     .order("featured", { ascending: false }).order("created_at", { ascending: true });
   if (error) {
     console.error("Courses error:", error);

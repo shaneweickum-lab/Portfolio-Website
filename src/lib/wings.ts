@@ -1,0 +1,74 @@
+/** The site has two wings sharing one login, one booking system and one visual DNA. */
+export type WingKey = "spiritual" | "workshop" | "neutral";
+
+export function wingForPath(pathname: string): WingKey {
+  if (pathname === "/workshop" || pathname.startsWith("/workshop/")) return "workshop";
+  // The gateway and shared tools (booking, accounts) belong to neither wing.
+  if (pathname === "/" || pathname.startsWith("/appointments") || pathname.startsWith("/client")) return "neutral";
+  return "spiritual";
+}
+
+export interface NavLink {
+  href: string;
+  label: string;
+}
+
+export const WING_NAV: Record<WingKey, NavLink[]> = {
+  spiritual: [
+    { href: "/home", label: "Home" },
+    { href: "/divination", label: "Divination" },
+    { href: "/cleansing", label: "Cleansing" },
+    { href: "/grimoire", label: "Grimoire" },
+    { href: "/dreamwell", label: "Learn" },
+    { href: "/appointments", label: "Book" },
+    { href: "/client/login", label: "Sanctuary" },
+  ],
+  workshop: [
+    { href: "/workshop", label: "Home" },
+    { href: "/workshop/tutoring", label: "Tutoring" },
+    { href: "/workshop/courses", label: "Courses" },
+    { href: "/workshop/glossary", label: "Glossary" },
+    { href: "/workshop/articles", label: "Articles" },
+    { href: "/workshop/projects", label: "Projects" },
+    { href: "/appointments?wing=tech", label: "Book" },
+    { href: "/client/login", label: "Account" },
+  ],
+  neutral: [
+    { href: "/appointments", label: "Book" },
+    { href: "/client/login", label: "Account" },
+  ],
+};
+
+export const WING_FOOTER: Record<WingKey, { tagline: string; links: NavLink[] }> = {
+  spiritual: {
+    tagline: "Ancient wisdom. Modern understanding.",
+    links: [
+      { href: "/divination", label: "Divination" },
+      { href: "/cleansing", label: "Cleansing" },
+      { href: "/grimoire", label: "Grimoire" },
+      { href: "/dreamwell", label: "Learn" },
+      { href: "/appointments", label: "Book" },
+      { href: "/ethics", label: "Ethics" },
+    ],
+  },
+  workshop: {
+    tagline: "Making AI make sense.",
+    links: [
+      { href: "/workshop/tutoring", label: "Tutoring" },
+      { href: "/workshop/courses", label: "Courses" },
+      { href: "/workshop/glossary", label: "Glossary" },
+      { href: "/workshop/articles", label: "Articles" },
+      { href: "/workshop/projects", label: "Projects" },
+      { href: "/appointments?wing=tech", label: "Book" },
+    ],
+  },
+  neutral: {
+    tagline: "One curious mind. Two ways in.",
+    links: [
+      { href: "/home", label: "Spiritual wing" },
+      { href: "/workshop", label: "The Workshop" },
+      { href: "/appointments", label: "Book" },
+      { href: "/client/login", label: "Account" },
+    ],
+  },
+};

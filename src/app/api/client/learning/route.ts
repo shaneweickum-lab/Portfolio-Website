@@ -9,7 +9,7 @@ export async function GET() {
   const supabase = supabaseServer();
   const { data: enrollments, error: dbError } = await supabase
     .from("enrollments")
-    .select("id, enrolled_at, completed_at, progress_percent, course:courses(id, title, slug, description, level, duration_weeks, published)")
+    .select("id, enrolled_at, completed_at, progress_percent, course:courses(id, title, slug, description, level, duration_weeks, published, wing)")
     .eq("client_id", session.clientId).order("enrolled_at", { ascending: false });
   if (dbError) return NextResponse.json({ error: "Could not load your courses" }, { status: 500 });
 
@@ -29,7 +29,7 @@ export async function GET() {
       enrolled_at: r.enrolled_at,
       completed_at: r.completed_at,
       progress_percent: r.progress_percent ?? 0,
-      course: { title: r.course.title, slug: r.course.slug, description: r.course.description, level: r.course.level, duration_weeks: r.course.duration_weeks, lesson_count: counts.get(r.course.id) ?? 0 },
+      course: { title: r.course.title, slug: r.course.slug, description: r.course.description, level: r.course.level, duration_weeks: r.course.duration_weeks, wing: r.course.wing, lesson_count: counts.get(r.course.id) ?? 0 },
     })),
   });
 }

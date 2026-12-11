@@ -46,11 +46,11 @@ export function OracleCard({
         >
           {/* Face-down */}
           <div
-            className="absolute inset-0 flex flex-col items-center justify-center overflow-hidden rounded-2xl border border-signal/50 shadow-[0_20px_60px_-20px_rgba(197,163,99,0.45)]"
+            className="absolute inset-0 flex flex-col items-center justify-center overflow-hidden rounded-2xl border border-signal/50 shadow-[0_20px_60px_-20px_rgb(var(--signal-rgb)/0.45)]"
             style={{
               backfaceVisibility: "hidden",
               background:
-                "radial-gradient(circle at 50% 38%, rgba(122,95,160,0.55), transparent 62%), linear-gradient(160deg, #1f2c26, #0f1512)",
+                "radial-gradient(circle at 50% 38%, rgb(var(--wonder-rgb)/0.55), transparent 62%), linear-gradient(160deg, #1f2c26, #0f1512)",
             }}
           >
             <div className="absolute inset-3 rounded-xl border border-signal/30" />
@@ -69,11 +69,11 @@ export function OracleCard({
 
           {/* Face-up */}
           <div
-            className="absolute inset-0 flex flex-col items-center justify-center overflow-hidden rounded-2xl border border-signal/60 p-6 text-center shadow-[0_20px_70px_-18px_rgba(197,163,99,0.55)]"
+            className="absolute inset-0 flex flex-col items-center justify-center overflow-hidden rounded-2xl border border-signal/60 p-6 text-center shadow-[0_20px_70px_-18px_rgb(var(--signal-rgb)/0.55)]"
             style={{
               backfaceVisibility: "hidden",
               transform: "rotateY(180deg)",
-              background: "radial-gradient(circle at 50% 0%, rgba(241,221,166,0.14), transparent 60%), linear-gradient(170deg, #1a2520, #0f1512)",
+              background: "radial-gradient(circle at 50% 0%, rgb(var(--bright-rgb)/0.14), transparent 60%), linear-gradient(170deg, #1a2520, #0f1512)",
             }}
           >
             <div className="absolute inset-2.5 rounded-xl border border-signal/25" />

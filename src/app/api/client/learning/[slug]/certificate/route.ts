@@ -19,7 +19,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ slug: string }
   if (!cert) return NextResponse.json({ error: "Finish every lesson to earn your certificate" }, { status: 404 });
   return NextResponse.json({
     certificate: { id: cert.id, issued_at: cert.issued_at },
-    course: { title: check.course.title, slug: check.course.slug },
+    course: { title: check.course.title, slug: check.course.slug, wing: check.course.wing },
     name: client?.name ?? "Student",
   });
 }

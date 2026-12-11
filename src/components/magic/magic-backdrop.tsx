@@ -7,8 +7,16 @@ type Mote = { x: number; y: number; r: number; vy: number; vx: number; a: number
 type Spark = { x: number; y: number; vx: number; vy: number; life: number; max: number; size: number; hue: number };
 type Streak = { x: number; y: number; vx: number; vy: number; life: number; max: number };
 
-const GOLD = "241, 221, 166";
-const AMETHYST = "170, 140, 215";
+// Follow the active wing's palette (CSS variables), refreshed periodically.
+let GOLD = "241, 221, 166";
+let AMETHYST = "170, 140, 215";
+function readPalette() {
+  const cs = getComputedStyle(document.documentElement);
+  const bright = cs.getPropertyValue("--bright-rgb").trim().split(/\s+/);
+  const wonder = cs.getPropertyValue("--wonder-rgb").trim().split(/\s+/);
+  if (bright.length === 3) GOLD = bright.join(", ");
+  if (wonder.length === 3) AMETHYST = wonder.map((n) => Math.min(255, Number(n) + 48)).join(", ");
+}
 
 /** Fixed night sky: twinkling stars, drifting golden motes, rare shooting stars,
  *  a soft sparkle trail behind the cursor, and click/tap bursts. */
@@ -24,6 +32,8 @@ export function MagicBackdrop() {
     const sparkCtx = sparkCanvas.getContext("2d");
     if (!skyCtx || !sparkCtx) return;
 
+    readPalette();
+    const paletteTimer = window.setInterval(readPalette, 600);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const finePointer = window.matchMedia("(pointer: fine)").matches;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -256,6 +266,7 @@ export function MagicBackdrop() {
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
       stop();
+      window.clearInterval(paletteTimer);
       window.clearTimeout(resizeTimer);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);

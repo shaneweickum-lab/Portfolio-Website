@@ -1,15 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
 
+const CATEGORIES = ["spiritual", "tech"] as const;
+
 export async function GET(request: NextRequest) {
   try {
+    const category = request.nextUrl.searchParams.get("category");
+    if (category !== null && !(CATEGORIES as readonly string[]).includes(category)) {
+      return NextResponse.json({ error: "Invalid category" }, { status: 400 });
+    }
+
     const supabase = supabaseServer();
 
-    const { data: services, error } = await supabase
-      .from("services")
-      .select("*")
-      .eq("active", true)
-      .order("created_at", { ascending: true });
+    let query = supabase.from("services").select("*").eq("active", true);
+    if (category) query = query.eq("category", category);
+    const { data: services, error } = await query.order("created_at", { ascending: true });
 
     if (error) {
       console.error("Supabase error:", error);

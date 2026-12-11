@@ -46,7 +46,7 @@ export default function RunesLibraryPage() {
                 <article className="arcane-card group flex h-full flex-col p-6">
                   <div className="flex items-center gap-5">
                     <span
-                      className="font-runic flex h-20 w-20 shrink-0 items-center justify-center rounded-full border border-signal/30 bg-signal/5 text-5xl text-signal drop-shadow-[0_0_12px_rgba(197,163,99,0.55)] transition-transform duration-500 group-hover:scale-110 group-hover:rotate-6"
+                      className="font-runic flex h-20 w-20 shrink-0 items-center justify-center rounded-full border border-signal/30 bg-signal/5 text-5xl text-signal drop-shadow-[0_0_12px_rgb(var(--signal-rgb)/0.55)] transition-transform duration-500 group-hover:scale-110 group-hover:rotate-6"
                       aria-hidden
                     >
                       {r.letter}

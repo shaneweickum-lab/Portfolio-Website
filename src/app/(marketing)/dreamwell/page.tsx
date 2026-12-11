@@ -94,7 +94,7 @@ export default function DreamwellPage() {
                   <li key={p.name} className="relative">
                     <span
                       aria-hidden
-                      className="absolute -left-[1.95rem] top-1.5 h-2.5 w-2.5 rounded-full bg-signal shadow-[0_0_12px_rgba(197,163,99,0.9)]"
+                      className="absolute -left-[1.95rem] top-1.5 h-2.5 w-2.5 rounded-full bg-signal shadow-[0_0_12px_rgb(var(--signal-rgb)/0.9)]"
                       style={{ opacity: 1 - i * 0.18 }}
                     />
                     <p className="mb-0.5 font-display text-lg font-semibold text-foreground">{p.name}</p>
