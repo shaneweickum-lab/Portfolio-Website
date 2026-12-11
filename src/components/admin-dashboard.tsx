@@ -2,13 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { LogOut, Users, Mail, Clock } from "lucide-react";
-import { NewsletterComposer } from "./newsletter-composer";
+import { LogOut, Users, Calendar } from "lucide-react";
 
 interface Stats {
-  waitlistCount: number;
+  appointmentCount: number;
   customerCount: number;
-  communicationCount: number;
 }
 
 interface Customer {
@@ -24,7 +22,7 @@ export function AdminDashboard() {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [activeTab, setActiveTab] = useState<"overview" | "customers" | "newsletter">("overview");
+  const [activeTab, setActiveTab] = useState<"overview" | "customers">("overview");
   const router = useRouter();
 
   useEffect(() => {
@@ -96,12 +94,11 @@ export function AdminDashboard() {
             {[
               { id: "overview", label: "Overview" },
               { id: "customers", label: "Customers" },
-              { id: "newsletter", label: "Newsletter" },
             ].map((tab) => (
               <button
                 key={tab.id}
                 onClick={() =>
-                  setActiveTab(tab.id as "overview" | "customers" | "newsletter")
+                  setActiveTab(tab.id as "overview" | "customers")
                 }
                 className={`border-b-2 px-4 py-4 text-sm font-medium transition-colors ${
                   activeTab === tab.id
@@ -126,16 +123,16 @@ export function AdminDashboard() {
         {activeTab === "overview" && (
           <>
             {stats && (
-              <div className="grid gap-6 sm:grid-cols-3 mb-12">
+              <div className="grid gap-6 sm:grid-cols-2 mb-12">
                 <div className="rounded-lg border border-border bg-surface p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm text-muted">Waitlist Subscribers</p>
+                      <p className="text-sm text-muted">Appointments Booked</p>
                       <p className="mt-2 text-3xl font-medium text-foreground">
-                        {stats.waitlistCount}
+                        {stats.appointmentCount}
                       </p>
                     </div>
-                    <Clock className="h-8 w-8 text-signal/40" />
+                    <Calendar className="h-8 w-8 text-signal/40" />
                   </div>
                 </div>
 
@@ -148,18 +145,6 @@ export function AdminDashboard() {
                       </p>
                     </div>
                     <Users className="h-8 w-8 text-signal/40" />
-                  </div>
-                </div>
-
-                <div className="rounded-lg border border-border bg-surface p-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm text-muted">Communications Sent</p>
-                      <p className="mt-2 text-3xl font-medium text-foreground">
-                        {stats.communicationCount}
-                      </p>
-                    </div>
-                    <Mail className="h-8 w-8 text-signal/40" />
                   </div>
                 </div>
               </div>
@@ -279,25 +264,6 @@ export function AdminDashboard() {
           </div>
         )}
 
-        {activeTab === "newsletter" && (
-          <div>
-            <h2 className="mb-4 font-display text-xl font-medium text-foreground">
-              Send Newsletter
-            </h2>
-            <div className="rounded-lg border border-border bg-surface p-6">
-              <NewsletterComposer
-                onSuccess={() => {
-                  if (stats) {
-                    setStats({
-                      ...stats,
-                      communicationCount: stats.communicationCount + 1,
-                    });
-                  }
-                }}
-              />
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );

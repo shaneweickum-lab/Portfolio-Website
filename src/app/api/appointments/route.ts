@@ -11,6 +11,33 @@ interface BookingRequest {
   client_notes?: string;
 }
 
+export async function GET() {
+  try {
+    const supabase = supabaseServer();
+
+    const { data: appointments, error } = await supabase
+      .from("appointments")
+      .select(`
+        *,
+        client:clients(id, name, email, timezone),
+        service:services(id, name, description, duration_minutes)
+      `)
+      .order("scheduled_at", { ascending: false });
+
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+
+    return NextResponse.json(appointments);
+  } catch (error) {
+    console.error("API error:", error);
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 }
+    );
+  }
+}
+
 export async function POST(request: NextRequest) {
   try {
     const body: BookingRequest = await request.json();
