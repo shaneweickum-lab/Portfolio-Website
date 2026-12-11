@@ -1,0 +1,35 @@
+import { NextResponse } from "next/server";
+import { requireClient } from "@/lib/auth/client";
+import { supabaseServer } from "@/lib/supabase/server";
+
+// My enrolments with progress. Only ever the signed-in client's own rows.
+export async function GET() {
+  const { session, error } = await requireClient();
+  if (error) return error;
+  const supabase = supabaseServer();
+  const { data: enrollments, error: dbError } = await supabase
+    .from("enrollments")
+    .select("id, enrolled_at, completed_at, progress_percent, course:courses(id, title, slug, description, level, duration_weeks, published)")
+    .eq("client_id", session.clientId).order("enrolled_at", { ascending: false });
+  if (dbError) return NextResponse.json({ error: "Could not load your courses" }, { status: 500 });
+
+  const rows = (enrollments ?? []).flatMap((e) => {
+    const course = Array.isArray(e.course) ? e.course[0] : e.course;
+    return course && course.published ? [{ ...e, course }] : [];
+  });
+  const counts = new Map<string, number>();
+  const ids = rows.map((r) => r.course.id);
+  if (ids.length) {
+    const { data: lessons } = await supabase
+      .from("lessons").select("course_id").in("course_id", ids).eq("published", true);
+    for (const l of lessons ?? []) counts.set(l.course_id, (counts.get(l.course_id) ?? 0) + 1);
+  }
+  return NextResponse.json({
+    enrollments: rows.map((r) => ({
+      enrolled_at: r.enrolled_at,
+      completed_at: r.completed_at,
+      progress_percent: r.progress_percent ?? 0,
+      course: { title: r.course.title, slug: r.course.slug, description: r.course.description, level: r.course.level, duration_weeks: r.course.duration_weeks, lesson_count: counts.get(r.course.id) ?? 0 },
+    })),
+  });
+}

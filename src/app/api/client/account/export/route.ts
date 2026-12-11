@@ -17,7 +17,10 @@ export async function GET() {
       .from("journal_entries")
       .select("id, title, content, mood, tags, appointment_id, is_archived, created_at, updated_at")
       .eq("client_id", id).order("created_at", { ascending: true }),
-    supabase.from("enrollments").select("course_id, enrolled_at, completed_at, progress_percent").eq("client_id", id),
+    supabase
+      .from("enrollments")
+      .select("id, enrolled_at, completed_at, progress_percent, course:courses(title, slug)")
+      .eq("client_id", id),
   ]);
 
   if (profile.error || !profile.data || auth.error || entries.error) {
@@ -36,6 +39,23 @@ export async function GET() {
     appointments = data ?? [];
   }
 
+  // Lesson-by-lesson progress and certificates for the client's own enrolments.
+  const enrollmentIds = (enrollments.data ?? []).map((e) => e.id as string);
+  const [progress, certificates] = enrollmentIds.length
+    ? await Promise.all([
+        supabase.from("student_progress").select("enrollment_id, completed_at, lesson:lessons(title, slug)").in("enrollment_id", enrollmentIds).not("completed_at", "is", null),
+        supabase.from("certificates").select("enrollment_id, id, issued_at").in("enrollment_id", enrollmentIds),
+      ])
+    : [{ data: [] }, { data: [] }];
+  const certByEnrollment = new Map((certificates.data ?? []).map((c) => [c.enrollment_id, { id: c.id, issued_at: c.issued_at }]));
+  const learning = (enrollments.data ?? []).map(({ id: enrollmentId, ...e }) => ({
+    ...e,
+    lessons_completed: (progress.data ?? [])
+      .filter((p) => p.enrollment_id === enrollmentId)
+      .map((p) => ({ lesson: p.lesson, completed_at: p.completed_at })),
+    certificate: certByEnrollment.get(enrollmentId) ?? null,
+  }));
+
   const payload = {
     exported_at: new Date().toISOString(),
     profile: profile.data,
@@ -44,7 +64,7 @@ export async function GET() {
     appointments_note: appointments === null ? "Hidden until your email is verified." : undefined,
     journal_settings: settings.data ?? null,
     journal_entries: entries.data ?? [],
-    enrollments: enrollments.data ?? [],
+    enrollments: learning,
   };
 
   const day = new Date().toISOString().slice(0, 10);

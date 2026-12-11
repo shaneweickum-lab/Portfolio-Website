@@ -1,5 +1,6 @@
 import { Metadata } from "next";
-import { Users, BookOpen } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Users, BookOpen } from "lucide-react";
 import { Reveal } from "@/components/magic/reveal";
 
 export const metadata: Metadata = {
@@ -59,10 +60,14 @@ export default function DreamwellPage() {
           <div className="arcane-card static relative overflow-hidden p-10 text-center md:p-14">
             <div aria-hidden className="pointer-events-none absolute left-1/2 top-0 h-48 w-72 -translate-x-1/2 rounded-full bg-wonder/30 blur-3xl glow-orb" />
             <BookOpen size={44} className="relative mx-auto mb-4 text-signal" style={{ animation: "float 6s ease-in-out infinite" }} />
-            <h3 className="relative mb-4 font-display text-3xl font-semibold text-gilded">Coming Soon</h3>
+            <h3 className="relative mb-4 font-display text-3xl font-semibold text-gilded">The First Course Is Open</h3>
             <p className="relative mx-auto max-w-2xl text-lg text-muted">
-              The DreamWell School is launching with our first course. Watch this space for announcements.
+              <em>Foundations of Divination</em> is free to enrol in: six lessons on tarot, runes and the I Ching, with a
+              reflection prompt in each and a certificate when you finish.
             </p>
+            <Link href="/academy" className="btn-gold relative mt-8">
+              View the course <ArrowRight size={16} />
+            </Link>
           </div>
         </Reveal>
 
