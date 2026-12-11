@@ -60,7 +60,7 @@ export default function TarotLibraryPage() {
                     {active && (
                       <motion.span
                         layoutId="tarot-chip"
-                        className="absolute inset-0 rounded-full bg-gradient-to-br from-bright to-signal shadow-[0_0_22px_rgba(197,163,99,0.5)]"
+                        className="absolute inset-0 rounded-full bg-gradient-to-br from-bright to-signal shadow-[0_0_22px_rgb(var(--signal-rgb)/0.5)]"
                         transition={{ type: "spring", stiffness: 380, damping: 32 }}
                       />
                     )}

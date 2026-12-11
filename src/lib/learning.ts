@@ -13,9 +13,13 @@ export interface CourseRow {
   duration_weeks: number | null;
   price_usd: number | null;
   featured: boolean | null;
+  wing: Wing;
 }
 
-export const COURSE_COLUMNS = "id, title, slug, description, level, duration_weeks, price_usd, featured";
+export type Wing = "spiritual" | "tech";
+export const isWing = (v: unknown): v is Wing => v === "spiritual" || v === "tech";
+
+export const COURSE_COLUMNS = "id, title, slug, description, level, duration_weeks, price_usd, featured, wing";
 /** Deliberately omits `content` — lesson text is only for enrolled clients. */
 export const LESSON_LIST_COLUMNS = "id, title, slug, description, duration_minutes, order_index";
 
@@ -78,4 +82,43 @@ export async function recomputeProgress(enrollmentId: string, courseId: string) 
     certificateId = cert?.id ?? null;
   }
   return { percent, completed, total: ids.length, finished, certificateId };
+}
+
+export interface SyllabusLesson {
+  id: string;
+  title: string;
+  slug: string;
+  description: string | null;
+  duration_minutes: number | null;
+}
+
+/** Published courses for one wing, with their lesson lists (titles only; never content). */
+export async function loadCatalogue(wing: Wing) {
+  const supabase = supabaseServer();
+  const { data: courses } = await supabase
+    .from("courses").select(COURSE_COLUMNS).eq("published", true).eq("wing", wing)
+    .order("featured", { ascending: false }).order("created_at", { ascending: true });
+  const list = (courses ?? []) as CourseRow[];
+  const lessonsByCourse = new Map<string, SyllabusLesson[]>();
+  if (list.length) {
+    const { data: lessons } = await supabase
+      .from("lessons").select(`course_id, ${LESSON_LIST_COLUMNS}`)
+      .in("course_id", list.map((c) => c.id)).eq("published", true).order("order_index", { ascending: true });
+    for (const l of (lessons ?? []) as unknown as (SyllabusLesson & { course_id: string })[]) {
+      const arr = lessonsByCourse.get(l.course_id) ?? [];
+      arr.push(l);
+      lessonsByCourse.set(l.course_id, arr);
+    }
+  }
+  return { list, lessonsByCourse };
+}
+
+/** The ids (from `courseIds`) this client is enrolled in. */
+export async function loadEnrolledIds(clientId: string, courseIds: string[]): Promise<Set<string>> {
+  const enrolled = new Set<string>();
+  if (!courseIds.length) return enrolled;
+  const { data } = await supabaseServer()
+    .from("enrollments").select("course_id").eq("client_id", clientId).in("course_id", courseIds);
+  for (const e of data ?? []) enrolled.add(e.course_id);
+  return enrolled;
 }

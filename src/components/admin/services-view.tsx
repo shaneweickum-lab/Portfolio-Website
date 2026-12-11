@@ -13,6 +13,7 @@ interface Service {
   duration_minutes: number;
   price_usd: number | string;
   active: boolean;
+  category: "spiritual" | "tech";
 }
 
 function ServiceCard({ service, onSaved }: { service: Service; onSaved: (s: Service) => void }) {
@@ -25,6 +26,7 @@ function ServiceCard({ service, onSaved }: { service: Service; onSaved: (s: Serv
     description: service.description ?? "",
     price: String(Number(service.price_usd)),
     duration: String(service.duration_minutes),
+    category: service.category,
   });
 
   async function send(body: Record<string, unknown>) {
@@ -50,14 +52,14 @@ function ServiceCard({ service, onSaved }: { service: Service; onSaved: (s: Serv
     if (!form.name.trim()) return setError("Name is required");
     if (!Number.isFinite(price) || price < 0 || price > 10000) return setError("Price must be between $0 and $10,000");
     if (!Number.isInteger(duration) || duration < 15 || duration > 480) return setError("Duration must be 15–480 whole minutes");
-    const ok = await send({ name: form.name.trim(), description: form.description, price_usd: price, duration_minutes: duration });
+    const ok = await send({ name: form.name.trim(), description: form.description, price_usd: price, duration_minutes: duration, category: form.category });
     if (ok) setEditing(false);
   }
 
   function cancel() {
     setEditing(false);
     setError(null);
-    setForm({ name: service.name, description: service.description ?? "", price: String(Number(service.price_usd)), duration: String(service.duration_minutes) });
+    setForm({ name: service.name, description: service.description ?? "", price: String(Number(service.price_usd)), duration: String(service.duration_minutes), category: service.category });
   }
 
   return (
@@ -82,6 +84,13 @@ function ServiceCard({ service, onSaved }: { service: Service; onSaved: (s: Serv
               <input id={`m-${service.id}`} inputMode="numeric" className="field" value={form.duration} onChange={(e) => setForm({ ...form, duration: e.target.value })} />
             </div>
           </div>
+          <div>
+            <label className="label" htmlFor={`c-${service.id}`}>Wing</label>
+            <select id={`c-${service.id}`} className="field" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value as Service["category"] })}>
+              <option value="spiritual">Spiritual</option>
+              <option value="tech">Workshop (tutoring)</option>
+            </select>
+          </div>
           {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
           <div className="flex gap-2">
             <button type="button" className="btn-gold btn-sm" onClick={save} disabled={busy}>
@@ -98,6 +107,11 @@ function ServiceCard({ service, onSaved }: { service: Service; onSaved: (s: Serv
               <Pencil size={13} aria-hidden /> Edit
             </button>
           </div>
+          <p className="mt-2">
+            <span className={`badge ${service.category === "tech" ? "badge-completed" : "badge-confirmed"}`}>
+              {service.category === "tech" ? "Workshop" : "Spiritual"}
+            </span>
+          </p>
           {service.description ? <p className="mt-2 text-sm text-muted">{service.description}</p> : null}
           <div className="mt-4 flex items-end justify-between gap-3">
             <div>

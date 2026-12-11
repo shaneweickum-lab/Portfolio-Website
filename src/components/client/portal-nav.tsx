@@ -31,7 +31,7 @@ export function PortalNav() {
             >
               {item.label}
               {active && (
-                <span className="absolute inset-x-2 -bottom-px h-px bg-gradient-to-r from-transparent via-signal to-transparent shadow-[0_0_10px_rgba(197,163,99,0.9)]" />
+                <span className="absolute inset-x-2 -bottom-px h-px bg-gradient-to-r from-transparent via-signal to-transparent shadow-[0_0_10px_rgb(var(--signal-rgb)/0.9)]" />
               )}
             </Link>
           );

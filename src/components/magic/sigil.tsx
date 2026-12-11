@@ -7,9 +7,9 @@ export function Sigil({ className = "" }: { className?: string }) {
       <svg viewBox="-200 -200 400 400" className="h-full w-full" fill="none" stroke="currentColor">
         <defs>
           <radialGradient id="sigil-glow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#f1dda6" stopOpacity="0.55" />
-            <stop offset="55%" stopColor="#c5a363" stopOpacity="0.12" />
-            <stop offset="100%" stopColor="#c5a363" stopOpacity="0" />
+            <stop offset="0%" stopColor="var(--accent-bright)" stopOpacity="0.55" />
+            <stop offset="55%" stopColor="var(--accent-signal)" stopOpacity="0.12" />
+            <stop offset="100%" stopColor="var(--accent-signal)" stopOpacity="0" />
           </radialGradient>
         </defs>
 

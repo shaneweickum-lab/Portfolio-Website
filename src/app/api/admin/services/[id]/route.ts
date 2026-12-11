@@ -40,11 +40,15 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     if (typeof body.description !== "string" || body.description.length > 2000) return NextResponse.json({ error: "Invalid description" }, { status: 400 });
     update.description = body.description;
   }
+  if (body.category !== undefined) {
+    if (body.category !== "spiritual" && body.category !== "tech") return NextResponse.json({ error: "Invalid category" }, { status: 400 });
+    update.category = body.category;
+  }
   if (Object.keys(update).length === 1) return NextResponse.json({ error: "Nothing to update" }, { status: 400 });
 
   const { data, error } = await supabaseServer()
     .from("services").update(update).eq("id", id)
-    .select("id, name, description, duration_minutes, price_usd, active").single();
+    .select("id, name, description, duration_minutes, price_usd, active, category").single();
   if (error || !data) return NextResponse.json({ error: "Failed to update service" }, { status: 500 });
   return NextResponse.json(data);
 }

@@ -58,7 +58,7 @@ export default function GrimoirePage() {
               <Reveal key={c.href} delay={i * 0.08}>
                 <Link href={c.href} className="arcane-card group flex h-full flex-col p-8">
                   <div
-                    className={`mb-5 text-5xl text-signal drop-shadow-[0_0_14px_rgba(197,163,99,0.6)] transition-transform duration-500 group-hover:scale-110 ${c.runic ? "font-runic" : ""}`}
+                    className={`mb-5 text-5xl text-signal drop-shadow-[0_0_14px_rgb(var(--signal-rgb)/0.6)] transition-transform duration-500 group-hover:scale-110 ${c.runic ? "font-runic" : ""}`}
                     aria-hidden
                   >
                     {c.glyph}

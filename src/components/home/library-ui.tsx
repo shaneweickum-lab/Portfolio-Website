@@ -49,7 +49,7 @@ export function LibraryHeader({
           <ArrowLeft size={14} /> The Grimoire
         </Link>
         <Reveal>
-          <div className="font-runic mx-auto mb-4 flex h-16 w-16 items-center justify-center text-5xl text-signal drop-shadow-[0_0_14px_rgba(197,163,99,0.65)]">
+          <div className="font-runic mx-auto mb-4 flex h-16 w-16 items-center justify-center text-5xl text-signal drop-shadow-[0_0_14px_rgb(var(--signal-rgb)/0.65)]">
             {icon}
           </div>
           <h1 className="text-gilded break-words text-4xl font-semibold sm:text-5xl md:text-6xl">{title}</h1>

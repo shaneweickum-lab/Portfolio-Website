@@ -7,10 +7,11 @@ import { PageSkeleton } from "@/components/client/skeleton";
 import { ErrorNote } from "@/components/client/page-header";
 import { api, formatDay } from "@/components/client/api";
 import { Sigil } from "@/components/magic/sigil";
+import { CircuitSigil } from "@/components/magic/circuit-sigil";
 
 interface Data {
   certificate: { id: string; issued_at: string };
-  course: { title: string; slug: string };
+  course: { title: string; slug: string; wing?: "spiritual" | "tech" };
   name: string;
 }
 
@@ -53,7 +54,8 @@ export default function CertificatePage({ params }: { params: Promise<{ slug: st
   }
   if (!data) return <PageSkeleton rows={2} />;
 
-  const code = `DW-${data.certificate.id.slice(0, 8).toUpperCase()}`;
+  const isTech = data.course.wing === "tech";
+  const code = `${isTech ? "WS" : "DW"}-${data.certificate.id.slice(0, 8).toUpperCase()}`;
 
   return (
     <div>
@@ -69,9 +71,13 @@ export default function CertificatePage({ params }: { params: Promise<{ slug: st
         aria-label="Certificate of completion"
         className="certificate arcane-card static relative overflow-hidden px-6 py-12 text-center sm:px-16 sm:py-16"
       >
-        <Sigil className="pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[min(110%,620px)] -translate-x-1/2 -translate-y-1/2 text-signal opacity-15" />
+        {isTech ? (
+          <CircuitSigil className="pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[min(110%,620px)] -translate-x-1/2 -translate-y-1/2 text-signal opacity-15" />
+        ) : (
+          <Sigil className="pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[min(110%,620px)] -translate-x-1/2 -translate-y-1/2 text-signal opacity-15" />
+        )}
         <div className="relative">
-          <p className="eyebrow mb-4 justify-center">The DreamWell School</p>
+          <p className="eyebrow mb-4 justify-center">{isTech ? "The Workshop" : "The DreamWell School"}</p>
           <h1 className="font-display text-3xl font-semibold text-gilded sm:text-5xl">Certificate of Completion</h1>
           <p className="mt-8 text-muted">This certifies that</p>
           <p className="mt-3 break-words font-display text-4xl font-semibold text-foreground sm:text-6xl">{data.name}</p>
