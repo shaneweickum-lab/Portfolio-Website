@@ -1,3 +1,4 @@
+import { SHARE_IMAGES } from "@/lib/share";
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Inter, JetBrains_Mono, Noto_Sans_Runic } from "next/font/google";
 import { SiteNav } from "@/components/site-nav";
@@ -44,9 +45,11 @@ export const metadata: Metadata = {
       "Divination, energy cleansing, and spiritual education. Ancient wisdom, modern understanding.",
     type: "website",
     siteName: "Shane Weickum",
+    images: SHARE_IMAGES,
   },
   twitter: {
     card: "summary_large_image",
+    images: SHARE_IMAGES,
     title: "Shane Weickum",
     description: "Divination, energy cleansing, and spiritual education. Ancient wisdom, modern understanding.",
   },

@@ -96,7 +96,8 @@ const eout=x=>1-Math.pow(1-x,3);
 const lerp=(a,b,x)=>a+(b-a)*x;
 const S=0.64, CY=315, XS=[290,600,910];
 function place(el,{x,y,r=0,s=S,flip=180,op=1,z=1,dy=0}){
-  el.style.opacity=op;el.style.zIndex=z;
+  /* opacity goes on the faces: opacity on a preserve-3d element flattens it and shows the front through the back */
+  for(const f of el.children)f.style.opacity=op;el.style.zIndex=z;
   el.style.transform=`translate(${x-196}px,${y+dy-287}px) rotate(${r}deg) scale(${s}) perspective(1800px) rotateY(${flip}deg)`;
 }
 window.DURATION=8.4;

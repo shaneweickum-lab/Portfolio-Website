@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SHARE_IMAGES } from "@/lib/share";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, BookOpen, Clock, GraduationCap } from "lucide-react";
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: article.title,
     description: article.excerpt ?? undefined,
-    openGraph: { title: article.title, description: article.excerpt ?? undefined, type: "article", publishedTime: article.published_at },
+    openGraph: { title: article.title, description: article.excerpt ?? undefined, type: "article", publishedTime: article.published_at, images: SHARE_IMAGES },
   };
 }
 
