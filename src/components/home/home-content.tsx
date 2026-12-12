@@ -126,12 +126,17 @@ export function HomeContent() {
               <BookOpen size={40} className="relative mx-auto mb-5 text-signal" />
               <h2 className="relative mb-4 text-3xl font-semibold text-foreground md:text-4xl">The Grimoire</h2>
               <p className="relative mx-auto mb-8 max-w-2xl text-muted">
-                A growing library of the symbols behind the readings: the Major Arcana, the Elder Futhark runes and the
-                I Ching, with reflections to carry into your own practice.
+                A growing library of the symbols behind the readings: the Major Arcana, the Elder Futhark runes, the
+                I Ching and numerology, with reflections to carry into your own practice.
               </p>
-              <Link href="/grimoire" className="btn-ghost relative">
-                Enter the Grimoire <ArrowRight size={16} />
-              </Link>
+              <div className="relative flex flex-wrap justify-center gap-3">
+                <Link href="/grimoire" className="btn-ghost">
+                  Enter the Grimoire <ArrowRight size={16} />
+                </Link>
+                <Link href="/grimoire/numerology/calculator" className="btn-ghost">
+                  Find your numbers
+                </Link>
+              </div>
             </div>
           </Reveal>
         </div>

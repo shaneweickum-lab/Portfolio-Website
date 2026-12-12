@@ -6,7 +6,7 @@ import { Sigil } from "@/components/magic/sigil";
 
 export const metadata: Metadata = {
   title: "The Grimoire",
-  description: "A growing library of tarot, Elder Futhark runes, I Ching and written reflections.",
+  description: "A growing library of tarot, Elder Futhark runes, the I Ching, numerology and written reflections.",
 };
 
 const COLLECTIONS = [
@@ -32,6 +32,14 @@ const COLLECTIONS = [
     text: "The Book of Changes and its sixty-four hexagrams. This library is still being transcribed.",
     cta: "Open the I Ching",
   },
+  {
+    href: "/grimoire/numerology",
+    glyph: "9",
+    title: "Numerology",
+    text: "What every number means, how to read your chart, and a calculator for your Life Path, name, cycles and more.",
+    cta: "Open Numerology",
+    display: true,
+  },
 ];
 
 export default function GrimoirePage() {
@@ -44,7 +52,7 @@ export default function GrimoirePage() {
             <p className="eyebrow mb-6 justify-center">Sacred archive</p>
             <h1 className="text-gilded mb-6 break-words text-5xl font-semibold md:text-7xl">The Grimoire</h1>
             <p className="mx-auto max-w-2xl text-lg leading-relaxed text-muted md:text-xl">
-              A growing library of the symbols behind the readings: tarot, runes and the I Ching, gathered to deepen your
+              A growing library of the symbols behind the readings: tarot, runes, the I Ching and numerology, gathered to deepen your
               understanding and support your own practice.
             </p>
           </Reveal>
@@ -53,12 +61,12 @@ export default function GrimoirePage() {
 
       <section className="px-6 pb-16">
         <div className="mx-auto max-w-6xl">
-          <div className="grid gap-6 md:grid-cols-3">
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
             {COLLECTIONS.map((c, i) => (
               <Reveal key={c.href} delay={i * 0.08}>
                 <Link href={c.href} className="arcane-card group flex h-full flex-col p-8">
                   <div
-                    className={`mb-5 text-5xl text-signal drop-shadow-[0_0_14px_rgb(var(--signal-rgb)/0.6)] transition-transform duration-500 group-hover:scale-110 ${c.runic ? "font-runic" : ""}`}
+                    className={`mb-5 text-5xl text-signal drop-shadow-[0_0_14px_rgb(var(--signal-rgb)/0.6)] transition-transform duration-500 group-hover:scale-110 ${"runic" in c && c.runic ? "font-runic" : ""} ${"display" in c && c.display ? "font-display font-semibold" : ""}`}
                     aria-hidden
                   >
                     {c.glyph}
