@@ -4,7 +4,7 @@ import { ArrowRight, Users, BookOpen } from "lucide-react";
 import { Reveal } from "@/components/magic/reveal";
 
 export const metadata: Metadata = {
-  title: "The DreamWell School of Magick | ShaneWeickum.com",
+  title: "The DreamWell School of Magick",
   description: "An immersive spiritual academy exploring divination, ritual, consciousness, and ancient wisdom traditions.",
 };
 

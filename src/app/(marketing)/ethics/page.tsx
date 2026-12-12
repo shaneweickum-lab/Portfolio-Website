@@ -3,7 +3,7 @@ import { Shield } from "lucide-react";
 import { Reveal } from "@/components/magic/reveal";
 
 export const metadata: Metadata = {
-  title: "Code of Ethics | ShaneWeickum.com",
+  title: "Code of Ethics",
   description: "My commitment to integrity, consent, and authentic spiritual practice.",
 };
 

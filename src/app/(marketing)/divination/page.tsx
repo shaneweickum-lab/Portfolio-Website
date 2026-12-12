@@ -9,7 +9,7 @@ import { isBookable, loadBookableNames } from "@/lib/services";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Divination Services | ShaneWeickum.com",
+  title: "Divination Services",
   description: "Tarot, runes, I Ching, and oracle readings for reflection and spiritual insight.",
 };
 

@@ -20,12 +20,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   if ((await resolveWing(searchParams)) === "tech") {
     return {
-      title: "Book a Tutoring Session | ShaneWeickum.com",
+      title: "Book a Tutoring Session",
       description: "Schedule an AI tutoring, lingo or build-along session.",
     };
   }
   return {
-    title: "Book a Session | ShaneWeickum.com",
+    title: "Book a Session",
     description: "Schedule a divination reading, energy cleansing, or spiritual guidance session.",
   };
 }
