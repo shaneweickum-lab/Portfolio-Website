@@ -34,7 +34,7 @@ export function AdminNav({ email }: { email: string }) {
   return (
     <>
       {/* Top bar: brand + sign out on phones; full navigation from md up */}
-      <div className="mb-6 flex items-center justify-between gap-3 border-b border-signal/15 pb-3 md:mb-8 md:pb-4">
+      <div className="mb-6 flex items-center justify-between gap-3 border-b border-signal/15 pb-3 print:hidden md:mb-8 md:pb-4">
         <Link href="/admin/dashboard" className="flex items-center gap-2 font-display text-xl font-semibold text-gilded md:hidden">
           <Moon size={18} className="text-signal" aria-hidden /> Observatory
         </Link>
