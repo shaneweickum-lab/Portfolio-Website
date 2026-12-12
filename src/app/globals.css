@@ -262,6 +262,7 @@ select.field option { background: #17211c; color: var(--foreground); }
 .badge-confirmed { color: #7fd1ae; background: rgba(127, 209, 174, 0.08); }
 .badge-completed { color: #9bb8ff; background: rgba(155, 184, 255, 0.08); }
 .badge-cancelled { color: #d98b8b; background: rgba(217, 139, 139, 0.08); }
+.badge-noshow { color: #c9a0dc; background: rgba(201, 160, 220, 0.08); }
 
 .glow-orb { animation: float 9s ease-in-out infinite, pulse-glow 7s ease-in-out infinite; }
 

@@ -2,18 +2,53 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
-import { Search } from "lucide-react";
+import { useCallback, useMemo, useState } from "react";
+import { Plus, Search } from "lucide-react";
+import { NewAppointment } from "@/components/admin/new-appointment";
+import { SessionsCalendar } from "@/components/admin/sessions-calendar";
+import { SessionsTabs } from "@/components/admin/sessions-tabs";
 import { useAdminData } from "@/components/admin/api";
 import {
   EmptyState, ErrorState, LoadingState, PageHeader, StatusBadge, STATUS_LABEL, formatWhen, money, one,
   type AppointmentRow, type Status,
 } from "@/components/admin/ui";
 
-const FILTERS: ("all" | Status)[] = ["all", "pending_payment", "confirmed", "completed", "cancelled"];
+const FILTERS: ("all" | Status)[] = ["all", "pending_payment", "confirmed", "completed", "no_show", "cancelled"];
 type Sort = "date_desc" | "date_asc" | "amount_desc";
 
+/** Sessions: a week calendar (default) or the searchable list, plus booking on a client's behalf. */
 export function AppointmentsView() {
+  const params = useSearchParams();
+  const view = params.get("view") === "list" || params.get("status") ? "list" : "calendar";
+  const [panel, setPanel] = useState<{ tz?: string; at?: { date: string; minute: number } } | null>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [booked, setBooked] = useState<string | null>(null);
+  const openNew = useCallback((tz: string, at?: { date: string; minute: number }) => setPanel({ tz, at }), []);
+  const close = useCallback(() => setPanel(null), []);
+
+  return (
+    <>
+      <PageHeader eyebrow="Sessions" title="Appointments">
+        <button type="button" className="btn-gold btn-sm" onClick={() => setPanel({})}>
+          <Plus size={15} aria-hidden /> New appointment
+        </button>
+      </PageHeader>
+      <SessionsTabs active={view} />
+      {booked ? (
+        <p role="status" className="mb-5 rounded-xl border border-ok/40 bg-ok/10 px-4 py-3 text-sm text-ok">
+          Session booked. <Link href={`/admin/appointments/${booked}`} className="underline underline-offset-4">Open it</Link>
+        </p>
+      ) : null}
+      {view === "calendar" ? <SessionsCalendar onNew={openNew} refreshKey={refreshKey} /> : <AppointmentsList key={refreshKey} />}
+      {panel ? (
+        <NewAppointment tz={panel.tz} initial={panel.at ? { date: panel.at.date, minute: panel.at.minute } : undefined} onClose={close}
+          onBooked={(id) => { setPanel(null); setBooked(id); setRefreshKey((k) => k + 1); }} />
+      ) : null}
+    </>
+  );
+}
+
+function AppointmentsList() {
   const router = useRouter();
   const params = useSearchParams();
   const raw = params.get("status");
@@ -24,7 +59,7 @@ export function AppointmentsView() {
   const [sort, setSort] = useState<Sort>("date_desc");
 
   function setStatus(next: "all" | Status) {
-    router.replace(next === "all" ? "/admin/appointments" : `/admin/appointments?status=${next}`, { scroll: false });
+    router.replace(next === "all" ? "/admin/appointments?view=list" : `/admin/appointments?view=list&status=${next}`, { scroll: false });
   }
 
   const rows = useMemo(() => {
@@ -53,8 +88,6 @@ export function AppointmentsView() {
 
   return (
     <>
-      <PageHeader eyebrow="Sessions" title="Appointments" />
-
       <div className="mb-5 flex flex-wrap gap-2" role="tablist" aria-label="Filter by status">
         {FILTERS.map((f) => {
           const active = status === f;

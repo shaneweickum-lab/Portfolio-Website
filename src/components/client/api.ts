@@ -7,13 +7,19 @@ export interface ClientInfo {
 
 export interface ClientAppointment {
   id: string;
-  status: "pending_payment" | "confirmed" | "completed" | "cancelled";
+  status: "pending_payment" | "confirmed" | "completed" | "cancelled" | "no_show";
   scheduled_at: string;
   duration_minutes: number;
   timezone: string;
   amount_usd: number;
   reading_summary: string | null;
-  service: { name: string } | { name: string }[] | null;
+  service: { id?: string; name: string } | { id?: string; name: string }[] | null;
+  reschedule_count?: number;
+  cancelled_by?: "client" | "admin" | "system" | null;
+  cancel_reason?: string | null;
+  payment_received_at?: string | null;
+  can_cancel?: boolean;
+  can_reschedule?: boolean;
 }
 
 export interface JournalEntry {
@@ -49,6 +55,7 @@ export const STATUS_LABEL: Record<ClientAppointment["status"], string> = {
   confirmed: "Confirmed",
   completed: "Completed",
   cancelled: "Cancelled",
+  no_show: "Missed",
 };
 
 export const STATUS_BADGE: Record<ClientAppointment["status"], string> = {
@@ -56,6 +63,7 @@ export const STATUS_BADGE: Record<ClientAppointment["status"], string> = {
   confirmed: "badge-confirmed",
   completed: "badge-completed",
   cancelled: "badge-cancelled",
+  no_show: "badge-noshow",
 };
 
 export function formatWhen(iso: string, timeZone?: string): string {

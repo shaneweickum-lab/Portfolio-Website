@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
 import { supabaseServer } from "@/lib/supabase/server";
+import { adminSlotCheck } from "@/lib/admin-schedule";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const SELECT = `id, status, scheduled_at, duration_minutes, timezone, amount_usd,
   payment_received_at, reading_summary, client_notes, created_at, updated_at,
+  admin_notes, cancelled_at, cancelled_by, cancel_reason, reschedule_count, rescheduled_from, source,
   client:clients(id, name, email, timezone),
   service:services(id, name, description)`;
 
@@ -14,6 +16,9 @@ const TRANSITIONS: Record<string, [string[], string]> = {
   confirm: [["pending_payment"], "confirmed"],
   complete: [["confirmed"], "completed"],
   cancel: [["pending_payment", "confirmed"], "cancelled"],
+  no_show: [["confirmed", "pending_payment"], "no_show"],
+  // Undo a mistaken no-show / completion back to confirmed.
+  reopen: [["no_show", "completed"], "confirmed"],
 };
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -33,7 +38,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   const { id } = await params;
   if (!UUID.test(id)) return NextResponse.json({ error: "Invalid id" }, { status: 400 });
 
-  let body: { action?: string; reading_summary?: string };
+  let body: { action?: string; reading_summary?: string; admin_notes?: unknown; reason?: unknown; scheduled_at?: unknown; force?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -46,7 +51,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   if (body.action !== undefined) {
     const rule = TRANSITIONS[body.action];
     if (!rule) return NextResponse.json({ error: "Unknown action" }, { status: 400 });
-    const { data: current } = await supabase.from("appointments").select("status").eq("id", id).single();
+    const { data: current } = await supabase.from("appointments").select("status, scheduled_at, payment_received_at").eq("id", id).single();
     if (!current) return NextResponse.json({ error: "Appointment not found" }, { status: 404 });
     if (!rule[0].includes(current.status)) {
       return NextResponse.json(
@@ -54,8 +59,38 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
         { status: 409 }
       );
     }
+    if (body.action === "no_show" && new Date(current.scheduled_at).getTime() > Date.now()) {
+      return NextResponse.json({ error: "A session can only be marked a no-show once its start time has passed" }, { status: 409 });
+    }
     update.status = rule[1];
     if (body.action === "confirm") update.payment_received_at = new Date().toISOString();
+    if (body.action === "cancel") {
+      update.cancelled_at = new Date().toISOString();
+      update.cancelled_by = "admin";
+      update.cancel_reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 500) || null : null;
+    }
+  }
+
+  if (body.scheduled_at !== undefined) {
+    const when = typeof body.scheduled_at === "string" ? Date.parse(body.scheduled_at) : NaN;
+    if (!Number.isFinite(when)) return NextResponse.json({ error: "Choose a new time" }, { status: 400 });
+    const { data: cur } = await supabase.from("appointments").select("status, scheduled_at, duration_minutes, reschedule_count").eq("id", id).single();
+    if (!cur) return NextResponse.json({ error: "Appointment not found" }, { status: 404 });
+    if (!["pending_payment", "confirmed"].includes(cur.status)) return NextResponse.json({ error: "Only upcoming sessions can be moved" }, { status: 409 });
+    if (when !== new Date(cur.scheduled_at).getTime()) {
+      const check = await adminSlotCheck(when, cur.duration_minutes, body.force === true, id);
+      if (check.problem) return NextResponse.json({ error: check.message, code: check.problem === "overlap" ? "overlap" : "outside_rules" }, { status: 409 });
+      update.scheduled_at = new Date(when).toISOString();
+      update.rescheduled_from = cur.scheduled_at;
+      update.reschedule_count = cur.reschedule_count + 1;
+    }
+  }
+
+  if (body.admin_notes !== undefined) {
+    if (body.admin_notes !== null && (typeof body.admin_notes !== "string" || body.admin_notes.length > 5000)) {
+      return NextResponse.json({ error: "Notes are too long" }, { status: 400 });
+    }
+    update.admin_notes = (body.admin_notes as string | null)?.trim() || null;
   }
 
   if (body.reading_summary !== undefined) {
@@ -70,6 +105,9 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   }
 
   const { data, error } = await supabase.from("appointments").update(update).eq("id", id).select(SELECT).single();
+  if (error?.code === "23P01" || error?.code === "23505") {
+    return NextResponse.json({ error: "Another session is already booked at that time.", code: "overlap" }, { status: 409 });
+  }
   if (error || !data) {
     console.error("Admin appointment update error:", error);
     return NextResponse.json({ error: "Failed to update appointment" }, { status: 500 });

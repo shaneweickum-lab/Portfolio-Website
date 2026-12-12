@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { animate, useReducedMotion } from "framer-motion";
 
-export type Status = "pending_payment" | "confirmed" | "completed" | "cancelled";
+export type Status = "pending_payment" | "confirmed" | "completed" | "cancelled" | "no_show";
 
 export interface AppointmentRow {
   id: string;
@@ -28,6 +28,7 @@ export const STATUS_LABEL: Record<Status, string> = {
   confirmed: "Confirmed",
   completed: "Completed",
   cancelled: "Cancelled",
+  no_show: "No-show",
 };
 
 const STATUS_CLASS: Record<Status, string> = {
@@ -35,6 +36,7 @@ const STATUS_CLASS: Record<Status, string> = {
   confirmed: "badge-confirmed",
   completed: "badge-completed",
   cancelled: "badge-cancelled",
+  no_show: "badge-noshow",
 };
 
 export function StatusBadge({ status }: { status: Status }) {

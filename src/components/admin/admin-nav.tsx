@@ -29,7 +29,8 @@ export function AdminNav({ email }: { email: string }) {
     router.refresh();
   }
 
-  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const isActive = (href: string) =>
+    pathname === href || pathname.startsWith(`${href}/`) || (href === "/admin/appointments" && pathname.startsWith("/admin/availability"));
 
   return (
     <>
