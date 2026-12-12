@@ -7,6 +7,9 @@ import { CalendarPlus, Check, CheckCircle2, Clock, Copy, Download, Loader2, Spar
 import { SlotPicker, type BookingPolicy, type Slot } from "@/components/booking/slot-picker";
 import { sparkleBurst } from "@/lib/magic-events";
 
+// Read per module (not imported) so the build can drop hidden-Workshop code from the browser bundle.
+const WORKSHOP = process.env.WORKSHOP_FLAG === "true";
+
 interface Service {
   id: string;
   name: string;
@@ -394,7 +397,7 @@ export function BookingForm({ category = "spiritual" }: { category?: "spiritual"
                 <div className="arcane-card static p-6 text-muted">
                   {servicesFailed
                     ? "We couldn't load services just now. Please refresh the page and try again."
-                    : (category === "tech" ? "Tutoring sessions open for booking soon. Please check back shortly." : "No services are available to book right now. Please check back soon.")}
+                    : (WORKSHOP && category === "tech" ? "Tutoring sessions open for booking soon. Please check back shortly." : "No services are available to book right now. Please check back soon.")}
                 </div>
               ) : (
                 <div className="grid gap-4">

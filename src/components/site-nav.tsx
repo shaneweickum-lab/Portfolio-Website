@@ -6,11 +6,13 @@ import { useState } from "react";
 import { CalendarDays, Cpu, Menu, Moon, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Logo } from "@/components/logo";
-import { WORKSHOP_ENABLED } from "@/lib/features";
 import { WING_NAV, wingForPath, type WingKey } from "@/lib/wings";
 
+// Read per module (not imported) so the build can drop hidden-Workshop code from the browser bundle.
+const WORKSHOP = process.env.WORKSHOP_FLAG === "true";
+
 function WingSwitch({ wing, onNavigate }: { wing: WingKey; onNavigate?: () => void }) {
-  if (!WORKSHOP_ENABLED) return null;
+  if (!WORKSHOP) return null;
   const base = "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium tracking-wide transition-colors";
   return (
     <div role="group" aria-label="Switch wing" className="flex items-center rounded-full border border-signal/25 bg-background/60 p-0.5">

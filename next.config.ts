@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Baked in at build time so code for the hidden Workshop is dropped from the browser bundles entirely.
+  env: { WORKSHOP_FLAG: process.env.NEXT_PUBLIC_WORKSHOP_ENABLED === "true" ? "true" : "false" },
   async headers() {
     return [
       {

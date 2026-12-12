@@ -6,8 +6,10 @@ import { ArrowDown, ArrowUp, Loader2, Pencil, Plus } from "lucide-react";
 import { adminRequest, useAdminData } from "@/components/admin/api";
 import { EmptyState, ErrorState, LoadingState, money } from "@/components/admin/ui";
 import { LessonEditor, type AdminLesson } from "@/components/admin/lesson-editor";
-import { WORKSHOP_ENABLED } from "@/lib/features";
 import { Switch, slugify } from "@/components/admin/editor-bits";
+
+// Read per module (not imported) so the build can drop hidden-Workshop code from the browser bundle.
+const WORKSHOP = process.env.WORKSHOP_FLAG === "true";
 
 export interface AdminCourse {
   id: string;
@@ -286,7 +288,7 @@ function CourseForm({ course, enrollmentCount, publishedLessons, onSaved, onDele
       title: form.title, slug: form.slug, description: form.description, level: form.level || null,
       duration_weeks: form.weeks === "" ? null : form.weeks, price_usd: form.price,
       video_edition_price_usd: form.video === "" ? null : form.video, featured: form.featured,
-      ...(WORKSHOP_ENABLED ? { wing: form.wing } : {}),
+      ...(WORKSHOP ? { wing: form.wing } : {}),
     });
     if (c) setSaved(true);
   }
@@ -358,7 +360,7 @@ function CourseForm({ course, enrollmentCount, publishedLessons, onSaved, onDele
           <input id="c-slug" className="field" value={form.slug} onChange={set("slug")} />
           {form.slug !== course.slug ? <p className="mt-1 text-xs text-faint">Changing this breaks links people already have to the course.</p> : null}
         </div>
-        {WORKSHOP_ENABLED ? (
+        {WORKSHOP ? (
           <div>
             <label className="label" htmlFor="c-wing">Wing</label>
             <select id="c-wing" className="field" value={form.wing} onChange={set("wing")}>

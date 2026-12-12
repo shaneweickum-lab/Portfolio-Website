@@ -6,6 +6,9 @@ import { Loader2, Pencil } from "lucide-react";
 import { adminRequest, useAdminData } from "@/components/admin/api";
 import { ErrorState, LoadingState, PageHeader, money } from "@/components/admin/ui";
 
+// Read per module (not imported) so the build can drop hidden-Workshop code from the browser bundle.
+const WORKSHOP = process.env.WORKSHOP_FLAG === "true";
+
 interface Service {
   id: string;
   name: string;
@@ -93,7 +96,7 @@ function ServiceCard({ service, onSaved }: { service: Service; onSaved: (s: Serv
             <label className="label" htmlFor={`c-${service.id}`}>Wing</label>
             <select id={`c-${service.id}`} className="field" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value as Service["category"] })}>
               <option value="spiritual">Spiritual</option>
-              <option value="tech">Workshop (tutoring)</option>
+              {WORKSHOP ? <option value="tech">Workshop (tutoring)</option> : null}
             </select>
           </div>
           {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
@@ -114,7 +117,7 @@ function ServiceCard({ service, onSaved }: { service: Service; onSaved: (s: Serv
           </div>
           <p className="mt-2">
             <span className={`badge ${service.category === "tech" ? "badge-completed" : "badge-confirmed"}`}>
-              {service.category === "tech" ? "Workshop" : "Spiritual"}
+              {WORKSHOP && service.category === "tech" ? "Workshop" : "Spiritual"}
             </span>
             {service.coming_soon ? <span className="badge badge-pending ml-2">Coming soon</span> : null}
           </p>

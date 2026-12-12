@@ -9,6 +9,9 @@ import { api, formatDay } from "@/components/client/api";
 import { Sigil } from "@/components/magic/sigil";
 import { CircuitSigil } from "@/components/magic/circuit-sigil";
 
+// Read per module (not imported) so the build can drop hidden-Workshop code from the browser bundle.
+const WORKSHOP = process.env.WORKSHOP_FLAG === "true";
+
 interface Data {
   certificate: { id: string; issued_at: string };
   course: { title: string; slug: string; wing?: "spiritual" | "tech" };
@@ -54,7 +57,7 @@ export default function CertificatePage({ params }: { params: Promise<{ slug: st
   }
   if (!data) return <PageSkeleton rows={2} />;
 
-  const isTech = data.course.wing === "tech";
+  const isTech = WORKSHOP && data.course.wing === "tech";
   const code = `${isTech ? "WS" : "DW"}-${data.certificate.id.slice(0, 8).toUpperCase()}`;
 
   return (

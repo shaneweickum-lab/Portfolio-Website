@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import { Heart, Compass } from "lucide-react";
 import { Reveal } from "@/components/magic/reveal";
+import { PortraitFrame } from "@/components/magic/portrait-frame";
 
 export const metadata: Metadata = {
   title: "My Spiritual Journey",
@@ -18,7 +19,8 @@ const LEARNED = [
 export default function JourneyPage() {
   return (
     <article className="mx-auto max-w-3xl px-6 py-16 md:py-28">
-      <header className="mb-14">
+      <header className="mb-14 grid items-center gap-10 sm:grid-cols-[1fr_12rem]">
+          <div>
         <Reveal>
           <span className="eyebrow">
             <Compass size={14} /> Personal Reflection
@@ -34,7 +36,9 @@ export default function JourneyPage() {
             How I came to spiritual practice and what guides my work today.
           </p>
         </Reveal>
-      </header>
+          </div>
+          <Reveal delay={0.2} className="mx-auto w-48 sm:w-full"><PortraitFrame /></Reveal>
+        </header>
 
       <div className="space-y-14">
         <Reveal as="section">

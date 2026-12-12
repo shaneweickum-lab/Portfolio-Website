@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Mail, Search } from "lucide-react";
 import { useAdminData } from "@/components/admin/api";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/admin/ui";
+import { CommunityTabs } from "@/components/admin/community-tabs";
 
 interface ClientRow {
   id: string;
@@ -31,6 +32,7 @@ export function ClientsView() {
       <PageHeader eyebrow="Community" title="Clients">
         {data ? <span className="text-sm text-muted">{data.length} total</span> : null}
       </PageHeader>
+      <CommunityTabs active="clients" />
 
       <div className="relative mb-6 max-w-md">
         <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-faint" aria-hidden />

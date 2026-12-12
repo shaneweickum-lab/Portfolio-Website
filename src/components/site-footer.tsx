@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { WORKSHOP_ENABLED } from "@/lib/features";
 import { WING_FOOTER, wingForPath } from "@/lib/wings";
+
+// Read per module (not imported) so the build can drop hidden-Workshop code from the browser bundle.
+const WORKSHOP = process.env.WORKSHOP_FLAG === "true";
 
 export function SiteFooter() {
   const wing = wingForPath(usePathname());
@@ -24,7 +26,7 @@ export function SiteFooter() {
             ))}
           </nav>
           <p className="text-xs text-faint">
-            {WORKSHOP_ENABLED && (
+            {WORKSHOP && (
               <>
                 <Link href="/home" className="hover:text-bright">Spiritual wing</Link>
                 <span className="mx-2">·</span>

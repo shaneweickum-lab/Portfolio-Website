@@ -1,7 +1,9 @@
 import { Metadata } from "next";
 import { Moon, Sparkles } from "lucide-react";
 import Link from "next/link";
+import { Testimonials } from "@/components/magic/testimonials";
 import { Reveal } from "@/components/magic/reveal";
+import { TarotSpread } from "@/components/magic/tarot-spread";
 import { ComingSoonTag } from "@/components/coming-soon";
 import { isBookable, loadBookableNames } from "@/lib/services";
 
@@ -52,7 +54,8 @@ export default async function DivinationPage() {
   return (
     <div>
       <div className="mx-auto max-w-4xl px-6 py-16 md:py-28">
-        <header className="mb-14">
+        <header className="mb-14 grid items-center gap-10 md:grid-cols-[1fr_17rem]">
+          <div>
           <Reveal>
             <span className="eyebrow">
               <Moon size={14} /> Spiritual Services
@@ -68,6 +71,8 @@ export default async function DivinationPage() {
               Reflection, insight, and clarity through ancient traditions of divination.
             </p>
           </Reveal>
+          </div>
+          <Reveal delay={0.2} className="mx-auto w-64 sm:w-72 md:w-full"><TarotSpread /></Reveal>
         </header>
 
         <Reveal className="mb-14 space-y-6 text-lg text-muted">
@@ -148,6 +153,7 @@ export default async function DivinationPage() {
           </ul>
         </Reveal>
       </div>
+      <Testimonials limit={3} title="What seekers say" />
     </div>
   );
 }
