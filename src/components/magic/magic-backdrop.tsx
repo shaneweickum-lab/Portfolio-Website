@@ -5,7 +5,11 @@ import { useEffect, useRef } from "react";
 type Star = { x: number; y: number; r: number; a: number; speed: number; phase: number; depth: number; warm: boolean };
 type Mote = { x: number; y: number; r: number; vy: number; vx: number; a: number; phase: number };
 type Spark = { x: number; y: number; vx: number; vy: number; life: number; max: number; size: number; hue: number };
+type Rune = { x: number; y: number; size: number; vy: number; sway: number; rot: number; vr: number; age: number; life: number; ch: string; phase: number; amethyst: boolean };
 type Streak = { x: number; y: number; vx: number; vy: number; life: number; max: number };
+
+// The 24 runes of the Elder Futhark.
+const RUNES = Array.from("ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ");
 
 // Follow the active wing's palette (CSS variables), refreshed periodically.
 let GOLD = "241, 221, 166";
@@ -18,7 +22,7 @@ function readPalette() {
   if (wonder.length === 3) AMETHYST = wonder.map((n) => Math.min(255, Number(n) + 48)).join(", ");
 }
 
-/** Fixed night sky: twinkling stars, drifting golden motes, rare shooting stars,
+/** Fixed night sky: twinkling stars, drifting golden motes, slowly rising glowing runes, rare shooting stars,
  *  a soft sparkle trail behind the cursor, and click/tap bursts. */
 export function MagicBackdrop() {
   const skyRef = useRef<HTMLCanvasElement>(null);
@@ -33,6 +37,25 @@ export function MagicBackdrop() {
     if (!skyCtx || !sparkCtx) return;
 
     readPalette();
+    let runeFont = "";
+    let runeReady = false;
+
+    // The runic font is loaded by next/font on demand; read its real family name and make sure it is ready
+    // before drawing, so runes never appear as empty boxes.
+    const probe = document.createElement("span");
+    probe.className = "font-runic";
+    probe.setAttribute("aria-hidden", "true");
+    probe.style.cssText = "position:absolute;visibility:hidden;pointer-events:none";
+    probe.textContent = "ᚠ";
+    document.body.appendChild(probe);
+    // first family only: the generated metric-fallback face after it is not loadable on its own
+    runeFont = getComputedStyle(probe).fontFamily.split(",")[0].trim();
+    probe.remove();
+    let disposed = false;
+    document.fonts.load(`40px ${runeFont}`, "ᚠᚢᚦ").then(() => {
+      runeReady = true;
+      if (!disposed && reduced) drawSky(0, 0);
+    }).catch(() => {});
     const paletteTimer = window.setInterval(readPalette, 600);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const finePointer = window.matchMedia("(pointer: fine)").matches;
@@ -41,6 +64,7 @@ export function MagicBackdrop() {
     let w = 0, h = 0;
     let stars: Star[] = [];
     let motes: Mote[] = [];
+    let runes: Rune[] = [];
     const sparks: Spark[] = [];
     const streaks: Streak[] = [];
     let raf = 0;
@@ -81,7 +105,27 @@ export function MagicBackdrop() {
         a: Math.random() * 0.35 + 0.1,
         phase: Math.random() * Math.PI * 2,
       }));
+      runes = Array.from({ length: w < 640 ? 7 : 15 }, () => makeRune(true));
       if (reduced) drawSky(0, 0);
+    }
+
+    function makeRune(initial: boolean): Rune {
+      const life = 16 + Math.random() * 14;
+      return {
+        x: Math.random() * w,
+        y: initial ? Math.random() * h : h + 40,
+        size: 26 + Math.random() * 36,
+        vy: -(5 + Math.random() * 7),
+        sway: 6 + Math.random() * 14,
+        rot: (Math.random() - 0.5) * 0.5,
+        vr: (Math.random() - 0.5) * 0.05,
+        // Reduced motion: hold every rune at its brightest, never move.
+        age: reduced ? life / 2 : initial ? Math.random() * life : 0,
+        life,
+        ch: RUNES[Math.floor(Math.random() * RUNES.length)],
+        phase: Math.random() * Math.PI * 2,
+        amethyst: Math.random() < 0.3,
+      };
     }
 
     function glow(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, rgb: string, a: number) {
@@ -118,6 +162,34 @@ export function MagicBackdrop() {
         if (m.x < -10) m.x = w + 10;
         if (m.x > w + 10) m.x = -10;
         glow(ctx, m.x, m.y, m.r * 6, GOLD, m.a * (0.6 + 0.4 * Math.sin(t * 0.0012 + m.phase)));
+      }
+
+      if (runeReady) {
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        for (let i = 0; i < runes.length; i++) {
+          let r = runes[i];
+          r.age += dt;
+          if (r.age >= r.life) { r = runes[i] = makeRune(false); }
+          const k = r.age / r.life;
+          // fade in and out over the rune's life, with a slow candle-flicker on top
+          const flicker = reduced ? 1 : 0.8 + 0.2 * Math.sin(t * 0.0017 + r.phase);
+          const a = Math.pow(Math.sin(Math.PI * k), 1.4) * 0.2 * flicker;
+          if (a < 0.004) continue;
+          r.y += r.vy * dt;
+          r.rot += r.vr * dt;
+          const x = r.x + Math.sin(t * 0.0003 + r.phase) * r.sway + px * 0.5;
+          const y = r.y + py * 0.5;
+          const rgb = r.amethyst ? AMETHYST : GOLD;
+          glow(ctx, x, y, r.size * 1.5, rgb, a * 0.55);
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(r.rot);
+          ctx.font = `${r.size}px ${runeFont}`;
+          ctx.fillStyle = `rgba(${rgb}, ${a})`;
+          ctx.fillText(r.ch, 0, 0);
+          ctx.restore();
+        }
       }
 
       for (let i = streaks.length - 1; i >= 0; i--) {
@@ -266,6 +338,7 @@ export function MagicBackdrop() {
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
       stop();
+      disposed = true;
       window.clearInterval(paletteTimer);
       window.clearTimeout(resizeTimer);
       window.removeEventListener("pointermove", onMove);
