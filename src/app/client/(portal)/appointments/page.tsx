@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { CalendarClock, CalendarPlus, Loader2, MessageSquareHeart, Star, X } from "lucide-react";
 import { Reveal } from "@/components/magic/reveal";
 import { PageSkeleton } from "@/components/client/skeleton";
@@ -168,15 +169,20 @@ function ShareExperience({ a, onDone, onClose }: { a: ClientAppointment; onDone:
   );
 }
 
-function AppointmentCard({ a, index, upcoming = false, policy, onChanged, reviewed, onReviewed }: {
+function AppointmentCard({ a, index, upcoming = false, policy, onChanged, reviewed, onReviewed, openShare = false }: {
   a: ClientAppointment; index: number; upcoming?: boolean; policy: Policy | null; onChanged: (msg: string) => void;
-  reviewed?: boolean; onReviewed?: () => void;
+  reviewed?: boolean; onReviewed?: () => void; openShare?: boolean;
 }) {
-  const [panel, setPanel] = useState<"reschedule" | "cancel" | "share" | null>(null);
+  const [panel, setPanel] = useState<"reschedule" | "cancel" | "share" | null>(openShare ? "share" : null);
+  const ref = useRef<HTMLElement>(null);
+  // Arriving from the dashboard's "Share your experience" link: bring the form into view.
+  useEffect(() => {
+    if (openShare) ref.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [openShare]);
   const live = a.status === "pending_payment" || a.status === "confirmed";
   return (
     <Reveal delay={Math.min(index, 5) * 0.06}>
-      <article className={`arcane-card static p-5 sm:p-6 ${panel ? "!border-signal/50" : ""}`}>
+      <article ref={ref} className={`arcane-card static p-5 sm:p-6 ${panel ? "!border-signal/50" : ""}`}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <h3 className="font-display text-2xl font-semibold text-foreground">{serviceName(a)}</h3>
@@ -226,7 +232,7 @@ function AppointmentCard({ a, index, upcoming = false, policy, onChanged, review
             </button>
           )
         ) : null}
-        {panel === "share" ? <ShareExperience a={a} onClose={() => setPanel(null)} onDone={() => { setPanel(null); onReviewed?.(); }} /> : null}
+        {panel === "share" && !reviewed ? <ShareExperience a={a} onClose={() => setPanel(null)} onDone={() => { setPanel(null); onReviewed?.(); }} /> : null}
         {a.status === "pending_payment" && !panel ? (
           <p className="mt-4 rounded-lg border border-signal/20 bg-signal/5 px-3 py-2 text-xs text-muted">
             Your time is held while Shane confirms your Cash App payment.
@@ -237,7 +243,7 @@ function AppointmentCard({ a, index, upcoming = false, policy, onChanged, review
   );
 }
 
-export default function ClientAppointmentsPage() {
+function ClientAppointments() {
   const [appointments, setAppointments] = useState<ClientAppointment[] | null>(null);
   const [policy, setPolicy] = useState<Policy | null>(null);
   const [needsVerification, setNeedsVerification] = useState(false);
@@ -245,6 +251,7 @@ export default function ClientAppointmentsPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [reviewed, setReviewed] = useState<Set<string>>(() => new Set());
+  const shareId = useSearchParams().get("share");
 
   const load = useCallback(() => {
     return api<{ appointments: ClientAppointment[]; needsVerification: boolean; policy?: Policy }>("/api/client/appointments")
@@ -309,6 +316,7 @@ export default function ClientAppointmentsPage() {
               <div className="space-y-4">
                 {past.map((a, i) => (
                   <AppointmentCard key={a.id} a={a} index={i} policy={policy} onChanged={changed} reviewed={reviewed.has(a.id)}
+                    openShare={a.id === shareId && a.status === "completed" && !reviewed.has(a.id)}
                     onReviewed={() => { setReviewed((r) => new Set(r).add(a.id)); setNotice("Thank you for sharing. Shane will read your words soon."); }} />
                 ))}
               </div>
@@ -323,5 +331,14 @@ export default function ClientAppointmentsPage() {
           : "Need to reschedule or cancel? Please contact Shane with at least 24 hours' notice."}
       </p>
     </div>
+  );
+}
+
+// useSearchParams (the dashboard's ?share= link) needs a Suspense boundary on a prerendered page.
+export default function ClientAppointmentsPage() {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <ClientAppointments />
+    </Suspense>
   );
 }

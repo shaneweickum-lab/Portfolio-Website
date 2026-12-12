@@ -34,8 +34,8 @@ export async function adminRequest<T>(url: string, init?: RequestInit): Promise<
   }
 }
 
-/** Loads an admin endpoint; sends the user back to /admin when the session has expired. */
-export function useAdminData<T>(url: string) {
+/** Loads an admin endpoint; sends the user back to /admin when the session has expired. A null url loads nothing. */
+export function useAdminData<T>(url: string | null) {
   const router = useRouter();
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -43,6 +43,7 @@ export function useAdminData<T>(url: string) {
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
+    if (url === null) return;
     let cancelled = false;
     adminRequest<T>(url).then((r) => {
       if (cancelled) return;

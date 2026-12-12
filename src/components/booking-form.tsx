@@ -99,7 +99,7 @@ export function BookingForm({ category = "spiritual" }: { category?: "spiritual"
   // Signed-in Sanctuary members don't retype their details.
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/auth/me").then((r) => (r.ok ? r.json() : null)).then((d) => {
+    fetch("/api/auth/me?optional=1").then((r) => (r.ok ? r.json() : null)).then((d) => {
       if (cancelled || !d?.client) return;
       setClientName((v) => v || d.client.name || "");
       setClientEmail((v) => v || d.client.email || "");

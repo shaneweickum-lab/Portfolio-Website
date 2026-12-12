@@ -2,9 +2,18 @@
 
 import Link from "next/link";
 import { MessageSquareQuote, Users } from "lucide-react";
+import { useAdminData } from "@/components/admin/api";
 
-/** Clients | Testimonials. */
-export function CommunityTabs({ active, pending = 0 }: { active: "clients" | "testimonials"; pending?: number }) {
+/** How many client testimonials are waiting for review. */
+export function usePendingTestimonials(skip = false) {
+  const { data } = useAdminData<{ pending: number }>(skip ? null : "/api/admin/testimonials?count=pending");
+  return data?.pending ?? 0;
+}
+
+/** Clients | Testimonials. Pass `pending` when the page already knows it; otherwise it is fetched. */
+export function CommunityTabs({ active, pending: given }: { active: "clients" | "testimonials"; pending?: number }) {
+  const fetched = usePendingTestimonials(given !== undefined);
+  const pending = given ?? fetched;
   const tabs = [
     { id: "clients", label: "Clients", href: "/admin/clients", icon: Users },
     { id: "testimonials", label: "Testimonials", href: "/admin/testimonials", icon: MessageSquareQuote },
