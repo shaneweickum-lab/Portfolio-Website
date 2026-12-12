@@ -285,3 +285,14 @@ select.field option { background: #17211c; color: var(--foreground); }
     scroll-behavior: auto !important;
   }
 }
+
+/* Printing (e.g. the accounting statements): plain ink on paper, no sky, no navigation. */
+@media print {
+  :root, .theme-workshop {
+    --background: #fff; --surface: #fff; --surface-muted: #f3f3f3; --foreground: #111; --muted: #333; --faint: #666;
+    --border: #bbb; --ok: #1d6b4f; --danger: #a12a2a; --accent-signal: #6b5320; --accent-bright: #111;
+  }
+  body { background: #fff !important; }
+  canvas, nav, [data-print-hide] { display: none !important; }
+  .arcane-card { box-shadow: none !important; background: #fff !important; break-inside: avoid; }
+}

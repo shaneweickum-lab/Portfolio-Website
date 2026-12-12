@@ -1,12 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { Loader2 } from "lucide-react";
-import { adminRequest } from "@/components/admin/api";
+import { AlertTriangle, CalendarClock, CheckCircle2, ChevronRight, Repeat, Scale } from "lucide-react";
 import { EmptyState } from "@/components/admin/ui";
 import { MonthlyChart } from "@/components/admin/accounting-chart";
-import { usd, type AccountingData, type Breakdown } from "@/components/admin/accounting-types";
+import { prettyDate, usd, type AccountingData, type Breakdown } from "@/components/admin/accounting-types";
+import type { AcctTab } from "@/components/admin/accounting-view";
 
 function Delta({ now, before, goodWhenUp = true }: { now: number; before: number; goodWhenUp?: boolean }) {
   if (before === 0 && now === 0) return <span className="text-xs text-faint">no change</span>;
@@ -67,23 +66,46 @@ function Bars({ rows, tone }: { rows: Breakdown[]; tone: string }) {
   );
 }
 
-export function AccountingOverview({ data, onChanged }: { data: AccountingData; onChanged: () => void }) {
+function Attention({ data, onGo }: { data: AccountingData; onGo: (t: AcctTab) => void }) {
+  const a = data.attention;
+  const items: { icon: React.ReactNode; text: React.ReactNode; tab: AcctTab; tone: string }[] = [];
+  if (a.next_tax) {
+    const late = a.next_tax.status === "overdue";
+    items.push({
+      icon: <CalendarClock size={16} aria-hidden />, tab: "taxes", tone: late ? "text-danger" : "text-[#e6c86e]",
+      text: <>{a.next_tax.year} Q{a.next_tax.q} estimated tax {late ? "was due" : "is due"} {prettyDate(a.next_tax.due)}{late ? ` (${-a.next_tax.days} days late)` : ` (in ${a.next_tax.days} days)`}: about <b>{usd(a.next_tax.remaining)}</b> still to pay</>,
+    });
+  }
+  if (a.recurring_due) items.push({ icon: <Repeat size={16} aria-hidden />, tab: "recurring", tone: "text-[#e6c86e]", text: <>{a.recurring_due} recurring {a.recurring_due === 1 ? "entry is" : "entries are"} due to post</> });
+  if (a.flagged) items.push({ icon: <AlertTriangle size={16} aria-hidden />, tab: "ledger", tone: "text-[#e6c86e]", text: <>{a.flagged} paid {a.flagged === 1 ? "session was" : "sessions were"} cancelled afterwards: refund or void</> });
+  if (a.unreconciled) items.push({ icon: <Scale size={16} aria-hidden />, tab: "ledger", tone: "text-muted", text: <>{a.unreconciled} {a.unreconciled === 1 ? "line isn't" : "lines aren't"} reconciled with your statement yet</> });
+  return (
+    <section className="arcane-card static p-4 sm:p-6">
+      <h2 className="eyebrow mb-3">✦ Needs attention</h2>
+      {items.length === 0 ? (
+        <p className="flex items-center gap-2 text-sm text-ok"><CheckCircle2 size={16} aria-hidden /> All caught up. Everything is reconciled and nothing is due.</p>
+      ) : (
+        <ul className="divide-y divide-border/60">
+          {items.map((it, i) => (
+            <li key={i}>
+              <button type="button" onClick={() => onGo(it.tab)} className="flex w-full items-center gap-3 py-2.5 text-left text-sm hover:text-foreground">
+                <span className={`shrink-0 ${it.tone}`}>{it.icon}</span>
+                <span className="min-w-0 flex-1 text-foreground">{it.text}</span>
+                <ChevronRight size={15} className="shrink-0 text-faint" aria-hidden />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+export function AccountingOverview({ data, onGo }: { data: AccountingData; onGo: (t: AcctTab) => void }) {
   const { totals, previous, receivables } = data;
   const empty = data.ledger_total === 0;
-  const [pct, setPct] = useState(String(data.set_aside_percent));
-  const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState<string | null>(null);
   const waiting = receivables.sessions.cents + receivables.courses.cents;
   const margin = totals.income > 0 ? Math.round((totals.net / totals.income) * 100) : null;
-
-  async function savePct() {
-    setSaving(true);
-    setSaveError(null);
-    const r = await adminRequest("/api/admin/accounting/settings", { method: "PATCH", body: JSON.stringify({ tax_set_aside_percent: pct }) });
-    setSaving(false);
-    if (!r.ok) return setSaveError(r.error ?? "Could not save");
-    onChanged();
-  }
 
   return (
     <div className="space-y-8">
@@ -99,9 +121,11 @@ export function AccountingOverview({ data, onChanged }: { data: AccountingData; 
           <Delta now={totals.net} before={previous.net} />
         </Kpi>
         <Kpi label="Set aside for taxes" value={usd(data.set_aside_cents)}>
-          <span className="text-xs text-faint">{data.set_aside_percent}% of net profit</span>
+          <span className="text-xs text-faint">{data.set_aside_percent}% of net profit{totals.taxes_paid ? ` · ${usd(totals.taxes_paid)} paid` : ""}</span>
         </Kpi>
       </div>
+
+      <Attention data={data} onGo={onGo} />
 
       {empty ? (
         <EmptyState title="No money recorded in this period" hint="Paid sessions and courses appear here automatically. Add expenses and other income in the Ledger tab." />
@@ -143,18 +167,21 @@ export function AccountingOverview({ data, onChanged }: { data: AccountingData; 
         </section>
 
         <section className="arcane-card static p-4 sm:p-6">
-          <h2 className="eyebrow mb-3">✦ Tax set-aside</h2>
-          <label className="label" htmlFor="acct-pct">Percent of net profit to set aside</label>
-          <div className="flex items-center gap-3">
-            <input id="acct-pct" inputMode="decimal" className="field max-w-[8rem]" value={pct} onChange={(e) => setPct(e.target.value)} />
-            <button type="button" className="btn-ghost btn-sm" onClick={savePct} disabled={saving || Number(pct) === data.set_aside_percent}>
-              {saving ? <Loader2 size={14} className="animate-spin" aria-hidden /> : null} Save
-            </button>
-          </div>
-          {saveError ? <p role="alert" className="mt-2 text-sm text-danger">{saveError}</p> : null}
-          <p className="mt-3 text-xs text-faint">
-            A rough planning number only, not tax advice. Ask your tax preparer what percentage to use, including quarterly estimated payments.
-          </p>
+          <h2 className="eyebrow mb-3">✦ Key numbers</h2>
+          <dl className="space-y-2 text-sm">
+            {[
+              ["Paid transactions", String(data.ledger.filter((r) => !r.voided && r.kind === "income").length)],
+              ["Average sale", (() => { const n = data.ledger.filter((r) => !r.voided && r.kind === "income"); return n.length ? usd(Math.round(totals.income / n.length)) : "—"; })()],
+              ["Expense ratio", totals.income > 0 ? `${Math.round((totals.expenses / totals.income) * 100)}% of income` : "—"],
+              ["Refund rate", totals.income > 0 ? `${((totals.refunds / totals.income) * 100).toFixed(1)}%` : "—"],
+              ["Top client", data.top_clients[0] ? `${data.top_clients[0].name} · ${usd(data.top_clients[0].cents)}` : "—"],
+            ].map(([k, v]) => (
+              <div key={k} className="flex items-baseline justify-between gap-3 border-b border-border/50 pb-2 last:border-0">
+                <dt className="text-muted">{k}</dt><dd className="min-w-0 break-words text-right tabular-nums text-foreground">{v}</dd>
+              </div>
+            ))}
+          </dl>
+          <button type="button" className="mt-3 text-xs text-signal underline-offset-4 hover:underline" onClick={() => onGo("reports")}>Open the profit &amp; loss statement →</button>
         </section>
       </div>
     </div>
