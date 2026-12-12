@@ -53,6 +53,7 @@ export const WING_FOOTER: Record<WingKey, { tagline: string; links: NavLink[] }>
       { href: "/divination", label: "Divination" },
       { href: "/cleansing", label: "Cleansing" },
       { href: "/grimoire", label: "Grimoire" },
+      { href: "/grimoire/numerology/calculator", label: "Numerology" },
       { href: "/dreamwell", label: "Learn" },
       { href: "/appointments", label: "Book" },
       { href: "/ethics", label: "Ethics" },

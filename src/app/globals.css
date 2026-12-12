@@ -466,3 +466,13 @@ html:not(.th-skip):has(.threshold) { overflow: hidden; }
   .ritual-wisp { stroke-dashoffset: 0; opacity: 0.35; }
   .ritual-spark { opacity: 0.6; }
 }
+
+/* ── Numerology ── */
+.num-medallion { background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--accent-bright) 14%, transparent), transparent 70%); text-shadow: 0 0 18px color-mix(in srgb, var(--accent-bright) 45%, transparent); }
+.num-wheel-spin { transform-box: fill-box; transform-origin: center; animation: spin-slow 160s linear infinite; }
+/* Digits stay upright while the wheel turns. */
+.num-wheel-digit { transform-box: fill-box; transform-origin: center; animation: spin-slow-reverse 160s linear infinite; }
+.num-inclusion { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+@media print {
+  .num-no-print { display: none !important; }
+}
