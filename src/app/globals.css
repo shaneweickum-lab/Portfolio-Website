@@ -297,3 +297,127 @@ select.field option { background: #17211c; color: var(--foreground); }
   canvas, nav, [data-print-hide] { display: none !important; }
   .arcane-card { box-shadow: none !important; background: #fff !important; break-inside: avoid; }
 }
+
+/* ───────────── The entrance (components/magic/threshold.tsx) ───────────── */
+@property --th-r { syntax: "<length>"; inherits: true; initial-value: 0px; }
+html:not(.th-skip):has(.threshold) { overflow: hidden; }
+.th-skip .threshold { display: none; }
+.threshold {
+  position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center;
+  overflow: hidden; cursor: default; color: #f1dda6; -webkit-tap-highlight-color: transparent;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 42%, rgb(52 38 84 / 0.55), transparent 70%),
+    radial-gradient(ellipse at 50% 120%, rgb(42 74 60 / 0.5), transparent 60%),
+    #070a09;
+}
+.th-sky { position: absolute; inset: 0; animation: th-fade 1.4s ease both; }
+.th-sky span {
+  position: absolute; border-radius: 9999px; background: #f6e7bd; box-shadow: 0 0 6px rgb(246 231 189 / 0.8);
+  animation: th-twinkle 4s ease-in-out infinite both;
+}
+.th-aurora {
+  position: absolute; inset: -25%; pointer-events: none; opacity: 0; filter: blur(50px);
+  background:
+    radial-gradient(circle at 30% 35%, rgb(122 95 160 / 0.45), transparent 32%),
+    radial-gradient(circle at 70% 60%, rgb(42 110 82 / 0.35), transparent 30%),
+    radial-gradient(circle at 55% 30%, rgb(197 163 99 / 0.18), transparent 25%);
+  animation: th-fade 3s ease 0.4s forwards, th-drift 18s ease-in-out infinite alternate;
+}
+.th-stage { position: relative; display: flex; flex-direction: column; align-items: center; padding: 1.5rem; text-align: center; }
+.th-sigil { width: min(62vmin, 430px); height: min(62vmin, 430px); overflow: visible; }
+@media (max-width: 640px) { .th-sigil { width: min(78vw, 42vh); height: min(78vw, 42vh); } }
+.th-sigil g { transform-box: fill-box; transform-origin: center; }
+.th-spin { animation: th-rot 90s linear infinite; }
+.th-spin-rev { animation: th-rot 140s linear infinite reverse; }
+.th-spin-slow { animation: th-rot 240s linear infinite; }
+.th-draw {
+  fill: none; stroke: #c5a363; stroke-width: 1.15; stroke-dasharray: 1; stroke-dashoffset: 1;
+  filter: drop-shadow(0 0 3px rgb(241 221 166 / 0.55));
+  animation: th-draw var(--t, 1.4s) cubic-bezier(0.65, 0, 0.35, 1) var(--d, 0s) forwards;
+}
+.th-petal { stroke: #a88d5f; stroke-width: 0.9; }
+.th-ticks { fill: none; stroke: #a88d5f; stroke-width: 7; stroke-dasharray: 0.45 4.55; opacity: 0; animation: th-fade-to 1s ease 0.7s forwards; --to: 0.5; }
+.th-rune {
+  fill: #f1dda6; font-size: 17px; opacity: 0;
+  animation: th-rune 0.8s ease calc(1.3s + var(--i) * 0.045s) forwards;
+}
+.th-halo { opacity: 0; animation: th-fade 1.6s ease 1.5s forwards, th-breathe 5s ease-in-out 3.1s infinite; transform-box: fill-box; transform-origin: center; }
+.th-moon { opacity: 0; filter: drop-shadow(0 0 10px rgb(246 231 189 / 0.9)); animation: th-moon 1.4s cubic-bezier(0.22, 1, 0.36, 1) 1.6s forwards; }
+.th-copy { margin-top: clamp(0.5rem, 3vh, 2rem); display: flex; flex-direction: column; align-items: center; }
+.th-eyebrow {
+  font-size: 0.7rem; letter-spacing: 0.42em; text-transform: uppercase; color: #c5a363; opacity: 0;
+  animation: th-rise 1s ease 2s forwards;
+}
+.th-name {
+  margin-top: 0.6rem; font-family: var(--font-cormorant), serif; font-weight: 500; line-height: 1;
+  font-size: clamp(2.6rem, 8vw, 5rem); letter-spacing: 0.02em; color: #f6e7bd;
+  text-shadow: 0 0 28px rgb(241 221 166 / 0.45), 0 0 2px rgb(241 221 166 / 0.6);
+}
+.th-name span { display: inline-block; opacity: 0; animation: th-letter 1.1s cubic-bezier(0.22, 1, 0.36, 1) calc(2.15s + var(--i) * 0.055s) forwards; }
+.th-tag { margin-top: 0.9rem; font-family: var(--font-cormorant), serif; font-style: italic; font-size: clamp(1.05rem, 2.6vw, 1.35rem); color: #b9ab8c; opacity: 0; animation: th-rise 1s ease 2.9s forwards; }
+.th-enter {
+  position: relative; margin-top: clamp(1.25rem, 4vh, 2.5rem); padding: 0.95rem 2.9rem 0.95rem 3.25rem; border-radius: 9999px;
+  border: 1px solid rgb(197 163 99 / 0.7); background: rgb(197 163 99 / 0.08); color: #f6e7bd; cursor: pointer;
+  font-size: 0.78rem; letter-spacing: 0.42em; text-transform: uppercase; opacity: 0;
+  box-shadow: 0 0 24px rgb(197 163 99 / 0.25), inset 0 0 18px rgb(197 163 99 / 0.12);
+  transition: background 0.3s, box-shadow 0.3s, transform 0.3s;
+  animation: th-rise 1s ease 3.3s forwards;
+}
+.th-enter:hover, .th-enter:focus-visible { background: rgb(197 163 99 / 0.2); box-shadow: 0 0 40px rgb(241 221 166 / 0.5), inset 0 0 22px rgb(197 163 99 / 0.2); transform: translateY(-1px); outline: none; }
+.th-enter::after {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; border: 1px solid rgb(241 221 166 / 0.6);
+  opacity: 0; pointer-events: none;
+}
+.threshold[data-phase="ready"] .th-enter::after { animation: th-ping 2.4s ease-out infinite; }
+.th-skip-btn {
+  position: absolute; top: max(1rem, env(safe-area-inset-top)); right: 1.25rem; padding: 0.5rem 0.75rem; border-radius: 9999px;
+  font-size: 0.75rem; letter-spacing: 0.12em; color: #8f9a93; opacity: 0; animation: th-fade-to 0.8s ease 0.8s forwards; --to: 0.8;
+}
+.th-skip-btn:hover, .th-skip-btn:focus-visible { color: #f1dda6; outline: none; }
+.th-flare {
+  position: absolute; left: var(--cx, 50%); top: var(--cy, 45%); width: calc(var(--th-r) * 2 + 50px); height: calc(var(--th-r) * 2 + 50px);
+  transform: translate(-50%, -50%); border-radius: 9999px; pointer-events: none; opacity: 0;
+  box-shadow: 0 0 40px 6px rgb(241 221 166 / 0.55), inset 0 0 40px 6px rgb(241 221 166 / 0.45);
+}
+
+/* Enter: the sigil flares, then a portal opens from its heart onto the page beneath. */
+.threshold[data-phase="leaving"] {
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(circle at var(--cx, 50%) var(--cy, 45%), transparent var(--th-r), #000 calc(var(--th-r) + 50px));
+  mask-image: radial-gradient(circle at var(--cx, 50%) var(--cy, 45%), transparent var(--th-r), #000 calc(var(--th-r) + 50px));
+  animation: th-portal 1.5s cubic-bezier(0.7, 0, 0.25, 1) forwards;
+}
+.threshold[data-phase="leaving"] .th-flare { opacity: 1; }
+.threshold[data-phase="leaving"] .th-sigil { animation: th-sigil-flare 1s cubic-bezier(0.5, 0, 0.3, 1) forwards; }
+.threshold[data-phase="leaving"] .th-copy, .threshold[data-phase="leaving"] .th-skip-btn { transition: opacity 0.45s, transform 0.45s; opacity: 0; transform: translateY(8px); }
+.threshold[data-phase="skipping"] { pointer-events: none; animation: th-out 0.45s ease forwards; }
+
+@keyframes th-draw { to { stroke-dashoffset: 0; } }
+@keyframes th-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes th-fade-to { from { opacity: 0; } to { opacity: var(--to, 1); } }
+@keyframes th-out { to { opacity: 0; } }
+@keyframes th-twinkle { 0%, 100% { opacity: 0.15; } 50% { opacity: 1; } }
+@keyframes th-drift { from { transform: translate3d(-3%, -2%, 0) rotate(0deg); } to { transform: translate3d(3%, 2%, 0) rotate(8deg); } }
+@keyframes th-rot { to { transform: rotate(360deg); } }
+@keyframes th-rune { from { opacity: 0; filter: blur(4px); } to { opacity: 0.85; filter: blur(0); } }
+@keyframes th-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+@keyframes th-moon { from { opacity: 0; transform: scale(0.4) rotate(-40deg); } to { opacity: 1; transform: scale(1) rotate(0deg); } }
+@keyframes th-rise { from { opacity: 0; transform: translateY(10px); filter: blur(6px); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes th-letter { from { opacity: 0; transform: translateY(14px) scale(0.96); filter: blur(10px); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes th-ping { 0% { opacity: 0.8; transform: scale(1); } 100% { opacity: 0; transform: scale(1.35, 1.8); } }
+@keyframes th-sigil-flare {
+  0% { transform: scale(1); filter: brightness(1); }
+  35% { transform: scale(1.08); filter: brightness(2.2) drop-shadow(0 0 24px rgb(246 231 189 / 0.9)); }
+  100% { transform: scale(1.9); filter: brightness(2.5) drop-shadow(0 0 40px rgb(246 231 189 / 1)); opacity: 0; }
+}
+@keyframes th-portal {
+  0%, 22% { --th-r: 0px; opacity: 1; }
+  88% { opacity: 1; }
+  100% { --th-r: 150vmax; opacity: 0; }
+}
+
+.skip-link {
+  position: fixed; left: 1rem; top: -4rem; z-index: 200; padding: 0.6rem 1rem; border-radius: 9999px;
+  background: var(--accent-signal); color: var(--onaccent); font-size: 0.875rem; transition: top 0.2s;
+}
+.skip-link:focus { top: 1rem; }

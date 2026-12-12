@@ -3,7 +3,7 @@ import { Heart, Compass } from "lucide-react";
 import { Reveal } from "@/components/magic/reveal";
 
 export const metadata: Metadata = {
-  title: "My Spiritual Journey | ShaneWeickum.com",
+  title: "My Spiritual Journey",
   description: "Learn about Shane Weickum's path to spiritual practice and divination.",
 };
 

@@ -5,6 +5,8 @@ import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { MagicBackdrop } from "@/components/magic/magic-backdrop";
 import { SiteChrome } from "@/components/site-chrome";
+import { THRESHOLD_GATE_SCRIPT, Threshold } from "@/components/magic/threshold";
+import { WORKSHOP_ENABLED } from "@/lib/features";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -18,7 +20,6 @@ const runic = Noto_Sans_Runic({
   variable: "--font-runic",
   subsets: ["runic"],
   weight: "400",
-  preload: false,
 });
 
 const inter = Inter({
@@ -59,12 +60,21 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      suppressHydrationWarning /* the entrance gate script may add a class before hydration */
       className={`dark ${cormorant.variable} ${runic.variable} ${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col font-sans">
+        {!WORKSHOP_ENABLED ? (
+          <>
+            <script dangerouslySetInnerHTML={{ __html: THRESHOLD_GATE_SCRIPT }} />
+            <noscript><style>{".threshold{display:none!important}"}</style></noscript>
+          </>
+        ) : null}
+        <a href="#content" className="skip-link">Skip to content</a>
         <MagicBackdrop />
+        {!WORKSHOP_ENABLED ? <Threshold /> : null}
         <SiteChrome><SiteNav /></SiteChrome>
-        <main className="relative z-10 flex-1">{children}</main>
+        <main id="content" tabIndex={-1} className="relative z-10 flex-1 outline-none">{children}</main>
         <SiteChrome><SiteFooter /></SiteChrome>
       </body>
     </html>

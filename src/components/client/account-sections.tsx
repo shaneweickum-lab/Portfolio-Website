@@ -138,7 +138,7 @@ export function DeleteAccountSection() {
     setError(null);
     try {
       await api("/api/client/account", { method: "DELETE", body: JSON.stringify({ password }) });
-      window.location.href = "/home";
+      window.location.href = "/";
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not delete your account");
       setBusy(false);

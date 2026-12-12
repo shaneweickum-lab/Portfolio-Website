@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Cpu, Menu, Moon, X } from "lucide-react";
-import { motion } from "framer-motion";
+import { CalendarDays, Cpu, Menu, Moon, X } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
 import { Logo } from "@/components/logo";
 import { WORKSHOP_ENABLED } from "@/lib/features";
 import { WING_NAV, wingForPath, type WingKey } from "@/lib/wings";
@@ -38,7 +38,14 @@ export function SiteNav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const wing = wingForPath(pathname);
-  const NAV_ITEMS = WING_NAV[wing];
+  const ALL = WING_NAV[wing];
+  // "Book" becomes the header's call-to-action button instead of a plain link.
+  const book = ALL.find((i) => i.href.startsWith("/appointments"));
+  const NAV_ITEMS = ALL.filter((i) => i !== book);
+  const isActive = (href: string) => {
+    const path = href.split("?")[0];
+    return path === "/" ? pathname === "/" : pathname === path || pathname.startsWith(`${path}/`);
+  };
 
   return (
     <header className="sticky top-0 z-50 border-b border-signal/15 bg-background/70 backdrop-blur-xl">
@@ -49,8 +56,7 @@ export function SiteNav() {
 
         <nav className="hidden items-center gap-1 lg:flex">
           {NAV_ITEMS.map((item) => {
-            const path = item.href.split("?")[0];
-            const active = pathname === path || pathname.startsWith(`${path}/`);
+            const active = isActive(item.href);
             return (
               <Link
                 key={item.href}
@@ -72,15 +78,22 @@ export function SiteNav() {
           })}
         </nav>
 
-        <div className="hidden lg:block">
+        <div className="hidden items-center gap-3 lg:flex">
           <WingSwitch wing={wing} />
+          {book ? (
+            <Link href={book.href} aria-current={isActive(book.href) ? "page" : undefined} className="btn-gold btn-sm">
+              <CalendarDays size={15} aria-hidden /> Book a session
+            </Link>
+          ) : null}
         </div>
 
         <div className="flex items-center gap-3 lg:hidden">
           <WingSwitch wing={wing} />
           <button
             type="button"
-            aria-label="Toggle navigation menu"
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
             onClick={() => setOpen((v) => !v)}
             className="flex h-11 w-11 items-center justify-center rounded-full border border-border text-foreground"
           >
@@ -89,20 +102,42 @@ export function SiteNav() {
         </div>
       </div>
 
-      {open && (
-        <nav className="flex flex-col gap-1 border-t border-signal/15 bg-background/90 px-6 py-3 backdrop-blur-xl lg:hidden">
-          {NAV_ITEMS.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={() => setOpen(false)}
-              className="rounded-lg px-3 py-2 text-sm text-muted hover:bg-surface-muted hover:text-foreground"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-      )}
+      <AnimatePresence>
+        {open && (
+          <motion.nav
+            id="mobile-menu"
+            aria-label="Main"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.22, ease: "easeOut" }}
+            className="border-t border-signal/15 bg-background/95 px-6 pb-6 pt-3 backdrop-blur-xl lg:hidden"
+          >
+            <ul className="flex flex-col">
+              {NAV_ITEMS.map((item, i) => (
+                <motion.li key={item.href} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.03 * i + 0.05 }}>
+                  <Link
+                    href={item.href}
+                    onClick={() => setOpen(false)}
+                    aria-current={isActive(item.href) ? "page" : undefined}
+                    className={`flex items-center justify-between border-b border-border/40 py-3.5 font-display text-2xl transition-colors ${
+                      isActive(item.href) ? "text-bright" : "text-foreground/85 hover:text-bright"
+                    }`}
+                  >
+                    {item.label}
+                    <span className={`text-sm ${isActive(item.href) ? "text-signal" : "text-faint"}`} aria-hidden>✦</span>
+                  </Link>
+                </motion.li>
+              ))}
+            </ul>
+            {book ? (
+              <Link href={book.href} onClick={() => setOpen(false)} className="btn-gold mt-5 w-full">
+                <CalendarDays size={17} aria-hidden /> Book a session
+              </Link>
+            ) : null}
+          </motion.nav>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

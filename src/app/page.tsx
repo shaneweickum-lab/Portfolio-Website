@@ -1,17 +1,57 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { WORKSHOP_ENABLED } from "@/lib/features";
+import { HomeContent } from "@/components/home/home-content";
 import { ArrowRight, BookOpen, Cpu, GraduationCap, Library, MessagesSquare, Moon, Sparkles, Flame, Wand2 } from "lucide-react";
 import { Reveal } from "@/components/magic/reveal";
 import { Sigil } from "@/components/magic/sigil";
 import { CircuitSigil } from "@/components/magic/circuit-sigil";
 
-export const metadata: Metadata = {
-  title: "Shane Weickum | Spiritual Guidance & AI Teaching",
-  description:
-    "Two ways in: spiritual wisdom and guidance (tarot, runes, I Ching, energy cleansing) and The Workshop (AI tutoring, courses and plain-English explainers).",
+const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://shaneweickum.com";
+
+export function generateMetadata(): Metadata {
+  if (WORKSHOP_ENABLED) {
+    return {
+      title: "Shane Weickum | Spiritual Guidance & AI Teaching",
+      description:
+        "Two ways in: spiritual wisdom and guidance (tarot, runes, I Ching, energy cleansing) and The Workshop (AI tutoring, courses and plain-English explainers).",
+    };
+  }
+  return {
+    title: { absolute: "Shane Weickum · Tarot, Runes & Energy Cleansing" },
+    description:
+      "Tarot, Elder Futhark runes, I Ching and oracle readings, energy cleansing and spiritual teaching with Shane Weickum. Ancient wisdom. Modern understanding.",
+    alternates: { canonical: "/" },
+  };
+}
+
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebSite", "@id": `${SITE}/#site`, url: SITE, name: "Shane Weickum" },
+    {
+      "@type": "ProfessionalService",
+      "@id": `${SITE}/#service`,
+      name: "Shane Weickum",
+      url: SITE,
+      slogan: "Ancient wisdom. Modern understanding.",
+      description: "Tarot, rune, I Ching and oracle readings, energy cleansing, and spiritual education through DreamWell School of Magick.",
+      knowsAbout: ["Tarot", "Elder Futhark runes", "I Ching", "Oracle cards", "Energy cleansing"],
+      priceRange: "$$",
+    },
+  ],
 };
+
+/** The front door: with the Workshop hidden, the spiritual home (revealed through the entrance, see layout). */
+export default function Front() {
+  if (WORKSHOP_ENABLED) return <Gateway />;
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
+      <HomeContent />
+    </>
+  );
+}
 
 const SPIRITUAL = [
   { icon: Moon, text: "Tarot, runes, I Ching & oracle readings" },
@@ -27,9 +67,7 @@ const WORKSHOP = [
   { icon: Wand2, text: "Articles and projects" },
 ];
 
-export default function Gateway() {
-  // Workshop hidden: the front door is the spiritual home.
-  if (!WORKSHOP_ENABLED) redirect("/home");
+function Gateway() {
   return (
     <div className="px-6 pb-20 pt-16 md:pt-24">
       <div className="mx-auto max-w-6xl">

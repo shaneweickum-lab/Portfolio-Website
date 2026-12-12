@@ -9,7 +9,7 @@ import { isBookable, loadBookableNames } from "@/lib/services";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Energy Cleansing Services | ShaneWeickum.com",
+  title: "Energy Cleansing Services",
   description: "Sacred ceremonies for personal cleansing, home blessings, and new beginnings.",
 };
 

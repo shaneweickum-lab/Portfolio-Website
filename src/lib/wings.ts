@@ -1,4 +1,4 @@
-import { WORKSHOP_ENABLED } from "@/lib/features";
+import { HOME_PATH, WORKSHOP_ENABLED } from "@/lib/features";
 
 /** The site has two wings sharing one login, one booking system and one visual DNA. */
 export type WingKey = "spiritual" | "workshop" | "neutral";
@@ -19,7 +19,7 @@ export interface NavLink {
 
 export const WING_NAV: Record<WingKey, NavLink[]> = {
   spiritual: [
-    { href: "/home", label: "Home" },
+    { href: HOME_PATH, label: "Home" },
     { href: "/divination", label: "Divination" },
     { href: "/cleansing", label: "Cleansing" },
     { href: "/grimoire", label: "Grimoire" },

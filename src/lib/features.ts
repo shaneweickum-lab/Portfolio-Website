@@ -5,3 +5,6 @@
  * paths all return together. Defaults to hidden.
  */
 export const WORKSHOP_ENABLED = process.env.NEXT_PUBLIC_WORKSHOP_ENABLED === "true";
+
+/** Where "Home" points: the spiritual home is the front door while the Workshop is hidden. */
+export const HOME_PATH = WORKSHOP_ENABLED ? "/home" : "/";
