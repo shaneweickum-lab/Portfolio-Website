@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { CalendarCheck, Coins, Hourglass, ScrollText, Check, Loader2 } from "lucide-react";
+import { CalendarCheck, Coins, Hourglass, ScrollText, Check, Loader2, MessageSquareQuote } from "lucide-react";
+import { usePendingTestimonials } from "@/components/admin/community-tabs";
 import { Reveal } from "@/components/magic/reveal";
 import { sparkleBurst } from "@/lib/magic-events";
 import { adminRequest, useAdminData } from "@/components/admin/api";
@@ -18,6 +19,7 @@ export function DashboardView() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [now] = useState(() => Date.now());
+  const pendingWords = usePendingTestimonials();
 
   const stats = useMemo(() => {
     const rows = data ?? [];
@@ -85,6 +87,16 @@ export function DashboardView() {
       <div className="grid gap-6 lg:grid-cols-2">
         <section aria-labelledby="attention">
           <h2 id="attention" className="mb-3 text-2xl text-foreground">Needs your attention</h2>
+          {pendingWords > 0 ? (
+            <Link href="/admin/testimonials" className="arcane-card mb-3 flex items-center gap-3 p-4">
+              <MessageSquareQuote size={18} className="shrink-0 text-signal" aria-hidden />
+              <span className="flex-1 text-sm text-foreground">
+                {pendingWords === 1 ? "A client shared their experience." : `${pendingWords} clients shared their experience.`}
+                <span className="text-muted"> Review before it goes on the site.</span>
+              </span>
+              <span className="btn-ghost btn-sm shrink-0">Review</span>
+            </Link>
+          ) : null}
           {stats.pending.length === 0 ? (
             <div className="arcane-card static p-6 text-sm text-muted">No payments waiting. All is in order. ✦</div>
           ) : (

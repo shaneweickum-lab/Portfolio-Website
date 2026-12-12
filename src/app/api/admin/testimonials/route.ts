@@ -6,9 +6,15 @@ import { validateTestimonial as validate } from "@/lib/testimonial-validate";
 
 const SELECT = "id, name, detail, quote, rating, status, featured, source, consent, created_at, approved_at, client:clients(id, name, email)";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   const denied = await requireAdmin();
   if (denied) return denied;
+  // Lightweight count for badges (dashboard, Clients tab).
+  if (request.nextUrl.searchParams.get("count") === "pending") {
+    const { count, error } = await supabaseServer().from("testimonials").select("id", { count: "exact", head: true }).eq("status", "pending");
+    if (error) return NextResponse.json({ error: "Failed to count" }, { status: 500 });
+    return NextResponse.json({ pending: count ?? 0 });
+  }
   const { data, error } = await supabaseServer().from("testimonials").select(SELECT).order("created_at", { ascending: false }).limit(500);
   if (error) return NextResponse.json({ error: "Failed to load testimonials" }, { status: 500 });
   return NextResponse.json(data ?? []);

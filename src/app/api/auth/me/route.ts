@@ -1,10 +1,14 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth/client";
 import { supabaseServer } from "@/lib/supabase/server";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
+  // ?optional=1: public pages asking "is anyone signed in?" get a plain answer, not an error.
+  if (!session) {
+    if (request.nextUrl.searchParams.get("optional") === "1") return NextResponse.json({ client: null });
+    return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
+  }
 
   const supabase = supabaseServer();
   const [{ data: client }, { data: auth }] = await Promise.all([

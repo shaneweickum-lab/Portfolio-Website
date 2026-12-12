@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { BookOpen, CalendarDays, Moon, PenLine, Sparkles } from "lucide-react";
+import { BookOpen, CalendarDays, MessageSquareHeart, Moon, PenLine, Sparkles } from "lucide-react";
 import { Reveal } from "@/components/magic/reveal";
 import { PageSkeleton } from "@/components/client/skeleton";
 import { ErrorNote, PageHeader } from "@/components/client/page-header";
@@ -24,6 +24,7 @@ interface Data {
   appointments: ClientAppointment[];
   needsVerification: boolean;
   journalCount: number;
+  reviewed: Set<string>;
   loadedAt: number;
 }
 
@@ -35,10 +36,12 @@ export default function DashboardPage() {
     let cancelled = false;
     (async () => {
       try {
-        const [me, appts, journal] = await Promise.all([
+        const [me, appts, journal, words] = await Promise.all([
           api<{ client: ClientInfo; verified: boolean }>("/api/auth/me"),
           api<{ appointments: ClientAppointment[]; needsVerification: boolean }>("/api/client/appointments"),
           api<JournalEntry[]>("/api/client/journal"),
+          // Optional: the dashboard still loads if this fails.
+          api<{ testimonials: { appointment_id: string | null }[] }>("/api/client/testimonials").catch(() => ({ testimonials: [] })),
         ]);
         if (!cancelled)
           setData({
@@ -47,6 +50,7 @@ export default function DashboardPage() {
             appointments: appts.appointments,
             needsVerification: appts.needsVerification,
             journalCount: journal.length,
+            reviewed: new Set(words.testimonials.map((t) => t.appointment_id).filter((x): x is string => !!x)),
             loadedAt: Date.now(),
           });
       } catch (e) {
@@ -67,6 +71,10 @@ export default function DashboardPage() {
     .sort((a, b) => +new Date(a.scheduled_at) - +new Date(b.scheduled_at));
   const completed = data.appointments.filter((a) => a.status === "completed").length;
   const next = upcoming[0];
+  // The most recent completed session (within ~2 months) they haven't written about yet.
+  const toShare = data.appointments
+    .filter((a) => a.status === "completed" && !data.reviewed.has(a.id) && now - new Date(a.scheduled_at).getTime() < 60 * 86_400_000)
+    .sort((a, b) => +new Date(b.scheduled_at) - +new Date(a.scheduled_at))[0];
   const firstName = data.client.name.split(" ")[0];
 
   const stats = [
@@ -117,6 +125,19 @@ export default function DashboardPage() {
           )}
         </section>
       </Reveal>
+
+      {toShare ? (
+        <Reveal delay={0.12} className="mt-6">
+          <section className="arcane-card static flex flex-col gap-4 border-signal/40 p-6 sm:flex-row sm:items-center">
+            <MessageSquareHeart size={28} className="shrink-0 text-signal" aria-hidden />
+            <div className="flex-1">
+              <p className="font-display text-2xl text-foreground">How was your {serviceName(toShare)}?</p>
+              <p className="text-sm text-muted">A few words help other seekers find their way. Shane reads every one before anything is shared.</p>
+            </div>
+            <Link href={`/client/appointments?share=${toShare.id}`} className="btn-gold btn-sm shrink-0">Share your experience</Link>
+          </section>
+        </Reveal>
+      ) : null}
 
       <Reveal delay={0.15} className="mt-8">
         <div className="divider-ornate mb-6" aria-hidden>
