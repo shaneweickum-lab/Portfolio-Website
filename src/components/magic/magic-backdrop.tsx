@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 
 type Star = { x: number; y: number; r: number; a: number; speed: number; phase: number; depth: number; warm: boolean };
 type Mote = { x: number; y: number; r: number; vy: number; vx: number; a: number; phase: number };
-type Spark = { x: number; y: number; vx: number; vy: number; life: number; max: number; size: number; hue: number };
+type Spark = { x: number; y: number; vx: number; vy: number; life: number; max: number; size: number; hue: number; g?: number; rot?: number; vr?: number };
 type Rune = { x: number; y: number; size: number; vy: number; sway: number; rot: number; vr: number; age: number; life: number; ch: string; phase: number; amethyst: boolean };
 type Streak = { x: number; y: number; vx: number; vy: number; life: number; max: number };
 
@@ -221,6 +221,43 @@ export function MagicBackdrop() {
       ctx.fill();
     }
 
+    // Sacred-geometry marks (0..5) and runes (>= 6 → index into RUNES)
+    const GEO = 6;
+    function drawSymbol(ctx: CanvasRenderingContext2D, g: number, x: number, y: number, r: number, rot: number, rgb: string, a: number) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.strokeStyle = `rgba(${rgb}, ${a})`;
+      ctx.fillStyle = `rgba(${rgb}, ${a})`;
+      ctx.lineWidth = 1.2;
+      ctx.lineJoin = "round";
+      const poly = (n: number, rad: number, off = -Math.PI / 2, step = 1) => {
+        ctx.beginPath();
+        for (let i = 0; i <= n; i++) {
+          const t = off + ((i * step) % n) * (Math.PI * 2 / n);
+          const px = Math.cos(t) * rad, py = Math.sin(t) * rad;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.stroke();
+      };
+      const circ = (cx: number, cy: number, rad: number) => { ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke(); };
+      if (g >= GEO) {
+        if (runeReady) {
+          ctx.font = `${r * 4.2}px ${runeFont}`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(RUNES[(g - GEO) % RUNES.length], 0, 0);
+        } else poly(3, r * 1.5);
+      } else if (g === 0) { poly(3, r * 1.6); }                       // triangle
+      else if (g === 1) { poly(3, r * 1.6); poly(3, r * 1.6, Math.PI / 2); } // hexagram
+      else if (g === 2) { circ(-r * 0.6, 0, r * 1.1); circ(r * 0.6, 0, r * 1.1); } // vesica piscis
+      else if (g === 3) { poly(5, r * 1.6, -Math.PI / 2, 2); circ(0, 0, r * 1.6); } // pentacle
+      else if (g === 4) { circ(0, 0, r); for (let i = 0; i < 6; i++) { const t = i * Math.PI / 3; circ(Math.cos(t) * r, Math.sin(t) * r, r); } } // flower of life
+      else { poly(4, r * 1.7, Math.PI / 4); poly(4, r * 1.7, 0); circ(0, 0, 1.4); } // square + diamond
+      ctx.restore();
+    }
+
     function drawSparks(dt: number) {
       const ctx = sparkCtx!;
       ctx.clearRect(0, 0, w, h);
@@ -238,12 +275,16 @@ export function MagicBackdrop() {
         const rgb = p.hue === 0 ? GOLD : AMETHYST;
         glow(ctx, p.x, p.y, p.size * 3.2, rgb, 0.35 * k);
         ctx.fillStyle = `rgba(${rgb}, ${0.95 * k})`;
-        drawStarGlyph(ctx, p.x, p.y, p.size * (0.6 + 0.4 * k));
+        if (p.g === undefined) drawStarGlyph(ctx, p.x, p.y, p.size * (0.6 + 0.4 * k));
+        else {
+          p.rot = (p.rot ?? 0) + (p.vr ?? 0) * dt;
+          drawSymbol(ctx, p.g, p.x, p.y, p.size * (0.8 + 0.2 * k), p.rot, rgb, 0.95 * k);
+        }
       }
       ctx.globalCompositeOperation = "source-over";
     }
 
-    function spawn(x: number, y: number, n: number, speed: number) {
+    function spawn(x: number, y: number, n: number, speed: number, glyphs = false) {
       for (let i = 0; i < n; i++) {
         const ang = Math.random() * Math.PI * 2;
         const v = Math.random() * speed;
@@ -255,6 +296,13 @@ export function MagicBackdrop() {
           max: 0.6 + Math.random() * 0.7,
           size: Math.random() * 3 + 2,
           hue: Math.random() < 0.8 ? 0 : 1,
+          ...(glyphs ? {
+            g: Math.floor(Math.random() * (GEO + RUNES.length)),
+            rot: Math.random() * Math.PI * 2,
+            vr: (Math.random() - 0.5) * 3,
+            size: Math.random() * 3 + 5,
+            max: 0.9 + Math.random() * 0.8,
+          } : {}),
         });
       }
       if (sparks.length > 260) sparks.splice(0, sparks.length - 260);
@@ -313,11 +361,11 @@ export function MagicBackdrop() {
       }
     }
     function onDown(e: PointerEvent) {
-      if (!reduced) spawn(e.clientX, e.clientY, 14, 120);
+      if (!reduced) spawn(e.clientX, e.clientY, 9, 110, true);
     }
     function onBurst(e: Event) {
       const d = (e as CustomEvent<{ x: number; y: number; count: number }>).detail;
-      if (!reduced) spawn(d.x, d.y, d.count, 210);
+      if (!reduced) spawn(d.x, d.y, d.count, 210, true);
     }
     function onVisibility() {
       if (document.hidden) stop();
