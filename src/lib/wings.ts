@@ -1,11 +1,14 @@
-import { HOME_PATH, WORKSHOP_ENABLED } from "@/lib/features";
+import { HOME_PATH } from "@/lib/features";
+
+// Read per module (not imported) so the build can drop hidden-Workshop code from the browser bundle.
+const WORKSHOP = process.env.WORKSHOP_FLAG === "true";
 
 /** The site has two wings sharing one login, one booking system and one visual DNA. */
 export type WingKey = "spiritual" | "workshop" | "neutral";
 
 export function wingForPath(pathname: string): WingKey {
   // With the Workshop hidden there is only one wing, so every page uses the spiritual nav and footer.
-  if (!WORKSHOP_ENABLED) return "spiritual";
+  if (!WORKSHOP) return "spiritual";
   if (pathname === "/workshop" || pathname.startsWith("/workshop/")) return "workshop";
   // The gateway and shared tools (booking, accounts) belong to neither wing.
   if (pathname === "/" || pathname.startsWith("/appointments") || pathname.startsWith("/client")) return "neutral";
@@ -27,7 +30,7 @@ export const WING_NAV: Record<WingKey, NavLink[]> = {
     { href: "/appointments", label: "Book" },
     { href: "/client/login", label: "Sanctuary" },
   ],
-  workshop: [
+  workshop: WORKSHOP ? [
     { href: "/workshop", label: "Home" },
     { href: "/workshop/tutoring", label: "Tutoring" },
     { href: "/workshop/courses", label: "Courses" },
@@ -36,11 +39,11 @@ export const WING_NAV: Record<WingKey, NavLink[]> = {
     { href: "/workshop/projects", label: "Projects" },
     { href: "/appointments?wing=tech", label: "Book" },
     { href: "/client/login", label: "Account" },
-  ],
-  neutral: [
+  ] : [],
+  neutral: WORKSHOP ? [
     { href: "/appointments", label: "Book" },
     { href: "/client/login", label: "Account" },
-  ],
+  ] : [],
 };
 
 export const WING_FOOTER: Record<WingKey, { tagline: string; links: NavLink[] }> = {
@@ -55,7 +58,7 @@ export const WING_FOOTER: Record<WingKey, { tagline: string; links: NavLink[] }>
       { href: "/ethics", label: "Ethics" },
     ],
   },
-  workshop: {
+  workshop: WORKSHOP ? {
     tagline: "Making AI make sense.",
     links: [
       { href: "/workshop/tutoring", label: "Tutoring" },
@@ -65,8 +68,8 @@ export const WING_FOOTER: Record<WingKey, { tagline: string; links: NavLink[] }>
       { href: "/workshop/projects", label: "Projects" },
       { href: "/appointments?wing=tech", label: "Book" },
     ],
-  },
-  neutral: {
+  } : { tagline: "", links: [] },
+  neutral: WORKSHOP ? {
     tagline: "One curious mind. Two ways in.",
     links: [
       { href: "/home", label: "Spiritual wing" },
@@ -74,5 +77,5 @@ export const WING_FOOTER: Record<WingKey, { tagline: string; links: NavLink[] }>
       { href: "/appointments", label: "Book" },
       { href: "/client/login", label: "Account" },
     ],
-  },
+  } : { tagline: "", links: [] },
 };

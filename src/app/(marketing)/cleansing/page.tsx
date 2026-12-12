@@ -1,7 +1,9 @@
 import { Metadata } from "next";
 import { Heart, Flame } from "lucide-react";
 import Link from "next/link";
+import { Testimonials } from "@/components/magic/testimonials";
 import { Reveal } from "@/components/magic/reveal";
+import { RitualBowl } from "@/components/magic/ritual-bowl";
 import { ComingSoonTag } from "@/components/coming-soon";
 import { isBookable, loadBookableNames } from "@/lib/services";
 
@@ -47,7 +49,8 @@ export default async function CleansingPage() {
   return (
     <div>
       <div className="mx-auto max-w-4xl px-6 py-16 md:py-28">
-        <header className="mb-14">
+        <header className="mb-14 grid items-center gap-10 md:grid-cols-[1fr_13rem]">
+          <div>
           <Reveal>
             <span className="eyebrow">
               <Heart size={14} /> Spiritual Services
@@ -63,6 +66,8 @@ export default async function CleansingPage() {
               Sacred ceremonies to clear, protect, and prepare spaces for transformation.
             </p>
           </Reveal>
+          </div>
+          <Reveal delay={0.2} className="mx-auto w-44 sm:w-52 md:w-full"><RitualBowl /></Reveal>
         </header>
 
         <Reveal className="mb-14 space-y-6 text-lg text-muted">
@@ -141,6 +146,7 @@ export default async function CleansingPage() {
           </p>
         </Reveal>
       </div>
+      <Testimonials limit={3} title="What seekers say" />
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { ArrowRight, BookOpen, Flame, Moon, Sparkles } from "lucide-react";
 import { Reveal } from "@/components/magic/reveal";
 import { Sigil } from "@/components/magic/sigil";
 import { DailyReflection } from "@/components/home/daily-reflection";
+import { Testimonials } from "@/components/magic/testimonials";
 
 const PILLARS = [
   {
@@ -113,6 +114,8 @@ export function HomeContent() {
           <DailyReflection />
         </div>
       </section>
+
+      <Testimonials />
 
       {/* Grimoire preview */}
       <section className="px-6 py-16 md:py-24">

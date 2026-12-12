@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { WORKSHOP_ENABLED } from "@/lib/features";
 import { useEffect, useState } from "react";
 import { ArrowRight, GraduationCap } from "lucide-react";
 import { Reveal } from "@/components/magic/reveal";
@@ -10,6 +9,9 @@ import { ErrorNote, PageHeader } from "@/components/client/page-header";
 import { api } from "@/components/client/api";
 import { ProgressBar } from "@/components/learning/progress-bar";
 import { PaymentPanel } from "@/components/learning/payment-panel";
+
+// Read per module (not imported) so the build can drop hidden-Workshop code from the browser bundle.
+const WORKSHOP = process.env.WORKSHOP_FLAG === "true";
 
 interface Enrollment {
   status: "active" | "pending_payment";
@@ -48,7 +50,7 @@ export default function LearningPage() {
             <GraduationCap size={40} className="mx-auto mb-4 text-signal" />
             <h2 className="font-display text-2xl font-semibold text-foreground">No courses yet</h2>
             <p className="mx-auto mt-2 max-w-md text-muted">
-              {WORKSHOP_ENABLED ? (
+              {WORKSHOP ? (
                 <>
                   Free courses are open in both wings: <em>Foundations of Divination</em> at the DreamWell School and{" "}
                   <em>AI Foundations</em> in the Workshop.
@@ -63,7 +65,7 @@ export default function LearningPage() {
               <Link href="/academy" className="btn-gold">
                 DreamWell School <ArrowRight size={16} />
               </Link>
-              {WORKSHOP_ENABLED && (
+              {WORKSHOP && (
                 <Link href="/workshop/courses" className="btn-ghost">
                   The Workshop <ArrowRight size={16} />
                 </Link>
@@ -78,7 +80,7 @@ export default function LearningPage() {
               <article className="arcane-card static p-6 sm:p-8">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="eyebrow mb-1">{e.course.wing === "tech" ? "⌬ The Workshop" : "✦ DreamWell School"}</p>
+                    <p className="eyebrow mb-1">{WORKSHOP && e.course.wing === "tech" ? "⌬ The Workshop" : "✦ DreamWell School"}</p>
                     <h2 className="font-display text-2xl font-semibold text-gilded sm:text-3xl">{e.course.title}</h2>
                   </div>
                   {e.completed_at && <span className="badge badge-confirmed">Completed</span>}

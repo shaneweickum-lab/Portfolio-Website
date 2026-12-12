@@ -7,6 +7,9 @@ import { Reveal } from "@/components/magic/reveal";
 import { Sigil } from "@/components/magic/sigil";
 import { CircuitSigil } from "@/components/magic/circuit-sigil";
 
+/** Refreshed on its own every few minutes, and at once when a testimonial is approved. */
+export const revalidate = 300;
+
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://shaneweickum.com";
 
 export function generateMetadata(): Metadata {

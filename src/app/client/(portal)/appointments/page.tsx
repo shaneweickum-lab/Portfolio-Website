@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { CalendarClock, CalendarPlus, Loader2, X } from "lucide-react";
+import { CalendarClock, CalendarPlus, Loader2, MessageSquareHeart, Star, X } from "lucide-react";
 import { Reveal } from "@/components/magic/reveal";
 import { PageSkeleton } from "@/components/client/skeleton";
 import { ErrorNote, PageHeader } from "@/components/client/page-header";
@@ -102,10 +102,77 @@ function Cancel({ a, onDone, onClose }: { a: ClientAppointment; onDone: (msg: st
   );
 }
 
-function AppointmentCard({ a, index, upcoming = false, policy, onChanged }: {
+function ShareExperience({ a, onDone, onClose }: { a: ClientAppointment; onDone: () => void; onClose: () => void }) {
+  const [quote, setQuote] = useState("");
+  const [rating, setRating] = useState(5);
+  const [hover, setHover] = useState(0);
+  const [displayName, setDisplayName] = useState("");
+  const [consent, setConsent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      await api("/api/client/testimonials", {
+        method: "POST",
+        body: JSON.stringify({ appointment_id: a.id, quote, rating, display_name: displayName.trim() || undefined, consent }),
+      });
+      onDone();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not send");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const shown = hover || rating;
+  return (
+    <form onSubmit={submit} className="mt-5 rounded-2xl border border-signal/30 bg-signal/[0.04] p-4 sm:p-5">
+      <div className="mb-3 flex items-start justify-between gap-3">
+        <div>
+          <p className="font-display text-xl text-foreground">Share your experience</p>
+          <p className="text-xs text-muted">Your words help other seekers find their way. Shane reads every one before anything is shared.</p>
+        </div>
+        <button type="button" className="btn-ghost btn-sm !px-2.5" onClick={onClose} aria-label="Close"><X size={14} aria-hidden /></button>
+      </div>
+      <fieldset className="mb-3">
+        <legend className="label">How was your session?</legend>
+        <div className="flex gap-1" onMouseLeave={() => setHover(0)}>
+          {[1, 2, 3, 4, 5].map((n) => (
+            <button key={n} type="button" aria-label={`${n} star${n > 1 ? "s" : ""}`} aria-pressed={rating === n}
+              onMouseEnter={() => setHover(n)} onClick={() => setRating(n)}
+              className="rounded p-0.5 text-signal transition-transform hover:scale-110">
+              <Star size={24} aria-hidden className={n <= shown ? "fill-current" : "opacity-30"} />
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <label htmlFor={`tq-${a.id}`} className="label">In your own words</label>
+      <textarea id={`tq-${a.id}`} rows={4} required minLength={10} maxLength={1200} className="field resize-y" value={quote}
+        onChange={(e) => setQuote(e.target.value)} placeholder="What did the reading or cleansing bring you?" />
+      <p className="mt-1 text-right text-xs text-faint">{quote.length} / 1,200</p>
+      <label htmlFor={`tn-${a.id}`} className="label">Name to show (optional)</label>
+      <input id={`tn-${a.id}`} className="field" maxLength={80} value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Defaults to your first name and initial" />
+      <label className="mt-4 flex items-start gap-3 text-sm text-muted">
+        <input type="checkbox" className="mt-1 accent-[var(--accent-signal)]" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+        <span>Shane may share these words on ShaneWeickum.com with the name above.</span>
+      </label>
+      {error ? <p role="alert" className="mt-3 text-sm text-danger">{error}</p> : null}
+      <button type="submit" className="btn-gold mt-4 w-full sm:w-auto" disabled={busy || !consent || quote.trim().length < 10}>
+        {busy ? <Loader2 size={16} className="animate-spin" aria-hidden /> : null} Send to Shane
+      </button>
+    </form>
+  );
+}
+
+function AppointmentCard({ a, index, upcoming = false, policy, onChanged, reviewed, onReviewed }: {
   a: ClientAppointment; index: number; upcoming?: boolean; policy: Policy | null; onChanged: (msg: string) => void;
+  reviewed?: boolean; onReviewed?: () => void;
 }) {
-  const [panel, setPanel] = useState<"reschedule" | "cancel" | null>(null);
+  const [panel, setPanel] = useState<"reschedule" | "cancel" | "share" | null>(null);
   const live = a.status === "pending_payment" || a.status === "confirmed";
   return (
     <Reveal delay={Math.min(index, 5) * 0.06}>
@@ -150,6 +217,16 @@ function AppointmentCard({ a, index, upcoming = false, policy, onChanged }: {
         ) : null}
         {panel === "reschedule" ? <Reschedule a={a} onClose={() => setPanel(null)} onDone={(m) => { setPanel(null); onChanged(m); }} /> : null}
         {panel === "cancel" ? <Cancel a={a} onClose={() => setPanel(null)} onDone={(m) => { setPanel(null); onChanged(m); }} /> : null}
+        {a.status === "completed" && panel !== "share" ? (
+          reviewed ? (
+            <p className="mt-4 flex items-center gap-2 text-xs text-ok"><MessageSquareHeart size={14} aria-hidden /> Thank you, you shared your experience of this session.</p>
+          ) : (
+            <button type="button" className="btn-ghost btn-sm mt-4" onClick={() => setPanel("share")}>
+              <MessageSquareHeart size={14} aria-hidden /> Share your experience
+            </button>
+          )
+        ) : null}
+        {panel === "share" ? <ShareExperience a={a} onClose={() => setPanel(null)} onDone={() => { setPanel(null); onReviewed?.(); }} /> : null}
         {a.status === "pending_payment" && !panel ? (
           <p className="mt-4 rounded-lg border border-signal/20 bg-signal/5 px-3 py-2 text-xs text-muted">
             Your time is held while Shane confirms your Cash App payment.
@@ -167,6 +244,7 @@ export default function ClientAppointmentsPage() {
   const [loadedAt, setLoadedAt] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [reviewed, setReviewed] = useState<Set<string>>(() => new Set());
 
   const load = useCallback(() => {
     return api<{ appointments: ClientAppointment[]; needsVerification: boolean; policy?: Policy }>("/api/client/appointments")
@@ -181,6 +259,9 @@ export default function ClientAppointmentsPage() {
 
   useEffect(() => {
     load();
+    api<{ testimonials: { appointment_id: string | null }[] }>("/api/client/testimonials")
+      .then((d) => setReviewed(new Set(d.testimonials.map((t) => t.appointment_id).filter((x): x is string => !!x))))
+      .catch(() => {});
   }, [load]);
 
   if (error) return <ErrorNote message={error} />;
@@ -227,7 +308,8 @@ export default function ClientAppointmentsPage() {
               <h2 className="eyebrow mb-4">✦ Past &amp; closed</h2>
               <div className="space-y-4">
                 {past.map((a, i) => (
-                  <AppointmentCard key={a.id} a={a} index={i} policy={policy} onChanged={changed} />
+                  <AppointmentCard key={a.id} a={a} index={i} policy={policy} onChanged={changed} reviewed={reviewed.has(a.id)}
+                    onReviewed={() => { setReviewed((r) => new Set(r).add(a.id)); setNotice("Thank you for sharing. Shane will read your words soon."); }} />
                 ))}
               </div>
             </section>

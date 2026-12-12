@@ -421,3 +421,48 @@ html:not(.th-skip):has(.threshold) { overflow: hidden; }
   background: var(--accent-signal); color: var(--onaccent); font-size: 0.875rem; transition: top 0.2s;
 }
 .skip-link:focus { top: 1rem; }
+
+/* ── Page visuals: tarot spread (Divination), ritual bowl (Cleansing), portrait frame (Journey) ── */
+.tarot-spread { position: relative; aspect-ratio: 1 / 1; display: grid; place-items: center; }
+.tarot-halo { position: absolute; inset: 8%; border-radius: 9999px; background: radial-gradient(circle, color-mix(in srgb, var(--accent-bright) 22%, transparent), transparent 65%); animation: pulse-glow 6s ease-in-out infinite; }
+.tarot-fan { position: relative; width: 38%; aspect-ratio: 120 / 200; animation: float 7s ease-in-out infinite; }
+.tarot-card {
+  position: absolute; inset: 0; transform-origin: 50% 115%;
+  transform: rotate(calc(var(--i) * 11deg)) translateY(calc(var(--i) * var(--i) * 3px));
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.7s;
+  filter: drop-shadow(0 10px 18px rgb(0 0 0 / 0.45));
+  z-index: calc(10 - var(--i) * var(--i));
+}
+.tarot-card.is-face { filter: drop-shadow(0 0 22px color-mix(in srgb, var(--accent-bright) 45%, transparent)) drop-shadow(0 12px 20px rgb(0 0 0 / 0.5)); }
+.tarot-spread:hover .tarot-card { transform: rotate(calc(var(--i) * 17deg)) translateY(calc(var(--i) * var(--i) * 5px)); }
+.tarot-spread:hover .tarot-card.is-face { transform: translateY(-14px) scale(1.04); }
+.tarot-star-pulse { transform-box: fill-box; transform-origin: center; animation: th-breathe 4.5s ease-in-out infinite; }
+.tarot-twinkle { animation: th-twinkle 3.2s ease-in-out infinite; }
+
+.ritual-bowl { position: relative; aspect-ratio: 140 / 236; }
+.ritual-ring { transform-box: fill-box; transform-origin: center; animation: spin-slow 80s linear infinite; }
+.ritual-wisp { stroke-dasharray: 150; stroke-dashoffset: 150; opacity: 0.5; animation: ritual-smoke 7s ease-in-out infinite; }
+.ritual-spark { opacity: 0; animation: ritual-spark 4.5s ease-out infinite; }
+.ritual-ember { animation: ritual-flicker 2.6s ease-in-out infinite; }
+@keyframes ritual-smoke {
+  0% { stroke-dashoffset: 150; opacity: 0; transform: translateY(0); }
+  20% { opacity: 0.8; }
+  70% { opacity: 0.45; }
+  100% { stroke-dashoffset: -150; opacity: 0; transform: translateY(-14px); }
+}
+@keyframes ritual-spark { 0% { opacity: 0; transform: translateY(0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-60px); } }
+@keyframes ritual-flicker { 0%, 100% { opacity: 0.85; } 30% { opacity: 0.6; } 55% { opacity: 1; } 75% { opacity: 0.7; } }
+
+.portrait-frame { position: relative; aspect-ratio: 4 / 5; }
+.portrait-arch {
+  position: absolute; inset: 0; overflow: hidden;
+  border-radius: 999px 999px 18px 18px;
+  border: 1px solid color-mix(in srgb, var(--accent-signal) 70%, transparent);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--background) 80%, transparent), 0 0 0 7px color-mix(in srgb, var(--accent-signal) 40%, transparent), 0 20px 50px -10px rgb(0 0 0 / 0.6), 0 0 60px -10px color-mix(in srgb, var(--accent-bright) 30%, transparent);
+  background: radial-gradient(ellipse at 50% 30%, var(--surface-muted), var(--surface) 70%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ritual-wisp { stroke-dashoffset: 0; opacity: 0.35; }
+  .ritual-spark { opacity: 0.6; }
+}
