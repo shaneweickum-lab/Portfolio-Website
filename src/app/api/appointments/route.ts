@@ -4,7 +4,8 @@ import { pendingCount, sendAdminPush } from "@/lib/push";
 import { supabaseServer } from "@/lib/supabase/server";
 import { rateLimit } from "@/lib/rate-limit";
 import { isValidTimezone, normalizeEmail, UUID_RE } from "@/lib/validate";
-import { expireStaleHolds, isOfferedSlot, MIN_LEAD_MS, overlapsAny } from "@/lib/slots";
+import { loadSchedule } from "@/lib/schedule";
+import { SLOT_MESSAGES, slotProblem } from "@/lib/slots";
 
 interface BookingRequest {
   service_id?: unknown;
@@ -34,8 +35,8 @@ export async function POST(request: NextRequest) {
   if (typeof body.service_id !== "string" || !UUID_RE.test(body.service_id)) {
     return NextResponse.json({ error: "Please choose a service" }, { status: 400 });
   }
-  if (!when || Number.isNaN(when.getTime()) || when.getTime() < Date.now() + MIN_LEAD_MS) {
-    return NextResponse.json({ error: "Please choose a time at least an hour from now" }, { status: 400 });
+  if (!when || Number.isNaN(when.getTime())) {
+    return NextResponse.json({ error: "Please choose a time" }, { status: 400 });
   }
   if (!isValidTimezone(body.timezone)) return NextResponse.json({ error: "Invalid timezone" }, { status: 400 });
   if (!name || name.length > 120) return NextResponse.json({ error: "Please enter your name" }, { status: 400 });
@@ -48,21 +49,12 @@ export async function POST(request: NextRequest) {
   if (!service) return NextResponse.json({ error: "Service not found" }, { status: 404 });
   if (service.coming_soon) return NextResponse.json({ error: "This service isn't open for booking yet" }, { status: 409 });
 
-  // The time must be a slot we actually offer (business hours, on the hour,
-  // finishing before close) and must not overlap ANY other booking.
-  if (!isOfferedSlot(when.getTime(), service.duration_minutes)) {
-    return NextResponse.json({ error: "That time isn't available. Please pick one of the listed times." }, { status: 400 });
-  }
-  await expireStaleHolds(supabase);
-  const dayMs = 86_400_000;
-  const { data: nearby } = await supabase
-    .from("appointments")
-    .select("scheduled_at, duration_minutes")
-    .gte("scheduled_at", new Date(when.getTime() - dayMs).toISOString())
-    .lt("scheduled_at", new Date(when.getTime() + dayMs).toISOString())
-    .neq("status", "cancelled");
-  if (overlapsAny(when.getTime(), when.getTime() + service.duration_minutes * 60_000, nearby ?? [])) {
-    return NextResponse.json({ error: "This time slot was just taken. Please pick another." }, { status: 409 });
+  // The time must be a slot we actually offer (working hours, on the slot grid, within the booking
+  // window) and must not collide with any other booking, buffer or blocked time.
+  const schedule = await loadSchedule(when.getTime() - 86_400_000, when.getTime() + 86_400_000, supabase);
+  const problem = slotProblem(when.getTime(), service.duration_minutes, schedule);
+  if (problem) {
+    return NextResponse.json({ error: SLOT_MESSAGES[problem] }, { status: problem === "taken" || problem === "day_full" ? 409 : 400 });
   }
 
   let { data: client } = await supabase.from("clients").select("id").eq("email", email).maybeSingle();
@@ -118,6 +110,7 @@ export async function POST(request: NextRequest) {
     {
       appointment,
       payment_url: `https://cash.app/${cashAppTag}/${service.price_usd}`,
+      hold_hours: schedule.rules.hold_hours,
       message: "Appointment requested. Complete payment to confirm it.",
     },
     { status: 201 }

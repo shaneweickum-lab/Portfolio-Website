@@ -8,6 +8,8 @@ export interface ApiResult<T> {
   status: number;
   data: T | null;
   error: string | null;
+  /** Machine-readable reason some endpoints add to an error (e.g. "outside_rules"). */
+  code?: string | null;
 }
 
 export async function adminRequest<T>(url: string, init?: RequestInit): Promise<ApiResult<T>> {
@@ -24,8 +26,9 @@ export async function adminRequest<T>(url: string, init?: RequestInit): Promise<
       body = null;
     }
     if (res.ok) return { ok: true, status: res.status, data: body as T, error: null };
-    const message = (body as { error?: string } | null)?.error ?? `Request failed (${res.status})`;
-    return { ok: false, status: res.status, data: null, error: message };
+    const err = body as { error?: string; code?: string } | null;
+    const message = err?.error ?? `Request failed (${res.status})`;
+    return { ok: false, status: res.status, data: null, error: message, code: err?.code ?? null };
   } catch {
     return { ok: false, status: 0, data: null, error: "Network error. Please try again." };
   }

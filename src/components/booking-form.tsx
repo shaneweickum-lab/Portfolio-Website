@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Check, CheckCircle2, Clock, Copy, Loader2, Sparkles } from "lucide-react";
+import { CalendarPlus, Check, CheckCircle2, Clock, Copy, Download, Loader2, Sparkles } from "lucide-react";
+import { SlotPicker, type BookingPolicy, type Slot } from "@/components/booking/slot-picker";
 import { sparkleBurst } from "@/lib/magic-events";
 
 interface Service {
@@ -15,16 +16,12 @@ interface Service {
   coming_soon?: boolean;
 }
 
-interface TimeSlot {
-  time: string;
-  display: string;
-}
-
 interface Booking {
   id: string;
   scheduled_at: string;
   amount_usd: number;
   paymentUrl: string;
+  holdHours: number;
 }
 
 type Step = "service" | "date-time" | "details" | "confirm";
@@ -38,9 +35,21 @@ const STEPS: { key: Step; label: string }[] = [
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-function localISODate(d = new Date()) {
-  const p = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+const icsStamp = (ms: number) => new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+
+/** A downloadable calendar file and a Google Calendar link for a just-booked session. */
+function calendarLinks(title: string, startIso: string, minutes: number, details: string) {
+  const s = new Date(startIso).getTime(), e = s + minutes * 60_000;
+  const ics = [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Shane Weickum//Sessions//EN", "BEGIN:VEVENT",
+    `UID:${s}-${Math.random().toString(36).slice(2)}@shaneweickum.com`, `DTSTAMP:${icsStamp(Date.now())}`,
+    `DTSTART:${icsStamp(s)}`, `DTEND:${icsStamp(e)}`, `SUMMARY:${title.replace(/[,;]/g, " ")}`,
+    `DESCRIPTION:${details.replace(/[,;]/g, " ").replace(/\n/g, "\\n")}`,
+    "BEGIN:VALARM", "TRIGGER:-PT1H", "ACTION:DISPLAY", "DESCRIPTION:Your session starts in an hour", "END:VALARM",
+    "END:VEVENT", "END:VCALENDAR",
+  ].join("\r\n");
+  const google = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${icsStamp(s)}/${icsStamp(e)}&details=${encodeURIComponent(details)}`;
+  return { ics: `data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`, google };
 }
 
 function formatWhen(iso: string, timeZone: string) {
@@ -73,11 +82,10 @@ export function BookingForm({ category = "spiritual" }: { category?: "spiritual"
   const [error, setError] = useState("");
 
   const [selectedService, setSelectedService] = useState<Service | null>(null);
-  const [selectedDate, setSelectedDate] = useState("");
-  const [selectedTime, setSelectedTime] = useState("");
+  const [slot, setSlot] = useState<Slot | null>(null);
+  const [policy, setPolicy] = useState<BookingPolicy | null>(null);
   const [timezone, setTimezone] = useState(() => Intl.DateTimeFormat().resolvedOptions().timeZone);
-  const [availableSlots, setAvailableSlots] = useState<TimeSlot[]>([]);
-  const [slotsLoading, setSlotsLoading] = useState(false);
+  const [signedInAs, setSignedInAs] = useState<string | null>(null);
   const [clientName, setClientName] = useState("");
   const [clientEmail, setClientEmail] = useState("");
   const [clientNotes, setClientNotes] = useState("");
@@ -85,17 +93,17 @@ export function BookingForm({ category = "spiritual" }: { category?: "spiritual"
   const [booking, setBooking] = useState<Booking | null>(null);
   const [copied, setCopied] = useState(false);
 
-  const slotsRequest = useRef(0);
-
-  const timezones = useMemo(() => {
-    let list: string[] = [];
-    try {
-      list = (Intl as unknown as { supportedValuesOf?: (k: string) => string[] }).supportedValuesOf?.("timeZone") ?? [];
-    } catch {
-      list = [];
-    }
-    return list.includes(timezone) ? list : [timezone, ...list];
-  }, [timezone]);
+  // Signed-in Sanctuary members don't retype their details.
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/auth/me").then((r) => (r.ok ? r.json() : null)).then((d) => {
+      if (cancelled || !d?.client) return;
+      setClientName((v) => v || d.client.name || "");
+      setClientEmail((v) => v || d.client.email || "");
+      setSignedInAs(d.client.email);
+    }).catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -117,26 +125,6 @@ export function BookingForm({ category = "spiritual" }: { category?: "spiritual"
     };
   }, [category]);
 
-  const loadSlots = useCallback(async (serviceId: string, date: string, tz: string) => {
-    const request = ++slotsRequest.current;
-    setSlotsLoading(true);
-    setAvailableSlots([]);
-    try {
-      const res = await fetch("/api/appointments/availability", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ service_id: serviceId, date, timezone: tz }),
-      });
-      const data = await res.json();
-      if (request === slotsRequest.current) setAvailableSlots(res.ok ? data.slots || [] : []);
-    } catch (err) {
-      console.error("Failed to fetch availability:", err);
-      if (request === slotsRequest.current) setAvailableSlots([]);
-    } finally {
-      if (request === slotsRequest.current) setSlotsLoading(false);
-    }
-  }, []);
-
   const go = (next: Step) => {
     const from = STEPS.findIndex((s) => s.key === step);
     const to = STEPS.findIndex((s) => s.key === next);
@@ -146,28 +134,14 @@ export function BookingForm({ category = "spiritual" }: { category?: "spiritual"
   };
 
   const handleServiceSelect = (service: Service) => {
+    if (service.id !== selectedService?.id) setSlot(null);
     setSelectedService(service);
-    setSelectedTime("");
-    if (selectedDate) loadSlots(service.id, selectedDate, timezone);
     go("date-time");
   };
 
-  const handleDateChange = (date: string) => {
-    setSelectedDate(date);
-    setSelectedTime("");
-    if (date && selectedService) loadSlots(selectedService.id, date, timezone);
-    else setAvailableSlots([]);
-  };
-
-  const handleTimezoneChange = (tz: string) => {
-    setTimezone(tz);
-    setSelectedTime("");
-    if (selectedDate && selectedService) loadSlots(selectedService.id, selectedDate, tz);
-  };
-
   const handleDateTimeConfirm = () => {
-    if (!selectedDate || !selectedTime) {
-      setError("Please select both date and time");
+    if (!slot) {
+      setError("Please choose a time");
       return;
     }
     go("details");
@@ -196,7 +170,7 @@ export function BookingForm({ category = "spiritual" }: { category?: "spiritual"
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           service_id: selectedService.id,
-          scheduled_at: selectedTime,
+          scheduled_at: slot?.time,
           timezone,
           client_name: clientName.trim(),
           client_email: clientEmail.trim(),
@@ -207,9 +181,8 @@ export function BookingForm({ category = "spiritual" }: { category?: "spiritual"
 
       if (!res.ok) {
         setError(data.error || "Failed to create appointment");
-        if (res.status === 409) {
-          setSelectedTime("");
-          loadSlots(selectedService.id, selectedDate, timezone);
+        if (res.status === 409 || res.status === 400) {
+          setSlot(null);
           setDirection(-1);
           setStep("date-time");
         }
@@ -221,6 +194,7 @@ export function BookingForm({ category = "spiritual" }: { category?: "spiritual"
         scheduled_at: data.appointment.scheduled_at,
         amount_usd: Number(data.appointment.amount_usd),
         paymentUrl: data.payment_url,
+        holdHours: Number(data.hold_hours ?? 48),
       });
       sparkleBurst(window.innerWidth / 2, Math.min(window.innerHeight * 0.4, 320), 60);
     } catch (err) {
@@ -310,8 +284,24 @@ export function BookingForm({ category = "spiritual" }: { category?: "spiritual"
             </div>
           </dl>
 
+          {(() => {
+            const cal = calendarLinks(
+              `${selectedService?.name ?? "Session"} with Shane Weickum`, booking.scheduled_at, selectedService?.duration_minutes ?? 60,
+              `Reference ${booking.id}. Held until your Cash App payment is confirmed.`,
+            );
+            return (
+              <div className="relative mb-8 flex flex-wrap justify-center gap-2">
+                <a href={cal.google} target="_blank" rel="noopener noreferrer" className="btn-ghost btn-sm"><CalendarPlus size={14} aria-hidden /> Google Calendar</a>
+                <a href={cal.ics} download="session.ics" className="btn-ghost btn-sm"><Download size={14} aria-hidden /> Apple / Outlook (.ics)</a>
+              </div>
+            );
+          })()}
+
+          <p className="relative mb-3 text-sm text-muted">
+            Your time is held for {booking.holdHours} hours. If payment hasn&apos;t arrived by then, the time is released.
+          </p>
           <p className="relative text-sm text-muted">
-            Once Shane verifies your payment, your session is confirmed. Questions? Email Shane and include your reference.
+            {signedInAs ? <>You can reschedule or cancel from <Link href="/client/appointments" className="text-signal hover:text-bright">your Sanctuary</Link>. </> : null}Once Shane verifies your payment, your session is confirmed. Questions? Email Shane and include your reference.
           </p>
         </div>
       </motion.div>
@@ -327,7 +317,7 @@ export function BookingForm({ category = "spiritual" }: { category?: "spiritual"
   };
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className={`mx-auto transition-[max-width] duration-500 ${step === "date-time" ? "max-w-4xl" : "max-w-2xl"}`}>
       {/* Progress */}
       <ol className="mb-10 flex items-center" aria-label="Booking progress">
         {STEPS.map((s, i) => {
@@ -455,74 +445,25 @@ export function BookingForm({ category = "spiritual" }: { category?: "spiritual"
                 ← Back to services
               </button>
               <h2 className="mb-1 font-display text-3xl font-semibold text-foreground">Select Date &amp; Time</h2>
-              <p className="mb-6 text-sm text-muted">{selectedService.name}</p>
+              <p className="mb-6 flex flex-wrap items-center gap-x-3 text-sm text-muted">
+                <span className="text-foreground">{selectedService.name}</span>
+                <span className="flex items-center gap-1"><Clock size={13} aria-hidden /> {selectedService.duration_minutes} min</span>
+                <span className="text-bright">${money(selectedService.price_usd)}</span>
+              </p>
 
-              <div className="space-y-6">
-                <div>
-                  <label htmlFor="bf-tz" className="label">Timezone</label>
-                  <select id="bf-tz" value={timezone} onChange={(e) => handleTimezoneChange(e.target.value)} className="field">
-                    {timezones.map((tz) => (
-                      <option key={tz} value={tz}>{tz.replace(/_/g, " ")}</option>
-                    ))}
-                  </select>
-                </div>
+              <SlotPicker
+                key={`${selectedService.id}-${timezone}`}
+                serviceId={selectedService.id}
+                timezone={timezone}
+                onTimezoneChange={setTimezone}
+                value={slot}
+                onChange={(next) => setSlot(next)}
+                onPolicy={setPolicy}
+              />
 
-                <div>
-                  <label htmlFor="bf-date" className="label">Date</label>
-                  <input
-                    id="bf-date"
-                    type="date"
-                    value={selectedDate}
-                    onChange={(e) => handleDateChange(e.target.value)}
-                    min={localISODate()}
-                    className="field"
-                    style={{ colorScheme: "dark" }}
-                  />
-                </div>
-
-                {selectedDate && (
-                  <div>
-                    <span className="label">Time</span>
-                    {slotsLoading ? (
-                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" aria-busy>
-                        {Array.from({ length: 6 }, (_, i) => (
-                          <div key={i} className="h-12 animate-pulse rounded-xl border border-border bg-surface/60" />
-                        ))}
-                      </div>
-                    ) : availableSlots.length > 0 ? (
-                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                        {availableSlots.map((slot, i) => {
-                          const selected = selectedTime === slot.time;
-                          return (
-                            <motion.button
-                              key={slot.time}
-                              type="button"
-                              onClick={() => setSelectedTime(slot.time)}
-                              aria-pressed={selected}
-                              initial={reduce ? false : { opacity: 0, y: 8 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              transition={{ delay: i * 0.04, duration: 0.35, ease: EASE }}
-                              className={`rounded-xl border p-3 text-sm font-medium transition-all duration-300 ${
-                                selected
-                                  ? "border-signal bg-signal/15 text-bright shadow-[0_0_24px_-4px_rgb(var(--signal-rgb)/0.75)]"
-                                  : "border-border bg-surface/60 text-foreground hover:border-signal/50 hover:bg-signal/5"
-                              }`}
-                            >
-                              {slot.display}
-                            </motion.button>
-                          );
-                        })}
-                      </div>
-                    ) : (
-                      <p className="text-sm text-muted">No available times for this date. Please choose another.</p>
-                    )}
-                  </div>
-                )}
-
-                <button type="button" onClick={handleDateTimeConfirm} disabled={!selectedDate || !selectedTime} className="btn-gold w-full">
-                  Continue
-                </button>
-              </div>
+              <button type="button" onClick={handleDateTimeConfirm} disabled={!slot} className="btn-gold mt-8 w-full">
+                {slot ? `Continue with ${formatWhen(slot.time, timezone)}` : "Choose a time to continue"}
+              </button>
             </div>
           )}
 
@@ -532,7 +473,14 @@ export function BookingForm({ category = "spiritual" }: { category?: "spiritual"
               <button type="button" onClick={() => go("date-time")} className="btn-ghost btn-sm mb-6">
                 ← Back
               </button>
-              <h2 className="mb-6 font-display text-3xl font-semibold text-foreground">Your Information</h2>
+              <h2 className="mb-2 font-display text-3xl font-semibold text-foreground">Your Information</h2>
+              {signedInAs ? (
+                <p className="mb-6 text-sm text-muted">Booking as your Sanctuary account. This session will appear in your appointments.</p>
+              ) : (
+                <p className="mb-6 text-sm text-muted">
+                  Have a Sanctuary account? <Link href="/client/login" className="text-signal hover:text-bright">Sign in</Link> to manage this booking online later.
+                </p>
+              )}
 
               <div className="space-y-6">
                 <div>
@@ -569,7 +517,7 @@ export function BookingForm({ category = "spiritual" }: { category?: "spiritual"
                 </div>
                 <div>
                   <p className="label">Date &amp; time</p>
-                  <p className="font-display text-xl font-semibold text-foreground">{formatWhen(selectedTime, timezone)}</p>
+                  <p className="font-display text-xl font-semibold text-foreground">{slot ? formatWhen(slot.time, timezone) : ""}</p>
                   <p className="mt-1 text-sm text-muted">{timezone.replace(/_/g, " ")}</p>
                 </div>
                 <div>
@@ -585,7 +533,7 @@ export function BookingForm({ category = "spiritual" }: { category?: "spiritual"
               <div className="mb-6 rounded-xl border border-signal/25 bg-signal/[0.05] p-5 text-sm">
                 <p className="mb-1 font-medium text-foreground">Payment method: Cash App</p>
                 <p className="text-muted">
-                  After you confirm, you&apos;ll get a Cash App link with the amount filled in. Your time is held once you book and confirmed when Shane verifies payment.
+                  After you confirm, you&apos;ll get a Cash App link with the amount filled in. Your time is held for {policy?.hold_hours ?? 48} hours once you book and confirmed when Shane verifies payment.
                 </p>
               </div>
 
@@ -601,6 +549,13 @@ export function BookingForm({ category = "spiritual" }: { category?: "spiritual"
                 )}
               </button>
 
+              {policy ? (
+                <p className="mt-4 text-center text-xs text-muted">
+                  {policy.allow_client_cancel || policy.allow_client_reschedule
+                    ? `Need a change? Signed-in clients can ${[policy.allow_client_reschedule && "reschedule", policy.allow_client_cancel && "cancel"].filter(Boolean).join(" or ")} online up to ${policy.change_notice_hours} hours before the session.`
+                    : "Need a change? Contact Shane before your session."}
+                </p>
+              ) : null}
               {category === "spiritual" ? (
                 <p className="mt-4 text-center text-xs text-muted">
                   By booking, you agree to our{" "}
