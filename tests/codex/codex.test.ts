@@ -159,3 +159,27 @@ test("comparison keeps each tradition separate", () => {
   assert.deepEqual(c.rows.map((r) => r.tradition), ["Pythagorean", "Chaldean", "Elder Futhark", "Hebrew gematria", "Lo Shu"]);
   assert.equal(c.rows[3].result.rawTotal, 8 + 50 + 5);
 });
+
+import { fingerprint, mandala, wheelOfTime } from "../../src/lib/codex/visual";
+
+test("visuals are deterministic and drawn from the engines", () => {
+  const b = { y: 1990, m: 12, d: 25 };
+  assert.deepEqual(fingerprint("Mary Ann Lee", b), fingerprint("Mary Ann Lee", b));
+  const f = fingerprint("Mary Ann Lee", b);
+  assert.equal(f.points.length, 7);
+  assert.equal(f.points[0].value, 11);
+  assert.equal(f.points[0].master, true);
+  const m = mandala("Mary Ann Lee", b);
+  assert.equal(m.petals.reduce((t, p) => t + p.name, 0), 10); // MARYANNLEE: ten letters
+  assert.equal(m.petals[0].birth, 2); // two 1s in 25-12-1990
+  assert.equal(m.lifePath, 11);
+});
+
+test("wheel of time: nine consecutive years, exactly one current, cycle starts at a 1", () => {
+  const w = wheelOfTime({ y: 1990, m: 12, d: 25 }, { y: 2026, m: 3, d: 1 });
+  assert.equal(w.years.length, 9);
+  assert.equal(w.years.filter((y) => y.current).length, 1);
+  assert.equal(w.years[0].value, 1);
+  assert.equal(w.months.length, 12);
+  assert.equal(w.months.filter((x) => x.current).length, 1);
+});

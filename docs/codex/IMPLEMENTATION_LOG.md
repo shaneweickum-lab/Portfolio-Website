@@ -15,3 +15,9 @@
 - Lo Shu: the square, birth-date digit counts, missing digits and complete lines. Counts and lines only; no meanings asserted.
 - Comparative view: side by side per tradition, never merged or averaged.
 - Open for the author: Hebrew method defaults; whether to show the Lo Shu "meaning of missing numbers" at all (modern practice, not attested).
+
+## Phase III (visual layer, first pass)
+- `src/lib/codex/visual.ts`: deterministic geometry for the Numerical Mandala (petal length = letters of each value, dots = birth-date digits, centre = Life Path), Numerical Fingerprint (seven core numbers on spokes) and Wheel of Time (nine-year Personal Year cycle plus twelve Personal Months).
+- Each figure has a legend saying what it encodes and an accessible text description; print uses the existing dark-on-white theme.
+- Not built: animated sacred-geometry mode, interactive calculation explorer linking figures to steps, lifetime journey timeline, PDF export beyond browser print.
+- Open for the author: whether the Wheel of Time cycle should start at the year whose Personal Year is 1 (current) or another convention.

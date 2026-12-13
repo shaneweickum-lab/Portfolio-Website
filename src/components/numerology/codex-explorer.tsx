@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { CodexVisuals } from "@/components/numerology/codex-visuals";
 import { useMemo, useState } from "react";
 import { chaldeanName, compareTraditions, gematria, HEBREW_FINALS, HEBREW_LETTERS, loShuGrid, loShuResult, LOSHU, METHOD_LABEL, CLASS_LABEL, METHODOLOGIES, parseRunes, resolveRunes, ROW_LIST, ROWS, RUNE_HISTORY, runicResults, transliterate } from "@/lib/codex";
 import type { CalculationResult, GematriaMethod, RowId } from "@/lib/codex";
 
-type Tab = "pythagorean" | "chaldean" | "runic" | "gematria" | "loshu" | "compare";
+type Tab = "pythagorean" | "chaldean" | "runic" | "gematria" | "loshu" | "compare" | "visuals";
 const TABS: { id: Tab; label: string }[] = [
   { id: "pythagorean", label: "Pythagorean" },
   { id: "chaldean", label: "Chaldean" },
@@ -13,6 +14,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "gematria", label: "Hebrew" },
   { id: "loshu", label: "Lo Shu" },
   { id: "compare", label: "Compare" },
+  { id: "visuals", label: "Visuals" },
 ];
 
 function Result({ r }: { r: CalculationResult }) {
@@ -241,7 +243,7 @@ export function CodexExplorer() {
             <p>The Pythagorean chart, with every working shown, lives in the calculator.</p>
             <Link href="/grimoire/numerology/calculator" className="btn-gold btn-sm">Open the calculator</Link>
           </div>
-        ) : tab === "chaldean" ? <Chaldean /> : tab === "runic" ? <Runic /> : tab === "gematria" ? <Gematria /> : tab === "loshu" ? <LoShu /> : (
+        ) : tab === "chaldean" ? <Chaldean /> : tab === "runic" ? <Runic /> : tab === "gematria" ? <Gematria /> : tab === "loshu" ? <LoShu /> : tab === "visuals" ? <CodexVisuals /> : (
           <Compare />
         )}
       </div>
