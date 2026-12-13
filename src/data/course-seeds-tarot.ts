@@ -2074,7 +2074,7 @@ A few cautions make this method kinder and more reliable.
 
 - **A court card describes a *quality*, not a person's identity.** It tells you how someone is behaving or what they are bringing to the situation. It does not tell you what is in their heart or what they will do.
 - **A court card is not a physical description.** Older systems linked court cards to hair and eye colour, or to age and gender. Some readers still use these correlations, but many have set them aside, because a King can be any gender, any age, any appearance. You can read the King of Pentacles as a steady grandmother, a young entrepreneur or a landlord.
-- **Do not use court cards to investigate third parties.** If someone asks "who is the person who is thinking about me?", gently turn the question toward their own choices. See Lesson 23.
+- **Do not use court cards to investigate third parties.** If someone asks "who is the person who is thinking about me?", gently turn the question toward their own choices. See Lesson 24.
 
 ### 2. The court card as an energy or approach
 
@@ -2187,6 +2187,24 @@ Notice how many valid layers there are, and how each leads to a practical sugges
 - Which court card do you think you most often *are*? Which do you often meet in other people?
 - Which court card represents a quality you would like to grow into?
 - Where in your life are you a Knight (rushing toward something) when a Queen or a King (grounded, steady, in charge) might serve better?
+`,
+  },
+  {
+    title: "Quiz: The Court Cards",
+    slug: "court-cards-quiz",
+    description:
+      "26 questions on the sixteen court cards: three ways of reading them, the four ranks, shadows and combinations. Pass with 70% to complete the lesson; retake as often as you like.",
+    duration_minutes: 10,
+    content: `## Check the court
+
+The court cards are the part of tarot most readers find slippery. This short quiz checks the three ways of reading them, the character of each rank and the typical shadow of each figure.
+
+## How it works
+
+- There are **26 multiple-choice questions**, drawn from the court cards lesson: the three readings (person, energy, stage), the four ranks, the memory grid, combinations of courts and the shadows of the individual figures.
+- Answer them all, then choose **Check my answers**. You will see your score, which answers were right and a short note on each.
+- **70% passes** and completes the lesson. If you do not pass, read the notes, revisit the figures that tripped you up and try again as often as you like. Your best score is kept.
+- Treat it as a study aid, not a judgement. A missed question simply marks a figure worth another look.
 `,
   },
   {
