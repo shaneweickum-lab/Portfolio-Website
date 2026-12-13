@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { MAJOR_ARCANA, RUNES, dailyIndex } from "@/data/oracle";
+import art from "@/data/tarot-art.generated.json";
 import { OracleCard } from "@/components/magic/oracle-card";
 import { Reveal } from "@/components/magic/reveal";
 
@@ -15,6 +16,7 @@ export function DailyReflection() {
   const [ti, ri] = key ? key.split("-").map(Number) : [null, null];
   const card = ti === null ? null : MAJOR_ARCANA[ti];
   const rune = ri === null ? null : RUNES[ri];
+  const cardArt = card ? (art.cards as Record<string, string>)[`major-${card.number}`] ?? null : null;
 
   return (
     <div className="grid gap-12 sm:grid-cols-2 sm:gap-8">
@@ -22,9 +24,18 @@ export function DailyReflection() {
         <OracleCard
           label="Today's Tarot"
           hint="Tap to draw"
+          backImage={art.back}
+          frontImage={cardArt}
+          below={cardArt && card ? <p className="mx-auto max-w-xs text-sm leading-relaxed text-muted">{card.meaning}</p> : null}
           front={card ? `${card.name}. ${card.meaning}` : ""}
           back={
-            card && (
+            card && cardArt ? (
+              <div className="text-center">
+                <span className="font-display text-sm tracking-[0.3em] text-ember">{toRoman(card.number)}</span>
+                <h3 className="font-display text-2xl font-semibold text-bright">{card.name}</h3>
+                <p className="mt-1 text-[0.7rem] uppercase tracking-wider text-ember">{card.keywords.join(" · ")}</p>
+              </div>
+            ) : card && (
               <div className="relative flex h-full flex-col items-center justify-center gap-3">
                 <span className="font-display text-5xl text-gilded">{toRoman(card.number)}</span>
                 <h3 className="font-display text-2xl font-semibold text-bright">{card.name}</h3>

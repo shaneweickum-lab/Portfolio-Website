@@ -27,3 +27,7 @@
 - Calculation explorer: pick any core number and see its letters, values, totals and reductions (the same CalculationResult the engines produce). Shared `Result` component moved to `codex-result.tsx`.
 - Not built: encyclopedia, Sacred Math Lab, relationship constellation, Personal Codex in the client portal, PDF reports, admin content CMS.
 - Still open: pinnacle 3 formula and pinnacle ages are one school's convention.
+
+## Phase V (first pass)
+- Relationship constellation (`Relationships` tab): two to six people as points on a circle, joined by the traditional number-family relation (same number / same family / different families) for a chosen aspect (Life Path, Expression, Soul Urge, Personality). Nothing is scored or ranked; the page says the families are a convention. Nothing is stored.
+- Not built: shared-cycle overlays, saved constellations in the client portal.
