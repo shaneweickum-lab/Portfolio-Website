@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { motion } from "framer-motion";
+import art from "@/data/tarot-art.generated.json";
 import { Reveal } from "@/components/magic/reveal";
 import {
   EmptyState, ErrorState, KeywordChips, LibraryHeader, SkeletonGrid, useLibrary,
@@ -90,6 +92,14 @@ export default function TarotLibraryPage() {
             {shown.map((card, i) => (
               <Reveal key={card.id} delay={(i % 6) * 0.06}>
                 <article className="arcane-card flex h-full flex-col p-6">
+                  {(() => {
+                    const src = (art.cards as Record<string, string>)[`${card.arcana === "major" ? "major" : card.suit}-${card.number}`];
+                    return src ? (
+                      <div className="relative mx-auto mb-5 aspect-[2/3] w-40 overflow-hidden rounded-[3px] border border-signal/30">
+                        <Image src={src} alt={`${card.name} tarot card`} fill sizes="160px" className="object-cover" />
+                      </div>
+                    ) : null;
+                  })()}
                   <p className="eyebrow mb-2">
                     {card.arcana === "major" ? `Major Arcana · ${card.number}` : `Minor Arcana · ${card.suit ? card.suit[0].toUpperCase() + card.suit.slice(1) : "Suit"}`}
                   </p>

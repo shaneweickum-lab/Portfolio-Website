@@ -8,7 +8,10 @@
     "start": "next start",
     "lint": "eslint",
     "seed:oracle": "node scripts/seed-oracle.mjs",
-    "test": "node --import tsx --test \"tests/**/*.test.ts\""
+    "test": "node --import tsx --test \"tests/**/*.test.ts\"",
+    "tarot:art": "tsx scripts/tarot-manifest.ts",
+    "predev": "npm run tarot:art",
+    "prebuild": "npm run tarot:art"
   },
   "dependencies": {
     "@simplewebauthn/browser": "^14.2.0",

@@ -3,7 +3,7 @@
  * and every shape is a direct drawing of numbers the calculation engines produce. Nothing here is random,
  * and nothing is "interpreted": a legend states exactly what each ring encodes.
  */
-import { ageOn, inclusion, lifePath, personalMonth, personalYear, pinnaclesAndChallenges, reduce, type YMD } from "../numerology";
+import { ageOn, harmony, type Harmony, inclusion, lifePath, personalMonth, personalYear, pinnaclesAndChallenges, reduce, type YMD } from "../numerology";
 import { loShuGrid } from "./loshu";
 import { pythagoreanProfile } from "./pythagorean";
 
@@ -88,4 +88,30 @@ export function lifetimeJourney(b: YMD, on: YMD, maxAge = 90) {
   }));
   const age = ageOn(b, on);
   return { pinnacles, challenges, years, age, currentPinnacle: pinnacles.find((p) => age >= p.fromAge && (p.toAge == null || age <= p.toAge)) ?? null };
+}
+
+export type Aspect = "pythagorean.life-path" | "pythagorean.expression" | "pythagorean.soul-urge" | "pythagorean.personality";
+export const ASPECT_LABEL: Record<Aspect, string> = {
+  "pythagorean.life-path": "Life Path", "pythagorean.expression": "Expression", "pythagorean.soul-urge": "Soul Urge", "pythagorean.personality": "Personality",
+};
+
+export interface ConstellationNode { name: string; value: number; master: boolean; x: number; y: number }
+export interface ConstellationLink { a: number; b: number; kind: Harmony }
+
+/**
+ * People as points on a circle, joined by how their numbers relate under the traditional "families" rule
+ * (same root, same family, or different families). The families are a convention, not a measurement of a
+ * relationship, and the drawing says so. Nothing is scored or ranked.
+ */
+export function constellation(people: { name: string; birth: YMD }[], aspect: Aspect = "pythagorean.life-path", radius = 110) {
+  const nodes: ConstellationNode[] = people.map((p, i) => {
+    const r = pythagoreanProfile(p.name || "A", p.birth).find((x) => x.id === aspect);
+    const pt = polar((360 / people.length) * i, radius);
+    return { name: p.name, value: r?.value ?? 0, master: !!r?.master, ...pt };
+  });
+  const links: ConstellationLink[] = [];
+  for (let a = 0; a < nodes.length; a++) for (let b = a + 1; b < nodes.length; b++) {
+    if (nodes[a].value && nodes[b].value) links.push({ a, b, kind: harmony(nodes[a].value, nodes[b].value) });
+  }
+  return { nodes, links };
 }

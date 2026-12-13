@@ -196,3 +196,17 @@ test("lifetime journey: four contiguous pinnacles, 91 years, one current", () =>
   assert.equal(j.age, 35);
   assert.ok(j.currentPinnacle);
 });
+
+import { constellation } from "../../src/lib/codex/visual";
+
+test("constellation: pairs follow the family rule and nothing is scored", () => {
+  const c = constellation([
+    { name: "Mary Ann Lee", birth: { y: 1990, m: 12, d: 25 } },
+    { name: "Ada Grace Morgan", birth: { y: 1990, m: 7, d: 14 } },
+    { name: "Mary Ann Lee", birth: { y: 1990, m: 12, d: 25 } },
+  ]);
+  assert.equal(c.nodes.length, 3);
+  assert.equal(c.links.length, 3);
+  assert.equal(c.links.find((l) => l.a === 0 && l.b === 2)!.kind, "same");
+  assert.ok(c.links.every((l) => ["same", "family", "complement"].includes(l.kind)));
+});
