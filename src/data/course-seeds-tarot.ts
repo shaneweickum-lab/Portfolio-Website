@@ -27,7 +27,7 @@ export const LESSONS: LessonSeed[] = [
     duration_minutes: 40,
     content: `## Welcome to the deep end
 
-If you have taken *Foundations of Divination*, you already know the outline of a tarot deck: 78 cards, two groups, four suits. This course takes that outline and fills it in. Over sixteen lessons you will learn every card, the reasoning behind the system, how to read cards in combination, how to build spreads, how to read for others with care, and how to keep a practice that deepens over years rather than weeks.
+If you have taken *Foundations of Divination*, you already know the outline of a tarot deck: 78 cards, two groups, four suits. This course takes that outline and fills it in. Over nineteen lessons you will learn every card, the reasoning behind the system, how to read cards in combination, how to build spreads, how to read for others with care, and how to keep a practice that deepens over years rather than weeks.
 
 You do not need any belief in particular to follow this course. Some readers treat tarot as a conversation with the divine, some as a psychological mirror, some as a rich symbolic language and nothing more. Throughout, I will be clear about what is history, what is tradition and what is personal belief, and I will never ask you to accept that the cards predict anything. What they can do, reliably and usefully, is help you slow down, notice, and think about your situation from more than one angle. That is a skill, and skills can be taught.
 
@@ -389,6 +389,258 @@ That took one minute and no book.
 - Which of the six lenses (figures, gesture, colour, setting, objects, absence) did you instinctively favour? Which did you overlook?
 - Where in your life are you currently at "Five"? At "Eight"? What changes when you name the number?
 - Think of a card whose standard meaning has never quite felt right to you. What does its *picture* say that its keywords do not?
+`,
+  },
+  {
+    title: "Symbol Theory: How Images Mean",
+    slug: "symbol-theory",
+    description:
+      "What a symbol is, why one image can carry several meanings, and a five-question method for reading any symbol in a card, including ones you have never met.",
+    duration_minutes: 35,
+    content: `## Why symbols, and not just keywords
+
+Lesson 3 gave you a method for looking at a card. This lesson goes one level deeper and asks a more basic question: *how does an image mean anything at all?* If you understand that, you stop needing a dictionary for every pillar, flower and tower, because you can work out what a symbol is doing in front of you.
+
+## Sign, symbol and allegory
+
+Three words get mixed up, and it helps to separate them.
+
+- **A sign points to one fixed thing.** A red octagon means *stop*. There is no room for debate.
+- **An allegory is a symbol with a decoded answer.** A figure carrying scales *is* Justice; a skull *is* death. You read it like a puzzle with one solution.
+- **A symbol holds more than one meaning at once.** It points at something that cannot be fully said in words, and different people, moments and contexts draw different things out of it. Water can mean feeling, cleansing, danger, the unconscious or the passage of time, sometimes in the same picture.
+
+Tarot images are mostly symbols in this third sense, which is why a card can be read many ways without any of them being wrong. It is also why *no list can be final*. A list of meanings is a set of well-trodden paths through the image, not its borders.
+
+## Where the symbols in your deck come from
+
+Most English-language readers learn on a deck in the **Rider-Waite-Smith** tradition, first published in 1909, with the designs drawn by the artist **Pamela Colman Smith** under the direction of A. E. Waite. Its symbols come from a mixture of sources, and it is worth knowing that the mixture is partly Smith's own artistry and partly inheritance:
+
+- **Older tarot images** from the Marseille pattern and other early decks.
+- **Christian imagery**: angels, trumpets, saints' attributes, the garden with its tree and serpent.
+- **Classical and Egyptian-flavoured imagery**: sphinxes, a jackal-headed figure, the lotus.
+- **Astrology and alchemy**: planetary and zodiac signs, the pouring of liquids between vessels, the union of opposites.
+- **Hermetic and Kabbalistic ideas** from the late nineteenth-century occult revival, such as the paired pillars and the Hebrew letters hidden in a few designs.
+
+Some of these links are well documented and some are claims made by practitioners. When this course says a symbol "traditionally" means something, I mean that readers have used it that way, not that a single ancient authority fixed it. Other decks bring in other sources entirely, which is why your own deck may speak a slightly different language.
+
+## Four kinds of symbol you will meet again and again
+
+1. **Shapes and geometry.** A *circle* suggests wholeness, cycles and return (the wreath of The World, the wheel). A *square* suggests structure and containment (the Four of Pentacles, the cubic throne). A *triangle* often points to a trinity or an ascent; a *cross* to meeting points, sacrifice or the four directions. The **lemniscate**, the sideways figure eight above The Magician and Strength, is read as endless flow and capability. As a mathematical sign it only dates from the seventeenth century, so it is a symbol of the deck's *makers*, not of ancient tarot.
+2. **Pairs and thresholds.** Two pillars, two towers, two sphinxes, two cups, a black and a white figure. Pairs suggest duality, opposing forces and the choice or balance between them. Whatever stands *between* the pair (the High Priestess, the path in The Moon) is the threshold. Ask: *what two things is this card holding apart, or together?*
+3. **Natural features.** Water, mountains, rivers, deserts, fields, sun and moon, stars, clouds. Nature in tarot is rarely scenery; it is the inner or outer weather of the card.
+4. **Made things.** Crowns, wreaths, keys, scrolls, lanterns, swords, towers, thrones, ships, walls and gates. Ask what the object is *for*, who is using it and whether it protects, binds, guides or divides.
+
+Two special families get their own lessons: **animals** (next lesson) and **colour** (the lesson after).
+
+## Five questions for any symbol
+
+When you meet a symbol you cannot place, run through these. They work on a card you know well and on a card from a deck you have never seen.
+
+1. **What is it?** Describe it plainly. "A bunch of white roses", not "purity".
+2. **What does it do in the picture?** Is it held, worn, ignored, offered, broken, growing, falling? Function usually matters more than the object.
+3. **What does it stand next to?** Symbols read in relationships. Roses beside a skeleton are not the same as roses beside a magician.
+4. **What does the tradition say?** Look it up, and treat the answer as one voice among several. Note where traditions disagree.
+5. **What does it do for *you*, and for the person in front of you?** Your honest reaction and theirs are data. A symbol that frightens one reader may comfort another, and that difference is worth noticing aloud.
+
+Give the answers in that order. Starting from question 5 invites projection; starting from 4 invites reciting. Starting from 1 keeps you in the picture.
+
+## Worked example: the pillars
+
+The **High Priestess** sits between a dark pillar and a light pillar, and the Hierophant, Justice and (in the Rider-Waite-Smith design) Death also have paired pillars or gateways.
+
+1. *What is it?* Two tall columns, one dark, one pale, marked with letters.
+2. *What does it do?* It frames the figure and forms a gate she sits in front of; the veil behind it hides what lies beyond.
+3. *Next to what?* A figure seated in stillness, a crescent moon at her feet.
+4. *Tradition:* many readers link the pair to the two pillars at the entrance of Solomon's temple, read as opposites held in balance: severity and mercy, active and receptive.
+5. *Personal:* Which side do I tend to live on? Which am I avoiding?
+
+Notice that the *same* pair in a different card does a different job. In the Hierophant, it frames an institution and its teachers. In the High Priestess, it frames the border of what can be known. The symbol is constant; the meaning is made by its company.
+
+## Three habits that keep symbol-reading honest
+
+- **Hold more than one meaning.** If you only ever land on one reading for a symbol, you are probably reciting. Offer two or three possibilities and let the querent pick the one that fits.
+- **Name the source of a claim.** "This is a common reading" and "this is what I see" are different sentences. Say which you mean.
+- **Respect living traditions.** Some symbols come from religions that people practise today. Treat them with the care you would want shown to your own, and do not present borrowed meanings as universal truth.
+
+## Practice
+
+1. **The five-question drill.** Choose any symbol in any card: a flower, a gate, a banner. Write answers to the five questions in your journal. Compare with a reference only afterwards.
+2. **Same symbol, two cards.** Find a symbol that appears in two different cards (pillars, roses, a river, a wreath). Write how its job differs in each.
+3. **Pairs hunt.** Pull five Majors. In each, find the pair, the threshold, or the thing that stands between. What does that card say about the choice or balance in front of the figure?
+4. **A card from another deck.** If you own or can see a second deck, choose a card you know. List every symbol that has *changed*. What new meaning does the change suggest?
+5. **Say it twice.** Pick a symbol and describe it once as tradition would, then once from your own experience. Notice which came more easily.
+
+## Reflection
+
+- Which symbols do you *recite* and which do you actually *see*?
+- Is there a symbol that has changed meaning for you since you started? What changed it?
+- When you read for someone else, how will you tell the difference between what the card shows and what you bring?
+`,
+  },
+  {
+    title: "Animal Theory: Creatures in the Cards",
+    slug: "animal-theory",
+    description:
+      "How to read the animals that walk, fly and swim through the deck: instinct, domestication, element and company, with the creatures of the Rider-Waite-Smith Majors and courts.",
+    duration_minutes: 35,
+    content: `## Animals as the deck's instinct
+
+In most cards, the human figure is the part of us that decides, plans and speaks. Where an animal appears, the card is usually showing something *instinctive*, *bodily* or *not fully under conscious control*: loyalty, fear, appetite, wildness, patience. Animal imagery is one of the oldest ways humans have spoken about the parts of themselves they cannot easily name, and the tarot uses it constantly.
+
+This lesson gives you a way of reading animals, not a bestiary. The examples come from the Rider-Waite-Smith deck, and other decks will choose different creatures.
+
+## Five questions for any animal
+
+1. **Wild or tame?** A dog or a horse has a relationship with people. A wolf, lion or serpent does not. The Moon shows both side by side, a dog and a wolf howling at the same light, and the card is partly about the line between them.
+2. **What is the figure's relationship to it?** Walking with it (The Fool's dog), restraining it gently (Strength's lion), riding it (the Sun's horse, Death's horse), ignoring it, fleeing it. Relationship is where the meaning lives.
+3. **Which element does it belong to?** Birds belong to the air (thought, message, perspective); fish and water creatures to water (feeling); bulls, rams and oxen to earth and the physical; lions and salamanders to fire. This is a convention that readers find useful, not a rule.
+4. **What does it do, and what does the posture say?** Alert, sleeping, hunting, caged, leaping. A lion bowed under a hand is not the same as a lion roaring.
+5. **What would you feel about it, if it were in your own life?** Companion, threat, omen, burden, helper?
+
+## The animals of the Major Arcana
+
+- **The Fool: the small white dog.** Loyalty and instinct travelling beside the figure. The dog is often read as protective, even a warning at the cliff edge, or as the part of us that trusts easily. One popular teaching names the dog Pippen; that is a teaching convention, not part of the card.
+- **The Lovers: the serpent.** Coiled in the tree behind the woman, the serpent evokes the garden story: temptation, knowledge and the cost of choosing. A symbol of desire and awareness, not simply of danger.
+- **The Chariot: two sphinxes, one dark and one light.** Opposing drives pulling in the same direction under one will. They are a pair, so read them as duality; they are also mythic creatures, so read them as riddles to be mastered.
+- **Strength: the lion.** The lion is the passions, fear and anger, calmed by patience instead of force. The card is one of the clearest pictures in the deck of *relationship to instinct*: the woman does not defeat the lion, she befriends it.
+- **Wheel of Fortune: the sphinx, the jackal-headed Anubis and a serpent.** Three figures riding the wheel, rising, descending and sinking. In the four corners, four winged creatures, each reading from a book. We will return to them below.
+- **Death: the white horse.** The horse carries the armoured rider with a calm that tells you this card is about a *passage*. A white horse in the Rider-Waite-Smith deck tends to signal purity, power under control or an unstoppable force, and here it is steady, not wild.
+- **The Moon: the dog, the wolf and the crayfish.** The domestic and the wild howl together, and a crayfish crawls out of the pool, something old, low and slow emerging into the light. Taken together, these are the unconscious drives we do and do not recognise as our own.
+- **The Sun: the white horse and the child.** The horse is gentle, the rider unarmoured. Instinct and joy are in agreement here: nothing is being held back.
+- **The World: four creatures in the corners.** Again the four winged forms of the Wheel appear.
+
+## The four living creatures
+
+The four figures in the corners of **The Wheel of Fortune** and **The World** are a human or angel, an eagle, a bull or ox and a lion. In Western tradition they belong together:
+
+- They echo the vision of four living creatures in the biblical books of Ezekiel and Revelation, and later Christian art used them as emblems of the four Gospel writers.
+- They match the four **fixed signs** of the zodiac: Aquarius (the human), Scorpio (the eagle, in its higher form), Taurus (the bull) and Leo (the lion). Fixed signs are the signs of staying power.
+- Many readers also link them with the four elements and the four suits, so that the corners of the card hold the whole of experience at once.
+
+These are traditional associations, not a single historical decree, and decks vary in how they draw them. For the reader, the useful point is simple: a card that has all four in its corners is a card that is *whole*. In The Wheel they sit above the turning, reading from books: the larger pattern is visible to them even when the figures on the wheel cannot see it.
+
+## Animals in the Minor and court cards
+
+Look first for the animals in the Minor Arcana, because they appear less often and so say more.
+
+- **Queen of Wands: a black cat.** Independence, intuition and a certain wariness.
+- **Queen of Pentacles: a rabbit.** Fertility, comfort, a gentle watchfulness in the garden.
+- **King of Wands (and Page): salamanders.** The salamander is the traditional creature of fire, which is why it appears among the Wands.
+- **King of Pentacles: bull heads on the throne.** Earth, steadiness and abundance.
+- **Page and King of Cups: fish.** Feeling arriving in a surprising form (the fish leaping from the cup), or feeling that has been mastered (the King's fish pendant).
+- **Queen of Swords: butterflies on the throne.** Transformation and clear sight, borne by a ruler of the intellect.
+- **Seven of Cups: a serpent and a dragon among the visions.** Not every dream in the cups is benign.
+- **Nine of Pentacles: a hooded falcon and a snail.** Discipline and patience; the falcon is trained, the snail is slow, and both fit a figure who has built something steadily.
+- **Six of Wands and the Knights: horses.** Movement and temperament. Compare a Knight's horse in motion with one standing still, and ask what that says about the Knight's energy.
+
+Do not treat these as flashcards. Ask the five questions of each, and notice that the animal usually *agrees* with the card's emotional register or *adds a note* to it.
+
+## Animals and living cultures
+
+Different cultures give animals very different meanings: an owl may be wisdom in one place and an omen in another, a snake may be healing or menace. Many people also hold animal imagery sacred within living traditions, and "spirit animal" language in particular comes from specific peoples' beliefs. When you read, stay close to what the *picture* shows and what the *querent* says it means to them, and do not hand out borrowed animal meanings as if they were universal.
+
+## Practice
+
+1. **A bestiary of your own.** Lay out every Major that contains an animal. Beside each, answer the five questions in two lines.
+2. **Wild and tame.** Choose three cards, one with a domestic animal, one with a wild one, one with a creature of myth. Write how the figure relates to each.
+3. **Who is steering?** For The Chariot, Strength and The Sun, describe who is in control, and how you can tell from the animal.
+4. **The corner creatures.** Look at The World and the Wheel together. Write what each is saying with the same four creatures in the corners.
+5. **Your own animal.** Without consulting any book, note the animal that comes to mind for how you are meeting your current question. Then find the card in which it would belong.
+
+## Reflection
+
+- Which instinct in your own life behaves like The Fool's dog, loyal and quick to trust? Like The Moon's wolf?
+- Where in your life is there a lion you are trying to defeat instead of befriend?
+- When a querent says "that animal reminds me of..." how will you make room for their answer before offering yours?
+`,
+  },
+  {
+    title: "Colour Theory: Reading the Palette",
+    slug: "colour-theory",
+    description:
+      "How colour carries mood and meaning in the cards: the Rider-Waite-Smith colour code, warm and cool, contrast and balance, and how to read the palette of a whole spread without over-claiming.",
+    duration_minutes: 35,
+    content: `## Colour is read before it is understood
+
+You register the colour of a card before you recognise a figure or a symbol. A card washed in yellow and sky blue feels different from one cloaked in black and grey, and the feeling arrives instantly. Lesson 3 gave a quick list of colour associations. This lesson shows how to use colour *as a language*, with grammar as well as vocabulary.
+
+## Two kinds of colour meaning
+
+It helps to keep two layers apart.
+
+- **Perceptual colour: what colour does to a viewer.** Warm colours (red, orange, yellow) tend to feel close, active and energetic. Cool colours (blue, green, violet) tend to feel distant, calm or reflective. Strong contrast draws the eye to a point; low contrast feels soft or uncertain. Bright, saturated colour feels intense; muted colour feels subdued. These effects are common to most people, though not all.
+- **Cultural and traditional colour: what colour has been taught to mean.** White is worn for mourning in some cultures and for weddings in others. Red can mean luck, danger, love or anger. Such meanings differ across cultures, religions, eras and decks.
+
+Read the **perceptual layer** first, because you can check it against your own reaction. Use the **traditional layer** as a second voice, and be ready for it to disagree.
+
+## The Rider-Waite-Smith colour code
+
+Within the Rider-Waite-Smith deck, a handful of colours recur so consistently that readers treat them as a working code. Treat the list below as *a convention of this deck*, not a law of tarot.
+
+- **Bright yellow and sky blue.** Happiness, conscious awareness, vitality, joy and open potential. Look for them in The Fool's background, The Magician, The Sun and The Chariot. They suggest creative power that is awake and available.
+- **Grey backgrounds and pillars.** Neutrality, crossroads, choices, and balance waiting to be resolved. Look for them in the Hierophant, Justice, Temperance and The Hanged Man. Grey warns that the outcome rests on the querent's choices: nothing has been decided yet.
+- **Red robes and accents.** Passion, fire, worldly authority, determination and raw life-force. Look for them in The Emperor, Justice and The Magician's mantle. Red points to active will, leadership and decisive action.
+- **Black backdrops and shading.** Harsh challenges, the shadow self, deep grief or radical transformation. Look for them in Death, The Devil and The Tower. Black signals lessons that call for honesty, courage and grounding. It is not a verdict: black is also the ground the Star and the Moon shine against.
+- **White.** Innocence, purity, clarity, spirit, or something not yet written. Look for the white rose of The Fool, the white horses of Death and The Sun, and the white lilies of The Magician.
+- **Gold and yellow ornament.** Value, spirit, intellect, sometimes pride. Crowns, halos and the rings of The Wheel.
+- **Green.** Growth, fertility, nature, and sometimes inexperience or envy. The Empress's garden, the wreath of The World.
+- **Blue.** Water, feeling, calm, the spiritual, or distance. Look at the robes of the High Priestess, the sea in the King of Cups and the cold light of The Moon.
+
+## Colour and the suits
+
+Many readers connect each suit to an element, and an element to a palette. As a loose map:
+
+- **Wands (fire):** reds, oranges, warm yellows. Energy, will, drive.
+- **Cups (water):** blues, silvers, soft greens. Feeling, relationship, intuition.
+- **Swords (air):** pale yellow, grey, white, cold blue. Thought, truth, conflict.
+- **Pentacles (earth):** greens, browns, gold. Work, body, resources.
+
+Notice where a card *breaks* its suit's expected palette, because the exception is the point. A bleak, grey Five of Pentacles in snow tells you the earth card is not abundant here.
+
+## Reading contrast, balance and focus
+
+Beyond naming colours, ask what colour is *doing*.
+
+1. **What is the dominant colour?** One colour covering most of the card sets the mood.
+2. **What is the accent?** A small spot of red in a cold card draws attention to whatever carries it.
+3. **Is it warm, cool or mixed?** Warm cards tend to feel active and near; cool cards, reflective and far. A card with a warm figure against a cool ground often says "an active will in a reflective setting".
+4. **Where is the contrast sharpest?** That is where the card wants you to look.
+5. **Light and dark.** Is the figure lit, or in shadow? Where is the light coming from?
+6. **Does the palette fit the meaning?** Sometimes a bright card carries a hard message, or a dark card a gentle one. Mismatch is a clue: *what is being covered up, or revealed?*
+
+## Reading the palette of a whole spread
+
+Lay out a spread and half-close your eyes. What is the overall impression?
+
+- **Mostly warm:** a lot of activity, will and heat. Ask whether there is any cool, reflective counterweight.
+- **Mostly cool:** a lot of thinking, feeling or distance. Ask where the energy for action is.
+- **A single colour repeating:** a theme. Red three times is hard to ignore.
+- **One colour out of place:** the odd card often carries the point.
+
+This is *impression*, and a useful one. It is not proof. Never tell a querent that a colour means something definite; say what you notice and let them respond.
+
+## When decks disagree
+
+Other decks follow other colour schemes. The **Marseille** pattern uses a restricted palette of a few flat, bold colours, so colour there is more about structure than mood. The **Thoth** deck draws on a different system of colour correspondences from the Golden Dawn tradition, and many modern decks use colour in their own way, sometimes for reasons that are personal to the artist. When you read with a new deck, give yourself a quiet session of just *looking*: what colours dominate, where do they go, and how do they make you feel?
+
+## Colour is not the same for everyone
+
+Some people see colour differently, including readers and querents with colour-vision differences, and some people respond to colour in ways shaped by culture or personal history. If you notice that a querent does not react the way the tradition suggests, that is not an error: it is more interesting information. Ask what the colour does *for them*.
+
+## Practice
+
+1. **Greyscale test.** Take three cards you know well and look at them in black and white (a photo filter works). What disappears? What remains?
+2. **Palette sort.** Sort a handful of cards by dominant colour into warm, cool and mixed. Do your piles match the suits you expected?
+3. **The odd card out.** Draw three cards. Name the dominant colour of each and find the card whose palette is *different* from the others. What might that card be saying?
+4. **Accent hunt.** In five Majors, find the single smallest bright colour. What does it draw your eye to?
+5. **Mood before meaning.** Draw a card and, before reading the title, write the *feeling* of its palette in three words. Then check your feeling against the meaning.
+6. **A culture swap.** Write down three colour meanings from your own background. Where do they agree with the Rider-Waite-Smith code, and where do they not?
+
+## Reflection
+
+- Which colour do you respond to most strongly, and does it change how you read a card?
+- Is there a colour you tend to avoid in the cards? What might that avoidance be doing?
+- How will you describe a spread's palette to a querent without turning an impression into a verdict?
 `,
   },
   {
@@ -1020,7 +1272,7 @@ Now, the fourteen cards.
 
 **Reversed or shadow.** Restlessness or half-finished starts. Enthusiasm outpaces follow-through.
 
-**In practice.** As a *person*, a young or youthful-spirited enthusiast; as a *message*, an invitation or idea; as an *approach*, the beginner's mind. Read more in Lesson 11.
+**In practice.** As a *person*, a young or youthful-spirited enthusiast; as a *message*, an invitation or idea; as an *approach*, the beginner's mind. Read more in Lesson 14.
 
 *Question: What would I try if I had nothing to lose?*
 
@@ -1728,7 +1980,7 @@ A few cautions make this method kinder and more reliable.
 
 - **A court card describes a *quality*, not a person's identity.** It tells you how someone is behaving or what they are bringing to the situation. It does not tell you what is in their heart or what they will do.
 - **A court card is not a physical description.** Older systems linked court cards to hair and eye colour, or to age and gender. Some readers still use these correlations, but many have set them aside, because a King can be any gender, any age, any appearance. You can read the King of Pentacles as a steady grandmother, a young entrepreneur or a landlord.
-- **Do not use court cards to investigate third parties.** If someone asks "who is the person who is thinking about me?", gently turn the question toward their own choices. See Lesson 15.
+- **Do not use court cards to investigate third parties.** If someone asks "who is the person who is thinking about me?", gently turn the question toward their own choices. See Lesson 18.
 
 ### 2. The court card as an energy or approach
 
