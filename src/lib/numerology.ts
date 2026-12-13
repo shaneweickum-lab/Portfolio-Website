@@ -12,6 +12,8 @@
  * The Chaldean table is offered for names and words, as taught by Cheiro (no letter is given 9).
  */
 
+import { foldSpecialLetters } from "./codex/text";
+
 export const MASTER_NUMBERS = [11, 22, 33] as const;
 export const KARMIC_DEBT = [13, 14, 16, 19] as const;
 
@@ -74,9 +76,9 @@ export const chainText = (r: Reduction) => r.chain.join(" → ");
 
 // ── Names ────────────────────────────────────────────────────────────────────────────
 
-/** Uppercase A–Z only, accents removed (É → E). Other scripts are dropped. */
+/** Uppercase A–Z only, accents removed (É → E), letters such as Ø, Þ and Ł folded onto A–Z. Other scripts are dropped. */
 export function cleanName(raw: string): string[] {
-  return raw
+  return foldSpecialLetters(raw)
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
     .toUpperCase()

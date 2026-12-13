@@ -30,6 +30,10 @@ export default function CalculatorPage() {
             </p>
           </Reveal>
         </header>
+        <p className="num-no-print mb-6 text-center text-sm text-muted">
+          Curious how other traditions would read a name?{" "}
+          <Link href="/grimoire/numerology/codex" className="text-signal underline-offset-4 hover:underline">Open the Numerology Codex</Link>.
+        </p>
         <Suspense fallback={<div className="arcane-card static h-64 animate-pulse" />}>
           <NumerologyCalculator />
         </Suspense>
