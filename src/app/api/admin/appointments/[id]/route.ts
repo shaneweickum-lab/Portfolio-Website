@@ -6,7 +6,7 @@ import { adminSlotCheck } from "@/lib/admin-schedule";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const SELECT = `id, status, scheduled_at, duration_minutes, timezone, amount_usd,
-  payment_received_at, reading_summary, client_notes, numerology, created_at, updated_at,
+  payment_received_at, payment_method, reading_summary, client_notes, numerology, created_at, updated_at,
   admin_notes, cancelled_at, cancelled_by, cancel_reason, reschedule_count, rescheduled_from, source,
   client:clients(id, name, email, timezone),
   service:services(id, name, description)`;
