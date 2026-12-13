@@ -7,9 +7,11 @@ import { PageSkeleton } from "@/components/client/skeleton";
 import { ErrorNote } from "@/components/client/page-header";
 import { api } from "@/components/client/api";
 import { Prose } from "@/components/prose";
+import { Quiz, type QuizQ } from "@/components/learning/quiz";
 import { sparkleBurst } from "@/lib/magic-events";
 
 interface Data {
+  quiz: { passing_score: number; questions: QuizQ[]; best_score: number | null } | null;
   course: { title: string; slug: string };
   lesson: { id: string; title: string; slug: string; content: string; duration_minutes: number | null; position: number; total: number; completed: boolean };
   prev: { slug: string; title: string } | null;
@@ -87,6 +89,13 @@ function LessonView({ slug, lessonSlug }: { slug: string; lessonSlug: string }) 
 
       <Prose content={lesson.content} className="text-[1.05rem]" />
 
+      {data.quiz && (
+        <div className="mt-10">
+          <Quiz course={slug} lesson={lessonSlug} questions={data.quiz.questions} passing={data.quiz.passing_score} best={data.quiz.best_score}
+            onResult={(r) => { if (r.completed) setCompleted(true); if (r.finished) setFinished(true); }} />
+        </div>
+      )}
+
       <div className="divider-ornate my-10" />
 
       {finished && (
@@ -103,6 +112,8 @@ function LessonView({ slug, lessonSlug }: { slug: string; lessonSlug: string }) 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         {completed ? (
           <span className="inline-flex items-center gap-2 text-ok"><Check size={18} /> Lesson completed</span>
+        ) : data.quiz ? (
+          <span className="text-sm text-muted">Pass the quiz to complete this lesson.</span>
         ) : (
           <button ref={button} type="button" onClick={complete} disabled={busy} className="btn-gold">
             {busy ? "Saving…" : "Mark lesson complete"}

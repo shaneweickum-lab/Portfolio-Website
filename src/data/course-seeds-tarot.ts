@@ -1119,6 +1119,28 @@ None of this is an ancient rule. It is a memory aid that many readers find usefu
 `,
   },
   {
+    title: "Major Arcana Quiz",
+    slug: "major-arcana-quiz",
+    description:
+      "Thirty questions on the 22 Major Arcana, their symbols, structure and ethics. Pass with 70% to complete the lesson; retake as often as you like.",
+    duration_minutes: 15,
+    content: `## Check what has settled
+
+You have now met all 22 Major Arcana, three ways of mapping them, and the symbols, animals and colours that give them their voice. This short quiz checks what has settled and shows you where to look again.
+
+## How it works
+
+- There are **30 multiple-choice questions**, drawn from Lessons 4 to 9: symbol, animal and colour theory, and the three Major Arcana lessons.
+- Answer all of them, then choose **Check my answers**. You will see your score, which answers were right and a short note on each.
+- **70% passes** and completes the lesson. If you do not pass, nothing is lost: read the notes, revisit the cards that tripped you up and take it again as many times as you like. Your best score is kept.
+- This is a study aid, not a test of your worth as a reader. Tarot is learned slowly, and a missed question is simply a pointer to a card worth another look.
+
+## Before you begin
+
+Have your deck beside you if it helps. Laying out the Majors in their three rows of seven before you start is a good way to warm up. When you are ready, begin below.
+`,
+  },
+  {
     title: "The Suit of Wands",
     slug: "suit-of-wands",
     description:
@@ -1272,7 +1294,7 @@ Now, the fourteen cards.
 
 **Reversed or shadow.** Restlessness or half-finished starts. Enthusiasm outpaces follow-through.
 
-**In practice.** As a *person*, a young or youthful-spirited enthusiast; as a *message*, an invitation or idea; as an *approach*, the beginner's mind. Read more in Lesson 14.
+**In practice.** As a *person*, a young or youthful-spirited enthusiast; as a *message*, an invitation or idea; as an *approach*, the beginner's mind. Read more in Lesson 15.
 
 *Question: What would I try if I had nothing to lose?*
 
@@ -1980,7 +2002,7 @@ A few cautions make this method kinder and more reliable.
 
 - **A court card describes a *quality*, not a person's identity.** It tells you how someone is behaving or what they are bringing to the situation. It does not tell you what is in their heart or what they will do.
 - **A court card is not a physical description.** Older systems linked court cards to hair and eye colour, or to age and gender. Some readers still use these correlations, but many have set them aside, because a King can be any gender, any age, any appearance. You can read the King of Pentacles as a steady grandmother, a young entrepreneur or a landlord.
-- **Do not use court cards to investigate third parties.** If someone asks "who is the person who is thinking about me?", gently turn the question toward their own choices. See Lesson 18.
+- **Do not use court cards to investigate third parties.** If someone asks "who is the person who is thinking about me?", gently turn the question toward their own choices. See Lesson 19.
 
 ### 2. The court card as an energy or approach
 

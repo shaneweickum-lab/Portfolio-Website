@@ -3,6 +3,7 @@ import { requireClient } from "@/lib/auth/client";
 import { rateLimit } from "@/lib/rate-limit";
 import { supabaseServer } from "@/lib/supabase/server";
 import { isSlug, recomputeProgress, requireEnrollment } from "@/lib/learning";
+import { findQuiz } from "@/lib/quizzes";
 
 // Idempotent: completing a lesson twice changes nothing and issues one certificate at most.
 export async function POST(request: NextRequest, ctx: { params: Promise<{ slug: string; lessonSlug: string }> }) {
@@ -15,6 +16,8 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ slug: 
   const check = await requireEnrollment(session.clientId, slug);
   if (!check.ok) return check.response;
   if (!isSlug(lessonSlug)) return NextResponse.json({ error: "Lesson not found" }, { status: 404 });
+
+  if (findQuiz(slug, lessonSlug)) return NextResponse.json({ error: "Pass the quiz to complete this lesson" }, { status: 400 });
 
   const supabase = supabaseServer();
   const { data: lesson } = await supabase
