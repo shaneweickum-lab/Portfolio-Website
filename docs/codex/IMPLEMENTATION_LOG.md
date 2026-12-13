@@ -43,3 +43,10 @@
 - **Admin Codex notes (Observatory):** `/admin/codex`. The author edits each source note's text, classification (the seven classes), source ids, and ticks "Citations verified"; a published flag controls whether it shows. Notes are seeded from the built-in set and read by the public Codex (`/api/codex/notes`); unverified notes say "citation check pending" to visitors.
 - Privacy: only the owner can see saved profiles; the form warns about saving someone else's details; nothing is shared or sent.
 - Not built: sharing a profile with the practitioner for a session, version history of notes, notes for the numerology meanings (only the runic source notes are editable so far), emailing reports.
+
+## Sharing and the Sanctuary calculator
+
+- Migration `023_codex_sharing.sql`: `codex_profiles.shared_at`. Sharing is opt-in per profile, revocable by the owner only, and private by default.
+- Clients: `/client/numerology` (full calculator with a saved-people picker and "Save to my people"), `/client/numerology/codex` (the traditions), `/client/codex` ("My people", with a Share with Shane toggle).
+- Admin: `/admin/codex` lists shared profiles; `/admin/codex/shared/[id]` opens a read-only report, only while the profile is shared (404 otherwise). `GET /api/admin/codex/shared` is admin-only.
+- Tested: 17-check e2e (share, unshare, isolation, admin visibility, UI at phone width), 26 unit tests, calculator regression 36/36.

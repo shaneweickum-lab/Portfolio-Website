@@ -21,7 +21,7 @@ export async function GET() {
       .from("enrollments")
       .select("id, enrolled_at, completed_at, progress_percent, course:courses(title, slug)")
       .eq("client_id", id),
-    supabase.from("codex_profiles").select("label, birth_name, birth_date, hebrew_name, is_self, created_at").eq("client_id", id).order("created_at"),
+    supabase.from("codex_profiles").select("label, birth_name, birth_date, hebrew_name, is_self, shared_at, created_at").eq("client_id", id).order("created_at"),
   ]);
 
   if (profile.error || !profile.data || auth.error || entries.error) {

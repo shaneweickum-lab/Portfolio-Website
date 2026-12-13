@@ -10,7 +10,7 @@ const ITEMS = [
   { href: "/client/readings", label: "Readings" },
   { href: "/client/learning", label: "Learning" },
   { href: "/client/journal", label: "Journal" },
-  { href: "/client/codex", label: "Codex" },
+  { href: "/client/numerology", label: "Numerology", also: ["/client/codex"] },
   { href: "/client/settings", label: "Settings" },
 ];
 
@@ -20,7 +20,7 @@ export function PortalNav() {
     <nav aria-label="Sanctuary" className="mb-10 border-b border-signal/15">
       <div className="-mx-1 flex items-center gap-1 overflow-x-auto px-1 pb-px [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {ITEMS.map((item) => {
-          const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+          const active = [item.href, ...(item.also ?? [])].some((h) => pathname === h || pathname.startsWith(`${h}/`));
           return (
             <Link
               key={item.href}

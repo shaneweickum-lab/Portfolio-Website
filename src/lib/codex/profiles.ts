@@ -2,7 +2,7 @@ import { parseDate } from "../numerology";
 
 export const MAX_PROFILES = 6;
 
-export interface ProfileInput { label: string; birth_name: string; birth_date: string; hebrew_name: string | null; is_self: boolean }
+export interface ProfileInput { label: string; birth_name: string; birth_date: string; hebrew_name: string | null; is_self: boolean; shared_at: string | null }
 
 /** Validates a saved-profile body. The birth date must be real and not in the future (a day of slack for time zones). */
 export function cleanProfile(b: Record<string, unknown>, partial = false): { ok: true; value: Partial<ProfileInput> } | { ok: false; error: string } {
@@ -23,5 +23,7 @@ export function cleanProfile(b: Record<string, unknown>, partial = false): { ok:
     v.hebrew_name = s || null;
   }
   if (b.is_self !== undefined) v.is_self = b.is_self === true;
+  // Sharing is an explicit, revocable choice: true stamps the time, false clears it.
+  if (b.shared !== undefined) v.shared_at = b.shared === true ? new Date().toISOString() : null;
   return { ok: true, value: v };
 }

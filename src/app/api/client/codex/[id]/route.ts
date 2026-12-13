@@ -4,7 +4,7 @@ import { cleanProfile } from "@/lib/codex/profiles";
 import { supabaseServer } from "@/lib/supabase/server";
 import { UUID_RE } from "@/lib/validate";
 
-const COLS = "id, label, birth_name, birth_date, hebrew_name, is_self, created_at";
+const COLS = "id, label, birth_name, birth_date, hebrew_name, is_self, shared_at, created_at";
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { session, error } = await requireClient();

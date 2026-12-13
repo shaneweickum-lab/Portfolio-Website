@@ -6,9 +6,10 @@ import { Reveal } from "@/components/magic/reveal";
 import { PageSkeleton } from "@/components/client/skeleton";
 import { ErrorNote, PageHeader } from "@/components/client/page-header";
 import { api } from "@/components/client/api";
+import { NumerologyTabs } from "@/components/client/numerology-tabs";
 import { CodexConstellation } from "@/components/numerology/codex-constellation";
 
-interface Profile { id: string; label: string; birth_name: string; birth_date: string; hebrew_name: string | null; is_self: boolean }
+interface Profile { id: string; label: string; birth_name: string; birth_date: string; hebrew_name: string | null; is_self: boolean; shared_at: string | null }
 const EMPTY = { label: "", birth_name: "", birth_date: "", hebrew_name: "", is_self: false };
 const MAX = 6;
 
@@ -43,6 +44,15 @@ export default function CodexPage() {
     finally { setBusy(false); }
   }
 
+  async function toggleShare(p: Profile) {
+    const sharing = !p.shared_at;
+    if (sharing && !window.confirm(`Share “${p.label}” (${p.birth_name}, born ${p.birth_date}) with Shane? He will be able to see this name, date of birth and the chart worked from them, until you stop sharing.`)) return;
+    try {
+      const saved = await api<Profile>(`/api/client/codex/${p.id}`, { method: "PATCH", body: JSON.stringify({ shared: sharing }) });
+      setList((l) => (l ?? []).map((x) => (x.id === saved.id ? saved : x)));
+    } catch (err) { setError(err instanceof Error ? err.message : "Could not update sharing"); }
+  }
+
   async function remove(p: Profile) {
     if (!window.confirm(`Delete the profile “${p.label}”? This cannot be undone.`)) return;
     try { await api(`/api/client/codex/${p.id}`, { method: "DELETE" }); setList((l) => (l ?? []).filter((x) => x.id !== p.id)); }
@@ -55,7 +65,8 @@ export default function CodexPage() {
   const people = list.map((p) => ({ name: p.birth_name, dob: p.birth_date }));
   return (
     <div>
-      <PageHeader eyebrow="Numerology" title="Your Codex" subtitle="Save the names and birth dates you return to, and open a full chart or printable report for any of them. Only you can see these; delete them whenever you like." />
+      <PageHeader eyebrow="Numerology" title="My people" subtitle="Save the names and birth dates you return to, and open a full chart or printable report for any of them. Only you can see these; delete them whenever you like." />
+      <NumerologyTabs />
       {error ? <ErrorNote message={error} /> : null}
 
       <div className="space-y-4">
@@ -65,9 +76,11 @@ export default function CodexPage() {
               <div>
                 <p className="font-display text-xl text-foreground">{p.label}{p.is_self ? <span className="ml-2 text-xs uppercase tracking-widest text-faint">you</span> : null}</p>
                 <p className="text-sm text-muted">{p.birth_name} · {p.birth_date}{p.hebrew_name ? ` · ${p.hebrew_name}` : ""}</p>
+                <p className="mt-1 text-xs text-faint">{p.shared_at ? `Shared with Shane since ${new Date(p.shared_at).toLocaleDateString()}. Only you can stop this.` : "Private to you."}</p>
               </div>
               <div className="flex flex-wrap gap-2">
                 <Link href={`/client/codex/${p.id}`} className="btn-gold btn-sm">Open report</Link>
+                <button type="button" className="btn-ghost btn-sm" aria-pressed={!!p.shared_at} onClick={() => toggleShare(p)}>{p.shared_at ? "Stop sharing" : "Share with Shane"}</button>
                 <button type="button" className="btn-ghost btn-sm" onClick={() => setForm({ id: p.id, label: p.label, birth_name: p.birth_name, birth_date: p.birth_date, hebrew_name: p.hebrew_name ?? "", is_self: p.is_self })}>Edit</button>
                 <button type="button" className="btn-ghost btn-sm" onClick={() => remove(p)}>Delete</button>
               </div>

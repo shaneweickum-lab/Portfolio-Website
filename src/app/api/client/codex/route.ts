@@ -4,7 +4,7 @@ import { cleanProfile, MAX_PROFILES } from "@/lib/codex/profiles";
 import { rateLimit } from "@/lib/rate-limit";
 import { supabaseServer } from "@/lib/supabase/server";
 
-const COLS = "id, label, birth_name, birth_date, hebrew_name, is_self, created_at";
+const COLS = "id, label, birth_name, birth_date, hebrew_name, is_self, shared_at, created_at";
 
 export async function GET() {
   const { session, error } = await requireClient();

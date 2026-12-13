@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { adminRequest, useAdminData } from "@/components/admin/api";
 import { ErrorState, LoadingState, PageHeader } from "@/components/admin/ui";
@@ -50,13 +51,44 @@ function NoteCard({ note, onSaved }: { note: Note; onSaved: (n: Note) => void })
   );
 }
 
+interface Shared { id: string; label: string; birth_name: string; birth_date: string; hebrew_name: string | null; shared_at: string; client: { name: string; email: string } | { name: string; email: string }[] | null }
+
+function SharedProfiles() {
+  const { data } = useAdminData<Shared[]>("/api/admin/codex/shared");
+  if (!data) return null;
+  return (
+    <section className="mb-12" aria-label="Shared with you">
+      <h2 className="mb-2 text-2xl text-foreground">Shared with you</h2>
+      <p className="mb-4 max-w-2xl text-sm text-muted">Names and birth dates clients have chosen to share before a session. They can stop sharing at any time, and it disappears from here when they do.</p>
+      {data.length === 0 ? <p className="text-muted">Nothing shared yet.</p> : (
+        <ul className="space-y-3">
+          {data.map((p) => {
+            const c = Array.isArray(p.client) ? p.client[0] : p.client;
+            return (
+              <li key={p.id} className="arcane-card static flex flex-wrap items-center justify-between gap-3 p-4">
+                <div>
+                  <p className="text-foreground">{p.birth_name} <span className="text-sm text-faint">({p.label})</span></p>
+                  <p className="text-sm text-muted">Born {p.birth_date} · shared by {c?.name} · {new Date(p.shared_at).toLocaleDateString()}</p>
+                </div>
+                <Link href={`/admin/codex/shared/${p.id}`} className="btn-gold btn-sm">Open chart</Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 export function CodexNotesView() {
   const { data, error, loading, reload } = useAdminData<Note[]>("/api/admin/codex/notes");
   if (loading && !data) return <LoadingState />;
   if (error && !data) return <ErrorState message={error} onRetry={reload} />;
   return (
     <div>
-      <PageHeader eyebrow="Numerology" title="Codex notes" />
+      <PageHeader eyebrow="Numerology" title="Codex" />
+      <SharedProfiles />
+      <h2 className="mb-2 text-2xl text-foreground">Source notes</h2>
       <p className="mb-8 max-w-2xl text-muted">These notes appear beside the Codex. Mark what each one rests on, list its sources, and tick &ldquo;Citations verified&rdquo; only after you have checked them against the books. Unverified notes are labelled as such to visitors.</p>
       <div className="space-y-6">{(data ?? []).map((n) => (<NoteCard key={n.id} note={n} onSaved={() => {}} />))}</div>
     </div>
