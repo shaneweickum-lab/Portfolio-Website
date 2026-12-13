@@ -29,6 +29,14 @@ export interface PasskeyRow {
   last_used_at: string | null;
 }
 
+/** Where the person wants the new passkey to live. */
+export type Place = "device" | "phone" | "key";
+export const isPlace = (v: unknown): v is Place => v === "device" || v === "phone" || v === "key";
+
+/** The library turns the choice into the right authenticator attachment and browser hint
+ *  (for "phone", the hint makes the browser open the QR-code sheet first). */
+export const PREFERRED = { device: "localDevice", phone: "remoteDevice", key: "securityKey" } as const;
+
 export const RP_NAME = "Shane Weickum";
 export const MAX_PASSKEYS = 10;
 
