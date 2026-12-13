@@ -26,7 +26,7 @@ export function NumberWheel({ className = "" }: { className?: string }) {
               {/* The badge turns against the wheel about its own centre, so the digit stays upright and centred. */}
               <g className="num-wheel-digit">
                 <circle r="15" fill="var(--background)" strokeWidth="0.8" opacity="0.9" />
-                <text textAnchor="middle" y="0" dy="0.36em" fontSize="17" fill="var(--accent-bright)" stroke="none"
+                <text textAnchor="middle" y="0" dy="0.298em" fontSize="17" fill="var(--accent-bright)" stroke="none"
                   style={{ fontFamily: "var(--font-display)", fontVariantNumeric: "lining-nums tabular-nums", fontFeatureSettings: '"lnum" 1, "tnum" 1' }}>{p.n}</text>
               </g>
             </g>
