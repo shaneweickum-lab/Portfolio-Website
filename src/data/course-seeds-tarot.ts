@@ -1294,7 +1294,7 @@ Now, the fourteen cards.
 
 **Reversed or shadow.** Restlessness or half-finished starts. Enthusiasm outpaces follow-through.
 
-**In practice.** As a *person*, a young or youthful-spirited enthusiast; as a *message*, an invitation or idea; as an *approach*, the beginner's mind. Read more in Lesson 15.
+**In practice.** As a *person*, a young or youthful-spirited enthusiast; as a *message*, an invitation or idea; as an *approach*, the beginner's mind. Read more in Lesson 19.
 
 *Question: What would I try if I had nothing to lose?*
 
@@ -1347,6 +1347,24 @@ Now, the fourteen cards.
 - Which Wands card feels most like the way you tend to pursue your goals, and which feels most foreign?
 - Where does your fire go when you are unhappy: into work, into conflict, into restlessness, into burnout?
 - What would it mean to tend your fire so that it warms rather than consumes?
+`,
+  },
+  {
+    title: "Quiz: The Suit of Wands",
+    slug: "suit-of-wands-quiz",
+    description:
+      "18 questions on the fourteen Wands cards. Pass with 70% to complete the lesson; retake as often as you like.",
+    duration_minutes: 10,
+    content: `## Check the suit of wands
+
+You have just met all fourteen Wands cards: the Ace to Ten arc and the four court figures. This short quiz checks what has settled and points you back to anything worth another look.
+
+## How it works
+
+- There are **18 multiple-choice questions** on the suit's element, its recurring question, each numbered card and the court cards.
+- Answer them all, then choose **Check my answers**. You will see your score, which answers were right and a short note on each.
+- **70% passes** and completes the lesson. If you do not pass, read the notes, look again at the cards that tripped you up and try again as often as you like. Your best score is kept.
+- Treat it as a study aid, not a judgement. A missed question simply marks a card worth another look.
 `,
   },
   {
@@ -1556,6 +1574,24 @@ Now, the fourteen cards.
 - Which Cups card best describes the state of your heart at this moment?
 - Do you tend to flood, to dam or to flow? How does that shape your relationships?
 - What does it mean, for you, to have *enough*?
+`,
+  },
+  {
+    title: "Quiz: The Suit of Cups",
+    slug: "suit-of-cups-quiz",
+    description:
+      "17 questions on the fourteen Cups cards. Pass with 70% to complete the lesson; retake as often as you like.",
+    duration_minutes: 10,
+    content: `## Check the suit of cups
+
+You have just met all fourteen Cups cards: the Ace to Ten arc and the four court figures. This short quiz checks what has settled and points you back to anything worth another look.
+
+## How it works
+
+- There are **17 multiple-choice questions** on the suit's element, its recurring question, each numbered card and the court cards.
+- Answer them all, then choose **Check my answers**. You will see your score, which answers were right and a short note on each.
+- **70% passes** and completes the lesson. If you do not pass, read the notes, look again at the cards that tripped you up and try again as often as you like. Your best score is kept.
+- Treat it as a study aid, not a judgement. A missed question simply marks a card worth another look.
 `,
   },
   {
@@ -1772,6 +1808,24 @@ Now, the fourteen cards.
 `,
   },
   {
+    title: "Quiz: The Suit of Swords",
+    slug: "suit-of-swords-quiz",
+    description:
+      "17 questions on the fourteen Swords cards. Pass with 70% to complete the lesson; retake as often as you like.",
+    duration_minutes: 10,
+    content: `## Check the suit of swords
+
+You have just met all fourteen Swords cards: the Ace to Ten arc and the four court figures. This short quiz checks what has settled and points you back to anything worth another look.
+
+## How it works
+
+- There are **17 multiple-choice questions** on the suit's element, its recurring question, each numbered card and the court cards.
+- Answer them all, then choose **Check my answers**. You will see your score, which answers were right and a short note on each.
+- **70% passes** and completes the lesson. If you do not pass, read the notes, look again at the cards that tripped you up and try again as often as you like. Your best score is kept.
+- Treat it as a study aid, not a judgement. A missed question simply marks a card worth another look.
+`,
+  },
+  {
     title: "The Suit of Pentacles",
     slug: "suit-of-pentacles",
     description:
@@ -1983,6 +2037,24 @@ Now, the fourteen cards.
 `,
   },
   {
+    title: "Quiz: The Suit of Pentacles",
+    slug: "suit-of-pentacles-quiz",
+    description:
+      "18 questions on the fourteen Pentacles cards. Pass with 70% to complete the lesson; retake as often as you like.",
+    duration_minutes: 10,
+    content: `## Check the suit of pentacles
+
+You have just met all fourteen Pentacles cards: the Ace to Ten arc and the four court figures. This short quiz checks what has settled and points you back to anything worth another look.
+
+## How it works
+
+- There are **18 multiple-choice questions** on the suit's element, its recurring question, each numbered card and the court cards.
+- Answer them all, then choose **Check my answers**. You will see your score, which answers were right and a short note on each.
+- **70% passes** and completes the lesson. If you do not pass, read the notes, look again at the cards that tripped you up and try again as often as you like. Your best score is kept.
+- Treat it as a study aid, not a judgement. A missed question simply marks a card worth another look.
+`,
+  },
+  {
     title: "The Court Cards in Depth",
     slug: "court-cards-in-depth",
     description:
@@ -2002,7 +2074,7 @@ A few cautions make this method kinder and more reliable.
 
 - **A court card describes a *quality*, not a person's identity.** It tells you how someone is behaving or what they are bringing to the situation. It does not tell you what is in their heart or what they will do.
 - **A court card is not a physical description.** Older systems linked court cards to hair and eye colour, or to age and gender. Some readers still use these correlations, but many have set them aside, because a King can be any gender, any age, any appearance. You can read the King of Pentacles as a steady grandmother, a young entrepreneur or a landlord.
-- **Do not use court cards to investigate third parties.** If someone asks "who is the person who is thinking about me?", gently turn the question toward their own choices. See Lesson 19.
+- **Do not use court cards to investigate third parties.** If someone asks "who is the person who is thinking about me?", gently turn the question toward their own choices. See Lesson 23.
 
 ### 2. The court card as an energy or approach
 

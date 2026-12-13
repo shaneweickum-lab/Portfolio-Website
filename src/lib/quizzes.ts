@@ -1,9 +1,14 @@
 import { MAJOR_ARCANA_QUIZ, QUIZ_PASSING_SCORE, type QuizQuestion } from "@/data/tarot-quiz";
+import { CUPS_QUIZ, PENTACLES_QUIZ, SWORDS_QUIZ, WANDS_QUIZ } from "@/data/tarot-quiz-suits";
 
 export interface QuizDef { course: string; lesson: string; passing: number; questions: QuizQuestion[] }
 
 const QUIZZES: QuizDef[] = [
   { course: "tarot-complete-course", lesson: "major-arcana-quiz", passing: QUIZ_PASSING_SCORE, questions: MAJOR_ARCANA_QUIZ },
+  { course: "tarot-complete-course", lesson: "suit-of-wands-quiz", passing: QUIZ_PASSING_SCORE, questions: WANDS_QUIZ },
+  { course: "tarot-complete-course", lesson: "suit-of-cups-quiz", passing: QUIZ_PASSING_SCORE, questions: CUPS_QUIZ },
+  { course: "tarot-complete-course", lesson: "suit-of-swords-quiz", passing: QUIZ_PASSING_SCORE, questions: SWORDS_QUIZ },
+  { course: "tarot-complete-course", lesson: "suit-of-pentacles-quiz", passing: QUIZ_PASSING_SCORE, questions: PENTACLES_QUIZ },
 ];
 
 export const findQuiz = (course: string, lesson: string) => QUIZZES.find((q) => q.course === course && q.lesson === lesson) ?? null;
