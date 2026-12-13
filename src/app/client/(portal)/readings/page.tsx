@@ -46,7 +46,7 @@ export default function ReadingsPage() {
             After a session, Shane&apos;s reading summary appears here for you to revisit.
           </p>
           <Link href="/appointments" className="btn-gold mt-6">
-            Book a reading
+            Reserve a reading
           </Link>
         </div>
       ) : (

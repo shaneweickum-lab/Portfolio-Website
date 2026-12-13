@@ -27,7 +27,7 @@ export const WING_NAV: Record<WingKey, NavLink[]> = {
     { href: "/cleansing", label: "Cleansing" },
     { href: "/grimoire", label: "Grimoire" },
     { href: "/dreamwell", label: "Learn" },
-    { href: "/appointments", label: "Book" },
+    { href: "/appointments", label: "Reserve" },
     { href: "/client/login", label: "Sanctuary" },
   ],
   workshop: WORKSHOP ? [
@@ -41,7 +41,7 @@ export const WING_NAV: Record<WingKey, NavLink[]> = {
     { href: "/client/login", label: "Account" },
   ] : [],
   neutral: WORKSHOP ? [
-    { href: "/appointments", label: "Book" },
+    { href: "/appointments", label: "Reserve" },
     { href: "/client/login", label: "Account" },
   ] : [],
 };
@@ -55,7 +55,7 @@ export const WING_FOOTER: Record<WingKey, { tagline: string; links: NavLink[] }>
       { href: "/grimoire", label: "Grimoire" },
       { href: "/grimoire/numerology/calculator", label: "Numerology" },
       { href: "/dreamwell", label: "Learn" },
-      { href: "/appointments", label: "Book" },
+      { href: "/appointments", label: "Reserve" },
       { href: "/ethics", label: "Ethics" },
     ],
   },
@@ -75,7 +75,7 @@ export const WING_FOOTER: Record<WingKey, { tagline: string; links: NavLink[] }>
     links: [
       { href: "/home", label: "Spiritual wing" },
       { href: "/workshop", label: "The Workshop" },
-      { href: "/appointments", label: "Book" },
+      { href: "/appointments", label: "Reserve" },
       { href: "/client/login", label: "Account" },
     ],
   } : { tagline: "", links: [] },

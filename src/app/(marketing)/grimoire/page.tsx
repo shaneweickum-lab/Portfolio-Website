@@ -29,14 +29,14 @@ const COLLECTIONS = [
     href: "/grimoire/iching",
     glyph: "☯",
     title: "I Ching Oracle",
-    text: "The Book of Changes and its sixty-four hexagrams. This library is still being transcribed.",
+    text: "The Book of Changes and its sixty-four hexagrams, still being transcribed.",
     cta: "Open the I Ching",
   },
   {
     href: "/grimoire/numerology",
     glyph: "9",
     title: "Numerology",
-    text: "What every number means, how to read your chart, and a calculator for your Life Path, name, cycles and more.",
+    text: "What each number means, how to read your chart, and a calculator for your Life Path, name and cycles.",
     cta: "Open Numerology",
     display: true,
   },
@@ -52,7 +52,7 @@ export default function GrimoirePage() {
             <p className="eyebrow mb-6 justify-center">Sacred archive</p>
             <h1 className="text-gilded mb-6 break-words text-5xl font-semibold md:text-7xl">The Grimoire</h1>
             <p className="mx-auto max-w-2xl text-lg leading-relaxed text-muted md:text-xl">
-              A growing library of the symbols behind the readings: tarot, runes, the I Ching and numerology, gathered to deepen your
+              The symbols behind the readings (tarot, runes, the I Ching and numerology), gathered to deepen your
               understanding and support your own practice.
             </p>
           </Reveal>
@@ -90,7 +90,7 @@ export default function GrimoirePage() {
               <Feather size={32} className="mx-auto mb-4 text-signal" />
               <h2 className="mb-3 text-3xl font-semibold text-foreground">Writings &amp; Teachings</h2>
               <p className="mx-auto mb-8 max-w-xl text-muted">
-                Articles on tarot, runes, the I Ching, practice and ethics, with honest history and gentle guidance.
+                Essays on tarot, runes, the I Ching, practice and ethics, with honest history and careful guidance.
               </p>
               <Link href="/grimoire/entries" className="btn-ghost">
                 Read the entries <ArrowRight size={16} />
@@ -103,7 +103,7 @@ export default function GrimoirePage() {
       <section className="px-6 py-12">
         <Reveal>
           <p className="mx-auto max-w-2xl text-center font-display text-xl italic leading-relaxed text-muted">
-            These systems are mirrors for reflection, not certainties. Use them to ask better questions of yourself.
+            These systems are mirrors for reflection, not certainties. Use them to ask better questions.
           </p>
         </Reveal>
       </section>

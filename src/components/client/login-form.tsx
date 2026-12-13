@@ -31,7 +31,7 @@ export function LoginForm() {
   return (
     <AuthShell
       title="Welcome back"
-      subtitle="Step into your sanctuary"
+      subtitle="Sign in to your private Sanctuary"
       footer={<>New here? <Link href="/client/signup" className="text-bright hover:underline">Create an account</Link></>}
     >
       <form onSubmit={submit} className="space-y-5">

@@ -11,29 +11,29 @@ import { isBookable, loadBookableNames } from "@/lib/services";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Energy Cleansing Services",
-  description: "Sacred ceremonies for personal cleansing, home blessings, and new beginnings.",
+  title: "Energy Cleansing",
+  description: "Private ceremony to clear and prepare people and spaces for new chapters.",
 };
 
 const SERVICES = [
   {
     title: "Personal Cleansing",
-    body: "A focused ceremony for clearing personal energy and grounding yourself in clarity and intention.",
+    body: "A focused, private ceremony to clear what you are carrying and return you to clarity and intention.",
     cta: "Request a session →",
   },
   {
     title: "Residential Cleansing",
-    body: "A comprehensive ceremony for your home, tailored to your space and spiritual preferences.",
+    body: "A complete ceremony for your home, shaped to the space and to your own preferences.",
     cta: "Request a session →",
   },
   {
     title: "Business Cleansing",
-    body: "A dedicated ceremony for businesses, offices, and commercial spaces.",
+    body: "A dedicated ceremony for offices, studios and commercial spaces.",
     cta: "Request a session →",
   },
   {
     title: "Ceremonial Services",
-    body: "Custom ceremonies for new chapters: homes, businesses, creative ventures, life transitions.",
+    body: "Bespoke ceremony for a new chapter: a home, a venture, a transition.",
     cta: "Request a consultation →",
   },
 ];
@@ -53,7 +53,7 @@ export default async function CleansingPage() {
           <div>
           <Reveal>
             <span className="eyebrow">
-              <Heart size={14} /> Spiritual Services
+              <Heart size={14} /> Ceremony
             </span>
           </Reveal>
           <Reveal delay={0.08}>
@@ -63,7 +63,7 @@ export default async function CleansingPage() {
           </Reveal>
           <Reveal delay={0.16}>
             <p className="max-w-2xl text-xl text-muted">
-              Sacred ceremonies to clear, protect, and prepare spaces for transformation.
+              Ceremony to clear, protect and prepare, for what comes next.
             </p>
           </Reveal>
           </div>
@@ -72,10 +72,10 @@ export default async function CleansingPage() {
 
         <Reveal className="mb-14 space-y-6 text-lg text-muted">
           <p>
-            Energy cleansing is a time-honored practice rooted in spiritual traditions across cultures. Through intentional ceremony—using elements, sacred geometry, and mindful intention—we can prepare spaces for new chapters, clear stagnant energy, and establish sacred sanctuary.
+            Energy cleansing is a long-standing practice across many traditions. Through deliberate ceremony, using the elements, sacred geometry and focused intention, a space or a person is cleared and made ready for a new chapter.
           </p>
           <p>
-            Whether you&apos;re preparing a new home, blessing a business, marking a significant life transition, or simply seeking to restore balance in your environment, energy cleansing offers a profound ritual for intentional change.
+            Whether you are settling into a new home, opening a business, or marking a change in your life, the ceremony gives the moment its weight and its intention.
           </p>
         </Reveal>
 
@@ -113,14 +113,14 @@ export default async function CleansingPage() {
             </span>
             <h3 className="mb-4 font-display text-3xl font-semibold text-gilded">The Five-Point Cleansing</h3>
             <p className="mb-6 text-muted">
-              A signature ceremonial practice incorporating directional alignment, crystal placement, elemental symbolism, sacred geometry, and intentional blessing.
+              A signature ceremony that brings together directional alignment, crystal placement, elemental symbolism, sacred geometry and a closing blessing.
             </p>
             <p className="mb-8 text-muted">
-              <strong className="text-ember">Customizable Options:</strong> Candle-based, smoke-based (incense), or flameless/smokeless alternatives for sensitivities.
+              <strong className="text-ember">Your preference:</strong> candle, incense, or a flameless and smokeless alternative for sensitivities.
             </p>
             {isBookable(bookable, "The Five-Point Cleansing") ? (
               <Link href="/appointments" className="btn-gold">
-                Learn more about Five-Point Cleansing
+                Reserve the Five-Point Cleansing
               </Link>
             ) : (
               <ComingSoonTag />
@@ -146,7 +146,7 @@ export default async function CleansingPage() {
           </p>
         </Reveal>
       </div>
-      <Testimonials limit={3} title="What seekers say" />
+      <Testimonials limit={3} title="In their words" />
     </div>
   );
 }

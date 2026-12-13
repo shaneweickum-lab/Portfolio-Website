@@ -354,7 +354,7 @@ export default function NumerologyPage() {
             </p>
             <div className="flex flex-wrap justify-center gap-3">
               <Link href="/grimoire/numerology/calculator" className="btn-gold"><Calculator size={16} aria-hidden /> Open the calculator</Link>
-              <Link href="/appointments" className="btn-ghost">Book a reading</Link>
+              <Link href="/appointments" className="btn-ghost">Reserve a reading</Link>
             </div>
           </div>
         </Reveal>
