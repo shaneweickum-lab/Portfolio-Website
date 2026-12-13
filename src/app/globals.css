@@ -264,7 +264,20 @@ select.field option { background: #121211; color: var(--foreground); }
   body { background: #fff !important; }
   canvas, nav, [data-print-hide] { display: none !important; }
   .arcane-card { box-shadow: none !important; background: #fff !important; break-inside: avoid; }
+  /* Reports and charts: keep fills and hairlines, drop the site chrome, and keep figures whole. */
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .skip-link { display: none !important; }
+  body:has(.codex-report) header.sticky, body:has(.codex-report) footer { display: none !important; }
+  .codex-report { font-size: 11pt; color: #111; }
+  .codex-report svg { max-width: 100%; height: auto; }
+  .codex-report .report-section h2 { break-after: avoid; }
+  .codex-report figure, .codex-report table, .codex-report details { break-inside: avoid; }
+  .codex-report details > summary { list-style: none; }
+  .codex-report .text-faint, .codex-report .text-muted { color: #444 !important; }
+  .codex-report .text-signal, .codex-report svg.text-signal { color: #5a4318 !important; }
+  .codex-report .text-gilded { background: none !important; -webkit-text-fill-color: #111 !important; color: #111 !important; }
 }
+@page { margin: 14mm; }
 
 /* ───────────── The entrance (components/magic/threshold.tsx) ───────────── */
 @property --th-r { syntax: "<length>"; inherits: true; initial-value: 0px; }
