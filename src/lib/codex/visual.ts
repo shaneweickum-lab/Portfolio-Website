@@ -3,7 +3,7 @@
  * and every shape is a direct drawing of numbers the calculation engines produce. Nothing here is random,
  * and nothing is "interpreted": a legend states exactly what each ring encodes.
  */
-import { inclusion, lifePath, personalMonth, personalYear, reduce, type YMD } from "../numerology";
+import { ageOn, inclusion, lifePath, personalMonth, personalYear, pinnaclesAndChallenges, reduce, type YMD } from "../numerology";
 import { loShuGrid } from "./loshu";
 import { pythagoreanProfile } from "./pythagorean";
 
@@ -72,3 +72,20 @@ export function wheelOfTime(b: YMD, on: YMD) {
 }
 
 export { polar };
+
+export interface JourneyPeriod { kind: "pinnacle" | "challenge"; number: number; fromAge: number; toAge: number | null; fromYear: number; toYear: number | null }
+export interface JourneyYear { year: number; age: number; personalYear: number; universalYear: number; current: boolean }
+
+/** Pinnacles and challenges as calendar years, plus every year's Personal Year from birth to `maxAge`. Ages are whole years; boundaries fall near the birthday. */
+export function lifetimeJourney(b: YMD, on: YMD, maxAge = 90) {
+  const c = pinnaclesAndChallenges(b);
+  const yr = (age: number | null) => (age == null ? null : b.y + age);
+  const toPeriod = (kind: JourneyPeriod["kind"]) => (p: { number: number; from: number; to: number | null }): JourneyPeriod => ({ kind, number: p.number, fromAge: p.from, toAge: p.to, fromYear: b.y + p.from, toYear: yr(p.to) });
+  const pinnacles = c.pinnacles.map(toPeriod("pinnacle"));
+  const challenges = c.challenges.map(toPeriod("challenge"));
+  const years: JourneyYear[] = Array.from({ length: maxAge + 1 }, (_, age) => ({
+    year: b.y + age, age, personalYear: personalYear(b, b.y + age).value, universalYear: reduce(b.y + age, false).value, current: b.y + age === on.y,
+  }));
+  const age = ageOn(b, on);
+  return { pinnacles, challenges, years, age, currentPinnacle: pinnacles.find((p) => age >= p.fromAge && (p.toAge == null || age <= p.toAge)) ?? null };
+}

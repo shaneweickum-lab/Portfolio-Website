@@ -21,3 +21,9 @@
 - Each figure has a legend saying what it encodes and an accessible text description; print uses the existing dark-on-white theme.
 - Not built: animated sacred-geometry mode, interactive calculation explorer linking figures to steps, lifetime journey timeline, PDF export beyond browser print.
 - Open for the author: whether the Wheel of Time cycle should start at the year whose Personal Year is 1 (current) or another convention.
+
+## Phase IV (first pass)
+- Lifetime journey: birth to ninety as a sideways-scrolling timeline (pinnacle and challenge bands, a Personal Year for every year) with an accessible period table.
+- Calculation explorer: pick any core number and see its letters, values, totals and reductions (the same CalculationResult the engines produce). Shared `Result` component moved to `codex-result.tsx`.
+- Not built: encyclopedia, Sacred Math Lab, relationship constellation, Personal Codex in the client portal, PDF reports, admin content CMS.
+- Still open: pinnacle 3 formula and pinnacle ages are one school's convention.

@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { Result } from "@/components/numerology/codex-result";
 import { CodexVisuals } from "@/components/numerology/codex-visuals";
 import { useMemo, useState } from "react";
 import { chaldeanName, compareTraditions, gematria, HEBREW_FINALS, HEBREW_LETTERS, loShuGrid, loShuResult, LOSHU, METHOD_LABEL, CLASS_LABEL, METHODOLOGIES, parseRunes, resolveRunes, ROW_LIST, ROWS, RUNE_HISTORY, runicResults, transliterate } from "@/lib/codex";
-import type { CalculationResult, GematriaMethod, RowId } from "@/lib/codex";
+import type { GematriaMethod, RowId } from "@/lib/codex";
 
 type Tab = "pythagorean" | "chaldean" | "runic" | "gematria" | "loshu" | "compare" | "visuals";
 const TABS: { id: Tab; label: string }[] = [
@@ -16,33 +17,6 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "compare", label: "Compare" },
   { id: "visuals", label: "Visuals" },
 ];
-
-function Result({ r }: { r: CalculationResult }) {
-  return (
-    <details className="arcane-card static p-5">
-      <summary className="flex cursor-pointer flex-wrap items-baseline justify-between gap-3">
-        <span className="font-display text-xl text-foreground">{r.label}</span>
-        <span className="text-sm text-faint">
-          {r.rawTotal != null ? <>total {r.rawTotal}{r.reductionChain.length > 1 ? ` → ${r.reductionChain.slice(1).join(" → ")}` : ""}</> : "—"}
-          {r.compound ? <> · compound {r.compound}</> : null}
-        </span>
-      </summary>
-      <div className="mt-4 space-y-3 text-sm text-muted">
-        <p>{r.formula}</p>
-        {r.assignments.length ? (
-          <p className="flex flex-wrap gap-x-3 gap-y-1">
-            {r.assignments.map((a, i) => (<span key={i} title={a.note}><span className="text-foreground">{a.unit}</span> <span className="text-faint">{a.value}</span></span>))}
-          </p>
-        ) : null}
-        {r.intermediate.length ? (
-          <ul className="space-y-1">{r.intermediate.map((x, i) => (<li key={i}><span className="text-faint">{x.label}:</span> {x.value}</li>))}</ul>
-        ) : null}
-        <p className="text-faint">{CLASS_LABEL[r.classification]} · {r.methodology} v{r.methodologyVersion}</p>
-        {r.warnings.map((w, i) => (<p key={i} className="text-signal">{w}</p>))}
-      </div>
-    </details>
-  );
-}
 
 function Chaldean() {
   const [name, setName] = useState("");

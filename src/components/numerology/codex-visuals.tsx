@@ -1,7 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { fingerprint, mandala, polar, wheelOfTime } from "@/lib/codex/visual";
+import { fingerprint, lifetimeJourney, mandala, polar, wheelOfTime } from "@/lib/codex/visual";
+import { pythagoreanProfile } from "@/lib/codex/pythagorean";
+import { Result } from "@/components/numerology/codex-result";
 import { parseDate } from "@/lib/numerology";
 
 const DIGIT_STYLE = { fontFamily: "var(--font-display)", fontVariantNumeric: "lining-nums tabular-nums" } as const;
@@ -89,6 +91,74 @@ function Wheel({ b }: { b: NonNullable<ReturnType<typeof parseDate>> }) {
   );
 }
 
+function Explorer({ name, b }: { name: string; b: NonNullable<ReturnType<typeof parseDate>> }) {
+  const results = useMemo(() => pythagoreanProfile(name, b).filter((r) => r.value != null), [name, b]);
+  const [id, setId] = useState("pythagorean.life-path");
+  const sel = results.find((r) => r.id === id) ?? results[0];
+  return (
+    <section className="space-y-4" aria-label="Calculation explorer">
+      <p className="eyebrow">Calculation explorer</p>
+      <p className="text-sm text-muted">Choose any number to see exactly how it was reached: the letters, their values, the totals and every reduction.</p>
+      <div className="flex flex-wrap gap-2">
+        {results.map((r) => (
+          <button key={r.id} type="button" aria-pressed={r.id === sel?.id} onClick={() => setId(r.id)} className={`${r.id === sel?.id ? "btn-gold" : "btn-ghost"} btn-sm`}>{r.label} {r.value}</button>
+        ))}
+      </div>
+      {sel ? <Result key={sel.id} r={sel} open /> : null}
+    </section>
+  );
+}
+
+function Journey({ b }: { b: NonNullable<ReturnType<typeof parseDate>> }) {
+  const [on] = useState(() => { const d = new Date(); return { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate() }; });
+  const j = useMemo(() => lifetimeJourney(b, on), [b, on]);
+  const W = 24, max = 90;
+  const x = (age: number) => 10 + age * W;
+  const end = (p: { toAge: number | null }) => Math.min(p.toAge ?? max, max) + 1;
+  return (
+    <section className="space-y-4" aria-label="Lifetime journey">
+      <p className="eyebrow">Lifetime journey</p>
+      <p className="text-sm text-muted">Birth to ninety. Bands show the four pinnacles and challenges; the row below gives the Personal Year for every year. Slide sideways to travel through the years.</p>
+      <div className="overflow-x-auto border border-border/60" tabIndex={0} aria-label="Lifetime timeline, scrolls sideways">
+        <svg width={x(max + 1) + 10} height="190" className="block text-signal" role="img" aria-label={`Lifetime timeline. Currently age ${j.age}${j.currentPinnacle ? `, in pinnacle ${j.currentPinnacle.number}` : ""}.`}>
+          {j.pinnacles.map((p, i) => (
+            <g key={`p${i}`}>
+              <rect x={x(p.fromAge)} y="10" width={(end(p) - p.fromAge) * W - 2} height="34" fill="currentColor" fillOpacity={j.currentPinnacle === p ? 0.22 : 0.08} stroke="currentColor" strokeWidth="0.6" />
+              <text x={x(p.fromAge) + 8} y="31" fontSize="11" fill="var(--accent-bright)" style={DIGIT_STYLE}>Pinnacle {i + 1} · {p.number}</text>
+            </g>
+          ))}
+          {j.challenges.map((p, i) => (
+            <g key={`c${i}`}>
+              <rect x={x(p.fromAge)} y="50" width={(end(p) - p.fromAge) * W - 2} height="28" fill="none" stroke="currentColor" strokeWidth="0.5" strokeDasharray="3 3" />
+              <text x={x(p.fromAge) + 8} y="68" fontSize="10" fill="currentColor" opacity="0.85" style={DIGIT_STYLE}>Challenge {i + 1} · {p.number}</text>
+            </g>
+          ))}
+          {j.years.map((y) => (
+            <g key={y.year} transform={`translate(${x(y.age) + W / 2 - 1} 0)`}>
+              <text y="110" textAnchor="middle" fontSize="9" fill="currentColor" opacity="0.7">{y.age % 5 === 0 ? y.age : ""}</text>
+              <circle cy="136" r="9" fill={y.current ? "currentColor" : "var(--background)"} fillOpacity={y.current ? 0.25 : 1} stroke="currentColor" strokeWidth={y.current ? 1.3 : 0.5} />
+              <text y="136" dy="0.34em" textAnchor="middle" fontSize="11" fill="var(--accent-bright)" style={DIGIT_STYLE}>{y.personalYear}</text>
+              <text y="166" textAnchor="middle" fontSize="8" fill="currentColor" opacity="0.7" transform="rotate(-90 0 166)">{y.year}</text>
+            </g>
+          ))}
+        </svg>
+      </div>
+      <table className="w-full text-left text-sm text-muted">
+        <caption className="sr-only">Pinnacles and challenges by age</caption>
+        <thead><tr className="text-faint"><th className="py-1 pr-4 font-normal">Period</th><th className="font-normal">Ages</th><th className="font-normal">Years</th><th className="font-normal">Pinnacle</th><th className="font-normal">Challenge</th></tr></thead>
+        <tbody>
+          {j.pinnacles.map((p, i) => (
+            <tr key={i} className="border-t border-border/50">
+              <td className="py-1 pr-4">{i + 1}</td><td>{p.fromAge}–{p.toAge ?? "end"}</td><td>{p.fromYear}–{p.toYear ?? "end"}</td><td>{p.number}</td><td>{j.challenges[i].number}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="text-xs text-faint">Pinnacle ages follow the common formula (the first ends at 36 minus the Life Path root). Schools differ on the third pinnacle; this is one of the open decisions. Boundaries fall near the birthday.</p>
+    </section>
+  );
+}
+
 export function CodexVisuals() {
   const [name, setName] = useState("");
   const [dob, setDob] = useState("");
@@ -107,6 +177,7 @@ export function CodexVisuals() {
           <Wheel b={b} />
         </div>
       ) : <p className="text-muted">Enter a name and date of birth. Each drawing is the same numbers the calculator shows, laid out as a figure. They are generated from your input and nothing is stored.</p>}
+      {ready && b ? (<><Journey b={b} /><Explorer name={name} b={b} /></>) : null}
       {ready ? <p className="num-no-print text-center"><button type="button" className="btn-ghost btn-sm" onClick={() => window.print()}>Print or save as PDF</button></p> : null}
     </div>
   );

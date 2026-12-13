@@ -183,3 +183,16 @@ test("wheel of time: nine consecutive years, exactly one current, cycle starts a
   assert.equal(w.months.length, 12);
   assert.equal(w.months.filter((x) => x.current).length, 1);
 });
+
+import { lifetimeJourney } from "../../src/lib/codex/visual";
+
+test("lifetime journey: four contiguous pinnacles, 91 years, one current", () => {
+  const j = lifetimeJourney({ y: 1990, m: 12, d: 25 }, { y: 2026, m: 3, d: 1 });
+  assert.equal(j.pinnacles.length, 4);
+  assert.equal(j.challenges.length, 4);
+  for (let i = 1; i < 4; i++) assert.equal(j.pinnacles[i].fromAge, (j.pinnacles[i - 1].toAge as number) + 1);
+  assert.equal(j.years.length, 91);
+  assert.equal(j.years.filter((y) => y.current).length, 1);
+  assert.equal(j.age, 35);
+  assert.ok(j.currentPinnacle);
+});
