@@ -305,6 +305,8 @@ html:not(.th-skip):has(.threshold) { overflow: hidden; }
 .threshold {
   position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center;
   overflow: hidden; cursor: default; color: #f1dda6; -webkit-tap-highlight-color: transparent;
+  /* No scrolling, rubber-banding or pull-to-refresh behind the overlay on phones. */
+  overscroll-behavior: contain; touch-action: none; -webkit-user-select: none; user-select: none;
   background:
     radial-gradient(ellipse 70% 55% at 50% 42%, rgb(52 38 84 / 0.55), transparent 70%),
     radial-gradient(ellipse at 50% 120%, rgb(42 74 60 / 0.5), transparent 60%),
@@ -323,9 +325,13 @@ html:not(.th-skip):has(.threshold) { overflow: hidden; }
     radial-gradient(circle at 55% 30%, rgb(197 163 99 / 0.18), transparent 25%);
   animation: th-fade 3s ease 0.4s forwards, th-drift 18s ease-in-out infinite alternate;
 }
-.th-stage { position: relative; display: flex; flex-direction: column; align-items: center; padding: 1.5rem; text-align: center; }
-.th-sigil { width: min(62vmin, 430px); height: min(62vmin, 430px); overflow: visible; }
-@media (max-width: 640px) { .th-sigil { width: min(78vw, 42vh); height: min(78vw, 42vh); } }
+.th-stage {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  width: 100%; max-height: 100%;
+  padding: max(1.5rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right)) max(1.5rem, env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
+}
+.th-sigil { flex: none; width: min(62vmin, 430px); height: min(62vmin, 430px); overflow: visible; }
+@media (max-width: 640px) { .th-sigil { width: min(78vw, 42vh, 42dvh); height: min(78vw, 42vh, 42dvh); } }
 .th-sigil g { transform-box: fill-box; transform-origin: center; }
 .th-spin { animation: th-rot 90s linear infinite; }
 .th-spin-rev { animation: th-rot 140s linear infinite reverse; }
@@ -350,7 +356,7 @@ html:not(.th-skip):has(.threshold) { overflow: hidden; }
 }
 .th-name {
   margin-top: 0.6rem; font-family: var(--font-cormorant), serif; font-weight: 500; line-height: 1;
-  font-size: clamp(2.6rem, 8vw, 5rem); letter-spacing: 0.02em; color: #f6e7bd;
+  font-size: clamp(2rem, 10.5vw, 5rem); letter-spacing: 0.02em; color: #f6e7bd; white-space: nowrap;
   text-shadow: 0 0 28px rgb(241 221 166 / 0.45), 0 0 2px rgb(241 221 166 / 0.6);
 }
 .th-name span { display: inline-block; opacity: 0; animation: th-letter 1.1s cubic-bezier(0.22, 1, 0.36, 1) calc(2.15s + var(--i) * 0.055s) forwards; }
@@ -370,10 +376,43 @@ html:not(.th-skip):has(.threshold) { overflow: hidden; }
 }
 .threshold[data-phase="ready"] .th-enter::after { animation: th-ping 2.4s ease-out infinite; }
 .th-skip-btn {
-  position: absolute; top: max(1rem, env(safe-area-inset-top)); right: 1.25rem; padding: 0.5rem 0.75rem; border-radius: 9999px;
+  position: absolute; top: max(0.75rem, env(safe-area-inset-top)); right: max(0.75rem, env(safe-area-inset-right));
+  min-height: 44px; padding: 0.5rem 1rem; border-radius: 9999px;
   font-size: 0.75rem; letter-spacing: 0.12em; color: #8f9a93; opacity: 0; animation: th-fade-to 0.8s ease 0.8s forwards; --to: 0.8;
 }
 .th-skip-btn:hover, .th-skip-btn:focus-visible { color: #f1dda6; outline: none; }
+.th-hint {
+  display: none; margin-top: 1.1rem; font-size: 0.68rem; letter-spacing: 0.24em; text-transform: uppercase; color: #8f9a93;
+  opacity: 0; transition: opacity 0.8s ease;
+}
+.threshold[data-phase="ready"] .th-hint { opacity: 0.85; animation: th-hint-float 2.6s ease-in-out 0.8s infinite; }
+@media (hover: none) and (pointer: coarse) { .th-hint { display: block; } }
+
+/* Phones: fewer stars and a lighter blur, so the intro stays smooth on modest hardware. */
+@media (max-width: 640px) {
+  .th-sky span:nth-child(n + 56) { display: none; }
+  .th-aurora { filter: blur(34px); }
+  .th-eyebrow { font-size: 0.64rem; letter-spacing: 0.34em; }
+  .th-tag { font-size: 1rem; }
+}
+/* Short portrait screens (iPhone SE and similar). */
+@media (max-height: 620px) and (orientation: portrait) {
+  .th-sigil { width: min(74vw, 38vh, 38dvh); height: min(74vw, 38vh, 38dvh); }
+  .th-name { margin-top: 0.45rem; }
+  .th-tag { margin-top: 0.6rem; }
+  .th-enter { margin-top: 1.1rem; padding-top: 0.85rem; padding-bottom: 0.85rem; }
+  .th-hint { margin-top: 0.8rem; }
+}
+/* Phones held sideways: the sigil and the words sit side by side. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .th-stage { flex-direction: row; gap: clamp(1.25rem, 5vw, 3.5rem); padding-top: max(0.75rem, env(safe-area-inset-top)); padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+  .th-sigil { width: min(74vh, 74dvh, 44vw); height: min(74vh, 74dvh, 44vw); }
+  .th-copy { margin-top: 0; }
+  .th-name { font-size: clamp(1.9rem, 5.4vw, 3.2rem); margin-top: 0.45rem; }
+  .th-tag { margin-top: 0.55rem; font-size: clamp(0.95rem, 2vw, 1.15rem); }
+  .th-enter { margin-top: clamp(0.8rem, 4vh, 1.4rem); padding-top: 0.8rem; padding-bottom: 0.8rem; }
+  .th-hint { margin-top: 0.7rem; }
+}
 .th-flare {
   position: absolute; left: var(--cx, 50%); top: var(--cy, 45%); width: calc(var(--th-r) * 2 + 50px); height: calc(var(--th-r) * 2 + 50px);
   transform: translate(-50%, -50%); border-radius: 9999px; pointer-events: none; opacity: 0;
@@ -404,6 +443,7 @@ html:not(.th-skip):has(.threshold) { overflow: hidden; }
 @keyframes th-moon { from { opacity: 0; transform: scale(0.4) rotate(-40deg); } to { opacity: 1; transform: scale(1) rotate(0deg); } }
 @keyframes th-rise { from { opacity: 0; transform: translateY(10px); filter: blur(6px); } to { opacity: 1; transform: none; filter: blur(0); } }
 @keyframes th-letter { from { opacity: 0; transform: translateY(14px) scale(0.96); filter: blur(10px); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes th-hint-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
 @keyframes th-ping { 0% { opacity: 0.8; transform: scale(1); } 100% { opacity: 0; transform: scale(1.35, 1.8); } }
 @keyframes th-sigil-flare {
   0% { transform: scale(1); filter: brightness(1); }

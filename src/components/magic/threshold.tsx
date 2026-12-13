@@ -10,7 +10,8 @@ import { sparkleBurst } from "@/lib/magic-events";
  * onto the home page already rendered underneath (so the content is real, crawlable HTML).
  *
  * Skipped for reduced motion, without JavaScript, on return visits in the same session, and when
- * arriving at "/" by in-site navigation. Esc or "Skip" dismisses it; Enter/Space or any click enters.
+ * arriving at "/" by in-site navigation. Esc or "Skip" dismisses it; Enter/Space, any click or tap,
+ * or a swipe up enters.
  */
 
 export const THRESHOLD_KEY = "sw-entered";
@@ -41,6 +42,11 @@ function shouldShow(): boolean {
   }
 }
 
+/** A tiny haptic tick on phones that support it (only ever called from a touch). */
+function buzz() {
+  try { navigator.vibrate?.(12); } catch {}
+}
+
 type Phase = "intro" | "ready" | "leaving" | "skipping";
 
 /** Mounted once in the root layout (outside the page's transformed wrapper, above the header). */
@@ -52,6 +58,7 @@ export function Threshold() {
   const sigil = useRef<SVGSVGElement>(null);
   const enterBtn = useRef<HTMLButtonElement>(null);
   const started = useRef(0);
+  const touchY = useRef<number | null>(null);
 
   const finish = useCallback(() => {
     try { sessionStorage.setItem(THRESHOLD_KEY, "1"); } catch {}
@@ -115,6 +122,14 @@ export function Threshold() {
       aria-modal="true"
       aria-label="Welcome to Shane Weickum"
       onClick={() => { if (Date.now() - started.current > 900) enter(); }}
+      onTouchStart={(e) => { touchY.current = e.touches[0]?.clientY ?? null; }}
+      onTouchEnd={(e) => {
+        const from = touchY.current;
+        touchY.current = null;
+        const to = e.changedTouches[0]?.clientY;
+        // A swipe up opens the way (a plain tap is handled by onClick).
+        if (from != null && to != null && from - to > 48 && Date.now() - started.current > 900) { buzz(); enter(); }
+      }}
     >
       <div className="th-sky" aria-hidden>
         {STARS.map((s, i) => (
@@ -180,6 +195,7 @@ export function Threshold() {
           <button ref={enterBtn} type="button" className="th-enter" onClick={(e) => { e.stopPropagation(); enter(); }}>
             <span>Enter</span>
           </button>
+          <p className="th-hint" aria-hidden>Tap anywhere or swipe up</p>
         </div>
       </div>
 
