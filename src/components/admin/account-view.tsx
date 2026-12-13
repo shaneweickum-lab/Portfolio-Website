@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react
 import { Download, KeyRound, Share, Smartphone } from "lucide-react";
 import { adminRequest } from "@/components/admin/api";
 import { PushCard } from "@/components/admin/push-card";
+import { PasskeyManager } from "@/components/passkeys";
 
 interface InstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -155,6 +156,7 @@ export function AccountView({ email }: { email: string }) {
       <div className="grid gap-6 lg:grid-cols-2">
         <InstallCard />
         <PushCard />
+        <PasskeyManager scope="admin" />
         <PasswordCard />
       </div>
     </div>

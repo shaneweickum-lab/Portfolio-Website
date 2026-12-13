@@ -6,6 +6,7 @@ import { useState } from "react";
 import { AuthShell } from "./auth-shell";
 import { ErrorNote } from "./page-header";
 import { api } from "./api";
+import { PasskeySignIn } from "@/components/passkeys";
 
 export function LoginForm() {
   const router = useRouter();
@@ -46,6 +47,7 @@ export function LoginForm() {
         </div>
         <button type="submit" disabled={busy} className="btn-gold w-full">{busy ? "Opening the door…" : "Enter"}</button>
       </form>
+      <PasskeySignIn scope="client" onSuccess={() => { router.replace("/client/dashboard"); router.refresh(); }} />
     </AuthShell>
   );
 }

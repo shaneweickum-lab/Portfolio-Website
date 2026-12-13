@@ -5,6 +5,7 @@ import { Reveal } from "@/components/magic/reveal";
 import { PageSkeleton } from "@/components/client/skeleton";
 import { ErrorNote, PageHeader } from "@/components/client/page-header";
 import { api, type ClientInfo } from "@/components/client/api";
+import { PasskeyManager } from "@/components/passkeys";
 import { ChangePasswordSection, DeleteAccountSection, ExportSection } from "@/components/client/account-sections";
 
 const OPTIONS: { value: string; label: string }[] = [
@@ -116,6 +117,10 @@ export default function SettingsPage() {
         </Reveal>
 
         <Reveal delay={0.12}>
+          <PasskeyManager scope="client" />
+        </Reveal>
+
+        <Reveal delay={0.14}>
           <ChangePasswordSection />
         </Reveal>
 
