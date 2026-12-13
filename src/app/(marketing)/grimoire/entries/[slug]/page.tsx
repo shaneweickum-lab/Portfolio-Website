@@ -73,7 +73,7 @@ export default async function GrimoireEntryPage({ params }: { params: Promise<{ 
               Sessions are reflective conversations: no pressure, no fear, and always your choice.
             </p>
             <Link href="/appointments" className="btn-gold">
-              Book a reading <ArrowRight size={16} />
+              Reserve a reading <ArrowRight size={16} />
             </Link>
           </div>
         </Reveal>

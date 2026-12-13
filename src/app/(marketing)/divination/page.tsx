@@ -11,49 +11,49 @@ import { isBookable, loadBookableNames } from "@/lib/services";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Divination Services",
-  description: "Tarot, runes, I Ching, and oracle readings for reflection and spiritual insight.",
+  title: "Divination",
+  description: "Private tarot, rune, I Ching and numerology readings: reflection and clarity, by appointment.",
 };
 
 const READINGS = [
   {
     icon: Sparkles,
     title: "Tarot Reading",
-    body: "A 78-card system exploring the full spectrum of human experience, from daily challenges to profound spiritual questions.",
+    body: "Seventy-eight cards, read as a mirror for the questions in front of you, from the everyday to the profound.",
     duration: "45 minutes",
   },
   {
     icon: Moon,
     title: "Elder Futhark Runes",
-    body: "Twenty-four ancient runes, each carrying profound wisdom rooted in Norse tradition and modern spiritual practice.",
+    body: "The twenty-four runes of the Elder Futhark, cast and read within the Norse tradition.",
     duration: "45 minutes",
   },
   {
     icon: Sparkles,
     title: "I Ching Inquiry",
-    body: "The 64 hexagrams of the Book of Changes, offering philosophical guidance on natural cycles and transformation.",
+    body: "The sixty-four hexagrams of the Book of Changes: a philosophical companion for cycles and change.",
     duration: "60 minutes",
   },
   {
     icon: Moon,
     title: "Oracle Reading",
-    body: "Contemporary oracle decks offering intuitive guidance, symbolic interpretation, and spiritual affirmation.",
+    body: "Contemporary oracle decks, read for intuitive guidance and symbolic insight.",
     duration: "45 minutes",
   },
   {
     icon: Hash,
     title: "Numerology Reading",
-    body: "Your Life Path, name numbers and the year you are in, read together as a mirror. Share your birth name and date when you book and your chart is prepared before we meet.",
+    body: "Your Life Path, name numbers and the year you are in, read together as a mirror. Share your birth name and date when you reserve, and your chart is prepared before we meet.",
     duration: "60 minutes",
     extra: { href: "/grimoire/numerology/calculator", label: "Find your numbers now" },
   },
 ];
 
 const PREPARATION = [
-  "An open mind and genuine curiosity",
-  "A specific question or area of reflection (optional but helpful)",
-  "Willingness to explore symbolism and metaphor",
-  "Trust in your own intuition and wisdom",
+  "An open mind",
+  "A question, or an area of life you wish to reflect on (optional)",
+  "A willingness to work with symbol and metaphor",
+  "Trust in your own judgement",
 ];
 
 export default async function DivinationPage() {
@@ -65,17 +65,17 @@ export default async function DivinationPage() {
           <div>
           <Reveal>
             <span className="eyebrow">
-              <Moon size={14} /> Spiritual Services
+              <Moon size={14} /> Divination
             </span>
           </Reveal>
           <Reveal delay={0.08}>
             <h1 className="mt-4 mb-6 font-display text-5xl font-semibold leading-[1.05] sm:text-6xl">
-              <span className="text-gilded">Divination</span> Services
+              <span className="text-gilded">Divination</span>
             </h1>
           </Reveal>
           <Reveal delay={0.16}>
             <p className="max-w-2xl text-xl text-muted">
-              Reflection, insight, and clarity through ancient traditions of divination.
+              Reflection and clarity, through the oldest instruments of inquiry.
             </p>
           </Reveal>
           </div>
@@ -84,10 +84,10 @@ export default async function DivinationPage() {
 
         <Reveal className="mb-14 space-y-6 text-lg text-muted">
           <p>
-            Divination is not about predicting a fixed future. Rather, it&apos;s a tool for self-reflection—a mirror that helps you understand your current situation, see the possibilities before you, and recognize your own wisdom.
+            Divination is not the prediction of a fixed future. It is a discipline of reflection: a mirror that helps you see where you stand, what is possible, and what you already know.
           </p>
           <p>
-            Each tradition offers a unique symbolic language and framework for inquiry. Whether you&apos;re seeking clarity on a specific question or simply exploring your path, divination can illuminate what you already know but haven&apos;t yet seen.
+            Each tradition has its own symbolic language. Whether you arrive with a precise question or simply a sense that something is ready to be understood, we begin where you are.
           </p>
         </Reveal>
 
@@ -115,7 +115,7 @@ export default async function DivinationPage() {
                     href="/appointments"
                     className="mt-auto inline-block font-medium text-signal transition-colors hover:text-bright"
                   >
-                    Book a reading →
+                    Reserve a reading →
                   </Link>
                 ) : (
                   <div className="mt-auto"><ComingSoonTag /></div>
@@ -128,10 +128,10 @@ export default async function DivinationPage() {
         <Reveal>
           <div className="arcane-card static relative overflow-hidden p-8 md:p-10">
             <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-wonder/25 blur-3xl glow-orb" />
-            <span className="eyebrow mb-3">Signature</span>
+            <span className="eyebrow mb-3">Signature session</span>
             <h3 className="mb-4 font-display text-3xl font-semibold text-gilded">The Three Paths</h3>
             <p className="mb-6 text-muted">
-              A signature experience combining three divination traditions in one session—each offering a distinct perspective on your question or area of reflection.
+              Three traditions in a single, unhurried session: tarot, the runes and the I Ching, each offering a distinct view of the same question.
             </p>
             <p className="mb-8 text-muted">
               <strong className="text-ember">Includes:</strong> Tarot + Elder Futhark + I Ching
@@ -142,7 +142,7 @@ export default async function DivinationPage() {
             </p>
             {isBookable(bookable, "The Three Paths") ? (
               <Link href="/appointments" className="btn-gold">
-                <Sparkles size={16} /> Explore Three Paths
+                Reserve The Three Paths
               </Link>
             ) : (
               <ComingSoonTag />
@@ -152,7 +152,7 @@ export default async function DivinationPage() {
 
         <Reveal className="mt-16 border-t border-signal/15 pt-14">
           <h3 className="mb-4 font-display text-3xl font-semibold text-foreground">Preparation</h3>
-          <p className="mb-6 text-lg text-muted">For the most meaningful reading, come with:</p>
+          <p className="mb-6 text-lg text-muted">To make the most of our time, bring:</p>
           <ul className="space-y-3 text-lg text-muted">
             {PREPARATION.map((p) => (
               <li key={p} className="flex gap-3">
@@ -163,7 +163,7 @@ export default async function DivinationPage() {
           </ul>
         </Reveal>
       </div>
-      <Testimonials limit={3} title="What seekers say" />
+      <Testimonials limit={3} title="In their words" />
     </div>
   );
 }

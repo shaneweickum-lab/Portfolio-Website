@@ -119,7 +119,7 @@ export default function DashboardPage() {
             <div>
               <p className="text-muted">Nothing on the horizon yet. When you&apos;re ready, a session is a few taps away.</p>
               <Link href="/appointments" className="btn-gold mt-5">
-                <Sparkles size={16} aria-hidden /> Book a session
+                <Sparkles size={16} aria-hidden /> Reserve a session
               </Link>
             </div>
           )}
@@ -145,7 +145,7 @@ export default function DashboardPage() {
         </div>
         <div className="flex flex-wrap justify-center gap-3">
           <Link href="/appointments" className="btn-ghost">
-            <CalendarDays size={16} aria-hidden /> Book a session
+            <CalendarDays size={16} aria-hidden /> Reserve a session
           </Link>
           <Link href="/client/journal/new" className="btn-gold">
             <PenLine size={16} aria-hidden /> Write in your journal

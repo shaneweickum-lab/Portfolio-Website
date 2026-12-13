@@ -25,17 +25,17 @@ export async function generateMetadata({
     };
   }
   return {
-    title: "Book a Session",
-    description: "Schedule a divination reading, energy cleansing, or spiritual guidance session.",
+    title: "Reserve a Session",
+    description: "Reserve a private divination reading, energy cleansing or numerology session.",
   };
 }
 
 const TECH_STEPS = [
   { title: "Select a Session", body: "Choose the kind of tutoring that fits what you want to learn." },
-  { title: "Choose Date & Time", body: "Browse available slots and select a time that works for you in your timezone." },
+  { title: "Choose Date & Time", body: "Select from the available times, shown in your own timezone." },
   { title: "Enter Your Information", body: "Provide your name, email, and a few notes on what you'd like to cover." },
-  { title: "Pay via Cash App", body: "Open the Cash App link shown after booking and send the exact amount to hold your time." },
-  { title: "Session Confirmed", body: "Once Shane verifies your payment, your session is confirmed." },
+  { title: "Pay via Cash App", body: "After you reserve, a Cash App link appears. Send the exact amount to hold your time." },
+  { title: "Session Confirmed", body: "Once your payment is received, your session is confirmed." },
 ];
 
 const TECH_PREPARATION = [
@@ -46,18 +46,18 @@ const TECH_PREPARATION = [
 ];
 
 const STEPS = [
-  { title: "Select a Service", body: "Choose from divination, energy cleansing, or our signature combined experiences." },
-  { title: "Choose Date & Time", body: "Browse available slots and select a time that works for you in your timezone." },
-  { title: "Enter Your Information", body: "Provide your name, email, and any notes relevant to your session." },
-  { title: "Pay via Cash App", body: "Open the Cash App link shown after booking and send the exact amount to hold your time." },
-  { title: "Session Confirmed", body: "Once Shane verifies your payment, your session is confirmed." },
+  { title: "Select a Service", body: "Choose a reading, a ceremony or a signature session." },
+  { title: "Choose Date & Time", body: "Select from the available times, shown in your own timezone." },
+  { title: "Enter Your Information", body: "Share your name, your email and anything you would like me to know beforehand." },
+  { title: "Pay via Cash App", body: "After you reserve, a Cash App link appears. Send the exact amount to hold your time." },
+  { title: "Session Confirmed", body: "Once your payment is received, your session is confirmed." },
 ];
 
 const PREPARATION = [
-  "An open mind and genuine curiosity",
-  "A specific question or area of reflection (optional but helpful)",
-  "Willingness to explore symbolism and metaphor",
-  "Trust in your own intuition and wisdom",
+  "An open mind",
+  "A question, or an area of life you wish to reflect on (optional)",
+  "A willingness to work with symbol and metaphor",
+  "Trust in your own judgement",
 ];
 
 export default async function AppointmentsPage({
@@ -76,7 +76,7 @@ export default async function AppointmentsPage({
         <header className="mb-14">
           <Reveal>
             <span className="eyebrow">
-              {tech ? <Cpu size={14} /> : <Calendar size={14} />} {tech ? "Book Tutoring" : "Schedule Your Session"}
+              {tech ? <Cpu size={14} /> : <Calendar size={14} />} {tech ? "Book Tutoring" : "By appointment"}
             </span>
           </Reveal>
           <Reveal delay={0.08}>
@@ -87,7 +87,7 @@ export default async function AppointmentsPage({
                 </>
               ) : (
                 <>
-                  Book an <span className="text-gilded">Appointment</span>
+                  Reserve a <span className="text-gilded">Session</span>
                 </>
               )}
             </h1>
@@ -96,7 +96,7 @@ export default async function AppointmentsPage({
             <p className="max-w-2xl text-xl text-muted">
               {tech
                 ? "Choose a tutoring session, pick a time that suits you, and pay via Cash App to hold it."
-                : "Choose a service, select your preferred date and time, and proceed to payment via Cash App."}
+                : "Choose a service and a time that suits you. Payment is made through Cash App to hold your session."}
             </p>
           </Reveal>
           <Reveal delay={0.24}>
@@ -140,7 +140,7 @@ export default async function AppointmentsPage({
 
           <Reveal>
             <h3 className="mb-4 font-display text-3xl font-semibold text-foreground">Preparation</h3>
-            <p className="mb-4 text-muted">{tech ? "To get the most from your session, it helps to bring:" : "To get the most from your session, please come with:"}</p>
+            <p className="mb-4 text-muted">{tech ? "To get the most from your session, it helps to bring:" : "To make the most of our time, bring:"}</p>
             <ul className="space-y-3 text-muted">
               {preparation.map((p) => (
                 <li key={p} className="flex gap-3">
@@ -156,13 +156,13 @@ export default async function AppointmentsPage({
               <div className="arcane-card static p-7">
                 <h3 className="mb-3 font-display text-2xl font-semibold text-foreground">Cancellation & Rescheduling</h3>
                 <p className="text-muted">
-                  You can reschedule up to 24 hours before your appointment. For cancellations, please email Shane directly with at least 24 hours notice for a full refund.
+                  You may reschedule up to 24 hours before your session. To cancel for a full refund, please email Shane at least 24 hours in advance.
                 </p>
               </div>
               <div className="arcane-card static p-7">
                 <h3 className="mb-3 font-display text-2xl font-semibold text-foreground">Questions?</h3>
                 <p className="text-muted">
-                  If you have any questions about booking or would prefer to discuss your session needs before confirming, feel free to email Shane directly.
+                  If you have a question, or would prefer to speak about your session before confirming, you are welcome to email Shane directly.
                 </p>
               </div>
             </div>

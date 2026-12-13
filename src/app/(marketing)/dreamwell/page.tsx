@@ -5,7 +5,7 @@ import { Reveal } from "@/components/magic/reveal";
 
 export const metadata: Metadata = {
   title: "The DreamWell School of Magick",
-  description: "An immersive spiritual academy exploring divination, ritual, consciousness, and ancient wisdom traditions.",
+  description: "An unhurried school of divination, ritual and spiritual philosophy.",
 };
 
 const DEPARTMENTS = [
@@ -42,17 +42,17 @@ export default function DreamwellPage() {
           </Reveal>
           <Reveal delay={0.16}>
             <p className="max-w-2xl text-xl text-muted">
-              An immersive spiritual academy for learning ancient traditions and developing your own practice.
+              A school for the study of ancient traditions, and for the practice that grows from them.
             </p>
           </Reveal>
         </header>
 
         <Reveal className="mb-14 space-y-6 text-lg text-muted">
           <p>
-            The DreamWell School of Magick is an educational platform inspired by historical schools of wisdom, ancient libraries, and academies of spiritual learning. We explore divination traditions, ritual practices, crystal wisdom, botanical knowledge, consciousness studies, and the ethical foundations of spiritual work.
+            The DreamWell School of Magick takes its inspiration from the historic schools of wisdom and the great libraries. Its subjects are divination, ritual, crystals, botanicals, consciousness and the ethics of spiritual work.
           </p>
           <p>
-            Learning at DreamWell is not about claims of supernatural power or initiation into secret societies. It&apos;s about honest study, genuine practice, intellectual curiosity, and personal spiritual development—grounded in research and respect for the traditions we explore.
+            There are no claims of supernatural power here, and no secret societies. DreamWell is honest study and genuine practice, grounded in research and in respect for the traditions it explores.
           </p>
         </Reveal>
 
@@ -62,8 +62,8 @@ export default function DreamwellPage() {
             <BookOpen size={44} className="relative mx-auto mb-4 text-signal" style={{ animation: "float 6s ease-in-out infinite" }} />
             <h3 className="relative mb-4 font-display text-3xl font-semibold text-gilded">The First Course Is Open</h3>
             <p className="relative mx-auto max-w-2xl text-lg text-muted">
-              <em>Foundations of Divination</em> is free to enrol in: six lessons on tarot, runes and the I Ching, with a
-              reflection prompt in each and a certificate when you finish.
+              <em>Foundations of Divination</em> is free to enrol in: six lessons on tarot, runes and the I Ching, each with a
+              reflection prompt, and a certificate when you finish.
             </p>
             <Link href="/academy" className="btn-gold relative mt-8">
               View the course <ArrowRight size={16} />

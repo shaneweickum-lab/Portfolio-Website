@@ -47,7 +47,7 @@ export function SignupForm() {
   return (
     <AuthShell
       title="Create your account"
-      subtitle="A private space for your readings and reflections"
+      subtitle="A private place for your sessions, notes and reflections"
       footer={<>Already have an account? <Link href="/client/login" className="text-bright hover:underline">Log in</Link></>}
     >
       <form onSubmit={submit} className="space-y-5">

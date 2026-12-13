@@ -12,7 +12,7 @@ import { cashAppUrl } from "@/lib/payments";
 export const metadata: Metadata = {
   title: "DreamWell School",
   description:
-    "Courses in divination and spiritual philosophy. Start free with Foundations of Divination, then go deep with complete courses on tarot, the Elder Futhark runes and the I Ching.",
+    "Courses in divination and spiritual philosophy. Begin with Foundations of Divination, then continue into complete courses on tarot, the Elder Futhark runes and the I Ching.",
 };
 
 // Reads the visitor's session to personalise the call to action.
@@ -39,7 +39,7 @@ export default async function AcademyPage() {
         <Reveal>
           <div className="text-center">
             <GraduationCap size={44} className="mx-auto mb-6 text-signal drop-shadow-[0_0_14px_rgb(var(--signal-rgb)/0.6)]" />
-            <p className="eyebrow mb-4 justify-center">The doors are open</p>
+            <p className="eyebrow mb-4 justify-center">The School</p>
             <h1 className="text-gilded mb-6 break-words text-4xl font-semibold sm:text-5xl md:text-7xl">DreamWell School</h1>
             <p className="mx-auto mb-14 max-w-xl text-lg leading-relaxed text-muted">
               Honest, unhurried courses in divination and spiritual philosophy, from a free introduction to complete, in-depth courses on each tool. Study at your own pace, keep your notes
@@ -49,7 +49,7 @@ export default async function AcademyPage() {
         </Reveal>
 
         {list.length === 0 && (
-          <p className="text-center text-muted">Our first course is being prepared. The Grimoire is yours to explore meanwhile.</p>
+          <p className="text-center text-muted">The first course is in preparation. The Grimoire is open in the meantime.</p>
         )}
 
         {list.map((course) => {

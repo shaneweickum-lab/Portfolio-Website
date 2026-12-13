@@ -35,7 +35,7 @@ function Card({ t, large = false }: { t: PublicTestimonial; large?: boolean }) {
 }
 
 /** "Words from seekers": approved testimonials. Renders nothing until at least one is approved. */
-export async function Testimonials({ limit = 6, title = "Words from Seekers" }: { limit?: number; title?: string }) {
+export async function Testimonials({ limit = 6, title = "In their words" }: { limit?: number; title?: string }) {
   const list = await getPublicTestimonials(limit);
   if (!list.length) return null;
   return (
