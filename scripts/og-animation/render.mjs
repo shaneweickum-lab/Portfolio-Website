@@ -38,6 +38,7 @@ const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, dev
 await page.goto("file://" + join(here, "scene.html"));
 await page.addStyleTag({ content: (await Promise.all([font(500, false), font(600, false), font(500, true)])).join("\n") });
 await page.evaluate(() => document.fonts.ready);
+await page.evaluate(() => Promise.all([...document.images].map((i) => (i.complete ? null : new Promise((r) => { i.onload = i.onerror = r; })))));
 
 const duration = await page.evaluate(() => window.DURATION);
 const total = Math.round(duration * FPS);

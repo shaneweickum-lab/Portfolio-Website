@@ -1,8 +1,21 @@
 /**
- * A fanned spread of five tarot cards: sigil-backed cards either side of one turned card, The Star.
+ * A fanned spread of five tarot cards: backed cards either side of one turned card, The Star (real artwork when present).
  * Decorative only. Pure SVG + CSS, so it renders on the server and costs no JavaScript.
  * Hovering (or focusing the page section) opens the fan a little wider.
  */
+
+import Image from "next/image";
+import art from "@/data/tarot-art.generated.json";
+
+/** Real card artwork fills the card when it exists; the drawn cards below are the fallback. */
+function Art({ src }: { src: string }) {
+  return (
+    <div className="relative h-full w-full overflow-hidden rounded-[6%/4%] border border-signal/40">
+      <Image src={src} alt="" fill sizes="(min-width: 768px) 200px, 120px" className="object-cover" />
+    </div>
+  );
+}
+const STAR_ART = (art.cards as Record<string, string>)["major-17"];
 
 function CardBack() {
   return (
@@ -71,7 +84,7 @@ export function TarotSpread({ className = "" }: { className?: string }) {
       <div className="tarot-fan">
         {cards.map((i) => (
           <div key={i} className={`tarot-card ${i === 0 ? "is-face" : ""}`} style={{ "--i": i } as React.CSSProperties}>
-            {i === 0 ? <StarCard /> : <CardBack />}
+            {i === 0 ? (STAR_ART ? <Art src={STAR_ART} /> : <StarCard />) : art.back ? <Art src={art.back} /> : <CardBack />}
           </div>
         ))}
       </div>
