@@ -5,7 +5,8 @@ import { Testimonials } from "@/components/magic/testimonials";
 import { Reveal } from "@/components/magic/reveal";
 import { TarotSpread } from "@/components/magic/tarot-spread";
 import { ComingSoonTag } from "@/components/coming-soon";
-import { isBookable, loadBookableNames } from "@/lib/services";
+import { TarotSessions, TAROT_SESSIONS } from "@/components/tarot-sessions";
+import { isBookable, loadBookableNames, loadServiceTerms } from "@/lib/services";
 
 // Availability follows the Services tab in the admin; refresh the page data every minute.
 export const revalidate = 60;
@@ -16,12 +17,6 @@ export const metadata: Metadata = {
 };
 
 const READINGS = [
-  {
-    icon: Sparkles,
-    title: "Tarot Reading",
-    body: "Seventy-eight cards, read as a mirror for the questions in front of you, from the everyday to the profound.",
-    duration: "45 minutes",
-  },
   {
     icon: Moon,
     title: "Elder Futhark Runes",
@@ -58,6 +53,7 @@ const PREPARATION = [
 
 export default async function DivinationPage() {
   const bookable = await loadBookableNames();
+  const terms = await loadServiceTerms(TAROT_SESSIONS.map((t) => t.title));
   return (
     <div>
       <div className="mx-auto max-w-4xl px-6 py-16 md:py-28">
@@ -94,6 +90,8 @@ export default async function DivinationPage() {
         <div className="divider-ornate mb-14" aria-hidden>
           <span>✦</span>
         </div>
+
+        <TarotSessions bookable={bookable} terms={terms} href="/appointments#book" />
 
         <div className="mb-14 grid gap-6 md:grid-cols-2">
           {READINGS.map((r, i) => (

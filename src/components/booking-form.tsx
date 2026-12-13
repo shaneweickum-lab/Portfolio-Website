@@ -161,7 +161,7 @@ export function BookingForm({ category = "spiritual" }: { category?: "spiritual"
         const res = await fetch(`/api/services?category=${category}`);
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Failed");
-        if (!cancelled) setServices([...(data.services || [])].sort((a: Service, b: Service) => Number(!!a.coming_soon) - Number(!!b.coming_soon)));
+        if (!cancelled) setServices([...(data.services || [])].sort((a: Service, b: Service) => Number(!!a.coming_soon) - Number(!!b.coming_soon) || (a.coming_soon ? 0 : a.duration_minutes - b.duration_minutes)));
       } catch (err) {
         console.error(err);
         if (!cancelled) setServicesFailed(true);

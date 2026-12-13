@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Calendar, Cpu } from "lucide-react";
 import { BookingForm } from "@/components/booking-form";
 import { Reveal } from "@/components/magic/reveal";
+import { TarotSessions, TAROT_SESSIONS } from "@/components/tarot-sessions";
+import { loadBookableNames, loadServiceTerms } from "@/lib/services";
 
 import { WORKSHOP_ENABLED } from "@/lib/features";
 type Wing = "spiritual" | "tech";
@@ -69,6 +71,7 @@ export default async function AppointmentsPage({
   const tech = wing === "tech";
   const steps = tech ? TECH_STEPS : STEPS;
   const preparation = tech ? TECH_PREPARATION : PREPARATION;
+  const [bookable, terms] = tech ? [new Set<string>(), new Map()] : await Promise.all([loadBookableNames(), loadServiceTerms(TAROT_SESSIONS.map((t) => t.title))]);
 
   return (
     <div data-wing={tech ? "workshop" : undefined}>
@@ -118,7 +121,11 @@ export default async function AppointmentsPage({
           </Reveal>
         </header>
 
-        <BookingForm category={tech ? "tech" : "spiritual"} />
+        {tech ? null : <TarotSessions bookable={bookable} terms={terms} href="#book" />}
+
+        <div id="book" className="scroll-mt-24">
+          <BookingForm category={tech ? "tech" : "spiritual"} />
+        </div>
 
         <div className="mt-20 space-y-14 border-t border-signal/15 pt-16">
           <Reveal>
