@@ -33,7 +33,7 @@ export async function GET() {
   if (auth.data?.verified) {
     const { data, error: apptError } = await supabase
       .from("appointments")
-      .select("id, status, scheduled_at, duration_minutes, timezone, amount_usd, payment_received_at, client_notes, reading_summary, created_at, service:services(name)")
+      .select("id, status, scheduled_at, duration_minutes, timezone, amount_usd, payment_received_at, client_notes, reading_summary, numerology, created_at, service:services(name)")
       .eq("client_id", id).order("scheduled_at", { ascending: true });
     if (apptError) return NextResponse.json({ error: "Could not prepare your export" }, { status: 500 });
     appointments = data ?? [];

@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, CalendarRange, HeartHandshake, Lock, Printer, RotateCcw, Sparkles, Type } from "lucide-react";
 import { Medallion } from "@/components/numerology/medallion";
 import { sparkleBurst } from "@/lib/magic-events";
+import { BRING_KEY, readChartLink } from "@/lib/numerology-booking";
 import {
   CHALLENGE_TEXT, CORE_PARTS, HARMONY_TEXT, KARMIC_DEBT_TEXT, KARMIC_LESSON_TEXT, meaning,
 } from "@/data/numerology";
@@ -211,13 +212,25 @@ function burst(e: React.FormEvent<HTMLFormElement>) {
 
 // ── Full chart ───────────────────────────────────────────────────────────────────────
 
+/** A chart opened from a link (e.g. from a booking): details travel in the #fragment, never to the server. */
+function chartFromLink() {
+  if (typeof window === "undefined") return null;
+  const input = readChartLink(window.location.hash);
+  const b = input ? parseDate(input.birth_date) : null;
+  const chart = input && b ? fullChart(input.birth_name, b, { currentName: input.current_name ?? undefined }) : null;
+  return input && chart ? { input, chart } : null;
+}
+
 function ChartMode() {
-  const [name, setName] = useState("");
-  const [date, setDate] = useState("");
-  const [current, setCurrent] = useState("");
+  // The calculator renders only in the browser (it sits behind a Suspense boundary), so reading the URL here is safe.
+  const [linked] = useState(chartFromLink);
+  const [name, setName] = useState(linked?.input.birth_name ?? "");
+  const [date, setDate] = useState(linked?.input.birth_date ?? "");
+  const [current, setCurrent] = useState(linked?.input.current_name ?? "");
   const [yMode, setYMode] = useState<YMode>("auto");
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<{ chart: Chart; on: YMD; key: number } | null>(null);
+  const [result, setResult] = useState<{ chart: Chart; on: YMD; key: number; current: string } | null>(() =>
+    linked ? { chart: linked.chart, on: today(), key: 1, current: linked.input.current_name ?? "" } : null);
 
   function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -228,7 +241,7 @@ function ChartMode() {
     const chart = fullChart(name, d.b, { yMode, currentName: current });
     if (!chart) return setError("Please enter your name using the letters A to Z (accents are fine).");
     burst(e);
-    setResult({ chart, on: today(), key: Date.now() });
+    setResult({ chart, on: today(), key: Date.now(), current: current.trim() });
   }
 
   return (
@@ -270,12 +283,19 @@ function ChartMode() {
         <PrivacyNote />
       </form>
 
-      {result ? <ChartResults key={result.key} chart={result.chart} on={result.on} onReset={() => { setResult(null); window.scrollTo({ top: 0, behavior: "smooth" }); }} /> : null}
+      {result ? <ChartResults key={result.key} chart={result.chart} on={result.on} currentName={result.current} onReset={() => { setResult(null); window.scrollTo({ top: 0, behavior: "smooth" }); }} /> : null}
     </>
   );
 }
 
-function ChartResults({ chart, on, onReset }: { chart: Chart; on: YMD; onReset: () => void }) {
+function ChartResults({ chart, on, currentName, onReset }: { chart: Chart; on: YMD; currentName: string; onReset: () => void }) {
+  const router = useRouter();
+  // Hand the details to the booking form in this tab only, then go and book.
+  function bring() {
+    const d = `${chart.birth.y}-${String(chart.birth.m).padStart(2, "0")}-${String(chart.birth.d).padStart(2, "0")}`;
+    try { sessionStorage.setItem(BRING_KEY, JSON.stringify({ n: chart.name.trim(), d, c: currentName || undefined })); } catch {}
+    router.push("/appointments");
+  }
   const lp = chart.lifePath;
   const part = (k: string) => CORE_PARTS.find((p) => p.key === k)!;
   const age = ageOn(chart.birth, on);
@@ -394,7 +414,7 @@ function ChartResults({ chart, on, onReset }: { chart: Chart; on: YMD; onReset: 
         Numbers describe tendencies, not certainties. Keep what rings true, question what does not, and let it start a conversation with yourself.
       </p>
       <div className="num-no-print mt-6 flex flex-wrap justify-center gap-3">
-        <Link href="/appointments" className="btn-gold">Explore it in a reading</Link>
+        <button type="button" className="btn-gold" onClick={bring}><Sparkles size={16} aria-hidden /> Bring these numbers to a reading</button>
         <Link href="/grimoire/numerology" className="btn-ghost">Read the numerology guide <ArrowRight size={16} aria-hidden /></Link>
       </div>
     </Results>

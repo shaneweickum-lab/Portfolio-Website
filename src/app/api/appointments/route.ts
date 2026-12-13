@@ -6,6 +6,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import { isValidTimezone, normalizeEmail, UUID_RE } from "@/lib/validate";
 import { loadSchedule } from "@/lib/schedule";
 import { SLOT_MESSAGES, slotProblem } from "@/lib/slots";
+import { buildSnapshot, numerologyProblem, type NumerologyInput } from "@/lib/numerology-booking";
 
 interface BookingRequest {
   service_id?: unknown;
@@ -14,6 +15,8 @@ interface BookingRequest {
   client_name?: unknown;
   client_email?: unknown;
   client_notes?: unknown;
+  /** Optional: { birth_name, birth_date, current_name? } the client wants to discuss in the session. */
+  numerology?: unknown;
 }
 
 export async function POST(request: NextRequest) {
@@ -42,6 +45,18 @@ export async function POST(request: NextRequest) {
   if (!name || name.length > 120) return NextResponse.json({ error: "Please enter your name" }, { status: 400 });
   if (!email) return NextResponse.json({ error: "Please enter a valid email" }, { status: 400 });
 
+  let numInput: NumerologyInput | null = null;
+  if (body.numerology != null) {
+    const n = body.numerology as Record<string, unknown>;
+    if (typeof n !== "object" || typeof n.birth_name !== "string" || typeof n.birth_date !== "string" || (n.current_name != null && typeof n.current_name !== "string")) {
+      return NextResponse.json({ error: "Please check the numbers you're bringing to the session" }, { status: 400 });
+    }
+    numInput = { birth_name: n.birth_name, birth_date: n.birth_date, current_name: (n.current_name as string | undefined) ?? null };
+    const now = new Date();
+    // A day of slack either way so a client in any time zone can't be told their birthday is "in the future".
+    const problem = numerologyProblem(numInput, { y: now.getUTCFullYear(), m: now.getUTCMonth() + 1, d: now.getUTCDate() + 1 });
+    if (problem) return NextResponse.json({ error: problem }, { status: 400 });
+  }
   const supabase = supabaseServer();
 
   const { data: service } = await supabase
@@ -78,6 +93,7 @@ export async function POST(request: NextRequest) {
       timezone: body.timezone,
       amount_usd: service.price_usd,
       client_notes: notes,
+      numerology: numInput ? buildSnapshot(numInput, { at: when.toISOString(), timezone: body.timezone as string }) : null,
       status: "pending_payment",
       cash_app_qr_sent_at: new Date().toISOString(),
     })
