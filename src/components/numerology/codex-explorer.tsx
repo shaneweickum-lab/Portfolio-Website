@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Result } from "@/components/numerology/codex-result";
 import { CodexConstellation } from "@/components/numerology/codex-constellation";
 import { CodexVisuals } from "@/components/numerology/codex-visuals";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { chaldeanName, compareTraditions, gematria, HEBREW_FINALS, HEBREW_LETTERS, loShuGrid, loShuResult, LOSHU, METHOD_LABEL, CLASS_LABEL, METHODOLOGIES, parseRunes, resolveRunes, ROW_LIST, ROWS, RUNE_HISTORY, runicResults, transliterate } from "@/lib/codex";
 import type { GematriaMethod, RowId } from "@/lib/codex";
 
@@ -38,7 +38,22 @@ function Chaldean() {
   );
 }
 
+interface LiveNote { id: string; title: string; body: string; classification: keyof typeof CLASS_LABEL; verified: boolean }
+
+/** The source notes the author maintains in the Observatory; the built-in set is the fallback. */
+function useNotes(): LiveNote[] {
+  const fallback: LiveNote[] = RUNE_HISTORY.map((h) => ({ id: h.id, title: h.title, body: h.text, classification: h.classification, verified: false }));
+  const [notes, setNotes] = useState<LiveNote[]>(fallback);
+  useEffect(() => {
+    let off = false;
+    fetch("/api/codex/notes").then((r) => (r.ok ? r.json() : null)).then((d) => { if (!off && Array.isArray(d) && d.length) setNotes(d); }).catch(() => {});
+    return () => { off = true; };
+  }, []);
+  return notes;
+}
+
 function Runic() {
+  const notes = useNotes();
   const [row, setRow] = useState<RowId>("elder");
   const [name, setName] = useState("");
   const [direct, setDirect] = useState("");
@@ -113,8 +128,8 @@ function Runic() {
 
       <div className="space-y-3 border-t border-border/60 pt-6">
         <p className="eyebrow">About the sources</p>
-        {RUNE_HISTORY.map((h) => (
-          <p key={h.id} className="text-sm text-muted"><span className="text-foreground">{h.title}.</span> {h.text} <span className="text-faint">({CLASS_LABEL[h.classification]}{h.verified ? "" : "; citation check pending"})</span></p>
+        {notes.map((h) => (
+          <p key={h.id} className="text-sm text-muted"><span className="text-foreground">{h.title}.</span> {h.body} <span className="text-faint">({CLASS_LABEL[h.classification]}{h.verified ? "; citations verified" : "; citation check pending"})</span></p>
         ))}
       </div>
     </div>

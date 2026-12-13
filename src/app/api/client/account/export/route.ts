@@ -9,7 +9,7 @@ export async function GET() {
   const supabase = supabaseServer();
   const id = session.clientId;
 
-  const [profile, auth, settings, entries, enrollments] = await Promise.all([
+  const [profile, auth, settings, entries, enrollments, codex] = await Promise.all([
     supabase.from("clients").select("id, name, email, timezone, preferred_contact, created_at").eq("id", id).single(),
     supabase.from("auth_users").select("verified, created_at").eq("client_id", id).single(),
     supabase.from("journal_settings").select("retention_days, is_encrypted, password_protected").eq("client_id", id).maybeSingle(),
@@ -21,6 +21,7 @@ export async function GET() {
       .from("enrollments")
       .select("id, enrolled_at, completed_at, progress_percent, course:courses(title, slug)")
       .eq("client_id", id),
+    supabase.from("codex_profiles").select("label, birth_name, birth_date, hebrew_name, is_self, shared_at, created_at").eq("client_id", id).order("created_at"),
   ]);
 
   if (profile.error || !profile.data || auth.error || entries.error) {
@@ -65,6 +66,7 @@ export async function GET() {
     journal_settings: settings.data ?? null,
     journal_entries: entries.data ?? [],
     enrollments: learning,
+    codex_profiles: codex.data ?? [],
   };
 
   const day = new Date().toISOString().slice(0, 10);

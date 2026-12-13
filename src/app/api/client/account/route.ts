@@ -40,6 +40,8 @@ export async function DELETE(request: NextRequest) {
   if (entries.error) return fail("journal_entries", entries.error);
   const settings = await supabase.from("journal_settings").delete().eq("client_id", id);
   if (settings.error) return fail("journal_settings", settings.error);
+  const codex = await supabase.from("codex_profiles").delete().eq("client_id", id);
+  if (codex.error) return fail("codex_profiles", codex.error);
   const enrollments = await supabase.from("enrollments").delete().eq("client_id", id);
   if (enrollments.error) return fail("enrollments", enrollments.error);
   const passkeys = await supabase.from("passkeys").delete().eq("owner_kind", "client").eq("owner_id", id);

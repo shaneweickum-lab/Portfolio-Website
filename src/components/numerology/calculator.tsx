@@ -17,6 +17,9 @@ import {
   type Chart, type Cycles, type NameNumber, type Reduction, type YMD, type YMode,
 } from "@/lib/numerology";
 
+export interface SavedProfile { id: string; label: string; birth_name: string; birth_date: string }
+export interface SanctuaryProps { profiles: SavedProfile[] }
+
 type Mode = "chart" | "cycles" | "compatibility" | "name";
 const MODES: { id: Mode; label: string; Icon: typeof Sparkles }[] = [
   { id: "chart", label: "Full chart", Icon: Sparkles },
@@ -221,7 +224,7 @@ function chartFromLink() {
   return input && chart ? { input, chart } : null;
 }
 
-function ChartMode() {
+function ChartMode({ sanctuary }: { sanctuary?: SanctuaryProps }) {
   // The calculator renders only in the browser (it sits behind a Suspense boundary), so reading the URL here is safe.
   const [linked] = useState(chartFromLink);
   const [name, setName] = useState(linked?.input.birth_name ?? "");
@@ -229,6 +232,7 @@ function ChartMode() {
   const [current, setCurrent] = useState(linked?.input.current_name ?? "");
   const [yMode, setYMode] = useState<YMode>("auto");
   const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState<SavedProfile[]>(sanctuary?.profiles ?? []);
   const [result, setResult] = useState<{ chart: Chart; on: YMD; key: number; current: string } | null>(() =>
     linked ? { chart: linked.chart, on: today(), key: 1, current: linked.input.current_name ?? "" } : null);
 
@@ -247,6 +251,18 @@ function ChartMode() {
   return (
     <>
       <form onSubmit={submit} className="arcane-card static num-no-print p-6 sm:p-8" noValidate>
+        {sanctuary && saved.length ? (
+          <div className="mb-5">
+            <label htmlFor="nc-saved" className="label">Use someone you have saved</label>
+            <select id="nc-saved" className="field" defaultValue="" onChange={(e) => {
+              const p = saved.find((x) => x.id === e.target.value);
+              if (p) { setName(p.birth_name); setDate(p.birth_date); setResult(null); }
+            }}>
+              <option value="">Choose a person…</option>
+              {saved.map((p) => (<option key={p.id} value={p.id}>{p.label} · {p.birth_name}</option>))}
+            </select>
+          </div>
+        ) : null}
         <div className="grid gap-5 md:grid-cols-[1.4fr_1fr]">
           <div>
             <label htmlFor="nc-name" className="label">Full name at birth</label>
@@ -283,13 +299,24 @@ function ChartMode() {
         <PrivacyNote />
       </form>
 
-      {result ? <ChartResults key={result.key} chart={result.chart} on={result.on} currentName={result.current} onReset={() => { setResult(null); window.scrollTo({ top: 0, behavior: "smooth" }); }} /> : null}
+      {result ? <ChartResults key={result.key} chart={result.chart} on={result.on} currentName={result.current} savable={sanctuary ? { exists: saved.some((p) => p.birth_name.trim().toLowerCase() === result.chart.name.trim().toLowerCase() && p.birth_date === `${result.chart.birth.y}-${String(result.chart.birth.m).padStart(2, "0")}-${String(result.chart.birth.d).padStart(2, "0")}`), onSaved: (p) => setSaved((l) => [...l, p]) } : undefined} onReset={() => { setResult(null); window.scrollTo({ top: 0, behavior: "smooth" }); }} /> : null}
     </>
   );
 }
 
-function ChartResults({ chart, on, currentName, onReset }: { chart: Chart; on: YMD; currentName: string; onReset: () => void }) {
+function ChartResults({ chart, on, currentName, onReset, savable }: { chart: Chart; on: YMD; currentName: string; onReset: () => void; savable?: { exists: boolean; onSaved: (p: SavedProfile) => void } }) {
   const router = useRouter();
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | string>("idle");
+  async function saveToPeople() {
+    setSaveState("saving");
+    const d = `${chart.birth.y}-${String(chart.birth.m).padStart(2, "0")}-${String(chart.birth.d).padStart(2, "0")}`;
+    try {
+      const res = await fetch("/api/client/codex", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ label: chart.name.trim().split(/\s+/)[0].slice(0, 60), birth_name: chart.name.trim(), birth_date: d }) });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) return setSaveState(body.error || "Could not save");
+      savable?.onSaved(body); setSaveState("saved");
+    } catch { setSaveState("Could not save"); }
+  }
   // Hand the details to the booking form in this tab only, then go and book.
   function bring() {
     const d = `${chart.birth.y}-${String(chart.birth.m).padStart(2, "0")}-${String(chart.birth.d).padStart(2, "0")}`;
@@ -415,6 +442,9 @@ function ChartResults({ chart, on, currentName, onReset }: { chart: Chart; on: Y
       </p>
       <div className="num-no-print mt-6 flex flex-wrap justify-center gap-3">
         <button type="button" className="btn-gold" onClick={bring}><Sparkles size={16} aria-hidden /> Bring these numbers to a reading</button>
+        {savable && !savable.exists && saveState !== "saved" ? <button type="button" className="btn-ghost" disabled={saveState === "saving"} onClick={saveToPeople}>{saveState === "saving" ? "Saving…" : "Save to my people"}</button> : null}
+        {savable && (savable.exists || saveState === "saved") ? <Link href="/client/codex" className="btn-ghost">Saved: see my people</Link> : null}
+        {saveState !== "idle" && saveState !== "saving" && saveState !== "saved" ? <p role="alert" className="w-full text-center text-sm text-danger">{saveState}</p> : null}
         <Link href="/grimoire/numerology" className="btn-ghost">Read the numerology guide <ArrowRight size={16} aria-hidden /></Link>
       </div>
     </Results>
@@ -639,7 +669,7 @@ function NameMode() {
 
 // ── Shell ────────────────────────────────────────────────────────────────────────────
 
-export function NumerologyCalculator() {
+export function NumerologyCalculator({ sanctuary }: { sanctuary?: SanctuaryProps } = {}) {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -660,7 +690,7 @@ export function NumerologyCalculator() {
       <AnimatePresence mode="wait">
         <motion.div key={mode} id={`panel-${mode}`} role="tabpanel" aria-labelledby={`tab-${mode}`}
           initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.25 }}>
-          {mode === "chart" ? <ChartMode /> : mode === "cycles" ? <CyclesMode /> : mode === "compatibility" ? <CompatibilityMode /> : <NameMode />}
+          {mode === "chart" ? <ChartMode sanctuary={sanctuary} /> : mode === "cycles" ? <CyclesMode /> : mode === "compatibility" ? <CompatibilityMode /> : <NameMode />}
         </motion.div>
       </AnimatePresence>
     </div>
