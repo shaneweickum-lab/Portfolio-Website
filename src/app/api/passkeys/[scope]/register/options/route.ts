@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { generateRegistrationOptions } from "@simplewebauthn/server";
-import { currentOwner, holdChallenge, isScope, MAX_PASSKEYS, RP_NAME, relyingParty } from "@/lib/passkeys";
+import { currentOwner, holdChallenge, isPlace, isScope, MAX_PASSKEYS, PREFERRED, RP_NAME, relyingParty } from "@/lib/passkeys";
 import { rateLimit } from "@/lib/rate-limit";
 import { supabaseServer } from "@/lib/supabase/server";
 
@@ -18,6 +18,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     return NextResponse.json({ error: `You can keep up to ${MAX_PASSKEYS} passkeys. Remove one to add another.` }, { status: 400 });
   }
 
+  const body = (await request.json().catch(() => ({}))) as { place?: unknown };
+  const place = isPlace(body.place) ? body.place : null; // no choice: let the browser offer everything
+
   const { rpID } = relyingParty(request);
   const options = await generateRegistrationOptions({
     rpName: RP_NAME,
@@ -25,8 +28,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     userName: who.owner.label,
     userID: new TextEncoder().encode(who.owner.id),
     attestationType: "none",
-    // Discoverable, so signing in needs no email; no platform restriction, so a phone can be used via QR code.
+    // Discoverable, so signing in needs no email. Unless a place was chosen, nothing is restricted, so the
+    // browser offers this device, a phone or tablet (QR code) and security keys.
     authenticatorSelection: { residentKey: "required", userVerification: "preferred" },
+    ...(place ? { preferredAuthenticatorType: PREFERRED[place] } : {}),
     excludeCredentials: (existing ?? []).map((c) => ({ id: c.credential_id, transports: c.transports as never })),
   });
   await holdChallenge(scope, "register", options.challenge, who.owner.id);

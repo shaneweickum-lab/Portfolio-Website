@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { browserSupportsWebAuthn, startAuthentication, startRegistration } from "@simplewebauthn/browser";
-import { Fingerprint, Loader2, ScanLine, Trash2 } from "lucide-react";
+import { Fingerprint, Loader2, ScanLine, Smartphone, Trash2, Usb, Laptop } from "lucide-react";
 
 type Scope = "client" | "admin";
 
@@ -73,7 +73,21 @@ export function PasskeySignIn({ scope, onSuccess }: { scope: Scope; onSuccess: (
 
 interface Saved { id: string; name: string; created_at: string; last_used_at: string | null; backed_up: boolean }
 
-function deviceName(): string {
+type Place = "device" | "phone" | "key";
+
+/** Choices depend on where the person is: on a computer a phone is reached by QR code; on a phone, this is the phone. */
+function placesFor(desktop: boolean): { value: Place; icon: typeof Laptop; title: string; hint: string }[] {
+  const here = desktop
+    ? { value: "device" as const, icon: Laptop, title: "This computer", hint: "Windows Hello, Touch ID or your device PIN" }
+    : { value: "device" as const, icon: Smartphone, title: "This phone", hint: "Face, fingerprint or your screen lock" };
+  const phone = { value: "phone" as const, icon: ScanLine, title: "Phone or tablet", hint: "Scan a QR code with the device you want to use" };
+  const key = { value: "key" as const, icon: Usb, title: "Security key", hint: "A physical key such as a YubiKey" };
+  return desktop ? [here, phone, key] : [here, key];
+}
+
+function deviceName(place: Place): string {
+  if (place === "phone") return "My phone";
+  if (place === "key") return "Security key";
   const ua = navigator.userAgent;
   if (/iphone/i.test(ua)) return "iPhone";
   if (/ipad/i.test(ua)) return "iPad";
@@ -89,6 +103,8 @@ const when = (iso: string) => new Date(iso).toLocaleDateString(undefined, { year
 export function PasskeyManager({ scope }: { scope: Scope }) {
   const ok = useBrowserFlag(supported);
   const [list, setList] = useState<Saved[] | null>(null);
+  const desktop = useBrowserFlag(isDesktop);
+  const [place, setPlace] = useState<Place>("device");
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -110,9 +126,9 @@ export function PasskeyManager({ scope }: { scope: Scope }) {
     setNote(null);
     setBusy(true);
     try {
-      const optionsJSON = await post<Parameters<typeof startRegistration>[0]["optionsJSON"]>(`/api/passkeys/${scope}/register/options`);
+      const optionsJSON = await post<Parameters<typeof startRegistration>[0]["optionsJSON"]>(`/api/passkeys/${scope}/register/options`, { place });
       const response = await startRegistration({ optionsJSON });
-      await post(`/api/passkeys/${scope}/register/verify`, { response, name: name.trim() || deviceName() });
+      await post(`/api/passkeys/${scope}/register/verify`, { response, name: name.trim() || deviceName(place) });
       setName("");
       setNote("Passkey added. You can use it to sign in next time.");
       await load();
@@ -161,15 +177,30 @@ export function PasskeyManager({ scope }: { scope: Scope }) {
       ) : null}
 
       {ok ? (
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-end">
+        <div className="mt-6">
+          <fieldset>
+            <legend className="label">Where should this passkey live?</legend>
+            <div className={`grid gap-3 ${desktop ? "sm:grid-cols-3" : "grid-cols-1"}`}>
+              {placesFor(desktop).map((o) => (
+                <label key={o.value} className={`flex cursor-pointer flex-col gap-1 border p-4 transition-colors focus-within:ring-1 focus-within:ring-signal ${place === o.value ? "border-signal bg-signal/5" : "border-border hover:border-signal/50"}`}>
+                  <input type="radio" name={`pk-place-${scope}`} value={o.value} checked={place === o.value} onChange={() => setPlace(o.value)} className="sr-only" />
+                  <o.icon size={18} className="text-signal" aria-hidden />
+                  <span className="text-sm text-foreground">{o.title}</span>
+                  <span className="text-xs leading-relaxed text-muted">{o.hint}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="sm:flex-1">
             <label htmlFor={`pk-name-${scope}`} className="label">Name (optional)</label>
             <input id={`pk-name-${scope}`} className="field" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. My iPhone" />
           </div>
           <button type="button" onClick={add} disabled={busy} className="btn-gold">
             {busy ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Fingerprint size={16} aria-hidden />}
-            {busy ? "Waiting…" : "Add a passkey"}
+            {busy ? "Waiting…" : place === "phone" ? "Show QR code" : "Add a passkey"}
           </button>
+        </div>
         </div>
       ) : (
         <p className="mt-5 text-sm text-muted">This browser doesn&rsquo;t support passkeys.</p>
