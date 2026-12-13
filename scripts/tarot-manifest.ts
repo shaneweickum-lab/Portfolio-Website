@@ -34,6 +34,8 @@ const taken = new Map<string, string>();
 
 for (const file of found.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))) {
   const rel = relative(root, file).split(sep).join("/");
+  const c = classify(file.split(sep).pop()!);
+  if (c.kind === "unknown") { art.unmatched.push(rel); continue; } // never copy or guess at files we cannot place
   let url: string;
   if (rel.startsWith("public/")) url = "/" + rel.slice("public/".length);
   else {
@@ -42,11 +44,9 @@ for (const file of found.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
     copyFileSync(file, dest);
     url = "/" + relative(join(root, "public"), dest).split(sep).join("/");
   }
-  const c = classify(file.split(sep).pop()!);
   if (c.kind === "back") { if (!art.back) art.back = url; }
-  else if (c.kind === "card") { if (!art.cards[c.key]) { art.cards[c.key] = url; taken.set(c.key, rel); } }
-  else art.unmatched.push(rel);
+  else if (!art.cards[c.key]) { art.cards[c.key] = url; taken.set(c.key, rel); }
 }
 
 writeFileSync(join(root, "src/data/tarot-art.generated.json"), JSON.stringify(art, null, 2) + "\n");
-console.log(`tarot art: ${Object.keys(art.cards).length} cards, back ${art.back ? "found" : "not found"}${art.unmatched.length ? `, ${art.unmatched.length} unmatched: ${art.unmatched.join(", ")}` : ""}`);
+console.log(`tarot art: ${Object.keys(art.cards).length} cards, back ${art.back ? "found" : "not found"}${art.unmatched.length ? `, ${art.unmatched.length} source files ignored (names not recognised)` : ""}`);

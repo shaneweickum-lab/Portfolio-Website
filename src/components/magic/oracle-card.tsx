@@ -22,7 +22,7 @@ export function OracleCard({
   hint?: string;
   /** Artwork for the face-down side (the card back). Falls back to the drawn sigil. */
   backImage?: string | null;
-  /** Artwork for the revealed card. When present it fills the card and `back` becomes a caption. */
+  /** Artwork for the revealed card. When present it fills the card (the artwork carries its own title), and the reading goes in `below`. */
   frontImage?: string | null;
   /** Shown under the card once it is turned (used for the reading when artwork fills the card). */
   below?: ReactNode;
@@ -97,7 +97,6 @@ export function OracleCard({
             {frontImage ? (
               <>
                 <Image src={frontImage} alt="" fill sizes="288px" className="object-cover" />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/55 to-transparent px-4 pb-4 pt-12">{back}</div>
               </>
             ) : (
               <>

@@ -26,16 +26,17 @@ export function DailyReflection() {
           hint="Tap to draw"
           backImage={art.back}
           frontImage={cardArt}
-          below={cardArt && card ? <p className="mx-auto max-w-xs text-sm leading-relaxed text-muted">{card.meaning}</p> : null}
+          below={cardArt && card ? (
+            <div className="mx-auto max-w-xs">
+              <p className="font-display text-sm tracking-[0.3em] text-ember">{toRoman(card.number)}</p>
+              <h3 className="font-display text-2xl font-semibold text-bright">{card.name}</h3>
+              <p className="mt-1 text-[0.7rem] uppercase tracking-wider text-ember">{card.keywords.join(" · ")}</p>
+              <p className="mt-3 text-sm leading-relaxed text-muted">{card.meaning}</p>
+            </div>
+          ) : null}
           front={card ? `${card.name}. ${card.meaning}` : ""}
           back={
-            card && cardArt ? (
-              <div className="text-center">
-                <span className="font-display text-sm tracking-[0.3em] text-ember">{toRoman(card.number)}</span>
-                <h3 className="font-display text-2xl font-semibold text-bright">{card.name}</h3>
-                <p className="mt-1 text-[0.7rem] uppercase tracking-wider text-ember">{card.keywords.join(" · ")}</p>
-              </div>
-            ) : card && (
+            card && !cardArt && (
               <div className="relative flex h-full flex-col items-center justify-center gap-3">
                 <span className="font-display text-5xl text-gilded">{toRoman(card.number)}</span>
                 <h3 className="font-display text-2xl font-semibold text-bright">{card.name}</h3>
