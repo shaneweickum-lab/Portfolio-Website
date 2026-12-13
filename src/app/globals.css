@@ -516,3 +516,9 @@ html:not(.th-skip):has(.threshold) { overflow: hidden; }
 @media print {
   .num-no-print { display: none !important; }
 }
+
+/* Touch screens: small text links get a comfortable tap area without shifting the layout. */
+@media (pointer: coarse) {
+  footer a, a.eyebrow, header a.group { position: relative; }
+  footer a::after, a.eyebrow::after, header a.group::after { content: ""; position: absolute; inset: -0.7rem -0.5rem; }
+}

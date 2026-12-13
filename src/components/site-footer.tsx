@@ -18,7 +18,7 @@ export function SiteFooter() {
         </div>
         <div className="flex flex-col items-center gap-6 text-center">
           <p className="font-display text-2xl text-gilded">{tagline}</p>
-          <nav className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted">
+          <nav className="flex flex-wrap justify-center gap-x-6 gap-y-4 text-sm text-muted">
             {links.map((l) => (
               <Link key={l.href} href={l.href} className="transition-colors hover:text-bright">
                 {l.label}
