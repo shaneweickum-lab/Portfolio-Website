@@ -121,6 +121,26 @@ export function BookingForm({ category = "spiritual" }: { category?: "spiritual"
   const [submitting, setSubmitting] = useState(false);
   const [booking, setBooking] = useState<Booking | null>(null);
   const [copied, setCopied] = useState(false);
+  const [cardOn, setCardOn] = useState(false);
+  const [cardBusy, setCardBusy] = useState(false);
+  const [cardError, setCardError] = useState("");
+
+  // Card payments appear only once Stripe is switched on for the site.
+  useEffect(() => {
+    fetch("/api/payments/config").then((r) => (r.ok ? r.json() : null)).then((d) => setCardOn(Boolean(d?.card))).catch(() => {});
+  }, []);
+
+  const payByCard = async () => {
+    if (!booking) return;
+    setCardBusy(true); setCardError("");
+    try {
+      const res = await fetch(`/api/appointments/${booking.id}/checkout`, { method: "POST" });
+      const d = await res.json().catch(() => ({}));
+      if (res.ok && d.url) { window.location.assign(d.url); return; }
+      setCardError(d.error || "Card payment is unavailable right now. You can pay with Cash App instead.");
+    } catch { setCardError("Card payment is unavailable right now. You can pay with Cash App instead."); }
+    setCardBusy(false);
+  };
 
   // Signed-in Sanctuary members don't retype their details.
   useEffect(() => {
@@ -304,10 +324,23 @@ export function BookingForm({ category = "spiritual" }: { category?: "spiritual"
           <div className="relative mb-8 rounded-2xl border border-signal/30 bg-signal/[0.06] p-6 sm:p-8">
             <p className="eyebrow mb-3 justify-center">Amount due</p>
             <p className="font-display text-5xl font-semibold text-bright">${money(booking.amount_usd)}</p>
-            {cashTag && <p className="mt-2 text-sm text-muted">Cash App: {cashTag}</p>}
-            <a href={booking.paymentUrl} target="_blank" rel="noopener noreferrer" className="btn-gold mt-6 w-full sm:w-auto">
-              <Sparkles size={16} /> Open in Cash App
-            </a>
+            {cardOn ? (
+              <>
+                <button type="button" onClick={payByCard} disabled={cardBusy} className="btn-gold mt-6 w-full sm:w-auto">
+                  {cardBusy ? <Loader2 className="animate-spin" size={16} aria-hidden /> : <Sparkles size={16} aria-hidden />} Pay by card
+                </button>
+                {cardError ? <p role="alert" className="mt-3 text-sm text-danger">{cardError}</p> : null}
+                <p className="mt-5 text-xs text-muted">Or pay with Cash App{cashTag ? ` (${cashTag})` : ""}:</p>
+                <a href={booking.paymentUrl} target="_blank" rel="noopener noreferrer" className="btn-ghost btn-sm mt-2 w-full sm:w-auto">Open in Cash App</a>
+              </>
+            ) : (
+              <>
+                {cashTag && <p className="mt-2 text-sm text-muted">Cash App: {cashTag}</p>}
+                <a href={booking.paymentUrl} target="_blank" rel="noopener noreferrer" className="btn-gold mt-6 w-full sm:w-auto">
+                  <Sparkles size={16} /> Open in Cash App
+                </a>
+              </>
+            )}
           </div>
 
           <dl className="relative mx-auto mb-8 max-w-md space-y-4 text-left">

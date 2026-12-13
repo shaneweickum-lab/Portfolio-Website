@@ -116,9 +116,9 @@ export async function loadLedger(range: Range): Promise<LedgerRow[]> {
   const hi = `${addDays(range.to, 2)}T00:00:00Z`;
 
   const [appts, courses, manual, states] = await Promise.all([
-    fetchAll<{ id: string; status: string; amount_usd: number | string; payment_received_at: string; client: unknown; service: unknown }>((a, b) =>
+    fetchAll<{ id: string; status: string; amount_usd: number | string; payment_received_at: string; payment_method: string | null; client: unknown; service: unknown }>((a, b) =>
       supabase.from("appointments")
-        .select("id, status, amount_usd, payment_received_at, client:clients(name), service:services(name)")
+        .select("id, status, amount_usd, payment_received_at, payment_method, client:clients(name), service:services(name)")
         .not("payment_received_at", "is", null).gte("payment_received_at", lo).lt("payment_received_at", hi)
         .order("payment_received_at", { ascending: false }).range(a, b)),
     fetchAll<{ id: string; amount_usd: number | string; paid_at: string; client: unknown; course: unknown }>((a, b) =>
@@ -148,7 +148,7 @@ export async function loadLedger(range: Range): Promise<LedgerRow[]> {
     rows.push({
       id: `appt:${a.id}`, date, kind: "income", source: "session", category: "Sessions",
       title: one(a.service as { name: string } | null)?.name ?? "Session",
-      party: one(a.client as { name: string } | null)?.name ?? null, method: "Cash App", note: null,
+      party: one(a.client as { name: string } | null)?.name ?? null, method: a.payment_method === "stripe" ? "Card" : "Cash App", note: null,
       cents: cents(a.amount_usd), ref: `S-${short(a.id)}`, reference: null, ...st(`appt:${a.id}`),
       ...(a.status === "cancelled" ? { flag: "Cancelled after payment. Record a refund if you returned the money." } : {}),
     });

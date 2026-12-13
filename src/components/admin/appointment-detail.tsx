@@ -24,6 +24,7 @@ interface Detail {
   timezone: string;
   amount_usd: number | string;
   payment_received_at: string | null;
+  payment_method?: string | null;
   reading_summary: string | null;
   client_notes: string | null;
   numerology: NumerologySnapshot | null;
@@ -250,7 +251,7 @@ export function AppointmentDetail({ id }: { id: string }) {
             <p className="font-display text-4xl font-semibold text-gilded">{money(data.amount_usd)}</p>
             <p className="mt-2 text-sm text-muted">
               {data.payment_received_at
-                ? `Received ${formatWhen(data.payment_received_at, undefined)}`
+                ? `Received ${formatWhen(data.payment_received_at, undefined)}${data.payment_method === "stripe" ? " by card (Stripe)" : ""}`
                 : data.status === "cancelled" ? "No payment collected." : "Waiting for the Cash App payment."}
             </p>
             {data.status === "pending_payment" ? (
