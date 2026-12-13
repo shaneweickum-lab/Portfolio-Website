@@ -91,7 +91,7 @@ export default async function DivinationPage() {
           <span>✦</span>
         </div>
 
-        <TarotSessions bookable={bookable} terms={terms} href="/appointments#book" />
+        <TarotSessions bookable={bookable} terms={terms} href="/appointments" />
 
         <div className="mb-14 grid gap-6 md:grid-cols-2">
           {READINGS.map((r, i) => (

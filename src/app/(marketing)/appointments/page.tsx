@@ -9,6 +9,12 @@ import { loadBookableNames, loadServiceTerms } from "@/lib/services";
 import { WORKSHOP_ENABLED } from "@/lib/features";
 type Wing = "spiritual" | "tech";
 
+async function resolvePreselect(searchParams: Promise<{ [key: string]: string | string[] | undefined }>): Promise<string | undefined> {
+  const raw = (await searchParams).service;
+  const v = Array.isArray(raw) ? raw[0] : raw;
+  return v && v.length <= 120 ? v : undefined;
+}
+
 async function resolveWing(searchParams: Promise<{ [key: string]: string | string[] | undefined }>): Promise<Wing> {
   const raw = (await searchParams).wing;
   const value = Array.isArray(raw) ? raw[0] : raw;
@@ -68,6 +74,7 @@ export default async function AppointmentsPage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const wing = await resolveWing(searchParams);
+  const preselect = await resolvePreselect(searchParams);
   const tech = wing === "tech";
   const steps = tech ? TECH_STEPS : STEPS;
   const preparation = tech ? TECH_PREPARATION : PREPARATION;
@@ -121,10 +128,10 @@ export default async function AppointmentsPage({
           </Reveal>
         </header>
 
-        {tech ? null : <TarotSessions bookable={bookable} terms={terms} href="#book" />}
+        {tech ? null : <TarotSessions bookable={bookable} terms={terms} href="/appointments" />}
 
         <div id="book" className="scroll-mt-24">
-          <BookingForm category={tech ? "tech" : "spiritual"} />
+          <BookingForm key={preselect ?? ""} category={tech ? "tech" : "spiritual"} preselect={tech ? undefined : preselect} />
         </div>
 
         <div className="mt-20 space-y-14 border-t border-signal/15 pt-16">
