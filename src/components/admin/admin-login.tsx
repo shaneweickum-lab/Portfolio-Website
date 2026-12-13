@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Lock } from "lucide-react";
 import { adminRequest } from "@/components/admin/api";
+import { PasskeySignIn } from "@/components/passkeys";
 
 export function AdminLogin() {
   const router = useRouter();
@@ -33,6 +34,7 @@ export function AdminLogin() {
   }
 
   return (
+    <>
     <form onSubmit={onSubmit} className="space-y-5" noValidate>
       <div>
         <label htmlFor="admin-email" className="label">Email</label>
@@ -71,5 +73,7 @@ export function AdminLogin() {
         {busy ? "Opening the gate…" : "Enter the observatory"}
       </button>
     </form>
+    <PasskeySignIn scope="admin" onSuccess={() => { router.replace("/admin/dashboard"); router.refresh(); }} />
+    </>
   );
 }

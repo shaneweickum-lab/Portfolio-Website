@@ -42,6 +42,8 @@ export async function DELETE(request: NextRequest) {
   if (settings.error) return fail("journal_settings", settings.error);
   const enrollments = await supabase.from("enrollments").delete().eq("client_id", id);
   if (enrollments.error) return fail("enrollments", enrollments.error);
+  const passkeys = await supabase.from("passkeys").delete().eq("owner_kind", "client").eq("owner_id", id);
+  if (passkeys.error) return fail("passkeys", passkeys.error);
 
   // Appointment history is kept for business records and refund review, so the
   // client row is anonymised rather than deleted when bookings exist.
