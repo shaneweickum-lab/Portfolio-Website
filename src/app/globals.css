@@ -1,38 +1,38 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0f1512;      /* Deep obsidian */
-  --surface: #17211c;
-  --surface-muted: #1f2c26;
-  --foreground: #e8dcc3;      /* Parchment */
-  --muted: #9aa8a0;
-  --border: #2a4a3c;          /* Forest */
-  --faint: #6b7a72;
+  --background: #0a0a09; /* Warm black */
+  --surface: #121211;
+  --surface-muted: #1a1917;
+  --foreground: #ece6d6; /* Ivory */
+  --muted: #a39d8d;
+  --border: #2b2924; /* Hairline */
+  --faint: #7d7868;
   --ok: #5fbf9f;
 
-  --accent-signal: #c5a363;   /* Antique gold */
-  --accent-bright: #f1dda6;   /* Candlelight */
-  --accent-ember: #a88d5f;
-  --accent-wonder: #7a5fa0;   /* Amethyst, lifted so it glows on dark */
-  --accent-dim: #3d4a42;
-  --onaccent: #131a17;
+  --accent-signal: #b9a070; /* Champagne */
+  --accent-bright: #e9d9b0;
+  --accent-ember: #9c8660;
+  --accent-wonder: #6f6283;
+  --accent-dim: #3a3832;
+  --onaccent: #14120d;
   --danger: #d98b8b;
 
   /* RGB triplets so glows/borders can follow the active wing */
-  --signal-rgb: 197 163 99;
-  --bright-rgb: 241 221 166;
-  --wonder-rgb: 122 95 160;
-  --wash-a: 122 95 160;
-  --wash-b: 42 74 60;
-  --glass-a: 31 44 38;
-  --glass-b: 15 21 18;
-  --gold-1: #d8b878;
-  --gold-2: #c5a363;
-  --gold-3: #a88d5f;
-  --gilded-1: #a88d5f;
-  --gilded-2: #f1dda6;
-  --gilded-3: #c5a363;
-  --gilded-4: #f6e7bd;
+  --signal-rgb: 185 160 112;
+  --bright-rgb: 233 217 176;
+  --wonder-rgb: 111 98 131;
+  --wash-a: 92 76 52;
+  --wash-b: 22 22 20;
+  --glass-a: 255 255 255;
+  --glass-b: 255 255 255;
+  --gold-1: #d2b98b;
+  --gold-2: #b9a070;
+  --gold-3: #9c8660;
+  --gilded-1: #a89367;
+  --gilded-2: #ece0c2;
+  --gilded-3: #b9a070;
+  --gilded-4: #f3ead2;
 }
 
 /* The Workshop (technical wing): same night sky, cooler "circuit" accents.
@@ -116,9 +116,7 @@ body::before {
   z-index: -2;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 90% 55% at 50% -8%, rgb(var(--wash-a) / 0.28), transparent 62%),
-    radial-gradient(ellipse 70% 45% at 100% 105%, rgb(var(--wash-b) / 0.45), transparent 60%),
-    radial-gradient(ellipse 50% 35% at 0% 60%, rgb(var(--signal-rgb) / 0.06), transparent 70%);
+    radial-gradient(ellipse 70% 40% at 50% -12%, rgb(var(--wash-a) / 0.22), transparent 68%);
 }
 
 ::selection {
@@ -131,6 +129,10 @@ h1, h2, h3, .font-display {
   font-variant-numeric: lining-nums;
   letter-spacing: 0.005em;
 }
+/* Light display weights: quiet, editorial. */
+h1, h2 { font-weight: 400; letter-spacing: -0.005em; }
+h3 { font-weight: 500; }
+body { line-height: 1.7; }
 .font-runic { font-family: var(--font-runic); }
 
 /* ───────── Keyframes ───────── */
@@ -144,88 +146,54 @@ h1, h2, h3, .font-display {
 
 /* ───────── Magic building blocks ───────── */
 .text-gilded {
-  background: linear-gradient(100deg, var(--gilded-1) 0%, var(--gilded-2) 22%, var(--gilded-3) 45%, var(--gilded-4) 62%, var(--gilded-1) 100%);
-  background-size: 250% auto;
+  background: linear-gradient(180deg, var(--gilded-4) 0%, var(--gilded-2) 55%, var(--gilded-3) 100%);
+  background-size: 100% auto;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: shimmer 9s linear infinite;
 }
 
 .arcane-card {
   position: relative;
   isolation: isolate;
-  border: 1px solid rgb(var(--signal-rgb) / 0.2);
-  border-radius: 1rem;
-  background: linear-gradient(160deg, rgb(var(--glass-a) / 0.72), rgb(var(--glass-b) / 0.72));
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+  border: 1px solid rgb(var(--signal-rgb) / 0.16);
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.014);
+  transition: border-color 0.5s ease, background 0.5s ease;
 }
-.arcane-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  opacity: 0;
-  transition: opacity 0.35s ease;
-  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), rgb(var(--bright-rgb) / 0.13), transparent 60%);
-}
-.arcane-card:hover {
-  border-color: rgb(var(--signal-rgb) / 0.55);
-  box-shadow: 0 0 0 1px rgb(var(--signal-rgb) / 0.12), 0 18px 50px -18px rgb(var(--signal-rgb) / 0.35);
-  transform: translateY(-3px);
-}
-.arcane-card:hover::before { opacity: 1; }
+.arcane-card:hover { border-color: rgb(var(--signal-rgb) / 0.45); background: rgb(255 255 255 / 0.028); }
 .arcane-card.static:hover { transform: none; }
 
 .btn-gold, .btn-ghost {
   position: relative;
-  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  border-radius: 999px;
-  padding: 0.75rem 1.75rem;
+  gap: 0.65rem;
+  border-radius: 1px;
+  padding: 0.95rem 2.1rem;
+  font-size: 0.74rem;
   font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
   line-height: 1.2;
-  transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease, border-color 0.25s ease, opacity 0.2s;
+  transition: background 0.45s ease, border-color 0.45s ease, color 0.45s ease, opacity 0.2s;
   cursor: pointer;
 }
-.btn-gold {
-  color: var(--onaccent);
-  background: linear-gradient(135deg, var(--gold-1) 0%, var(--gold-2) 45%, var(--gold-3) 100%);
-  box-shadow: 0 0 0 1px rgb(var(--bright-rgb) / 0.35) inset, 0 8px 28px -10px rgb(var(--signal-rgb) / 0.7);
-}
-.btn-gold::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  width: 40%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
-  transform: translateX(-120%) skewX(-18deg);
-}
-.btn-gold:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 0 0 1px rgb(var(--bright-rgb) / 0.5) inset, 0 12px 34px -8px rgb(var(--signal-rgb) / 0.85); }
-.btn-gold:hover:not(:disabled)::after { animation: sweep 0.9s ease; }
-.btn-gold:active:not(:disabled) { transform: translateY(0) scale(0.98); }
-.btn-ghost {
-  color: var(--foreground);
-  border: 1px solid rgb(var(--signal-rgb) / 0.4);
-  background: rgb(var(--signal-rgb) / 0.04);
-}
-.btn-ghost:hover:not(:disabled) { border-color: var(--accent-signal); background: rgb(var(--signal-rgb) / 0.12); transform: translateY(-2px); }
-.btn-gold:disabled, .btn-ghost:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-gold { color: var(--onaccent); background: var(--accent-signal); border: 1px solid var(--accent-signal); }
+.btn-gold:hover:not(:disabled) { background: var(--accent-bright); border-color: var(--accent-bright); }
+.btn-ghost { color: var(--foreground); border: 1px solid rgb(var(--signal-rgb) / 0.4); background: transparent; }
+.btn-ghost:hover:not(:disabled) { border-color: var(--accent-bright); color: var(--accent-bright); }
+.btn-gold:disabled, .btn-ghost:disabled { opacity: 0.45; cursor: not-allowed; }
 .btn-danger { border-color: rgba(217, 139, 139, 0.5); color: var(--danger); background: rgba(217, 139, 139, 0.05); }
 .btn-danger:hover:not(:disabled) { border-color: var(--danger); background: rgba(217, 139, 139, 0.14); }
-.btn-sm { padding: 0.45rem 1.1rem; font-size: 0.875rem; }
+.btn-sm { padding: 0.65rem 1.35rem; font-size: 0.68rem; letter-spacing: 0.2em; }
 
 .field {
   width: 100%;
-  border-radius: 0.65rem;
+  border-radius: 1px;
   border: 1px solid var(--border);
-  background: rgba(15, 21, 18, 0.65);
+  background: rgb(255 255 255 / 0.02);
   padding: 0.7rem 0.95rem;
   color: var(--foreground);
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
@@ -234,16 +202,16 @@ h1, h2, h3, .font-display {
 .field:focus {
   outline: none;
   border-color: var(--accent-signal);
-  background: rgba(23, 33, 28, 0.85);
-  box-shadow: 0 0 0 3px rgb(var(--signal-rgb) / 0.16), 0 0 24px -6px rgb(var(--signal-rgb) / 0.35);
+  background: rgb(255 255 255 / 0.035);
+  box-shadow: 0 0 0 1px rgb(var(--signal-rgb) / 0.5);
 }
-select.field option { background: #17211c; color: var(--foreground); }
+select.field option { background: #121211; color: var(--foreground); }
 
-.label { display: block; margin-bottom: 0.4rem; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-ember); }
+.label { display: block; margin-bottom: 0.4rem; font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent-ember); }
 
 .eyebrow {
   display: inline-flex; align-items: center; gap: 0.5rem;
-  font-size: 0.75rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--accent-signal);
+  font-size: 0.68rem; letter-spacing: 0.34em; text-transform: uppercase; color: var(--accent-signal);
 }
 
 .divider-ornate {
@@ -251,11 +219,11 @@ select.field option { background: #17211c; color: var(--foreground); }
 }
 .divider-ornate::before, .divider-ornate::after {
   content: ""; height: 1px; flex: 1;
-  background: linear-gradient(90deg, transparent, rgb(var(--signal-rgb) / 0.55), transparent);
+  background: rgb(var(--signal-rgb) / 0.28);
 }
 
 .badge {
-  display: inline-block; border-radius: 999px; padding: 0.2rem 0.75rem; font-size: 0.75rem; font-weight: 500;
+  display: inline-block; border-radius: 1px; padding: 0.2rem 0.75rem; font-size: 0.75rem; font-weight: 500;
   border: 1px solid currentColor; text-transform: capitalize;
 }
 .badge-pending { color: #e6c86e; background: rgba(230, 200, 110, 0.08); }
@@ -522,3 +490,16 @@ html:not(.th-skip):has(.threshold) { overflow: hidden; }
   footer a, a.eyebrow, header a.group { position: relative; }
   footer a::after, a.eyebrow::after, header a.group::after { content: ""; position: absolute; inset: -0.7rem -0.5rem; }
 }
+
+/* ───────── Quiet luxury, public pages ─────────
+   Decorative icons, glows and ornaments step back; hairlines, space and type do the work. */
+.lux .eyebrow svg { display: none; }
+.lux .arcane-card > svg:first-child { display: none; }
+.lux .glow-orb { display: none; }
+.lux .divider-ornate span { display: none; }
+.lux .divider-ornate { gap: 0; }
+.lux h1 { letter-spacing: -0.01em; }
+.lux .tarot-card.is-face { filter: drop-shadow(0 14px 22px rgb(0 0 0 / 0.55)); }
+.lux .arcane-card h3 { font-weight: 400; }
+@media (max-width: 480px) { .eyebrow { letter-spacing: 0.24em; } }
+@media (min-width: 640px) { .btn-gold, .btn-ghost { white-space: nowrap; } }

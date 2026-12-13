@@ -36,7 +36,7 @@ export function OracleCard({
         onClick={flip}
         aria-pressed={flipped}
         aria-label={flipped ? `${label}: tap to hide` : `${label}: ${hint}`}
-        className="group relative block aspect-[2/3] w-full cursor-pointer rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-signal"
+        className="group relative block aspect-[2/3] w-full cursor-pointer rounded-[3px] outline-none focus-visible:ring-1 focus-visible:ring-signal"
       >
         <motion.div
           className="relative h-full w-full"
@@ -46,15 +46,15 @@ export function OracleCard({
         >
           {/* Face-down */}
           <div
-            className="absolute inset-0 flex flex-col items-center justify-center overflow-hidden rounded-2xl border border-signal/50 shadow-[0_20px_60px_-20px_rgb(var(--signal-rgb)/0.45)]"
+            className="absolute inset-0 flex flex-col items-center justify-center overflow-hidden rounded-[3px] border border-signal/40 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.9)]"
             style={{
               backfaceVisibility: "hidden",
               background:
-                "radial-gradient(circle at 50% 38%, rgb(var(--wonder-rgb)/0.55), transparent 62%), linear-gradient(160deg, #1f2c26, #0f1512)",
+                "radial-gradient(circle at 50% 40%, rgb(var(--signal-rgb)/0.14), transparent 62%), linear-gradient(160deg, #181715, #0b0b0a)",
             }}
           >
-            <div className="absolute inset-3 rounded-xl border border-signal/30" />
-            <div className="absolute inset-6 rounded-lg border border-signal/15" />
+            <div className="absolute inset-3 rounded-[2px] border border-signal/25" />
+            <div className="absolute inset-6 rounded-[1px] border border-signal/10" />
             <svg viewBox="-50 -50 100 100" className="h-32 w-32 text-signal transition-transform duration-700 group-hover:rotate-[20deg] group-hover:scale-110" fill="none" stroke="currentColor" strokeWidth="0.8" aria-hidden>
               <circle r="42" opacity="0.5" />
               <circle r="30" />
@@ -69,14 +69,14 @@ export function OracleCard({
 
           {/* Face-up */}
           <div
-            className="absolute inset-0 flex flex-col items-center justify-center overflow-hidden rounded-2xl border border-signal/60 p-6 text-center shadow-[0_20px_70px_-18px_rgb(var(--signal-rgb)/0.55)]"
+            className="absolute inset-0 flex flex-col items-center justify-center overflow-hidden rounded-[3px] border border-signal/50 p-6 text-center shadow-[0_30px_60px_-30px_rgb(0_0_0/0.9)]"
             style={{
               backfaceVisibility: "hidden",
               transform: "rotateY(180deg)",
-              background: "radial-gradient(circle at 50% 0%, rgb(var(--bright-rgb)/0.14), transparent 60%), linear-gradient(170deg, #1a2520, #0f1512)",
+              background: "radial-gradient(circle at 50% 0%, rgb(var(--bright-rgb)/0.08), transparent 60%), linear-gradient(170deg, #181715, #0b0b0a)",
             }}
           >
-            <div className="absolute inset-2.5 rounded-xl border border-signal/25" />
+            <div className="absolute inset-2.5 rounded-[2px] border border-signal/20" />
             {back}
           </div>
         </motion.div>

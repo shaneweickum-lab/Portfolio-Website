@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { CalendarDays, Cpu, Menu, Moon, X } from "lucide-react";
+import { Cpu, Menu, Moon, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Logo } from "@/components/logo";
 import { WING_NAV, wingForPath, type WingKey } from "@/lib/wings";
@@ -50,20 +50,20 @@ export function SiteNav() {
   };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-signal/15 bg-background/70 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
+    <header className="sticky top-0 z-50 border-b border-signal/10 bg-background/80 backdrop-blur-xl">
+      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 md:px-10">
         <div onClick={() => setOpen(false)}>
           <Logo />
         </div>
 
-        <nav className="hidden items-center gap-1 lg:flex">
+        <nav className="hidden items-center gap-2 lg:flex">
           {NAV_ITEMS.map((item) => {
             const active = isActive(item.href);
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`relative rounded-full px-4 py-2 text-sm transition-colors ${
+                className={`relative px-4 py-2 text-[0.7rem] uppercase tracking-[0.24em] transition-colors duration-500 ${
                   active ? "text-bright" : "text-muted hover:text-foreground"
                 }`}
               >
@@ -71,7 +71,7 @@ export function SiteNav() {
                 {active && (
                   <motion.span
                     layoutId="nav-underline"
-                    className="absolute inset-x-3 -bottom-px h-px bg-gradient-to-r from-transparent via-signal to-transparent shadow-[0_0_10px_rgb(var(--signal-rgb)/0.9)]"
+                    className="absolute inset-x-4 -bottom-0.5 h-px bg-signal"
                     transition={{ type: "spring", stiffness: 380, damping: 32 }}
                   />
                 )}
@@ -84,7 +84,7 @@ export function SiteNav() {
           <WingSwitch wing={wing} />
           {book ? (
             <Link href={book.href} aria-current={isActive(book.href) ? "page" : undefined} className="btn-gold btn-sm">
-              <CalendarDays size={15} aria-hidden /> Book a session
+              Reserve
             </Link>
           ) : null}
         </div>
@@ -97,7 +97,7 @@ export function SiteNav() {
             aria-expanded={open}
             aria-controls="mobile-menu"
             onClick={() => setOpen((v) => !v)}
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-border text-foreground"
+            className="flex h-11 w-11 items-center justify-center border border-border text-foreground"
           >
             {open ? <X size={18} /> : <Menu size={18} />}
           </button>
@@ -113,7 +113,7 @@ export function SiteNav() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.22, ease: "easeOut" }}
-            className="border-t border-signal/15 bg-background/95 px-6 pb-6 pt-3 backdrop-blur-xl lg:hidden"
+            className="border-t border-signal/10 bg-background/95 px-6 pb-8 pt-4 backdrop-blur-xl lg:hidden"
           >
             <ul className="flex flex-col">
               {NAV_ITEMS.map((item, i) => (
@@ -127,14 +127,14 @@ export function SiteNav() {
                     }`}
                   >
                     {item.label}
-                    <span className={`text-sm ${isActive(item.href) ? "text-signal" : "text-faint"}`} aria-hidden>✦</span>
+                    <span className={`h-px w-6 ${isActive(item.href) ? "bg-signal" : "bg-transparent"}`} aria-hidden />
                   </Link>
                 </motion.li>
               ))}
             </ul>
             {book ? (
               <Link href={book.href} onClick={() => setOpen(false)} className="btn-gold mt-5 w-full">
-                <CalendarDays size={17} aria-hidden /> Book a session
+                Reserve a session
               </Link>
             ) : null}
           </motion.nav>

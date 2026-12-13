@@ -85,7 +85,7 @@ export function MagicBackdrop() {
       skyCtx!.setTransform(dpr, 0, 0, dpr, 0, 0);
       sparkCtx!.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const count = Math.min(170, Math.floor((w * h) / 9500));
+      const count = Math.min(64, Math.floor((w * h) / 24000));
       stars = Array.from({ length: count }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
@@ -96,7 +96,7 @@ export function MagicBackdrop() {
         depth: Math.random() * 0.9 + 0.1,
         warm: Math.random() < 0.28,
       }));
-      motes = Array.from({ length: w < 640 ? 10 : 20 }, () => ({
+      motes = Array.from({ length: w < 640 ? 3 : 7 }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
         r: Math.random() * 2.2 + 0.8,
@@ -105,7 +105,7 @@ export function MagicBackdrop() {
         a: Math.random() * 0.35 + 0.1,
         phase: Math.random() * Math.PI * 2,
       }));
-      runes = Array.from({ length: w < 640 ? 7 : 15 }, () => makeRune(true));
+      runes = Array.from({ length: w < 640 ? 2 : 4 }, () => makeRune(true));
       if (reduced) drawSky(0, 0);
     }
 
@@ -379,8 +379,7 @@ export function MagicBackdrop() {
 
     resize();
     start();
-    window.addEventListener("pointermove", onMove, { passive: true });
-    window.addEventListener("pointerdown", onDown, { passive: true });
+    // Quiet by design: no cursor trail and no sparkle on every click; deliberate "magic:burst" events still play.
     window.addEventListener("magic:burst", onBurst);
     window.addEventListener("resize", onResize);
     document.addEventListener("visibilitychange", onVisibility);
@@ -389,8 +388,6 @@ export function MagicBackdrop() {
       disposed = true;
       window.clearInterval(paletteTimer);
       window.clearTimeout(resizeTimer);
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("magic:burst", onBurst);
       window.removeEventListener("resize", onResize);
       document.removeEventListener("visibilitychange", onVisibility);
@@ -399,7 +396,7 @@ export function MagicBackdrop() {
 
   return (
     <>
-      <canvas ref={skyRef} aria-hidden className="pointer-events-none fixed inset-0 -z-[1]" />
+      <canvas ref={skyRef} aria-hidden className="pointer-events-none fixed inset-0 -z-[1] opacity-70" />
       <canvas ref={sparkRef} aria-hidden className="pointer-events-none fixed inset-0 z-[60]" />
     </>
   );

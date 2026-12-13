@@ -11,21 +11,19 @@ export function SiteFooter() {
   const wing = wingForPath(usePathname());
   const { tagline, links } = WING_FOOTER[wing];
   return (
-    <footer className="relative z-10 mt-24 border-t border-signal/15 bg-background/50 backdrop-blur-sm">
-      <div className="mx-auto max-w-6xl px-6 py-12">
-        <div className="divider-ornate mb-10" aria-hidden>
-          <span className="text-lg">{wing === "workshop" ? "⌬" : "✦"}</span>
-        </div>
+    <footer className="relative z-10 mt-32 border-t border-signal/10">
+      <div className="mx-auto max-w-6xl px-6 py-20">
+        <div className="mx-auto mb-12 h-px w-16 bg-signal/40" aria-hidden />
         <div className="flex flex-col items-center gap-6 text-center">
-          <p className="font-display text-2xl text-gilded">{tagline}</p>
-          <nav className="flex flex-wrap justify-center gap-x-6 gap-y-4 text-sm text-muted">
+          <p className="font-display text-2xl italic text-foreground/80">{tagline}</p>
+          <nav className="flex flex-wrap justify-center gap-x-8 gap-y-4 text-[0.68rem] uppercase tracking-[0.24em] text-muted">
             {links.map((l) => (
               <Link key={l.href} href={l.href} className="transition-colors hover:text-bright">
                 {l.label}
               </Link>
             ))}
           </nav>
-          <p className="text-xs text-faint">
+          <p className="text-[0.68rem] uppercase tracking-[0.2em] text-faint">
             {WORKSHOP && (
               <>
                 <Link href="/home" className="hover:text-bright">Spiritual wing</Link>
