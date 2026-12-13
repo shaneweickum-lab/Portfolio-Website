@@ -92,7 +92,7 @@ function todayYMD() {
   return { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate() };
 }
 
-export function BookingForm({ category = "spiritual" }: { category?: "spiritual" | "tech" }) {
+export function BookingForm({ category = "spiritual", preselect }: { category?: "spiritual" | "tech"; preselect?: string }) {
   const reduce = useReducedMotion();
   // Timezone/date rendering depends on the browser, so wait for hydration.
   const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
@@ -161,7 +161,14 @@ export function BookingForm({ category = "spiritual" }: { category?: "spiritual"
         const res = await fetch(`/api/services?category=${category}`);
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Failed");
-        if (!cancelled) setServices([...(data.services || [])].sort((a: Service, b: Service) => Number(!!a.coming_soon) - Number(!!b.coming_soon) || (a.coming_soon ? 0 : a.duration_minutes - b.duration_minutes)));
+        const list: Service[] = [...(data.services || [])].sort((a: Service, b: Service) => Number(!!a.coming_soon) - Number(!!b.coming_soon) || (a.coming_soon ? 0 : a.duration_minutes - b.duration_minutes));
+        if (!cancelled) {
+          setServices(list);
+          // A card elsewhere on the site can link straight to one session; skip ahead to choosing a time.
+          const want = preselect?.trim().toLowerCase();
+          const hit = want ? list.find((x) => !x.coming_soon && x.name.toLowerCase() === want) : undefined;
+          if (hit) { setSelectedService(hit); setStep("date-time"); }
+        }
       } catch (err) {
         console.error(err);
         if (!cancelled) setServicesFailed(true);
@@ -172,7 +179,7 @@ export function BookingForm({ category = "spiritual" }: { category?: "spiritual"
     return () => {
       cancelled = true;
     };
-  }, [category]);
+  }, [category, preselect]);
 
   const go = (next: Step) => {
     const from = STEPS.findIndex((s) => s.key === step);
