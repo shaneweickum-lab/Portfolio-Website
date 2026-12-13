@@ -2,15 +2,17 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { chaldeanName, CLASS_LABEL, METHODOLOGIES, parseRunes, resolveRunes, ROW_LIST, ROWS, RUNE_HISTORY, runicResults, transliterate } from "@/lib/codex";
-import type { CalculationResult, RowId } from "@/lib/codex";
+import { chaldeanName, compareTraditions, gematria, HEBREW_FINALS, HEBREW_LETTERS, loShuGrid, loShuResult, LOSHU, METHOD_LABEL, CLASS_LABEL, METHODOLOGIES, parseRunes, resolveRunes, ROW_LIST, ROWS, RUNE_HISTORY, runicResults, transliterate } from "@/lib/codex";
+import type { CalculationResult, GematriaMethod, RowId } from "@/lib/codex";
 
-type Tab = "pythagorean" | "chaldean" | "runic" | "soon";
+type Tab = "pythagorean" | "chaldean" | "runic" | "gematria" | "loshu" | "compare";
 const TABS: { id: Tab; label: string }[] = [
   { id: "pythagorean", label: "Pythagorean" },
   { id: "chaldean", label: "Chaldean" },
   { id: "runic", label: "Runic" },
-  { id: "soon", label: "In preparation" },
+  { id: "gematria", label: "Hebrew" },
+  { id: "loshu", label: "Lo Shu" },
+  { id: "compare", label: "Compare" },
 ];
 
 function Result({ r }: { r: CalculationResult }) {
@@ -141,6 +143,88 @@ function Runic() {
   );
 }
 
+function parseDob(s: string) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  if (!m) return null;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const t = new Date(Date.UTC(y, mo - 1, d));
+  return y > 1000 && t.getUTCFullYear() === y && t.getUTCMonth() === mo - 1 && t.getUTCDate() === d ? { y, m: mo, d } : null;
+}
+
+function Gematria() {
+  const [text, setText] = useState("");
+  const [method, setMethod] = useState<GematriaMethod>("standard");
+  const r = useMemo(() => (text.trim() ? gematria(text, method) : null), [text, method]);
+  return (
+    <div className="space-y-4">
+      <label className="block">
+        <span className="eyebrow mb-2">Hebrew text</span>
+        <input className="field" dir="rtl" lang="he" value={text} onChange={(e) => setText(e.target.value)} placeholder="שלום" />
+      </label>
+      <div className="flex flex-wrap gap-2" aria-label="Hebrew letters">
+        {[...HEBREW_LETTERS, ...HEBREW_FINALS].map((l) => (
+          <button key={l.char} type="button" className="btn-ghost btn-sm" aria-label={l.name} onClick={() => setText((t) => t + l.char)}>{l.char}</button>
+        ))}
+      </div>
+      <label className="flex items-center gap-2 text-sm text-muted">Method
+        <select className="field !w-auto" value={method} onChange={(e) => setMethod(e.target.value as GematriaMethod)}>
+          {(Object.keys(METHOD_LABEL) as GematriaMethod[]).map((m) => (<option key={m} value={m}>{METHOD_LABEL[m]}</option>))}
+        </select>
+      </label>
+      {r ? <Result r={r} /> : <p className="text-muted">Type or tap Hebrew letters. Latin names are not converted here: a name has no single correct Hebrew spelling, so choose the spelling yourself.</p>}
+    </div>
+  );
+}
+
+function LoShu() {
+  const [dob, setDob] = useState("");
+  const b = parseDob(dob);
+  const g = b ? loShuGrid(b.y, b.m, b.d) : null;
+  return (
+    <div className="space-y-4">
+      <label className="block">
+        <span className="eyebrow mb-2">Date of birth</span>
+        <input className="field" type="date" value={dob} onChange={(e) => setDob(e.target.value)} />
+      </label>
+      {g && b ? (
+        <>
+          <div className="mx-auto grid w-56 grid-cols-3 gap-1" role="img" aria-label="Lo Shu grid">
+            {LOSHU.flat().map((n) => (
+              <div key={n} className={`flex aspect-square flex-col items-center justify-center border ${g.count[n] ? "border-signal text-foreground" : "border-border text-faint"}`}>
+                <span className="font-display text-2xl">{n}</span>
+                <span className="text-xs">{g.count[n] ? `×${g.count[n]}` : "—"}</span>
+              </div>
+            ))}
+          </div>
+          <Result r={loShuResult(b.y, b.m, b.d)} />
+        </>
+      ) : <p className="text-muted">Enter a date of birth to place its digits on the square.</p>}
+    </div>
+  );
+}
+
+function Compare() {
+  const [name, setName] = useState("");
+  const [dob, setDob] = useState("");
+  const [hebrew, setHebrew] = useState("");
+  const c = useMemo(() => (name.trim() ? compareTraditions(name, parseDob(dob) ?? undefined, hebrew) : null), [name, dob, hebrew]);
+  return (
+    <div className="space-y-4">
+      <div className="grid gap-4 sm:grid-cols-3">
+        <label className="block"><span className="eyebrow mb-2">Name</span><input className="field" value={name} onChange={(e) => setName(e.target.value)} /></label>
+        <label className="block"><span className="eyebrow mb-2">Date of birth (optional)</span><input className="field" type="date" value={dob} onChange={(e) => setDob(e.target.value)} /></label>
+        <label className="block"><span className="eyebrow mb-2">Hebrew spelling (optional)</span><input className="field" dir="rtl" lang="he" value={hebrew} onChange={(e) => setHebrew(e.target.value)} /></label>
+      </div>
+      {c ? (
+        <>
+          <p className="text-sm text-faint">{c.note}</p>
+          <div className="space-y-3">{c.rows.map((x) => (<div key={x.tradition}><p className="eyebrow mb-1">{x.tradition}</p><Result r={x.result} /></div>))}</div>
+        </>
+      ) : <p className="text-muted">Enter a name to see how each tradition reads it, side by side.</p>}
+    </div>
+  );
+}
+
 export function CodexExplorer() {
   const [tab, setTab] = useState<Tab>("runic");
   return (
@@ -157,12 +241,8 @@ export function CodexExplorer() {
             <p>The Pythagorean chart, with every working shown, lives in the calculator.</p>
             <Link href="/grimoire/numerology/calculator" className="btn-gold btn-sm">Open the calculator</Link>
           </div>
-        ) : tab === "chaldean" ? <Chaldean /> : tab === "runic" ? <Runic /> : (
-          <ul className="space-y-2 text-muted">
-            <li>Hebrew gematria: in preparation.</li>
-            <li>Lo Shu grid: in preparation.</li>
-            <li>Comparative view across traditions: in preparation.</li>
-          </ul>
+        ) : tab === "chaldean" ? <Chaldean /> : tab === "runic" ? <Runic /> : tab === "gematria" ? <Gematria /> : tab === "loshu" ? <LoShu /> : (
+          <Compare />
         )}
       </div>
     </div>

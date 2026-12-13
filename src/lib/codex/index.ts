@@ -8,3 +8,6 @@ export { transliterate, resolveRunes, parseRunes, type Transliteration } from ".
 export { runicResults, breakdown, type RunicOptions } from "./runic/calculate";
 export { RUNE_HISTORY } from "./runic/history";
 export { METHODOLOGIES } from "./methodologies";
+export { gematria, cleanHebrew, HEBREW_LETTERS, HEBREW_FINALS, METHOD_LABEL, type GematriaMethod } from "./gematria";
+export { loShuGrid, loShuResult, LOSHU, LOSHU_LINES } from "./loshu";
+export { compareTraditions } from "./compare";
