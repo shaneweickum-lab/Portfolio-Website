@@ -1,6 +1,6 @@
 export function ComingSoonTag({ className = "" }: { className?: string }) {
   return (
-    <span className={`inline-block rounded-full border border-signal/40 px-3 py-1 text-xs uppercase tracking-wider text-signal ${className}`}>
+    <span className={`inline-block border border-signal/35 px-3.5 py-1.5 text-[0.62rem] uppercase tracking-[0.28em] text-signal ${className}`}>
       Coming soon
     </span>
   );
