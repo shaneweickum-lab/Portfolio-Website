@@ -128,3 +128,71 @@ test("parseRunes keeps only runes of the row", () => {
   assert.deepEqual(p.runes, ["ᚠ", "ᚢ"]);
   assert.ok(p.ignored.includes("ᛉ"));
 });
+
+import { gematria, cleanHebrew } from "../../src/lib/codex/gematria";
+import { loShuGrid, LOSHU_LINES } from "../../src/lib/codex/loshu";
+import { compareTraditions } from "../../src/lib/codex/compare";
+
+test("gematria: standard, final forms and niqqud", () => {
+  assert.equal(gematria("חי").rawTotal, 18);
+  assert.equal(gematria("שלום").rawTotal, 376); // ש300 ל30 ו6 ם40
+  assert.equal(gematria("שלום", "gadol").rawTotal, 936); // final mem 600
+  assert.equal(gematria("שָׁלוֹם").rawTotal, 376);
+  assert.equal(gematria("חי", "katan").rawTotal, 9); // 8 + 1
+  assert.equal(gematria("חי", "siduri").rawTotal, 8 + 10);
+  assert.ok(gematria("שלום x").warnings.some((w) => w.includes("x")));
+  assert.equal(cleanHebrew("abc").letters.length, 0);
+});
+
+test("Lo Shu: every line sums to 15 and counts are right", () => {
+  for (const l of LOSHU_LINES) assert.equal(l.cells.reduce((a, b) => a + b, 0), 15, l.name);
+  const g = loShuGrid(1990, 12, 25); // digits 2,5,1,2,1,9,9,0 -> zeros ignored
+  assert.equal(g.count[1], 2);
+  assert.equal(g.count[9], 2);
+  assert.equal(g.count[2], 2);
+  assert.equal(g.count[5], 1);
+  assert.deepEqual(g.missing, [3, 4, 6, 7, 8]);
+});
+
+test("comparison keeps each tradition separate", () => {
+  const c = compareTraditions("Hannah", { y: 1990, m: 12, d: 25 }, "חנה");
+  assert.deepEqual(c.rows.map((r) => r.tradition), ["Pythagorean", "Chaldean", "Elder Futhark", "Hebrew gematria", "Lo Shu"]);
+  assert.equal(c.rows[3].result.rawTotal, 8 + 50 + 5);
+});
+
+import { fingerprint, mandala, wheelOfTime } from "../../src/lib/codex/visual";
+
+test("visuals are deterministic and drawn from the engines", () => {
+  const b = { y: 1990, m: 12, d: 25 };
+  assert.deepEqual(fingerprint("Mary Ann Lee", b), fingerprint("Mary Ann Lee", b));
+  const f = fingerprint("Mary Ann Lee", b);
+  assert.equal(f.points.length, 7);
+  assert.equal(f.points[0].value, 11);
+  assert.equal(f.points[0].master, true);
+  const m = mandala("Mary Ann Lee", b);
+  assert.equal(m.petals.reduce((t, p) => t + p.name, 0), 10); // MARYANNLEE: ten letters
+  assert.equal(m.petals[0].birth, 2); // two 1s in 25-12-1990
+  assert.equal(m.lifePath, 11);
+});
+
+test("wheel of time: nine consecutive years, exactly one current, cycle starts at a 1", () => {
+  const w = wheelOfTime({ y: 1990, m: 12, d: 25 }, { y: 2026, m: 3, d: 1 });
+  assert.equal(w.years.length, 9);
+  assert.equal(w.years.filter((y) => y.current).length, 1);
+  assert.equal(w.years[0].value, 1);
+  assert.equal(w.months.length, 12);
+  assert.equal(w.months.filter((x) => x.current).length, 1);
+});
+
+import { lifetimeJourney } from "../../src/lib/codex/visual";
+
+test("lifetime journey: four contiguous pinnacles, 91 years, one current", () => {
+  const j = lifetimeJourney({ y: 1990, m: 12, d: 25 }, { y: 2026, m: 3, d: 1 });
+  assert.equal(j.pinnacles.length, 4);
+  assert.equal(j.challenges.length, 4);
+  for (let i = 1; i < 4; i++) assert.equal(j.pinnacles[i].fromAge, (j.pinnacles[i - 1].toAge as number) + 1);
+  assert.equal(j.years.length, 91);
+  assert.equal(j.years.filter((y) => y.current).length, 1);
+  assert.equal(j.age, 35);
+  assert.ok(j.currentPinnacle);
+});

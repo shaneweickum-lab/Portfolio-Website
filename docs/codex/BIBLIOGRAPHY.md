@@ -20,3 +20,5 @@ claims that cite it.
 | robson2008 | Eleanor Robson, *Mathematics in Ancient Iraq* (Princeton, 2008) | That Mesopotamian mathematics is not the source of modern "Chaldean" numerology |
 | burkert1972 | Walter Burkert, *Lore and Science in Ancient Pythagoreanism* (Harvard, 1972) | What Pythagorean number philosophy did and did not include |
 | decoz2001 | Hans Decoz, *Numerology: Key to Your Inner Self* (2001) | Modern Pythagorean conventions |
+| scholem1974 | Gershom Scholem, *Kabbalah* (Keter, 1974), entry on gematria | Letters-as-numbers in Hebrew tradition |
+| cammann1961 | Schuyler Cammann, "The Magic Square of Three in Old Chinese Philosophy and Religion", *History of Religions* 1 (1961) | Lo Shu history |

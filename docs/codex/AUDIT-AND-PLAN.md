@@ -25,7 +25,7 @@ keep working.
 
 ## Not yet built (Phases III–VII)
 Mandala and fingerprint visuals, Wheel of Time, lifetime journey, encyclopedia, Sacred Math Lab, relationships,
-Personal Codex in the client portal, PDF reports, admin content CMS, Hebrew Gematria, Lo Shu, the comparative view.
+Personal Codex in the client portal, PDF reports, admin content CMS.
 Planes of Expression are deliberately not implemented: the letter sets differ by source and are unverified.
 
 ## Decisions needed from the author

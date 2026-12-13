@@ -9,3 +9,21 @@
 - Added the tradition selector at `/grimoire/numerology/codex`.
 - Gematria, Lo Shu and comparative view are listed as in preparation, not built.
 - No historical claim is presented as verified; bibliography needs the author's check.
+
+## Phase II completion
+- Hebrew gematria: standard, large (finals 500-900), small and ordinal methods; niqqud stripped; Hebrew input only (a Latin name has no single correct Hebrew spelling, so the author or client chooses it).
+- Lo Shu: the square, birth-date digit counts, missing digits and complete lines. Counts and lines only; no meanings asserted.
+- Comparative view: side by side per tradition, never merged or averaged.
+- Open for the author: Hebrew method defaults; whether to show the Lo Shu "meaning of missing numbers" at all (modern practice, not attested).
+
+## Phase III (visual layer, first pass)
+- `src/lib/codex/visual.ts`: deterministic geometry for the Numerical Mandala (petal length = letters of each value, dots = birth-date digits, centre = Life Path), Numerical Fingerprint (seven core numbers on spokes) and Wheel of Time (nine-year Personal Year cycle plus twelve Personal Months).
+- Each figure has a legend saying what it encodes and an accessible text description; print uses the existing dark-on-white theme.
+- Not built: animated sacred-geometry mode, interactive calculation explorer linking figures to steps, lifetime journey timeline, PDF export beyond browser print.
+- Open for the author: whether the Wheel of Time cycle should start at the year whose Personal Year is 1 (current) or another convention.
+
+## Phase IV (first pass)
+- Lifetime journey: birth to ninety as a sideways-scrolling timeline (pinnacle and challenge bands, a Personal Year for every year) with an accessible period table.
+- Calculation explorer: pick any core number and see its letters, values, totals and reductions (the same CalculationResult the engines produce). Shared `Result` component moved to `codex-result.tsx`.
+- Not built: encyclopedia, Sacred Math Lab, relationship constellation, Personal Codex in the client portal, PDF reports, admin content CMS.
+- Still open: pinnacle 3 formula and pinnacle ages are one school's convention.
