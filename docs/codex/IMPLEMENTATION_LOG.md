@@ -31,3 +31,9 @@
 ## Phase V (first pass)
 - Relationship constellation (`Relationships` tab): two to six people as points on a circle, joined by the traditional number-family relation (same number / same family / different families) for a chosen aspect (Life Path, Expression, Soul Urge, Personality). Nothing is scored or ranked; the page says the families are a convention. Nothing is stored.
 - Not built: shared-cycle overlays, saved constellations in the client portal.
+
+## Phase VI (first pass)
+- `/grimoire/numerology/codex/report`: a printable report for one name and birth date (Pythagorean chart, mandala, fingerprint, Wheel of Time, lifetime journey with a Personal-Year-by-age table, Lo Shu grid, Chaldean, Elder Futhark, optional Hebrew gematria, the full working, an "about" page with method versions and sources marked "citation check pending"). Printed through the browser (Print, then Save as PDF); nothing is sent or stored.
+- Print fixes: figures keep fills and hairlines (print-color-adjust), the sideways timeline is replaced on paper by a readable table, the site header/footer and skip link are hidden, a stronger dark-on-white palette is used for muted text.
+- Checked by rendering the report to PDF (11 pages, A4) and reading the pages.
+- Not built: server-generated PDFs, saving reports to the client portal, emailing reports, branded cover page.

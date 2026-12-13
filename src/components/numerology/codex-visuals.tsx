@@ -8,7 +8,7 @@ import { parseDate } from "@/lib/numerology";
 
 const DIGIT_STYLE = { fontFamily: "var(--font-display)", fontVariantNumeric: "lining-nums tabular-nums" } as const;
 
-function Fingerprint({ name, b }: { name: string; b: NonNullable<ReturnType<typeof parseDate>> }) {
+export function Fingerprint({ name, b }: { name: string; b: NonNullable<ReturnType<typeof parseDate>> }) {
   const f = useMemo(() => fingerprint(name, b), [name, b]);
   return (
     <figure className="space-y-3">
@@ -33,7 +33,7 @@ function Fingerprint({ name, b }: { name: string; b: NonNullable<ReturnType<type
   );
 }
 
-function Mandala({ name, b }: { name: string; b: NonNullable<ReturnType<typeof parseDate>> }) {
+export function Mandala({ name, b }: { name: string; b: NonNullable<ReturnType<typeof parseDate>> }) {
   const m = useMemo(() => mandala(name, b), [name, b]);
   return (
     <figure className="space-y-3">
@@ -61,7 +61,7 @@ function Mandala({ name, b }: { name: string; b: NonNullable<ReturnType<typeof p
   );
 }
 
-function Wheel({ b }: { b: NonNullable<ReturnType<typeof parseDate>> }) {
+export function Wheel({ b }: { b: NonNullable<ReturnType<typeof parseDate>> }) {
   const [on] = useState(() => { const d = new Date(); return { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate() }; });
   const w = useMemo(() => wheelOfTime(b, on), [b, on]);
   return (
@@ -109,7 +109,7 @@ function Explorer({ name, b }: { name: string; b: NonNullable<ReturnType<typeof 
   );
 }
 
-function Journey({ b }: { b: NonNullable<ReturnType<typeof parseDate>> }) {
+export function Journey({ b }: { b: NonNullable<ReturnType<typeof parseDate>> }) {
   const [on] = useState(() => { const d = new Date(); return { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate() }; });
   const j = useMemo(() => lifetimeJourney(b, on), [b, on]);
   const W = 24, max = 90;
@@ -119,7 +119,7 @@ function Journey({ b }: { b: NonNullable<ReturnType<typeof parseDate>> }) {
     <section className="space-y-4" aria-label="Lifetime journey">
       <p className="eyebrow">Lifetime journey</p>
       <p className="text-sm text-muted">Birth to ninety. Bands show the four pinnacles and challenges; the row below gives the Personal Year for every year. Slide sideways to travel through the years.</p>
-      <div className="overflow-x-auto border border-border/60" tabIndex={0} aria-label="Lifetime timeline, scrolls sideways">
+      <div className="overflow-x-auto border border-border/60 print:hidden" tabIndex={0} aria-label="Lifetime timeline, scrolls sideways">
         <svg width={x(max + 1) + 10} height="190" className="block text-signal" role="img" aria-label={`Lifetime timeline. Currently age ${j.age}${j.currentPinnacle ? `, in pinnacle ${j.currentPinnacle.number}` : ""}.`}>
           {j.pinnacles.map((p, i) => (
             <g key={`p${i}`}>

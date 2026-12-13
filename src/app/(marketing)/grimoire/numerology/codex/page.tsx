@@ -30,6 +30,7 @@ export default function CodexPage() {
           </Reveal>
         </header>
         <CodexExplorer />
+        <p className="mt-10 text-center text-sm text-muted">Want a record to keep? <Link href="/grimoire/numerology/codex/report" className="text-signal underline-offset-4 hover:underline">Prepare a printable report</Link>.</p>
       </div>
     </div>
   );
