@@ -60,10 +60,11 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   return (<section className="report-section mb-10"><h2 className="mb-4 border-b border-border/60 pb-2 text-2xl text-foreground">{title}</h2>{children}</section>);
 }
 
-export function CodexReport() {
-  const [name, setName] = useState("");
-  const [dob, setDob] = useState("");
-  const [hebrew, setHebrew] = useState("");
+/** `initial` fills the form (a saved profile); `locked` hides the form so the report reads as that person's. */
+export function CodexReport({ initial, locked = false }: { initial?: { name: string; dob: string; hebrew?: string | null }; locked?: boolean } = {}) {
+  const [name, setName] = useState(initial?.name ?? "");
+  const [dob, setDob] = useState(initial?.dob ?? "");
+  const [hebrew, setHebrew] = useState(initial?.hebrew ?? "");
   const b = parseDate(dob);
   const ready = !!b && name.trim().length > 0;
 
@@ -85,13 +86,13 @@ export function CodexReport() {
   return (
     <div>
       <div className="num-no-print mb-10 space-y-4">
-        <h1 className="text-gilded text-center text-4xl font-semibold md:text-5xl">Codex Report</h1>
-        <p className="mx-auto max-w-xl text-center text-muted">A printable record of one name and birth date under each tradition, with every step of the working. Use your browser&apos;s Print, then Save as PDF. Nothing is sent or stored.</p>
-        <div className="grid gap-4 sm:grid-cols-3">
+        {locked ? null : <h1 className="text-gilded text-center text-4xl font-semibold md:text-5xl">Codex Report</h1>}
+        {locked ? null : <p className="mx-auto max-w-xl text-center text-muted">A printable record of one name and birth date under each tradition, with every step of the working. Use your browser&apos;s Print, then Save as PDF. Nothing is sent or stored.</p>}
+        {locked ? null : <div className="grid gap-4 sm:grid-cols-3">
           <label className="block"><span className="eyebrow mb-2">Name</span><input className="field" value={name} onChange={(e) => setName(e.target.value)} /></label>
           <label className="block"><span className="eyebrow mb-2">Date of birth</span><input className="field" type="date" value={dob} onChange={(e) => setDob(e.target.value)} /></label>
           <label className="block"><span className="eyebrow mb-2">Hebrew spelling (optional)</span><input className="field" dir="rtl" lang="he" value={hebrew} onChange={(e) => setHebrew(e.target.value)} /></label>
-        </div>
+        </div>}
         {ready ? <p className="text-center"><button type="button" className="btn-gold" onClick={() => window.print()}>Print or save as PDF</button></p> : null}
       </div>
 

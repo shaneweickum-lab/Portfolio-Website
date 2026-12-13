@@ -9,8 +9,8 @@ const DIGIT_STYLE = { fontFamily: "var(--font-display)", fontVariantNumeric: "li
 interface Person { name: string; dob: string }
 const KIND_LABEL = { same: "Same number", family: "Same family", complement: "Different families" } as const;
 
-export function CodexConstellation() {
-  const [people, setPeople] = useState<Person[]>([{ name: "", dob: "" }, { name: "", dob: "" }]);
+export function CodexConstellation({ initial }: { initial?: Person[] } = {}) {
+  const [people, setPeople] = useState<Person[]>(initial && initial.length >= 2 ? initial : [{ name: "", dob: "" }, { name: "", dob: "" }]);
   const [aspect, setAspect] = useState<Aspect>("pythagorean.life-path");
   const valid = people.map((p) => ({ name: p.name.trim(), birth: parseDate(p.dob) })).filter((p): p is { name: string; birth: NonNullable<ReturnType<typeof parseDate>> } => !!p.name && !!p.birth);
   const c = valid.length >= 2 ? constellation(valid, aspect) : null;

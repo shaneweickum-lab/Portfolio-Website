@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { BookOpenCheck, CalendarDays, GraduationCap, LayoutDashboard, LogOut, Moon, Settings, Sparkles, Users } from "lucide-react";
+import { BookMarked, BookOpenCheck, CalendarDays, GraduationCap, LayoutDashboard, LogOut, Moon, Settings, Sparkles, Users } from "lucide-react";
 import { motion } from "framer-motion";
 import { adminRequest } from "@/components/admin/api";
 
@@ -13,6 +13,7 @@ const ITEMS = [
   { href: "/admin/courses", label: "Courses", short: "Courses", icon: GraduationCap },
   { href: "/admin/accounting", label: "Accounting", short: "Books", icon: BookOpenCheck },
   { href: "/admin/clients", label: "Clients", short: "Clients", icon: Users },
+  { href: "/admin/codex", label: "Codex", short: "Codex", icon: BookMarked },
   { href: "/admin/services", label: "Services", short: "Services", icon: Sparkles },
   { href: "/admin/account", label: "Account", short: "Account", icon: Settings },
 ];

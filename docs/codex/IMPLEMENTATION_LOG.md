@@ -37,3 +37,9 @@
 - Print fixes: figures keep fills and hairlines (print-color-adjust), the sideways timeline is replaced on paper by a readable table, the site header/footer and skip link are hidden, a stronger dark-on-white palette is used for muted text.
 - Checked by rendering the report to PDF (11 pages, A4) and reading the pages.
 - Not built: server-generated PDFs, saving reports to the client portal, emailing reports, branded cover page.
+
+## Phase VII (first pass)
+- **Personal Codex (client portal):** `/client/codex`. A signed-in client saves up to six profiles (label, birth name, birth date, optional Hebrew spelling, one marked "me"), opens a locked printable report for any of them, and sees a relationship constellation of their saved people. Table `codex_profiles` (RLS on, service role only, cascade on client delete); profiles are deleted with the account, included in the data export, and cannot be read or changed by another client (tested).
+- **Admin Codex notes (Observatory):** `/admin/codex`. The author edits each source note's text, classification (the seven classes), source ids, and ticks "Citations verified"; a published flag controls whether it shows. Notes are seeded from the built-in set and read by the public Codex (`/api/codex/notes`); unverified notes say "citation check pending" to visitors.
+- Privacy: only the owner can see saved profiles; the form warns about saving someone else's details; nothing is shared or sent.
+- Not built: sharing a profile with the practitioner for a session, version history of notes, notes for the numerology meanings (only the runic source notes are editable so far), emailing reports.
