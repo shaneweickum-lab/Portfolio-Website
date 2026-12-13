@@ -6,6 +6,10 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { CalendarPlus, Check, CheckCircle2, Clock, Copy, Download, Loader2, Sparkles } from "lucide-react";
 import { SlotPicker, type BookingPolicy, type Slot } from "@/components/booking/slot-picker";
 import { sparkleBurst } from "@/lib/magic-events";
+import { Medallion } from "@/components/numerology/medallion";
+import { meaning } from "@/data/numerology";
+import { fullChart, parseDate } from "@/lib/numerology";
+import { BRING_KEY, isNumerologyService, numerologyProblem } from "@/lib/numerology-booking";
 
 // Read per module (not imported) so the build can drop hidden-Workshop code from the browser bundle.
 const WORKSHOP = process.env.WORKSHOP_FLAG === "true";
@@ -72,6 +76,22 @@ function money(n: number) {
 
 const subscribeNoop = () => () => {};
 
+/** Numbers handed over from the numerology calculator in this tab, if any. */
+function readHandoff(): { n: string; d: string; c?: string } | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const v = JSON.parse(sessionStorage.getItem(BRING_KEY) ?? "null");
+    return v && typeof v.n === "string" && typeof v.d === "string" ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+function todayYMD() {
+  const d = new Date();
+  return { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate() };
+}
+
 export function BookingForm({ category = "spiritual" }: { category?: "spiritual" | "tech" }) {
   const reduce = useReducedMotion();
   // Timezone/date rendering depends on the browser, so wait for hydration.
@@ -92,6 +112,12 @@ export function BookingForm({ category = "spiritual" }: { category?: "spiritual"
   const [clientName, setClientName] = useState("");
   const [clientEmail, setClientEmail] = useState("");
   const [clientNotes, setClientNotes] = useState("");
+  // Optional numerology to explore in the session.
+  const [handoff] = useState(readHandoff);
+  const [bringNumbers, setBringNumbers] = useState(() => !!handoff);
+  const [numName, setNumName] = useState(() => handoff?.n ?? "");
+  const [numDate, setNumDate] = useState(() => handoff?.d ?? "");
+  const [numCurrent, setNumCurrent] = useState(() => handoff?.c ?? "");
   const [submitting, setSubmitting] = useState(false);
   const [booking, setBooking] = useState<Booking | null>(null);
   const [copied, setCopied] = useState(false);
@@ -150,7 +176,21 @@ export function BookingForm({ category = "spiritual" }: { category?: "spiritual"
     go("details");
   };
 
+  const numerologyFocus = isNumerologyService(selectedService?.name);
+  const sharingNumbers = bringNumbers || numerologyFocus;
+  const numbersPreview = (() => {
+    const b = parseDate(numDate);
+    return sharingNumbers && b && numName.trim() ? fullChart(numName, b) : null;
+  })();
+
   const handleDetailsConfirm = () => {
+    if (sharingNumbers) {
+      const problem = numerologyProblem({ birth_name: numName, birth_date: numDate, current_name: numCurrent }, todayYMD());
+      if (problem) {
+        setError(problem);
+        return;
+      }
+    }
     if (!clientName.trim() || !clientEmail.trim()) {
       setError("Please enter your name and email");
       return;
@@ -178,6 +218,9 @@ export function BookingForm({ category = "spiritual" }: { category?: "spiritual"
           client_name: clientName.trim(),
           client_email: clientEmail.trim(),
           client_notes: clientNotes,
+          numerology: sharingNumbers
+            ? { birth_name: numName.trim(), birth_date: numDate, current_name: numCurrent.trim() || null }
+            : undefined,
         }),
       });
       const data = await res.json();
@@ -192,6 +235,7 @@ export function BookingForm({ category = "spiritual" }: { category?: "spiritual"
         return;
       }
 
+      try { sessionStorage.removeItem(BRING_KEY); } catch {}
       setBooking({
         id: data.appointment.id,
         scheduled_at: data.appointment.scheduled_at,
@@ -498,6 +542,57 @@ export function BookingForm({ category = "spiritual" }: { category?: "spiritual"
                   <label htmlFor="bf-notes" className="label">Notes (optional)</label>
                   <textarea id="bf-notes" value={clientNotes} maxLength={2000} onChange={(e) => setClientNotes(e.target.value)} placeholder="Any questions or additional context for your session" rows={4} className="field" />
                 </div>
+                <fieldset className="rounded-2xl border border-signal/25 bg-signal/[0.04] p-4 sm:p-5">
+                  <legend className="sr-only">Bring your numbers</legend>
+                  {numerologyFocus ? (
+                    <div>
+                      <p className="font-display text-xl text-foreground">Your numbers</p>
+                      <p className="text-sm text-muted">Your numerology chart is the heart of this reading. Share your birth name and date so Shane can prepare it before you meet.</p>
+                    </div>
+                  ) : (
+                    <label className="flex cursor-pointer items-start gap-3">
+                      <input type="checkbox" className="mt-1.5 h-4 w-4 shrink-0 accent-[var(--accent-signal)]" checked={bringNumbers} onChange={(e) => setBringNumbers(e.target.checked)} />
+                      <span>
+                        <span className="block font-display text-xl text-foreground">Bring your numbers (optional)</span>
+                        <span className="block text-sm text-muted">Share your birth name and date and Shane can weave your numerology into the session.</span>
+                      </span>
+                    </label>
+                  )}
+                  {sharingNumbers ? (
+                    <div className="mt-4 space-y-4">
+                      {handoff ? <p className="text-xs text-signal">Filled in from your numerology calculator.</p> : null}
+                      <div>
+                        <label htmlFor="bf-num-name" className="label">Full name at birth</label>
+                        <input id="bf-num-name" type="text" maxLength={120} value={numName} onChange={(e) => setNumName(e.target.value)} placeholder="First, middle and last names" className="field" />
+                      </div>
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <div>
+                          <label htmlFor="bf-num-date" className="label">Date of birth</label>
+                          <input id="bf-num-date" type="date" value={numDate} onChange={(e) => setNumDate(e.target.value)} className="field" />
+                        </div>
+                        <div>
+                          <label htmlFor="bf-num-current" className="label">Name you use now (optional)</label>
+                          <input id="bf-num-current" type="text" maxLength={120} value={numCurrent} onChange={(e) => setNumCurrent(e.target.value)} className="field" />
+                        </div>
+                      </div>
+                      {numbersPreview ? (
+                        <ul className="flex flex-wrap gap-4" aria-label="Your numbers">
+                          {([["Life Path", numbersPreview.lifePath.value], ["Expression", numbersPreview.expression.value], ["Soul Urge", numbersPreview.soulUrge?.value], ["Birthday", numbersPreview.birthday.value]] as [string, number | undefined][])
+                            .filter(([, v]) => v != null).map(([label, v]) => (
+                              <li key={label} className="flex items-center gap-2">
+                                <Medallion n={v!} size="sm" />
+                                <span className="text-xs leading-tight text-muted">{label}<br /><span className="text-foreground">{meaning(v!).title}</span></span>
+                              </li>
+                            ))}
+                        </ul>
+                      ) : null}
+                      <p className="text-xs text-faint">
+                        Only Shane sees these.{" "}
+                        {signedInAs ? "They'll also appear with this session in your Sanctuary." : "They'll also appear with this session if you create a Sanctuary account with this email."}
+                      </p>
+                    </div>
+                  ) : null}
+                </fieldset>
                 <button type="button" onClick={handleDetailsConfirm} className="btn-gold w-full">
                   Review Booking
                 </button>
@@ -527,6 +622,16 @@ export function BookingForm({ category = "spiritual" }: { category?: "spiritual"
                   <p className="label">Duration</p>
                   <p className="text-foreground">{selectedService.duration_minutes} minutes</p>
                 </div>
+                {sharingNumbers && numbersPreview ? (
+                  <div>
+                    <p className="label">Your numbers</p>
+                    <p className="text-foreground">
+                      Life Path {numbersPreview.lifePath.value} · Expression {numbersPreview.expression.value}
+                      {numbersPreview.soulUrge ? ` · Soul Urge ${numbersPreview.soulUrge.value}` : ""}
+                    </p>
+                    <p className="mt-1 text-sm text-muted">Shared with Shane to explore in your session.</p>
+                  </div>
+                ) : null}
                 <div className="border-t border-signal/15 pt-6">
                   <p className="label">Amount due</p>
                   <p className="font-display text-4xl font-semibold text-bright">${money(selectedService.price_usd)}</p>

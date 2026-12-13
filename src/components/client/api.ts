@@ -1,3 +1,4 @@
+import type { NumerologySnapshot } from "@/lib/numerology-booking";
 export interface ClientInfo {
   id: string;
   name: string;
@@ -13,6 +14,7 @@ export interface ClientAppointment {
   timezone: string;
   amount_usd: number;
   reading_summary: string | null;
+  numerology?: NumerologySnapshot | null;
   service: { id?: string; name: string } | { id?: string; name: string }[] | null;
   reschedule_count?: number;
   cancelled_by?: "client" | "admin" | "system" | null;

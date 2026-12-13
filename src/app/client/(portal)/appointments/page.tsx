@@ -9,6 +9,7 @@ import { PageSkeleton } from "@/components/client/skeleton";
 import { ErrorNote, PageHeader } from "@/components/client/page-header";
 import { VerificationBanner } from "@/components/client/verification-banner";
 import { SlotPicker, type Slot } from "@/components/booking/slot-picker";
+import { NumbersSummary } from "@/components/numerology/numbers-summary";
 import {
   api,
   formatWhen,
@@ -203,6 +204,12 @@ function AppointmentCard({ a, index, upcoming = false, policy, onChanged, review
             <p className="mt-2 font-display text-2xl text-signal">${Number(a.amount_usd).toFixed(2)}</p>
           </div>
         </div>
+        {a.numerology ? (
+          <details className="mt-4 rounded-xl border border-signal/20 bg-signal/[0.03] px-4 py-3">
+            <summary className="cursor-pointer text-sm text-signal hover:text-bright">Your numbers for this session</summary>
+            <div className="mt-3"><NumbersSummary s={a.numerology} compact linkLabel="See your full chart" /></div>
+          </details>
+        ) : null}
         {upcoming && live ? (
           <div className="mt-4 flex flex-wrap gap-2">
             <a href={`/api/client/appointments/${a.id}/calendar`} className="btn-ghost btn-sm"><CalendarPlus size={14} aria-hidden /> Add to calendar</a>

@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import { Moon, Sparkles } from "lucide-react";
+import { Hash, Moon, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { Testimonials } from "@/components/magic/testimonials";
 import { Reveal } from "@/components/magic/reveal";
@@ -39,6 +39,13 @@ const READINGS = [
     title: "Oracle Reading",
     body: "Contemporary oracle decks offering intuitive guidance, symbolic interpretation, and spiritual affirmation.",
     duration: "45 minutes",
+  },
+  {
+    icon: Hash,
+    title: "Numerology Reading",
+    body: "Your Life Path, name numbers and the year you are in, read together as a mirror. Share your birth name and date when you book and your chart is prepared before we meet.",
+    duration: "60 minutes",
+    extra: { href: "/grimoire/numerology/calculator", label: "Find your numbers now" },
   },
 ];
 
@@ -95,6 +102,9 @@ export default async function DivinationPage() {
                 <r.icon className="mb-4 text-signal" size={30} />
                 <h3 className="mb-3 font-display text-2xl font-semibold text-foreground">{r.title}</h3>
                 <p className="mb-4 text-muted">{r.body}</p>
+                {"extra" in r && r.extra ? (
+                  <Link href={r.extra.href} className="mb-4 text-sm text-signal hover:text-bright">{r.extra.label} →</Link>
+                ) : null}
                 <p className="mb-6 text-sm text-muted">
                   <strong className="text-ember">Duration:</strong> {r.duration}
                   <br />

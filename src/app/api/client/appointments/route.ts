@@ -18,7 +18,7 @@ export async function GET() {
   const [{ data, error: dbError }, rules] = await Promise.all([
     supabase
       .from("appointments")
-      .select("id, status, scheduled_at, duration_minutes, timezone, amount_usd, reading_summary, reschedule_count, cancelled_by, cancel_reason, payment_received_at, service:services(id, name)")
+      .select("id, status, scheduled_at, duration_minutes, timezone, amount_usd, reading_summary, numerology, reschedule_count, cancelled_by, cancel_reason, payment_received_at, service:services(id, name)")
       .eq("client_id", session.clientId)
       .order("scheduled_at", { ascending: false }),
     loadRules(supabase),

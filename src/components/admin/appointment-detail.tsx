@@ -1,5 +1,8 @@
 "use client";
 
+import type { NumerologySnapshot } from "@/lib/numerology-booking";
+import { NumbersSummary } from "@/components/numerology/numbers-summary";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -23,6 +26,7 @@ interface Detail {
   payment_received_at: string | null;
   reading_summary: string | null;
   client_notes: string | null;
+  numerology: NumerologySnapshot | null;
   created_at: string;
   updated_at: string;
   admin_notes: string | null;
@@ -205,6 +209,14 @@ export function AppointmentDetail({ id }: { id: string }) {
               ) : null}
             </dl>
           </section>
+
+          {data.numerology ? (
+            <section className="arcane-card static p-5 sm:p-6" aria-labelledby="their-numbers">
+              <h2 id="their-numbers" className="mb-1 text-2xl text-foreground">Their numbers</h2>
+              <p className="mb-4 text-sm text-muted">Shared at booking so you can explore their numerology together in the session.</p>
+              <NumbersSummary s={data.numerology} />
+            </section>
+          ) : null}
 
           <section className="arcane-card static p-5 sm:p-6">
             <h2 className="mb-1 text-2xl text-foreground">Reading summary</h2>
