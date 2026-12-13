@@ -410,6 +410,37 @@ A word first about the idea of the **Fool's Journey**. Many readers treat the Ma
 - **Many Majors** in one reading (say, four or more in a ten-card spread) suggest a period of significance, but they can also reflect a very large question. Do not be alarmed. Large themes are not always large events.
 - **No Majors at all** is perfectly ordinary and simply suggests a more everyday, practical conversation.
 
+### Three ways to map the Majors
+
+The following framework comes from a beginner's study guide built on Ken's Tarot Class, Joe Monteleone's teaching and the Tarot Maps approach. Like the Fool's Journey, these are **teaching maps from modern tarot practice**, not ancient doctrine, so use whichever helps you remember the cards.
+
+**1. Three phases of the seeker.** Cards 0 to 8 are the **Seeker**: inner self, abilities and personal power. Cards 9 to 16 are **Other People and External Challenges**: relationships and trials. Cards 17 to 21 are **Major Universal Events and Destiny**: forces larger than any one person. When a Major appears, ask which phase it belongs to. Is the challenge rooted in the querent's own mindset, driven by interpersonal dynamics, or triggered by forces beyond their control?
+
+**2. Three rows of seven.** Lay the cards out in rows. The Fool (0) stands apart, unattached and dancing across all realms. **Row 1 (I to VII)** is material and conscious initiation: mind, ego, mastery. **Row 2 (VIII to XIV)** is psychological and moral equilibrium: the inner search and karma. **Row 3 (XV to XXI)** is spiritual liberation and transcendence: cosmic fulfilment. This gives a roadmap from worldly survival, to inner soul-searching, to spiritual completion.
+
+**3. A Hermetic and Kabbalistic lens (Monteleone).** The Fool is the divine zero: pure potential, no-thing-ness. The Magician (conscious mind) and the High Priestess (subconscious) form the binary of creation. Form is laid upon force, illusion and separation arise, and surrendering the ego unlocks cosmic awakening. The World integrates all four elements and returns to zero.
+
+Each card below carries a short **Study guide** line saying which phase and row it belongs to, with a handful of keywords and the symbols to look for.
+
+### A colour code in the Rider-Waite-Smith tradition
+
+Colours repeat across the deck, and they can tell you the mood of a card before you read a word.
+
+- **Bright yellow and sky blue:** happiness, conscious awareness, vitality, joy and open potential. Look for them in The Fool, The Magician, The Sun and The Chariot.
+- **Grey backgrounds and pillars:** neutrality, crossroads, choices and balance awaiting resolution. Look for them in the Hierophant, Justice, Temperance and the Hanged Man. They warn that the outcome rests on the seeker's choices.
+- **Red robes and accents:** passion, fire, worldly authority and raw life-force. Look for them in the Emperor, Justice and the Magician's mantle. They signify active will, leadership and decisive action.
+- **Black backdrops and shading:** harsh challenges, the shadow self, deep grief or radical transformation. Look for them in Death, The Devil and The Tower. They signal lessons that call for honesty, courage and grounding.
+- **The infinity symbol (lemniscate):** eternal capability and continuous flow of energy. Look for it in The Magician and Strength.
+- **Falling yods (spiritual sparks):** divine grace descending into the physical world. Look for them in The Moon, The Tower and the Ace of Swords. They hint that higher wisdom is guiding even disruptive events.
+- **The white rose and the dog:** innocence, untainted love, instinctual loyalty and joyful trust, in The Fool.
+
+### Habits that help beginners
+
+- **Build a keyword bank, not a paragraph.** Memorised paragraphs can paralyse intuition. A flexible bank of 10 to 20 keywords per card lets you tell a story that fits the querent's real life.
+- **Master the upright cards first.** Reversals are a recent innovation, popularised in the 1970s, and many professional readers work only with upright meanings. Learn upright thoroughly before adding reversals.
+- **Remember the seeker's agency.** In a personal reading, The Fool is always the seeker. The cards reflect free will and potential, not an unchangeable fate.
+- **Stay a counsellor, not a diagnostician.** If health questions come up, encourage a second opinion from a healthcare professional.
+
 Now, to the cards. In this first lesson we meet the eight cards from The Fool to The Chariot, which many readers see as the stage of **formation**: learning what the world is, who teaches us, what we want and how we begin to move through it.
 
 ## 0. The Fool
@@ -424,6 +455,8 @@ Now, to the cards. In this first lesson we meet the eight cards from The Fool to
 
 *Question: What would I do if I trusted that I could learn it on the way?*
 
+**Study guide.** *Where it sits:* Free-floating, pure potential. The Fool belongs to no row; in a personal reading, the Fool is the seeker. *Keywords:* innocence, new beginnings, spontaneity, leap of faith, free spirit, novice, pure potential. *Symbolism to look for:* the cliff's edge (stepping into the unknown), the white rose (purity), the light knapsack (travelling light) and the dog (protective instinct), named Pippen in one popular teaching. The seeker at the start of a journey.
+
 ## 1. The Magician
 
 **Imagery.** A figure stands behind a table that holds a cup, a sword, a wand and a pentacle, the four suits. One hand points to the sky holding a wand, the other points to the earth. Above the head floats an infinity-shaped symbol. Roses and lilies bloom at the table's front.
@@ -435,6 +468,8 @@ Now, to the cards. In this first lesson we meet the eight cards from The Fool to
 **In a reading.** As **advice**, it is a nudge to stop waiting and begin with what you have. As a **person,** it can describe someone resourceful and persuasive, for good or ill, and it is worth noticing which. As a **challenge,** it may ask whether you are scattering your energies or hiding behind preparation.
 
 *Question: Which of my tools have I not yet picked up?*
+
+**Study guide.** *Where it sits:* Phase 1, Row 1 (Initiation). *Keywords:* manifestation, willpower, resourcefulness, skill, focus, articulate action, creative power. *Symbolism to look for:* all four tools on the table: Wand (fire, passion), Cup (water, emotion), Sword (air, intellect) and Pentacle (earth, wealth), with the lemniscate above the head. The seeker has every tool needed.
 
 ## 2. The High Priestess
 
@@ -448,6 +483,8 @@ Now, to the cards. In this first lesson we meet the eight cards from The Fool to
 
 *Question: What do I already know that I have not yet allowed myself to say?*
 
+**Study guide.** *Where it sits:* Phase 1, Row 1 (Intuition). *Keywords:* intuition, subconscious wisdom, sacred knowledge, secrets, mystery, the divine feminine. *Symbolism to look for:* the pillars of Solomon (Boaz and Jachin, earthly and celestial duality), the Torah scroll (spiritual law), the pomegranates (fertility of mind) and the crescent moon. Deep inner knowing.
+
 ## 3. The Empress
 
 **Imagery.** A woman reclines on cushions in a lush landscape: a field of ripe grain, flowing water, trees. She wears a crown of stars and holds a sceptre. A heart-shaped shield rests beside her.
@@ -459,6 +496,8 @@ Now, to the cards. In this first lesson we meet the eight cards from The Fool to
 **In a reading.** As **advice,** it points to care, the body, a creative project and rest as well as work. As a **challenge,** it asks whether you are nurturing at your own expense. It is a favourite card for **projects that need patient tending** rather than force, and it is frequently a sign that the answer lies in the body, the home, the garden or the studio.
 
 *Question: What in my life needs tending, and what am I forgetting to feed?*
+
+**Study guide.** *Where it sits:* Phase 1, Row 1 (Fertility). *Keywords:* abundance, nurturing, motherhood, nature, creativity, pregnancy, flourishing fertility. *Symbolism to look for:* the forest stream or waterfall, the lush grain and the starry crown. Mother Nature, and the fertile power of imagination giving birth to ideas.
 
 ## 4. The Emperor
 
@@ -472,6 +511,8 @@ Now, to the cards. In this first lesson we meet the eight cards from The Fool to
 
 *Question: What structure would make me feel safe enough to take the next step?*
 
+**Study guide.** *Where it sits:* Phase 1, Row 1 (Structure). *Keywords:* authority, established structure, father figure, stability, discipline, protection, logic. *Symbolism to look for:* the stone throne carved with rams (Aries, determination) and the armour under the red robe (ready for battle, yet regal). Turning creative ideas into tangible order.
+
 ## 5. The Hierophant
 
 **Imagery.** A robed figure in a triple crown sits between two pillars, one hand raised in blessing, with two crossed keys at his feet. Two followers kneel before him.
@@ -483,6 +524,8 @@ Now, to the cards. In this first lesson we meet the eight cards from The Fool to
 **In a reading.** As **advice,** it may suggest finding a teacher, joining a group, learning a craft properly, or marking a milestone with ritual. As a **challenge,** it asks whether you are conforming from habit, or rebelling merely to rebel. **Be careful** in readings about authority: this card speaks to your relationship with systems, not to whether an institution is right.
 
 *Question: Which teachings do I accept because I have tested them, and which because I was told?*
+
+**Study guide.** *Where it sits:* Phase 1, Row 1 (Tradition). *Keywords:* spiritual guidance, tradition, institutional wisdom, conformity, teaching, mentors, ethics. *Symbolism to look for:* the two crossed keys at the feet (the crossroads of spirit and matter), the papal robes and two acolytes. Seeking counsel from mentors, formal institutions or spiritual traditions.
 
 ## 6. The Lovers
 
@@ -496,6 +539,8 @@ Now, to the cards. In this first lesson we meet the eight cards from The Fool to
 
 *Question: If my actions were a mirror of my values, what would they say?*
 
+**Study guide.** *Where it sits:* Phase 1, Row 1 (Choice). *Keywords:* choices of the heart, duality, alignment, deep partnerships, mutual values, harmony. *Symbolism to look for:* the angel above (Raphael or Gabriel, depending on the source) and Adam and Eve before the Tree of Life and the Tree of Knowledge. Not limited to romance: it describes decisive choices that touch values and career. If it lands in a confusing position, draw a clarifying card before and after it.
+
 ## 7. The Chariot
 
 **Imagery.** An armoured figure stands in a canopied chariot before a walled city. Two sphinxes, one dark and one light, rest before it. In the Rider-Waite-Smith image the charioteer holds no visible reins, steering instead by will.
@@ -507,6 +552,8 @@ Now, to the cards. In this first lesson we meet the eight cards from The Fool to
 **In a reading.** As **advice,** the Chariot says: choose your direction and commit. As a **challenge,** it asks what is pulling you in two ways and how you are managing it. In a **travel** or **project** reading, it shows movement and the effort to sustain it. Notice that the figure is not fighting the sphinxes; the card describes a *discipline*, not a war.
 
 *Question: What two forces am I trying to carry in the same direction?*
+
+**Study guide.** *Where it sits:* Phase 1, Row 1 (Willpower). *Keywords:* willpower, determination, forward momentum, victory, mastery over opposing forces, travel. *Symbolism to look for:* the armoured warrior, the black and white sphinxes (divergent drives harmonised) and the caduceus or oath crest. Advancing with relentless drive and disciplined will.
 
 ## Stepping back: cards 0 to 7
 
@@ -561,6 +608,8 @@ A note on numbering. In the Rider-Waite-Smith tradition and the Golden Dawn line
 
 *Question: What would happen if I met my fear with curiosity instead of force?*
 
+**Study guide.** *Where it sits:* Phase 1, Row 2 (Moral Force). Numbered XI in Marseille decks. *Keywords:* courage, gentle persuasion, inner fortitude, patience, taming the passions, compassion. *Symbolism to look for:* the maiden gently closing the lion's jaw, the chain of roses and the lemniscate above her head. Conquering instinctual fear and anger through patience, not brute force.
+
 ## 9. The Hermit
 
 **Imagery.** An old figure in a grey cloak stands on a snowy peak, holding a staff and a lantern with a six-pointed star inside. He looks down, lighting only the next step.
@@ -572,6 +621,8 @@ A note on numbering. In the Rider-Waite-Smith tradition and the Golden Dawn line
 **In a reading.** As **advice,** the Hermit suggests time alone, a retreat, an honest inventory of what you actually believe. As a **person,** he can be a mentor or a quiet advisor. As a **challenge,** he asks: *are you in solitude, or in hiding?* Note that the lantern lights only a few steps ahead. It is a card about **enough light**, not total certainty.
 
 *Question: What would I hear if I were quiet for long enough?*
+
+**Study guide.** *Where it sits:* Phase 2, Row 2 (Solitude). *Keywords:* solitude, introspection, soul-searching, inner guidance, contemplation, sage wisdom. *Symbolism to look for:* the lantern with its glowing six-pointed star, the staff and the isolated mountain peak. The seeker needs a timeout to reflect deeply before making a pivotal choice.
 
 ## 10. Wheel of Fortune
 
@@ -585,6 +636,8 @@ A note on numbering. In the Rider-Waite-Smith tradition and the Golden Dawn line
 
 *Question: What is turning in my life, and where can I move with it instead of against it?*
 
+**Study guide.** *Where it sits:* Phase 2, Row 2 (Cycles). *Keywords:* destiny, cycles of change, karma, evolving luck, turning points, life's fluctuations. *Symbolism to look for:* the rotating wheel, the letters T-A-R-O, the Sphinx, Anubis, Typhon and the four winged creatures holding open books. A reminder that what goes up must come down, so seize opportunities.
+
 ## 11. Justice
 
 **Imagery.** A figure sits between two pillars, holding upright scales in one hand and an upright sword in the other. A crown rests on the head, a purple cloth hangs behind.
@@ -596,6 +649,8 @@ A note on numbering. In the Rider-Waite-Smith tradition and the Golden Dawn line
 **In a reading.** As **advice,** Justice recommends seeking the facts, making a fair decision, honouring an agreement or telling the truth. As a **challenge,** it asks whether your standard for yourself or others is balanced. In **legal or contractual matters,** treat the card only as a prompt to think about fairness, and **consult a qualified professional** for actual advice. It cannot tell you how a case will go.
 
 *Question: What is the fair thing here, and am I willing to see all of it?*
+
+**Study guide.** *Where it sits:* Phase 2, Row 2 (Equilibrium). Numbered VIII in Marseille decks. *Keywords:* truth, fairness, legal matters, cause and effect, integrity, moral clarity, accountability. *Symbolism to look for:* the upright sword in the right hand, the balanced scales in the left and the grey pillars. Objective karma and legal proceedings: doing the right thing with unyielding honesty. If it lands in a confusing position, draw a clarifying card before and after it.
 
 ## 12. The Hanged Man
 
@@ -609,6 +664,8 @@ A note on numbering. In the Rider-Waite-Smith tradition and the Golden Dawn line
 
 *Question: What would I see if I turned this problem upside down?*
 
+**Study guide.** *Where it sits:* Phase 2, Row 2 (Surrender). *Keywords:* surrender, new perspective, pausing, letting go, willing sacrifice, releasing control. *Symbolism to look for:* suspension by one foot from living wood and the glowing halo. A voluntary pause: changing your angle of vision unlocks release from feeling stuck. If it lands in a confusing position, draw a clarifying card before and after it.
+
 ## 13. Death
 
 **Imagery.** A skeleton in black armour rides a white horse, carrying a banner with a white rose. A king lies fallen, a bishop prays, a child and a maiden look on. In the distance, the sun rises between two towers.
@@ -621,6 +678,8 @@ A note on numbering. In the Rider-Waite-Smith tradition and the Golden Dawn line
 
 *Question: What has finished, and what do I need to do to let it be finished?*
 
+**Study guide.** *Where it sits:* Phase 2, Row 2 (Transition). *Keywords:* profound transformation, endings, clearing the old, transition, rebirth, inevitable change. *Symbolism to look for:* the black banner with the mystic rose, the rising sun between twin pillars and the skeleton knight. Reassure the querent straight away: it signifies the end of a situation, not physical death.
+
 ## 14. Temperance
 
 **Imagery.** A winged figure stands with one foot in water and one on land, pouring liquid between two cups in a smooth, impossible stream. A path leads toward a glowing horizon, and irises grow nearby.
@@ -632,6 +691,8 @@ A note on numbering. In the Rider-Waite-Smith tradition and the Golden Dawn line
 **In a reading.** As **advice,** Temperance is about pacing, blending, testing and gentle adjustment. As a **challenge,** it asks where you are out of proportion: too much work, too little rest, too much talking, too little listening. After the endings of Death, it often signals **the first quiet stage of repair.**
 
 *Question: What is the right proportion for me, in this part of my life?*
+
+**Study guide.** *Where it sits:* Phase 2, Row 2 (Balance). *Keywords:* balance, moderation, patience, spiritual synthesis, healing flow, alchemy. *Symbolism to look for:* the angel with one foot on earth and one in water, pouring liquid smoothly between two cups, and the irises in the background. Finding harmonious balance amid extremes.
 
 ## Stepping back: cards 8 to 14
 
@@ -684,6 +745,8 @@ I want you to hold one principle as we go: **no card is a bad omen.** The Devil,
 
 *Question: What am I attached to that no longer serves me, and what is actually stopping me from putting it down?*
 
+**Study guide.** *Where it sits:* Phase 2, Row 3 (Shadow). *Keywords:* vices, addictions, codependency, material traps, negative thought loops, shadow work. *Symbolism to look for:* the Baphomet figure and the loose chains around the horned figures' necks. The trap is an illusion of powerlessness; the seeker can lift the chains off by free will at any time.
+
 ## 16. The Tower
 
 **Imagery.** A tall stone tower, crowned, is struck by lightning. Flames burst from the windows and two figures tumble through the air. The sky is dark and small falling sparks surround them.
@@ -695,6 +758,8 @@ I want you to hold one principle as we go: **no card is a bad omen.** The Devil,
 **In a reading.** As **advice,** The Tower says: let what is not true fall. It does not say *cause* a collapse, only *do not prop up* what is already failing. As a **past** card, it names an upheaval whose lessons are still being absorbed. As a **future-leaning** card, it may point to the possibility of disruption in the situation, but frame it as something you can prepare for with honesty and support. Never say "something terrible will happen."
 
 *Question: Which structure in my life depends on something that is no longer true?*
+
+**Study guide.** *Where it sits:* Phase 2, Row 3 (Upheaval). *Keywords:* sudden disruption, shock, awakening, shattering of false illusions, the 'tower moment'. *Symbolism to look for:* lightning striking the crown from the stone tower and figures leaping into the dark. The inevitable collapse of unstable foundations: painful but necessary for rebirth. It is intense and passes quickly, clearing space for the renewal of The Star.
 
 ## 17. The Star
 
@@ -708,6 +773,8 @@ I want you to hold one principle as we go: **no card is a bad omen.** The Devil,
 
 *Question: What would genuinely replenish me, and have I allowed it?*
 
+**Study guide.** *Where it sits:* Phase 3, Row 3 (Hope). *Keywords:* hope, healing, inspiration, renewed faith, serenity, spiritual clarity, optimism. *Symbolism to look for:* the eight-pointed stars and the maiden pouring water onto land and pool. Healing after trauma: rebuilding trust and spiritual alignment under clear skies.
+
 ## 18. The Moon
 
 **Imagery.** A full moon with a quiet face looks down on a path that winds between two towers. A dog and a wolf howl at it. A crayfish crawls out of a pool in the foreground. Everything is lit in shifting, silvery light.
@@ -719,6 +786,8 @@ I want you to hold one principle as we go: **no card is a bad omen.** The Devil,
 **In a reading.** As **advice,** The Moon says: do not trust first impressions entirely, and give things time before deciding. As a **challenge,** it asks which feelings are real information and which are projection. It frequently turns up when **information is incomplete** or when a person is in a fog of emotion. Pair it with questions: "What am I afraid of here? What do I actually know?"
 
 *Question: Which of my fears is describing the situation, and which is describing me?*
+
+**Study guide.** *Where it sits:* Phase 3, Row 3 (the Unconscious). *Keywords:* illusion, hidden motives, fear, deception, psychic impressions, shadow work, confusion. *Symbolism to look for:* the crayfish crawling from the pool, the howling wolf and loyal dog, the twin distant towers and the falling yods. The light is dim: move through hidden anxieties with sharp intuition.
 
 ## 19. The Sun
 
@@ -732,6 +801,8 @@ I want you to hold one principle as we go: **no card is a bad omen.** The Devil,
 
 *Question: What is genuinely good right now, and can I let it be good?*
 
+**Study guide.** *Where it sits:* Phase 3, Row 3 (Vitality). *Keywords:* joy, celebration, success, warmth, vitality, clarity, the inner child, radiant positivity. *Symbolism to look for:* the radiant sun with a human face, the naked child on a gentle white horse and the sunflowers. The highest card of joy, pointing to a bright resolution.
+
 ## 20. Judgement
 
 **Imagery.** An angel blows a great trumpet from the clouds. Below, figures rise from open coffins with arms outstretched, grey and luminous. Mountains and water lie beyond.
@@ -744,6 +815,8 @@ I want you to hold one principle as we go: **no card is a bad omen.** The Devil,
 
 *Question: What am I being called toward, and what must I forgive to answer?*
 
+**Study guide.** *Where it sits:* Phase 3, Row 3 (Awakening). Spelled Judgment in some decks. *Keywords:* rebirth, higher calling, self-evaluation, awakening, absolution, major life transition. *Symbolism to look for:* Archangel Gabriel blowing the golden horn and pale figures rising joyfully from their graves. An undeniable wake-up call: evaluate your life to step into your next evolution. If it lands in a confusing position, draw a clarifying card before and after it.
+
 ## 21. The World
 
 **Imagery.** A dancing figure, draped in a scarf, moves inside a laurel wreath, holding a wand in each hand. In the four corners are four creatures: a human figure, an eagle, a bull and a lion.
@@ -755,6 +828,8 @@ I want you to hold one principle as we go: **no card is a bad omen.** The Devil,
 **In a reading.** As **advice,** The World invites you to finish, celebrate and mark the completion. As an **outcome,** it points to integration, but not to an end of change: a World is always followed by a new Fool. As a **challenge,** it asks what is complete and what you are still holding open out of habit. Many readers see it as the card of *arrival*, including arrival at your own life.
 
 *Question: What have I completed that I have not yet honoured?*
+
+**Study guide.** *Where it sits:* Phase 3, Row 3 (Completion). *Keywords:* fulfilment, completion of a cycle, wholeness, triumph, travel, cosmic integration. *Symbolism to look for:* the dancing figure holding two wands or scrolls within the green laurel wreath, with the four fixed zodiac beasts in the corners. Successful mastery of the journey, and the return to zero.
 
 ## Stepping back: cards 15 to 21
 
@@ -779,6 +854,10 @@ None of this is an ancient rule. It is a memory aid that many readers find usefu
 3. **The Moon journal.** For one evening, write down every fear that comes up about a decision. Next to each, mark whether it is a *fact*, an *inference* or a *feeling*. Compare your list to The Moon's image.
 4. **The Sun check.** Draw The Sun and write ten small things that are going well, no matter how minor.
 5. **Whole-arcana walk.** Lay out all 22 Major Arcana in order, in rows if needed. Walk your eye along them and write one sentence about which stretch you feel you are in at this moment.
+
+5. **The card-a-day flip.** Set the Minor Arcana and court cards aside and shuffle only the 22 Majors. Draw one card each morning and each night. Before reading any notes, say aloud: *What card is this? What is its core archetype? What are three keywords? What are the landscape and colours telling me?* Daily repetition builds recognition far faster than cramming.
+6. **A clarifying pair.** When one of the multifaceted cards (The Lovers, Justice, The Hanged Man or Judgement) lands in a confusing position, draw one clarifying card before it and one after it to anchor the storyline.
+7. **Keep a reader's journal.** Note how the cards show up in daily life. When something sudden disrupts your day, ask whether it was a Tower moment or a gentle shift. Over time your own experience will deepen the keywords.
 
 ## Reflection
 
