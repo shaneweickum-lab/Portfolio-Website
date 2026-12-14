@@ -32,5 +32,5 @@ for (let i = 0; i < 90 && !up; i++) {
 }
 if (!up) { console.error("site did not start"); stop(); process.exit(1); }
 
-const t = spawn(process.execPath, ["--import", "tsx", "--test", "--test-concurrency=1", "tests/e2e/*.e2e.ts"], { env, stdio: "inherit" });
+const t = spawn(process.execPath, ["--import", "tsx", "--test", "--test-concurrency=1", process.env.E2E_FILES || "tests/e2e/*.e2e.ts"], { env, stdio: "inherit" });
 t.on("exit", (code) => { stop(); process.exit(code ?? 1); });

@@ -24,7 +24,8 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
   const supabase = supabaseServer();
   const { data: current } = await supabase.from("enrollments").select("id, status, amount_usd").eq("id", id).maybeSingle();
-  if (!current || !(Number(current.amount_usd) > 0)) return NextResponse.json({ error: "Enrolment not found" }, { status: 404 });
+  const { data: viaCode } = current ? await supabase.from("promo_redemptions").select("id").eq("enrollment_id", id).maybeSingle() : { data: null };
+  if (!current || !(Number(current.amount_usd) > 0 || viaCode)) return NextResponse.json({ error: "Enrolment not found" }, { status: 404 });
 
   if (action === "confirm") {
     if (current.status !== "pending_payment") return NextResponse.json({ error: "This enrolment is already confirmed" }, { status: 409 });
@@ -42,6 +43,14 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   }
   if (action === "revoke" && current.status !== "active") {
     return NextResponse.json({ error: "Only confirmed enrolments can be revoked" }, { status: 409 });
+  }
+  // A declined request never became a sale, so a promo code it used gets its use back (and the student may try again).
+  if (action === "decline") {
+    const { data: red } = await supabase.from("promo_redemptions").select("id, code_id").eq("enrollment_id", id).maybeSingle();
+    if (red) {
+      await supabase.from("promo_redemptions").delete().eq("id", red.id);
+      await supabase.rpc("promo_give_back_use", { p_id: red.code_id });
+    }
   }
   const { error } = await supabase.from("enrollments").delete().eq("id", id);
   if (error) {

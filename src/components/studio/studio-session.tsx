@@ -133,10 +133,21 @@ export function StudioSession({ initial }: { initial?: StudioRow }) {
                   </button>
                 ))}
               </div>
-              <label className="flex items-start gap-3 text-sm text-muted">
-                <input type="checkbox" className="mt-1" checked={reversals} onChange={(e) => setReversals(e.target.checked)} />
-                <span>Include reversed cards. About half the cards will fall upside down, and you will be asked to read them that way. Best once you have met the upright meanings.</span>
-              </label>
+              <fieldset>
+                <legend className="label">How should the cards fall?</legend>
+                <div role="radiogroup" aria-label="Card orientation" className="grid gap-4 sm:grid-cols-2">
+                  {[
+                    { v: false, t: "Upright only", d: "Every card faces you the right way up. The best place to begin, while you learn each card's main meaning." },
+                    { v: true, t: "Upright and reversed", d: "About half the cards fall upside down, and you will read them that way. Best once you know the upright meanings." },
+                  ].map((o) => (
+                    <button key={o.t} type="button" role="radio" aria-checked={reversals === o.v} onClick={() => setReversals(o.v)}
+                      className={`arcane-card static p-4 text-left transition ${reversals === o.v ? "border-bright ring-1 ring-bright/60" : ""}`}>
+                      <p className="font-display text-lg font-semibold text-foreground">{o.t}</p>
+                      <p className="mt-1 text-sm text-muted">{o.d}</p>
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
               <div className="flex flex-wrap gap-3">
                 <button type="button" className="btn-ghost" onClick={() => setStage("seeker")}>Back</button>
                 <button type="button" className="btn-gold" onClick={() => setStage("shuffle")}>Go to the deck</button>
