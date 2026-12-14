@@ -54,3 +54,18 @@ describe("Divination Studio", () => {
     assert.equal((await call(`/api/client/studio/${id}`, { cookie: ca })).status, 404);
   });
 });
+
+describe("Practice seekers", () => {
+  it("fills the seeker from our list, not from what the browser sends", async () => {
+    const cookie = clientCookie(await makeClient("scn"));
+    const r = await call("/api/client/studio", { cookie, method: "POST", body: { seeker_name: "Hacker", question: "Injected", spread: "single", scenario_id: 2 } });
+    assert.equal(r.status, 201, r.text);
+    assert.equal(r.json.seeker_name, "Theo"); assert.equal(r.json.scenario_id, 2);
+    assert.match(r.json.question, /universe/);
+    for (const bad of [0, 99999, "2", 1.5, -1]) {
+      assert.equal((await call("/api/client/studio", { cookie, method: "POST", body: { seeker_name: "A", question: "q", spread: "single", scenario_id: bad } })).status, 400, String(bad));
+    }
+    const plain = await call("/api/client/studio", { cookie, method: "POST", body: { seeker_name: "Own", question: "mine", spread: "single" } });
+    assert.equal(plain.json.scenario_id, null);
+  });
+});

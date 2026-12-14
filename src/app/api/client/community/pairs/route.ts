@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { rateLimit } from "@/lib/rate-limit";
 import { supabaseServer } from "@/lib/supabase/server";
 import { friendshipBetween, requireMember } from "@/lib/community";
+import { SCENARIO_BY_ID } from "@/data/seeker-scenarios";
 import { resolveSpreadFor } from "@/lib/spread-server";
 import { cleanNew } from "@/lib/studio";
 import { normalizeHandle } from "@/lib/community";
@@ -49,12 +50,19 @@ export async function POST(request: NextRequest) {
   const f = target ? await friendshipBetween(session.clientId, target.client_id) : null;
   if (!target || target.suspended || !f || f.status !== "accepted") return NextResponse.json({ error: "You can only read with a friend" }, { status: 403 });
 
-  const seeker = body.mode === "for_friend" ? target.display_name : body.seeker_name;
-  const c = cleanNew({ seeker_name: seeker, question: body.question, spread: body.spread, reversals: body.reversals });
+  let seeker = body.mode === "for_friend" ? target.display_name : body.seeker_name;
+  let question = body.question;
+  let scenarioId: number | null = null;
+  if (body.scenario_id !== undefined && body.scenario_id !== null) {
+    const sc = body.mode === "same_scenario" && typeof body.scenario_id === "number" ? SCENARIO_BY_ID[body.scenario_id] : undefined;
+    if (!sc) return NextResponse.json({ error: "A random seeker is only for reading the same scenario" }, { status: 400 });
+    seeker = sc.name; question = sc.question; scenarioId = sc.id;
+  }
+  const c = cleanNew({ seeker_name: seeker, question, spread: body.spread, reversals: body.reversals });
   if (!c.ok) return NextResponse.json({ error: c.error }, { status: 400 });
   const r = await resolveSpreadFor(session.clientId, c.value.spread);
   if (!r) return NextResponse.json({ error: "Choose a spread" }, { status: 400 });
-  const { data, error: e } = await db.from("studio_pairs").insert({ mode: body.mode, owner_id: session.clientId, partner_id: target.client_id, ...c.value, spread_def: r.def }).select("id").single();
+  const { data, error: e } = await db.from("studio_pairs").insert({ mode: body.mode, owner_id: session.clientId, partner_id: target.client_id, ...c.value, spread_def: r.def, scenario_id: scenarioId }).select("id").single();
   if (e || !data) return NextResponse.json({ error: "Could not send the invitation" }, { status: 500 });
   return NextResponse.json({ id: data.id }, { status: 201 });
 }

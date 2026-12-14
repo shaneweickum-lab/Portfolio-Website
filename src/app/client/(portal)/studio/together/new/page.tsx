@@ -7,6 +7,8 @@ import { Loader2 } from "lucide-react";
 import { PageSkeleton } from "@/components/client/skeleton";
 import { ErrorNote, PageHeader } from "@/components/client/page-header";
 import { api } from "@/components/client/api";
+import { SeekerCard } from "@/components/studio/seeker-card";
+import { randomScenario, type SeekerScenario } from "@/data/seeker-scenarios";
 import { useCustomSpreads } from "@/components/studio/use-custom-spreads";
 import { SPREADS } from "@/data/spreads";
 import { MAX_QUESTION } from "@/lib/studio";
@@ -19,6 +21,7 @@ function Form() {
   const [friends, setFriends] = useState<Friend[] | null>(null);
   const [f, setF] = useState({ handle: preset, mode: "for_friend", seeker_name: "", question: "", spread: "past-present-future", reversals: false });
   const custom = useCustomSpreads();
+  const [drawn, setDrawn] = useState<SeekerScenario | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -30,7 +33,7 @@ function Form() {
     e.preventDefault();
     setBusy(true); setError(null);
     try {
-      const r = await api<{ id: string }>("/api/client/community/pairs", { method: "POST", body: JSON.stringify(f) });
+      const r = await api<{ id: string }>("/api/client/community/pairs", { method: "POST", body: JSON.stringify({ ...f, scenario_id: f.mode === "same_scenario" && drawn ? drawn.id : undefined }) });
       router.push(`/client/studio/together/${r.id}`);
     } catch (err) { setError(err instanceof Error ? err.message : "Could not send the invitation"); setBusy(false); }
   }
@@ -67,16 +70,34 @@ function Form() {
         </div>
       </fieldset>
       {f.mode === "same_scenario" ? (
-        <div>
-          <label htmlFor="tg-seeker" className="label">The imagined seeker</label>
-          <input id="tg-seeker" className="field" maxLength={80} value={f.seeker_name} onChange={(e) => setF({ ...f, seeker_name: e.target.value })} placeholder="A first name or nickname, such as Dana" />
+        <div className="space-y-4">
+          <div className="flex flex-wrap gap-3">
+            <button type="button" className="btn-ghost btn-sm" onClick={() => { const d = randomScenario(drawn?.id); setDrawn(d); setF({ ...f, seeker_name: d.name, question: d.question }); }}>
+              {drawn ? "Someone else sits down" : "Draw a random seeker"}
+            </button>
+            {drawn ? <button type="button" className="btn-ghost btn-sm" onClick={() => { setDrawn(null); setF({ ...f, seeker_name: "", question: "" }); }}>Write my own instead</button> : null}
+          </div>
+          {drawn ? <SeekerCard scenarioId={drawn.id} question={drawn.question} /> : (
+            <>
+              <div>
+                <label htmlFor="tg-seeker" className="label">The imagined seeker</label>
+                <input id="tg-seeker" className="field" maxLength={80} value={f.seeker_name} onChange={(e) => setF({ ...f, seeker_name: e.target.value })} placeholder="A first name or nickname, such as Dana" />
+              </div>
+              <div>
+                <label htmlFor="tg-q" className="label">The scenario</label>
+                <textarea id="tg-q" className="field min-h-24" maxLength={MAX_QUESTION} value={f.question} onChange={(e) => setF({ ...f, question: e.target.value })}
+                  placeholder="Dana is deciding whether to move cities for a new job. What does she need to understand?" />
+              </div>
+            </>
+          )}
         </div>
-      ) : null}
-      <div>
-        <label htmlFor="tg-q" className="label">{f.mode === "for_friend" ? "Your friend's question" : "The scenario"}</label>
-        <textarea id="tg-q" className="field min-h-24" maxLength={MAX_QUESTION} value={f.question} onChange={(e) => setF({ ...f, question: e.target.value })}
-          placeholder={f.mode === "for_friend" ? "What do they want to know? Talk it over in chat if you like." : "Dana is deciding whether to move cities for a new job. What does she need to understand?"} />
-      </div>
+      ) : (
+        <div>
+          <label htmlFor="tg-q" className="label">Your friend&apos;s question</label>
+          <textarea id="tg-q" className="field min-h-24" maxLength={MAX_QUESTION} value={f.question} onChange={(e) => setF({ ...f, question: e.target.value })}
+            placeholder="What do they want to know? Talk it over in chat if you like." />
+        </div>
+      )}
       <div>
         <label htmlFor="tg-spread" className="label">Spread</label>
         <select id="tg-spread" className="field" value={f.spread} onChange={(e) => setF({ ...f, spread: e.target.value })}>

@@ -84,3 +84,8 @@ Tarot practice tool at `/client/studio` in the Sanctuary: seeker and question, f
 - Decide message retention and who handles reports (there is no email alert for reports yet).
 - Not browser-checked: the "Have a code?" box in the booking form at its final step (its API is covered by tests).
 **Known limits:** chat updates by polling every 4 seconds, with no push or email notification; the deck cannot be re-shuffled after the cut (start a new reading); custom spreads max 12 cards, 30 per person.
+
+## Practice seekers (added 2026-12-14)
+- `src/data/seeker-scenarios.ts` holds 121 invented seekers (name, question, how they look, what they wear, demeanor). In the Studio a student can pick "A seeker sits down" and draw one at random; the same works for "same scenario" shared readings, where both readers get the same person.
+- Only the scenario id is stored (migration 031); the server fills in the name and question from the list, so the browser cannot inject text. Never reorder or delete entries, because saved readings point at an id.
+- **Needs your review:** all 121 descriptions are my own writing. Please read them for tone, anything that feels like a stereotype, and anything you would want phrased differently.

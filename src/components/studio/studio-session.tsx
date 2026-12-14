@@ -8,6 +8,8 @@ import { api } from "@/components/client/api";
 import { ErrorNote } from "@/components/client/page-header";
 import { SPREADS, type Spread } from "@/data/spreads";
 import { spreadOf } from "@/lib/spread-def";
+import { SeekerCard } from "./seeker-card";
+import { randomScenario, type SeekerScenario } from "@/data/seeker-scenarios";
 import { useCustomSpreads } from "./use-custom-spreads";
 import { DECK_BY_KEY } from "@/data/tarot-deck";
 import { buildQuiz, MAX_NOTE, MAX_QUESTION, MAX_SEEKER, MAX_SUMMARY, type DrawnCard, type StudioJournal } from "@/lib/studio";
@@ -28,10 +30,11 @@ export interface StudioRow {
   completed_at: string | null;
   created_at: string;
   pair_id?: string | null;
+  scenario_id?: number | null;
 }
 
 /** A reading that belongs to a shared one: the seeker, question and spread are already set by the invitation. */
-export interface PairScenario { id: string; seeker_name: string; question: string; spread: string; spread_def?: Spread | null; reversals: boolean }
+export interface PairScenario { id: string; scenario_id?: number | null; seeker_name: string; question: string; spread: string; spread_def?: Spread | null; reversals: boolean }
 
 type Stage = "seeker" | "spread" | "shuffle" | "reveal" | "quiz" | "journal" | "done";
 const STEPS: { id: Stage[]; label: string }[] = [
@@ -68,6 +71,8 @@ export function StudioSession({ initial, pair }: { initial?: StudioRow; pair?: P
   const [question, setQuestion] = useState(pair?.question ?? "");
   const [spreadId, setSpreadId] = useState(pair?.spread ?? "past-present-future");
   const custom = useCustomSpreads();
+  const [drawn, setDrawn] = useState<SeekerScenario | null>(null);
+  const [mode, setMode] = useState<"own" | "random">("own");
   const [reversals, setReversals] = useState(pair?.reversals ?? false);
   const [error, setError] = useState<string | null>(null);
   const [drawing, setDrawing] = useState(false);
@@ -81,7 +86,7 @@ export function StudioSession({ initial, pair }: { initial?: StudioRow; pair?: P
   // The reading is started, and the cards drawn, on the server as the deck is cut.
   function startDraw() {
     setError(null);
-    const p = api<StudioRow>("/api/client/studio", { method: "POST", body: JSON.stringify(pair ? { pair_id: pair.id } : { seeker_name: seeker, question, spread: spreadId, reversals }) });
+    const p = api<StudioRow>("/api/client/studio", { method: "POST", body: JSON.stringify(pair ? { pair_id: pair.id } : { seeker_name: seeker, question, spread: spreadId, reversals, scenario_id: mode === "random" && drawn ? drawn.id : undefined }) });
     p.catch((e) => setError(e instanceof Error ? e.message : "Could not start the reading"));
     drawRef.current = p;
     setDrawing(true);
@@ -113,16 +118,40 @@ export function StudioSession({ initial, pair }: { initial?: StudioRow; pair?: P
           {stage === "seeker" && (
             <form onSubmit={goSeeker} className="arcane-card static mx-auto max-w-2xl space-y-6 p-5 sm:p-8">
               <p className="text-muted">Every reading begins with a person and a question. Practice with a friend, a client with their blessing, or an imagined seeker. Their name stays in your private account.</p>
-              <div>
-                <label htmlFor="st-seeker" className="label">Who is the seeker?</label>
-                <input id="st-seeker" className="field" maxLength={MAX_SEEKER} value={seeker} onChange={(e) => setSeeker(e.target.value)} placeholder="A first name or a nickname" autoComplete="off" />
+              <div role="radiogroup" aria-label="How to choose the seeker" className="grid gap-3 sm:grid-cols-2">
+                <button type="button" role="radio" aria-checked={mode === "own"} onClick={() => setMode("own")}
+                  className={`arcane-card static p-4 text-left transition ${mode === "own" ? "border-bright ring-1 ring-bright/60" : ""}`}>
+                  <p className="font-display text-lg text-foreground">Name my own seeker</p>
+                  <p className="mt-1 text-sm text-muted">Write a name and a question yourself.</p>
+                </button>
+                <button type="button" role="radio" aria-checked={mode === "random"} onClick={() => { setMode("random"); if (!drawn) setDrawn(randomScenario()); }}
+                  className={`arcane-card static p-4 text-left transition ${mode === "random" ? "border-bright ring-1 ring-bright/60" : ""}`}>
+                  <p className="font-display text-lg text-foreground">A seeker sits down</p>
+                  <p className="mt-1 text-sm text-muted">Meet a random seeker: what they look like, what they wear, how they seem, and what they ask.</p>
+                </button>
               </div>
-              <div>
-                <label htmlFor="st-q" className="label">What do they want to know?</label>
-                <textarea id="st-q" className="field min-h-28" maxLength={MAX_QUESTION} value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="Open questions read best. “What do I need to understand about this move?” rather than “Will I get the job?”" />
-                <p className="mt-1 text-xs text-faint">{question.length}/{MAX_QUESTION}</p>
-              </div>
-              <button type="submit" className="btn-gold">Choose a spread</button>
+              {mode === "random" && drawn ? (
+                <>
+                  <SeekerCard scenarioId={drawn.id} question={drawn.question} />
+                  <div className="flex flex-wrap gap-3">
+                    <button type="button" className="btn-ghost" onClick={() => setDrawn(randomScenario(drawn.id))}>Someone else sits down</button>
+                    <button type="button" className="btn-gold" onClick={() => { setSeeker(drawn.name); setQuestion(drawn.question); setError(null); setStage("spread"); }}>Read for {drawn.name}</button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div>
+                    <label htmlFor="st-seeker" className="label">Who is the seeker?</label>
+                    <input id="st-seeker" className="field" maxLength={MAX_SEEKER} value={seeker} onChange={(e) => setSeeker(e.target.value)} placeholder="A first name or a nickname" autoComplete="off" />
+                  </div>
+                  <div>
+                    <label htmlFor="st-q" className="label">What do they want to know?</label>
+                    <textarea id="st-q" className="field min-h-28" maxLength={MAX_QUESTION} value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="Open questions read best. “What do I need to understand about this move?” rather than “Will I get the job?”" />
+                    <p className="mt-1 text-xs text-faint">{question.length}/{MAX_QUESTION}</p>
+                  </div>
+                  <button type="submit" className="btn-gold">Choose a spread</button>
+                </>
+              )}
             </form>
           )}
 
@@ -204,6 +233,7 @@ function Reveal({ row, flipped, setFlipped, onNext }: { row: StudioRow; flipped:
         <p className="mx-auto max-w-xl font-display text-xl text-foreground">&ldquo;{row.question}&rdquo;</p>
         <p className="mt-1 text-sm text-faint">{spread.name}</p>
       </div>
+      {row.scenario_id ? <details className="mx-auto max-w-xl"><summary className="cursor-pointer text-center text-sm text-signal hover:text-bright">Remind me who is in front of me</summary><SeekerCard scenarioId={row.scenario_id} className="mt-3" /></details> : null}
       <SpreadBoard spread={spread} cards={row.cards} dealing deckGone={dealt} flipped={flipped} onFlip={dealt ? (i) => { flip(i); setLast(i); } : undefined} />
       <div className="mx-auto max-w-xl text-center" aria-live="polite">
         {focus !== null && flipped[focus] ? (
@@ -310,6 +340,7 @@ function Journal({ row, onSaved }: { row: StudioRow; onSaved: (r: StudioRow) => 
         <p className="eyebrow mb-1">✦ {row.seeker_name} asked</p>
         <p className="font-display text-xl text-foreground">&ldquo;{row.question}&rdquo;</p>
       </div>
+      {row.scenario_id ? <SeekerCard scenarioId={row.scenario_id} /> : null}
       <SpreadBoard spread={spread} cards={row.cards} dealing={false} flipped={row.cards.map(() => true)} compact />
       <ol className="space-y-5">
         {row.cards.map((c, i) => (

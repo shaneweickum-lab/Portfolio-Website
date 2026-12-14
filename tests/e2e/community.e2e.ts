@@ -158,6 +158,21 @@ describe("Friends, chat and shared readings", () => {
     assert.equal((await call(t, { cookie: P.ann.cookie })).json.messages[0].body, "Thank you!");
   });
 
+  it("a shared scenario can be a random practice seeker, and both readers get the same person", async () => {
+    const bad = await call(`${C}/pairs`, { cookie: P.ann.cookie, method: "POST", body: { mode: "for_friend", handle: P.bo.handle, question: "q", spread: "single", scenario_id: 5 } });
+    assert.equal(bad.status, 400);
+    assert.equal((await call(`${C}/pairs`, { cookie: P.ann.cookie, method: "POST", body: { mode: "same_scenario", handle: P.bo.handle, spread: "single", scenario_id: 99999 } })).status, 400);
+    const made = await call(`${C}/pairs`, { cookie: P.ann.cookie, method: "POST", body: { mode: "same_scenario", handle: P.bo.handle, seeker_name: "ignored", question: "ignored", spread: "single", scenario_id: 3 } });
+    assert.equal(made.status, 201, made.text);
+    const pid = made.json.id;
+    await call(`${C}/pairs/${pid}`, { cookie: P.bo.cookie, method: "PATCH", body: { action: "accept" } });
+    const d = await call(`${C}/pairs/${pid}`, { cookie: P.bo.cookie });
+    assert.equal(d.json.pair.scenario_id, 3); assert.equal(d.json.pair.seeker_name, "Imani");
+    const s = await call("/api/client/studio", { cookie: P.bo.cookie, method: "POST", body: { pair_id: pid } });
+    assert.equal(s.status, 201); assert.equal(s.json.scenario_id, 3); assert.equal(s.json.seeker_name, "Imani");
+    await call(`${C}/pairs/${pid}`, { cookie: P.ann.cookie, method: "PATCH", body: { action: "cancel" } });
+  });
+
   it("reads the same scenario separately; nothing is shown until both finish", async () => {
     const made = await call(`${C}/pairs`, { cookie: P.ann.cookie, method: "POST", body: { mode: "same_scenario", handle: P.bo.handle, seeker_name: "Dana", question: "Should Dana move cities?", spread: "single" } });
     const pid = made.json.id;
