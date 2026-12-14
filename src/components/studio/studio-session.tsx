@@ -204,7 +204,7 @@ function Reveal({ row, flipped, setFlipped, onNext }: { row: StudioRow; flipped:
         <p className="mx-auto max-w-xl font-display text-xl text-foreground">&ldquo;{row.question}&rdquo;</p>
         <p className="mt-1 text-sm text-faint">{spread.name}</p>
       </div>
-      <SpreadBoard spread={spread} cards={row.cards} dealing flipped={flipped} onFlip={dealt ? (i) => { flip(i); setLast(i); } : undefined} />
+      <SpreadBoard spread={spread} cards={row.cards} dealing deckGone={dealt} flipped={flipped} onFlip={dealt ? (i) => { flip(i); setLast(i); } : undefined} />
       <div className="mx-auto max-w-xl text-center" aria-live="polite">
         {focus !== null && flipped[focus] ? (
           <div className="arcane-card static p-4">

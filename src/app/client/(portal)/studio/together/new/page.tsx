@@ -36,6 +36,9 @@ function Form() {
   }
 
   if (!friends && !error) return <PageSkeleton />;
+  if (!friends && error) return (
+    <div className="space-y-4"><ErrorNote message={error} /><Link href="/client/friends" className="btn-gold inline-flex">Go to Friends</Link></div>
+  );
   if (friends && friends.length === 0) return (
     <div className="arcane-card static p-8 text-center"><p className="text-muted">You need a friend to read with first.</p><Link href="/client/friends" className="btn-gold mt-4 inline-flex">Find friends</Link></div>
   );
