@@ -2,7 +2,7 @@ import * as webpush from "web-push";
 import { supabaseServer } from "@/lib/supabase/server";
 
 /** Notification kinds an admin device can opt in or out of. */
-export type PushKind = "bookings" | "agenda";
+export type PushKind = "bookings" | "agenda" | "reports";
 export interface PushPayload {
   title: string;
   body: string;

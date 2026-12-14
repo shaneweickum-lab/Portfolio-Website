@@ -5,7 +5,12 @@ import { useEffect } from "react";
 
 /** Shown when a page fails unexpectedly. The visitor can retry or go home; the failure is logged for the server logs. */
 export default function GlobalRouteError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
-  useEffect(() => { console.error("Page error:", error.digest ?? error.message); }, [error]);
+  useEffect(() => {
+    console.error("Page error:", error.digest ?? error.message);
+    // Tell the site's own error log, so a visitor's failure is not invisible. Failing to report is fine.
+    fetch("/api/log-error", { method: "POST", headers: { "content-type": "application/json" }, keepalive: true,
+      body: JSON.stringify({ message: error.message, digest: error.digest, path: window.location.pathname }) }).catch(() => {});
+  }, [error]);
   return (
     <section className="px-6 py-24 md:py-32">
       <div className="mx-auto max-w-xl text-center">

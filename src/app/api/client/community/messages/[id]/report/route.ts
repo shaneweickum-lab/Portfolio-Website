@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
+import { sendAdminPush } from "@/lib/push";
 import { rateLimit } from "@/lib/rate-limit";
 import { supabaseServer } from "@/lib/supabase/server";
 import { requireMember, threadAccess } from "@/lib/community";
@@ -22,5 +23,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 300) : "";
   const { error: e } = await db.from("chat_reports").upsert({ message_id: id, reporter_id: session.clientId, reason }, { onConflict: "message_id,reporter_id" });
   if (e) return NextResponse.json({ error: "Could not send the report" }, { status: 500 });
+  // The text of the message and the people's names stay out of the notification: it can show on a lock screen.
+  after(async () => { await sendAdminPush("reports", { title: "Chat message reported", body: "A member reported a message. Open Community to review it.", url: "/admin/community", tag: "chat-report" }); });
   return NextResponse.json({ ok: true });
 }

@@ -12,6 +12,15 @@ The product is feature-complete for an MVP and the code is in good shape: produc
 - **No security headers.** Added `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, and removed `X-Powered-By`. (HSTS was already on.) A Content-Security-Policy is deliberately not added yet: it needs careful testing against the entrance-gate script and could break the site.
 - **No error pages.** Added `error.tsx` and `global-error.tsx`, so an unexpected failure shows a themed "try again" page instead of a bare one.
 
+### Done after this audit (everything except email)
+- **Reported chat messages now alert you.** Admin push has a new "Reported chat messages" toggle (on by default); the alert carries no message text or names.
+- **In-house error log and System health card** (Admin, Account). Server errors and browser crashes are stored (30 days, no query strings or ids) in `error_log` (migration 032). Read or clear it from the card. It is a stopgap, not a replacement for a real error tracker.
+- **`/api/health`** returns `{ok:true}` or 503 if the database is down. Point an uptime monitor (UptimeRobot, Better Stack) at it and at `/`.
+- **13 foreign-key indexes** added (migration 032).
+- **Accessibility:** distinct labels on the header, mobile and footer navigation, fixed the heading order on `/cleansing`, and raised the `faint` text colour to meet WCAG AA contrast in both themes. An automated axe scan of 14 pages at desktop and phone width now reports zero violations. A screen-reader pass is still outstanding.
+- **Tests:** booking (4) and ops (4) end-to-end tests added; full suite is now 96 end-to-end plus 42 unit tests, all passing. The CI end-to-end job is still skipped until the test Supabase project exists.
+- **Not done on purpose:** a Content-Security-Policy (risk to the entrance script; do it report-only first) and an admin Stripe refund button (cannot be tested without Stripe keys; refund in the Stripe dashboard for now).
+
 ### Must do before a public launch
 1. **Email does not exist.** No verification, no password reset, no booking confirmations or reminders (`RESEND_API_KEY` is only listed in `.env.example`). Concretely: a client who forgets their password has no way back except contacting you, and anyone who first booked as a guest is blocked from creating an account ("verification is coming soon"). Reports of abusive chat messages also reach you only if you open the admin Community page. This is the largest gap.
 2. **Payments.** Stripe code is built and tested but not switched on (keys, webhook, `STRIPE_ENABLED`; see `docs/STRIPE.md`). There is no admin refund button. Cash App stays the default, as you asked.

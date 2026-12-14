@@ -88,7 +88,7 @@ export default async function CleansingPage() {
             <Reveal key={s.title} delay={(i % 2) * 0.1}>
               <div className="arcane-card flex h-full flex-col p-8">
                 <Heart className="mb-4 text-signal" size={30} />
-                <h3 className="mb-3 font-display text-2xl font-semibold text-foreground">{s.title}</h3>
+                <h2 className="mb-3 font-display text-2xl font-semibold text-foreground">{s.title}</h2>
                 <p className="mb-6 text-muted">{s.body}</p>
                 {isBookable(bookable, s.title) ? (
                   <Link
@@ -111,7 +111,7 @@ export default async function CleansingPage() {
             <span className="eyebrow mb-3">
               <Flame size={14} /> Signature
             </span>
-            <h3 className="mb-4 font-display text-3xl font-semibold text-gilded">The Five-Point Cleansing</h3>
+            <h2 className="mb-4 font-display text-3xl font-semibold text-gilded">The Five-Point Cleansing</h2>
             <p className="mb-6 text-muted">
               A signature ceremony that brings together directional alignment, crystal placement, elemental symbolism, sacred geometry and a closing blessing.
             </p>
@@ -129,7 +129,7 @@ export default async function CleansingPage() {
         </Reveal>
 
         <Reveal className="mt-16 border-t border-signal/15 pt-14">
-          <h3 className="mb-4 font-display text-3xl font-semibold text-foreground">Important Notes</h3>
+          <h2 className="mb-4 font-display text-3xl font-semibold text-foreground">Important Notes</h2>
           <p className="mb-6 text-lg text-muted">
             Energy cleansing is a spiritual practice and ceremonial art. It is <strong className="text-foreground">not</strong> a replacement for:
           </p>
