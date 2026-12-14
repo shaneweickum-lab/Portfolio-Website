@@ -23,7 +23,7 @@ export function SiteFooter() {
               </Link>
             ))}
           </nav>
-          <p className="text-[0.68rem] uppercase tracking-[0.2em] text-faint">
+          <p className="flex flex-wrap items-center justify-center gap-x-2 text-[0.68rem] uppercase tracking-[0.2em] text-faint">
             {WORKSHOP && (
               <>
                 <Link href="/home" className="hover:text-bright">Spiritual wing</Link>
@@ -32,7 +32,11 @@ export function SiteFooter() {
                 <span className="mx-2">·</span>
               </>
             )}
-            &copy; {new Date().getFullYear()} Shane Weickum
+            <Link href="/privacy" className="hover:text-bright">Privacy</Link>
+            <span aria-hidden>·</span>
+            <Link href="/terms" className="hover:text-bright">Terms</Link>
+            <span aria-hidden>·</span>
+            <span>&copy; {new Date().getFullYear()} Shane Weickum</span>
           </p>
         </div>
       </div>

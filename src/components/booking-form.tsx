@@ -685,6 +685,7 @@ export function BookingForm({ category = "spiritual", preselect }: { category?: 
                 </p>
               </div>
 
+              <p className="mb-4 text-center text-xs text-faint">By confirming, you agree to the <Link href="/terms" className="text-signal underline underline-offset-4 hover:text-bright">Terms</Link> and <Link href="/privacy" className="text-signal underline underline-offset-4 hover:text-bright">Privacy Policy</Link>, and confirm you are 18 or older.</p>
               <button type="button" onClick={handleSubmitBooking} disabled={submitting} className="btn-gold w-full">
                 {submitting ? (
                   <>

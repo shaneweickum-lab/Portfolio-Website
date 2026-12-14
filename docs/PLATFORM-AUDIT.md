@@ -27,7 +27,9 @@ Date: 2026-12-14. Method: read the repo, route list, migrations and tests; ran t
 
 `src/lib/rate-limit.ts` is an in-memory map. On serverless hosting each instance has its own, so it slows a casual abuser but does not stop a determined one. Login, signup, quiz grading and any community posting need a shared limiter (a database table or a hosted Redis).
 
-### 4. Legal and privacy pages are missing
+### 4. Legal and privacy pages are missing (DRAFTED 2026-12-14)
+**Drafted:** `/privacy` and `/terms`, linked from the footer, the signup form and the booking confirmation step, and listed in the sitemap. Account deletion now also scrubs the notes, birth details and reading summary a client left on their bookings. These are plain-English drafts written from what the code actually does; they need review by a qualified lawyer, and the contact address (`NEXT_PUBLIC_CONTACT_EMAIL`) must be set. The Community Guidelines are still to be written with the community. The text below describes the original gap.
+
 There is no privacy policy, terms or cookie notice. The site stores birth names and dates, journals and payment records, and the sharing feature sends a client's chart to Shane. A community adds user-generated content, which needs terms, community guidelines and an age rule.
 
 ### 5. Stripe is not live
