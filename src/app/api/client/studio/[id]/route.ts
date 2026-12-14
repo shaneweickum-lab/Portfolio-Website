@@ -41,7 +41,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     if (!Array.isArray(answers) || answers.length !== cards.length || !answers.every((a) => Number.isInteger(a) && a >= 0 && a <= 3)) {
       return NextResponse.json({ error: "Invalid quiz answers" }, { status: 400 });
     }
-    const { score, total } = gradeQuiz(buildQuiz(row.id, row.spread, cards), answers as number[]);
+    const { score, total } = gradeQuiz(buildQuiz(row.id, row.spread_def ?? row.spread, cards), answers as number[]);
     patch.quiz = { answers, score, total };
   }
   if (body.journal !== undefined) {

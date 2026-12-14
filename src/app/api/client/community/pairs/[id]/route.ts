@@ -36,7 +36,7 @@ export async function GET(_r: NextRequest, { params }: Ctx) {
     }
   }
   return NextResponse.json({
-    pair: { id: pair.id, mode: pair.mode, status: pair.status, role: pair.owner_id === me ? "owner" : "partner", seeker_name: pair.seeker_name, question: pair.question, spread: pair.spread, reversals: pair.reversals },
+    pair: { id: pair.id, mode: pair.mode, status: pair.status, role: pair.owner_id === me ? "owner" : "partner", seeker_name: pair.seeker_name, question: pair.question, spread: pair.spread, spread_def: pair.spread_def ?? null, reversals: pair.reversals },
     with: other && !other.suspended ? { handle: other.handle, display_name: other.display_name } : { handle: "", display_name: "A member" },
     mine_session_id: mine?.id ?? null,
     mine_completed: Boolean(mine?.completed_at),

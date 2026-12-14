@@ -1,6 +1,7 @@
 // Divination Studio logic shared by the server (drawing, grading, validation) and the browser (shuffling, quiz display).
 import { DECK, DECK_BY_KEY, type DeckCard } from "@/data/tarot-deck";
-import { SPREAD_BY_ID } from "@/data/spreads";
+import { SPREAD_BY_ID, type Spread } from "@/data/spreads";
+import { CUSTOM_ID_RE } from "@/lib/spread-def";
 
 export interface DrawnCard { key: string; reversed: boolean }
 export interface StudioQuestion {
@@ -36,8 +37,9 @@ function seeded(seed: string) {
 const meaningOf = (c: DeckCard, reversed: boolean) => (reversed ? c.reversed : c.upright);
 
 /** One question per card: which traditional meaning fits it, in the orientation it fell. */
-export function buildQuiz(sessionId: string, spreadId: string, cards: DrawnCard[]): StudioQuestion[] {
-  const spread = SPREAD_BY_ID[spreadId];
+export function buildQuiz(sessionId: string, spreadOrId: string | Spread, cards: DrawnCard[]): StudioQuestion[] {
+  const spreadId = typeof spreadOrId === "string" ? spreadOrId : spreadOrId.id;
+  const spread = typeof spreadOrId === "string" ? SPREAD_BY_ID[spreadOrId] : spreadOrId;
   const rnd = seeded(sessionId + spreadId + cards.map((c) => c.key + (c.reversed ? "r" : "u")).join(","));
   const shuffle = <T,>(arr: T[]) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
@@ -83,7 +85,7 @@ export function cleanNew(body: unknown):
   if (seeker.length > MAX_SEEKER) return { ok: false, error: `The seeker's name can be up to ${MAX_SEEKER} characters` };
   if (!question) return { ok: false, error: "Write the question the seeker wants answered" };
   if (question.length > MAX_QUESTION) return { ok: false, error: `The question can be up to ${MAX_QUESTION} characters` };
-  if (typeof body.spread !== "string" || !SPREAD_BY_ID[body.spread]) return { ok: false, error: "Choose a spread" };
+  if (typeof body.spread !== "string" || !(SPREAD_BY_ID[body.spread] || CUSTOM_ID_RE.test(body.spread))) return { ok: false, error: "Choose a spread" };
   return { ok: true, value: { seeker_name: seeker, question, spread: body.spread, reversals: body.reversals === true } };
 }
 

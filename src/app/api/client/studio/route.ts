@@ -2,12 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireClient } from "@/lib/auth/client";
 import { rateLimit } from "@/lib/rate-limit";
 import { supabaseServer } from "@/lib/supabase/server";
-import { SPREAD_BY_ID } from "@/data/spreads";
+import { resolveSpreadFor } from "@/lib/spread-server";
+import { SPREAD_BY_ID, type Spread } from "@/data/spreads";
 import { UUID_RE } from "@/lib/validate";
 import { cleanNew, MAX_SESSIONS } from "@/lib/studio";
 import { drawCards } from "@/lib/studio-draw";
 
-const LIST_COLS = "id, seeker_name, question, spread, reversals, quiz, completed_at, created_at";
+const LIST_COLS = "id, seeker_name, question, spread, reversals, quiz, completed_at, created_at, spread_def";
 
 export async function GET() {
   const { session, error } = await requireClient();
@@ -30,6 +31,7 @@ export async function POST(request: NextRequest) {
 
   // A reading that belongs to a shared one takes its seeker, question and spread from the invitation.
   let pairId: string | null = null;
+  let pairDef: Spread | null = null;
   let input = body;
   const rawPair = (body as { pair_id?: unknown } | null)?.pair_id;
   if (rawPair) {
@@ -39,6 +41,7 @@ export async function POST(request: NextRequest) {
     if (!pair || !mine || pair.status !== "active") return NextResponse.json({ error: "That shared reading is not open yet" }, { status: 409 });
     if (pair.mode === "for_friend" && pair.owner_id !== session.clientId) return NextResponse.json({ error: "In this reading your friend reads for you" }, { status: 403 });
     pairId = pair.id;
+    pairDef = pair.spread_def ?? null;
     input = { seeker_name: pair.seeker_name, question: pair.question, spread: pair.spread, reversals: pair.reversals };
   }
   const c = cleanNew(input);
@@ -47,8 +50,16 @@ export async function POST(request: NextRequest) {
   const { count } = await db.from("studio_sessions").select("id", { count: "exact", head: true }).eq("client_id", session.clientId);
   if ((count ?? 0) >= MAX_SESSIONS) return NextResponse.json({ error: `You can keep up to ${MAX_SESSIONS} readings. Delete an old one first.` }, { status: 409 });
 
-  const cards = drawCards(SPREAD_BY_ID[c.value.spread].positions.length, c.value.reversals);
-  const { data, error: e } = await db.from("studio_sessions").insert({ client_id: session.clientId, ...c.value, cards, pair_id: pairId }).select("*").single();
+  // A custom spread is copied into the reading, so editing or deleting it later never changes this reading.
+  let def: Spread | null = pairDef;
+  if (!pairDef) {
+    const r = await resolveSpreadFor(session.clientId, c.value.spread);
+    if (!r) return NextResponse.json({ error: "Choose a spread" }, { status: 400 });
+    def = r.def;
+  }
+  const count2 = def ? def.positions.length : SPREAD_BY_ID[c.value.spread].positions.length;
+  const cards = drawCards(count2, c.value.reversals);
+  const { data, error: e } = await db.from("studio_sessions").insert({ client_id: session.clientId, ...c.value, spread_def: def, cards, pair_id: pairId }).select("*").single();
   if (e?.code === "23505") return NextResponse.json({ error: "You have already started your reading for this one", code: "already_started" }, { status: 409 });
   if (e || !data) return NextResponse.json({ error: "Failed to start the reading" }, { status: 500 });
   return NextResponse.json(data, { status: 201 });

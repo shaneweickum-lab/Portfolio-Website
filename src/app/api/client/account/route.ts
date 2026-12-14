@@ -52,6 +52,8 @@ export async function DELETE(request: NextRequest) {
     ["studio_pairs", supabase.from("studio_pairs").delete().or(`owner_id.eq.${id},partner_id.eq.${id}`)],
     ["friendships", supabase.from("friendships").delete().or(`requester_id.eq.${id},addressee_id.eq.${id}`)],
     ["member_blocks", supabase.from("member_blocks").delete().or(`blocker_id.eq.${id},blocked_id.eq.${id}`)],
+    ["custom_spreads", supabase.from("custom_spreads").delete().eq("client_id", id)],
+    ["community_grants", supabase.from("community_grants").delete().eq("client_id", id)],
     ["member_profiles", supabase.from("member_profiles").delete().eq("client_id", id)],
   ] as const) {
     const r = await op;

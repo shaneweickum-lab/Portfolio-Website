@@ -9,7 +9,7 @@ export async function GET() {
   const supabase = supabaseServer();
   const id = session.clientId;
 
-  const [profile, auth, settings, entries, enrollments, codex, studio, member, sent] = await Promise.all([
+  const [profile, auth, settings, entries, enrollments, codex, studio, member, sent, spreads] = await Promise.all([
     supabase.from("clients").select("id, name, email, timezone, preferred_contact, created_at").eq("id", id).single(),
     supabase.from("auth_users").select("verified, created_at").eq("client_id", id).single(),
     supabase.from("journal_settings").select("retention_days, is_encrypted, password_protected").eq("client_id", id).maybeSingle(),
@@ -22,9 +22,10 @@ export async function GET() {
       .select("id, enrolled_at, completed_at, progress_percent, course:courses(title, slug)")
       .eq("client_id", id),
     supabase.from("codex_profiles").select("label, birth_name, birth_date, hebrew_name, is_self, shared_at, created_at").eq("client_id", id).order("created_at"),
-    supabase.from("studio_sessions").select("seeker_name, question, spread, reversals, cards, quiz, journal, completed_at, created_at").eq("client_id", id).order("created_at"),
+    supabase.from("studio_sessions").select("seeker_name, question, spread, spread_def, reversals, cards, quiz, journal, completed_at, created_at").eq("client_id", id).order("created_at"),
     supabase.from("member_profiles").select("handle, display_name, bio, agreed_at, created_at").eq("client_id", id).maybeSingle(),
     supabase.from("chat_messages").select("body, created_at").eq("sender_id", id).order("created_at"),
+    supabase.from("custom_spreads").select("name, blurb, positions, created_at").eq("client_id", id).order("created_at"),
   ]);
 
   if (profile.error || !profile.data || auth.error || entries.error) {
@@ -73,6 +74,7 @@ export async function GET() {
     divination_studio_readings: studio.data ?? [],
     friends_profile: member.data ?? null,
     chat_messages_you_sent: sent.data ?? [],
+    your_custom_spreads: spreads.data ?? [],
   };
 
   const day = new Date().toISOString().slice(0, 10);

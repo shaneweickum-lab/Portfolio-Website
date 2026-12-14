@@ -10,7 +10,7 @@ import { SPREAD_BY_ID } from "@/data/spreads";
 
 interface Shared { id: string; mode: "for_friend" | "same_scenario"; role: "owner" | "partner"; status: "invited" | "active"; question: string; with: { handle: string; display_name: string }; mine: string; theirs: string }
 interface Item {
-  id: string; seeker_name: string; question: string; spread: string; reversals: boolean;
+  id: string; seeker_name: string; question: string; spread: string; spread_def?: { name: string } | null; reversals: boolean;
   quiz: { score: number; total: number } | null; completed_at: string | null; created_at: string;
 }
 
@@ -42,7 +42,7 @@ export default function StudioListPage() {
         eyebrow="Practice"
         title="Divination Studio"
         subtitle="Practice reading for a seeker. Draw the cards, test what you know of their traditional meanings, then journal what you would tell them."
-        action={<div className="flex flex-wrap gap-3"><Link href="/client/studio/together/new" className="btn-ghost">Read with a friend</Link><Link href="/client/studio/new" className="btn-gold"><Plus size={16} aria-hidden /> New reading</Link></div>}
+        action={<div className="flex flex-wrap gap-3"><Link href="/client/studio/spreads" className="btn-ghost">Your spreads</Link><Link href="/client/studio/together/new" className="btn-ghost">Read with a friend</Link><Link href="/client/studio/new" className="btn-gold"><Plus size={16} aria-hidden /> New reading</Link></div>}
       />
       {error ? <div className="mb-6"><ErrorNote message={error} /></div> : null}
       {shared.length > 0 ? (
@@ -66,7 +66,13 @@ export default function StudioListPage() {
         <div className="arcane-card static p-8 text-center">
           <p className="font-display text-2xl text-foreground">Your table is ready.</p>
           <p className="mx-auto mt-2 max-w-md text-muted">Begin a reading for a seeker. It starts with their question, then a spread, then the cards.</p>
-          <Link href="/client/studio/new" className="btn-gold mt-5 inline-flex">Begin a reading</Link>
+          <ol className="mx-auto mt-5 grid max-w-xl gap-2 text-left text-sm text-muted sm:grid-cols-2">
+            <li><span className="text-bright">1.</span> Name a seeker and their question.</li>
+            <li><span className="text-bright">2.</span> Choose a spread, or design your own.</li>
+            <li><span className="text-bright">3.</span> Shuffle, cut and turn the cards.</li>
+            <li><span className="text-bright">4.</span> Test what you know, then write what you would tell them.</li>
+          </ol>
+          <Link href="/client/studio/new" className="btn-gold mt-6 inline-flex">Begin a reading</Link>
         </div>
       ) : (
         <ul className="space-y-4">
@@ -78,7 +84,7 @@ export default function StudioListPage() {
                 </Link>
                 <p className="mt-1 line-clamp-2 text-sm text-muted">&ldquo;{it.question}&rdquo;</p>
                 <p className="mt-2 text-xs text-faint">
-                  {SPREAD_BY_ID[it.spread]?.name ?? it.spread} · {formatDay(it.created_at)} · {it.completed_at ? "Completed" : it.quiz ? "Journal to write" : "In progress"}
+                  {it.spread_def?.name ?? SPREAD_BY_ID[it.spread]?.name ?? "Custom spread"} · {formatDay(it.created_at)} · {it.completed_at ? "Completed" : it.quiz ? "Journal to write" : "In progress"}
                   {it.quiz ? ` · ${it.quiz.score}/${it.quiz.total} meanings` : ""}
                 </p>
               </div>
