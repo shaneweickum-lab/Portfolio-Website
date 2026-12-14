@@ -1,10 +1,19 @@
 import type { NextConfig } from "next";
 
+const SECURITY_HEADERS = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
+];
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   // Baked in at build time so code for the hidden Workshop is dropped from the browser bundles entirely.
   env: { WORKSHOP_FLAG: process.env.NEXT_PUBLIC_WORKSHOP_ENABLED === "true" ? "true" : "false" },
   async headers() {
     return [
+      { source: "/:path*", headers: SECURITY_HEADERS },
       {
         // The admin service worker must never be served stale, and is allowed to control /admin.
         source: "/admin-sw.js",
