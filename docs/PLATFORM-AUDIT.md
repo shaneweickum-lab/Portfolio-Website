@@ -1,5 +1,46 @@
 # Platform audit
 
+## MVP audit of the whole platform (2026-12-14, latest)
+
+**Evidence gathered this pass:** the live site (all public pages crawled on a phone and desktop: titles, descriptions, headings, alt text, form labels, sideways scroll, console errors), production deployment and runtime-error history, Supabase security and performance advisors, CI results on `main`, a dependency audit, the full local suite (86 end-to-end tests, 42 unit tests, typecheck, lint, build). Not done: load or penetration testing, Lighthouse, a screen-reader pass, any check of what is in Vercel's environment variables (I was denied access, so please confirm those yourself).
+
+### Verdict
+The product is feature-complete for an MVP and the code is in good shape: production runs the latest `main`, no runtime errors since 11 Dec, no known dependency vulnerabilities, every public page returns 200 with a title, description, one heading and share image, nothing scrolls sideways on a phone. What stands between you and a public launch is mostly **email, payments, legal review, content review and monitoring**, not code quality.
+
+### Fixed in this pass
+- **CI had been failing on every push.** `src/app/layout.tsx` used a Next.js type that only exists after a local build, so the type-check failed on a clean checkout. Fixed, and verified without a local build folder.
+- **No security headers.** Added `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, and removed `X-Powered-By`. (HSTS was already on.) A Content-Security-Policy is deliberately not added yet: it needs careful testing against the entrance-gate script and could break the site.
+- **No error pages.** Added `error.tsx` and `global-error.tsx`, so an unexpected failure shows a themed "try again" page instead of a bare one.
+
+### Must do before a public launch
+1. **Email does not exist.** No verification, no password reset, no booking confirmations or reminders (`RESEND_API_KEY` is only listed in `.env.example`). Concretely: a client who forgets their password has no way back except contacting you, and anyone who first booked as a guest is blocked from creating an account ("verification is coming soon"). Reports of abusive chat messages also reach you only if you open the admin Community page. This is the largest gap.
+2. **Payments.** Stripe code is built and tested but not switched on (keys, webhook, `STRIPE_ENABLED`; see `docs/STRIPE.md`). There is no admin refund button. Cash App stays the default, as you asked.
+3. **Legal review.** Privacy policy, terms, community guidelines and the age rule are drafts written from what the code does. A qualified person must review them, and `NEXT_PUBLIC_CONTACT_EMAIL` must be set.
+4. **Your content review.** Tarot course text and six quizzes, the reversed Major Arcana meanings, the 121 practice seekers, the community guidelines. 41 of 78 card faces still use a placeholder instead of artwork. The Numerology price and length are still placeholders ($85, 60 minutes).
+5. **Secrets and accounts (yours).** Rotate the Supabase database password and service key, change the admin password, add a passkey on the live site.
+6. **Confirm production environment variables.** I could not read them. Check `JWT_SECRET`, `ADMIN_JWT_SECRET`, `CRON_SECRET`, `NEXT_PUBLIC_SITE_URL`, `VAPID_*`, `NEXT_PUBLIC_CONTACT_EMAIL` are set. Three runtime errors on 11 Dec (missing Supabase and JWT settings on earlier deployments) show this has bitten before.
+
+### Should do soon after launch
+7. **Monitoring.** No error tracking or uptime alerts; you would learn of an outage from a customer. Add an error tracker and an uptime check on `/`, `/appointments` and `/api/services`.
+8. **Backups.** Not verified. Confirm the Supabase plan includes daily backups and test one restore.
+9. **Test coverage gaps.** Booking and slot logic, admin flows, and browser UI checks have no committed tests. The CI end-to-end job is still skipped until a separate *test* Supabase project and three `E2E_SUPABASE_*` secrets exist. Until then the suite is run by hand against the live database (it cleans up after itself, but that is a risk).
+10. **Content-Security-Policy** (see above) and an accessibility pass with a screen reader and an automated tool.
+11. **Performance check.** Pages answer in 0.4 to 1.1 s on the first request, which is fine, but no Lighthouse run was done. `public/` is 17 MB (card art).
+12. **One-off hydration warning.** The live home page logged a React hydration error (#418) once during my crawl; it did not repeat on a second live run or in a local production build. Watch for it once error tracking exists.
+
+### Product decisions still open
+- Who may use Friends (now: a paid course, a confirmed paid session, or an invitation code), message retention, who handles reports.
+- Services still "coming soon": Oracle, I Ching, Runes, Numerology, cleansings. Single admin account only.
+- Open questions in `docs/codex/AUDIT-AND-PLAN.md` and `docs/COMMUNITY-PLAN.md`; unverified bibliography citations.
+
+### Database advisors (re-run today)
+- Security: 39 "RLS enabled, no policy" notices, all INFO. Intentional: every table is closed to the public and the server's service key is the only way in, so protect and rotate that key.
+- Performance: 13 foreign keys without an index and 9 unused indexes, all INFO and all on small tables. Add the foreign-key indexes before the community tables grow.
+
+---
+
+# Earlier audit (kept for history; several items below are now done)
+
 Date: 2026-12-14. Method: read the repo, route list, migrations and tests; ran the Supabase security and performance advisors; checked what runs in production. Nothing here was load-tested or penetration-tested. "Verified" means I confirmed it in the repo or the live database; "not verified" means I could not.
 
 ## What exists
@@ -19,7 +60,7 @@ Date: 2026-12-14. Method: read the repo, route list, migrations and tests; ran t
 - **No email confirmations, reminders or receipts** for bookings or payments. Everything relies on the page, Cash App and admin push.
 - A community needs a verified identity and notifications, so this comes first.
 
-### 2. Production is behind the work
+### 2. Production is behind the work (RESOLVED: main was merged and deployed on 2026-12-14)
 117 commits on the working branch are not in `main`, so the live site does not have the Codex, Stripe code, tarot sessions, course lessons or quizzes. The database migrations and course content are already live, so the live site and database are out of step until the merge. (You merge PRs yourself; I have not opened one.)
 
 ### 3. Rate limiting is per server instance (FIXED 2026-12-14)
