@@ -10,6 +10,7 @@ const ITEMS = [
   { href: "/client/readings", label: "Readings" },
   { href: "/client/learning", label: "Learning" },
   { href: "/client/journal", label: "Journal" },
+  { href: "/client/studio", label: "Studio" },
   { href: "/client/numerology", label: "Numerology", also: ["/client/codex"] },
   { href: "/client/settings", label: "Settings" },
 ];

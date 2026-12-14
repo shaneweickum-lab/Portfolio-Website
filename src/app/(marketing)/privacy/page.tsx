@@ -33,6 +33,7 @@ export default function PrivacyPage() {
           <><B>Numerology details, only if you share them.</B> A birth name and birth date entered with a booking are saved with that booking. The public numerology calculator works out your chart in your own browser; nothing is sent to me unless you choose to book or save it.</>,
           <><B>Saved people.</B> In the Sanctuary you can save names, birth dates and Hebrew names (yours or other people&rsquo;s) to reuse in the calculator. They are private to your account. You can choose to share one with me; I can see only the ones you share, and you can stop at any time.</>,
           <><B>Journal.</B> Entries you write in your Sanctuary journal. They are tied to your account and are not shown in my admin screens.</>,
+          <><B>Divination Studio readings.</B> The practice readings you do for a seeker: the seeker&rsquo;s name or nickname, their question, the cards drawn, your quiz answers and your notes. Please use a first name or nickname, and only write about real people with their permission. They stay private to your account.</>,
           <><B>Courses.</B> Your enrolment, which lessons you have completed, quiz scores and certificates.</>,
           <><B>Testimonials.</B> If you send one, the words and the name you want shown. I read it first, and it is public only if I publish it.</>,
           <><B>Payments.</B> I record that a payment was made, how much, by which method, and the reference. Card payments are taken by Stripe (see section 4); I never see or store your card number. Cash App payments happen in Cash App; I see the amount and who sent it.</>,
@@ -88,8 +89,8 @@ export default function PrivacyPage() {
 
       <Section n={8} title="Your choices and rights">
         <Bullets items={[
-          <><B>See and download your data.</B> Settings in the Sanctuary has an export of your account, journal, saved people, bookings and courses.</>,
-          <><B>Delete your account.</B> Also in Settings. It removes your journal, saved people, enrolments, passkeys and sign-in, and anonymises your booking records as described above.</>,
+          <><B>See and download your data.</B> Settings in the Sanctuary has an export of your account, journal, Studio readings, saved people, bookings and courses.</>,
+          <><B>Delete your account.</B> Also in Settings. It removes your journal, Studio readings, saved people, enrolments, passkeys and sign-in, and anonymises your booking records as described above.</>,
           <><B>Control sharing.</B> Stop sharing a saved person with me at any time from My people.</>,
           <><B>Change journal retention</B> whenever you like.</>,
           <><B>Ask me.</B> To correct something, to ask what I hold about you or to request deletion, contact <Contact />. Depending on where you live, you may have further rights, such as objecting to or restricting a use. I will respond within a reasonable time, and no later than the law requires.</>,
