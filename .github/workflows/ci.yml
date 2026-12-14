@@ -1,0 +1,44 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npx tsc --noEmit
+      - run: npm test
+
+  e2e:
+    # Runs only when a dedicated TEST Supabase project is configured in repository secrets.
+    # Never point these at the production project; the tests refuse to run against it.
+    runs-on: ubuntu-latest
+    needs: check
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.E2E_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.E2E_SUPABASE_ANON_KEY }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.E2E_SUPABASE_SERVICE_ROLE_KEY }}
+      JWT_SECRET: ci-jwt-secret-not-used-in-production-0123456789
+      ADMIN_JWT_SECRET: ci-admin-jwt-secret-not-used-in-production-0123456789
+    steps:
+      - name: Check for test database
+        id: gate
+        run: |
+          if [ -n "$NEXT_PUBLIC_SUPABASE_URL" ]; then echo "run=yes" >> "$GITHUB_OUTPUT"; else echo "No E2E_SUPABASE_* secrets set; skipping e2e."; fi
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.run == 'yes'
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.run == 'yes'
+        with: { node-version: 22, cache: npm }
+      - if: steps.gate.outputs.run == 'yes'
+        run: npm ci
+      - if: steps.gate.outputs.run == 'yes'
+        run: npm run build
+      - if: steps.gate.outputs.run == 'yes'
+        run: npm run test:e2e

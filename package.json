@@ -11,7 +11,8 @@
     "test": "node --import tsx --test \"tests/**/*.test.ts\"",
     "tarot:art": "tsx scripts/tarot-manifest.ts",
     "predev": "npm run tarot:art",
-    "prebuild": "npm run tarot:art"
+    "prebuild": "npm run tarot:art",
+    "test:e2e": "node tests/e2e/run.mjs"
   },
   "dependencies": {
     "@simplewebauthn/browser": "^14.2.0",

@@ -37,8 +37,9 @@ Needs `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_ENABLED=true` and th
 
 ### 6. Tests and CI
 - 26 unit tests, all for the Codex and tarot art. Nothing covers booking, slots, payments, auth or the Stripe webhook.
-- No CI (`.github` is absent), so nothing runs on a push.
-- My end-to-end scripts (Stripe webhook, Codex, sharing, quizzes) live in a temporary scratch folder, not in the repo. They would be lost; they should be committed under `tests/e2e/` and run in CI against a test database.
+- **Done:** CI (`.github/workflows/ci.yml`) runs lint, type-check and unit tests on every push and PR. 53 end-to-end tests are committed under `tests/e2e/` (Codex, sharing, all six quizzes, rate limiter, account deletion, Stripe webhook, public pages); see `tests/e2e/README.md`.
+- The CI `e2e` job skips itself until a dedicated *test* Supabase project and three `E2E_SUPABASE_*` secrets exist. The tests refuse to run against production unless forced.
+- Still uncovered: booking and slot logic, admin flows, and browser (Playwright) UI checks. Those earlier scripts are not committed.
 
 ### 7. Operations
 - No error tracking or uptime alerts; only Vercel logs.

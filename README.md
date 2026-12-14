@@ -74,3 +74,7 @@ atomic `rate_limit_hit` function, and callers are stored as a keyed hash, never 
 Elder Futhark runes and the 64 I Ching hexagrams. Content lives in `src/data/` (`oracle.ts`, `minor-arcana.ts`,
 `iching.ts`). The script is idempotent per row (matched on arcana/suit/number, rune name and hexagram number), so
 it is safe to re-run and only inserts what is missing.
+
+## Tests
+
+`npm test` runs unit tests. `npm run build && npm run test:e2e` runs the end-to-end suite against a real database; use a dedicated test Supabase project (see `tests/e2e/README.md`). CI is in `.github/workflows/ci.yml`.
