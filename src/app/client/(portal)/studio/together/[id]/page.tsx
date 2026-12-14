@@ -7,6 +7,7 @@ import { PageSkeleton } from "@/components/client/skeleton";
 import { ErrorNote, PageHeader } from "@/components/client/page-header";
 import { api } from "@/components/client/api";
 import { ChatPanel } from "@/components/community/chat-panel";
+import { SeekerCard } from "@/components/studio/seeker-card";
 import { SpreadBoard } from "@/components/studio/spread-board";
 import { spreadOf } from "@/lib/spread-def";
 import type { Spread } from "@/data/spreads";
@@ -14,7 +15,7 @@ import { DECK_BY_KEY } from "@/data/tarot-deck";
 import type { DrawnCard, StudioJournal } from "@/lib/studio";
 
 interface Detail {
-  pair: { id: string; mode: "for_friend" | "same_scenario"; status: "invited" | "active"; role: "owner" | "partner"; seeker_name: string; question: string; spread: string; spread_def?: Spread | null };
+  pair: { id: string; mode: "for_friend" | "same_scenario"; status: "invited" | "active"; role: "owner" | "partner"; seeker_name: string; question: string; scenario_id?: number | null; spread: string; spread_def?: Spread | null };
   with: { handle: string; display_name: string };
   mine_session_id: string | null;
   mine_completed: boolean;
@@ -78,6 +79,7 @@ export default function TogetherPage({ params }: { params: Promise<{ id: string 
         <p className="eyebrow mb-1">✦ {pair.mode === "for_friend" ? (pair.role === "owner" ? `You are reading for ${pair.seeker_name}` : "You are the seeker") : `Seeker: ${pair.seeker_name}`} · {spread.name}</p>
         <p className="font-display text-xl text-foreground">&ldquo;{pair.question}&rdquo;</p>
       </div>
+      {pair.scenario_id ? <SeekerCard scenarioId={pair.scenario_id} /> : null}
 
       {pair.status === "invited" ? (
         pair.role === "partner" ? (
