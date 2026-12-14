@@ -10,9 +10,9 @@ import { CardBack, FlipCard } from "./card-visual";
 type Offset = { dx: number; dy: number; rot: number };
 
 export function SpreadBoard({
-  spread, cards, dealing, flipped, onFlip, compact,
+  spread, cards, dealing, flipped, onFlip, compact, deckGone,
 }: {
-  spread: Spread; cards: DrawnCard[]; dealing: boolean; flipped: boolean[]; onFlip?: (i: number) => void; compact?: boolean;
+  spread: Spread; cards: DrawnCard[]; dealing: boolean; flipped: boolean[]; onFlip?: (i: number) => void; compact?: boolean; deckGone?: boolean;
 }) {
   const reduce = useReducedMotion();
   const boardRef = useRef<HTMLDivElement>(null);
@@ -36,7 +36,7 @@ export function SpreadBoard({
   return (
     <div className="flex flex-col items-center">
       {dealing ? (
-        <div ref={deckRef} className="relative mb-5 h-[4.5rem] w-12" aria-hidden>
+        <div ref={deckRef} className={`relative mb-5 h-[4.5rem] w-12 transition-opacity duration-700 ${deckGone ? "opacity-0" : ""}`} aria-hidden>
           {[0, 1, 2, 3].map((i) => <div key={i} className="absolute inset-0" style={{ transform: `translateY(${-i * 1.5}px)` }}><CardBack /></div>)}
         </div>
       ) : null}

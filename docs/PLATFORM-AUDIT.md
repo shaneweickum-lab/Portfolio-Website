@@ -37,7 +37,7 @@ Needs `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_ENABLED=true` and th
 
 ### 6. Tests and CI
 - 26 unit tests, all for the Codex and tarot art. Nothing covers booking, slots, payments, auth or the Stripe webhook.
-- **Done:** CI (`.github/workflows/ci.yml`) runs lint, type-check and unit tests on every push and PR. 78 end-to-end tests are committed under `tests/e2e/` (Codex, sharing, all six quizzes, rate limiter, account deletion, Stripe webhook, public pages); see `tests/e2e/README.md`.
+- **Done:** CI (`.github/workflows/ci.yml`) runs lint, type-check and unit tests on every push and PR. 86 end-to-end tests are committed under `tests/e2e/` (Codex, sharing, all six quizzes, rate limiter, account deletion, Stripe webhook, public pages); see `tests/e2e/README.md`.
 - The CI `e2e` job skips itself until a dedicated *test* Supabase project and three `E2E_SUPABASE_*` secrets exist. The tests refuse to run against production unless forced.
 - Still uncovered: booking and slot logic, admin flows, and browser (Playwright) UI checks. Those earlier scripts are not committed.
 
@@ -74,3 +74,13 @@ Tarot practice tool at `/client/studio` in the Sanctuary: seeker and question, f
 - Members design their own tarot spreads at `/client/studio/spreads` (migration 030): up to 12 cards on a snapped board, a meaning and hint per position, optional crossing card, start from a classic. Up to 30 per person.
 - A reading and a shared invitation each keep a **copy** of the layout, so editing or deleting a spread never changes past readings, and a friend can read your custom spread.
 - Checks: 40 unit tests (`tests/spread-def.test.ts`) and `tests/e2e/spreads.e2e.ts`; drag and save checked in a browser on desktop and phone.
+
+## Divination Studio MVP readiness (checked 2026-12-14)
+**Verified:** 86 end-to-end tests and 40 unit tests pass; typecheck clean. Browser checks on desktop and a 390px phone with no sideways scroll or page errors: studio home, seeker, spread choice, shuffle and cut, dealing, reveal, quiz, journal, spread editor (drag and save), Friends (locked and unlocked), chat, shared readings, admin Codes and Community.
+**Safety and privacy:** readings private to their owner; rate limits on every write; quiz graded and cards drawn on the server; chat is plain text with report, block and admin hide/pause; account deletion and export cover readings, spreads, chat and friends.
+**Needs a human before launch (not code):**
+- Review the community guidelines, terms, privacy text and the reversed-meaning wording with a lawyer or yourself. They are drafts.
+- 41 of 78 card faces still use a drawn placeholder instead of artwork.
+- Decide message retention and who handles reports (there is no email alert for reports yet).
+- Not browser-checked: the "Have a code?" box in the booking form at its final step (its API is covered by tests).
+**Known limits:** chat updates by polling every 4 seconds, with no push or email notification; the deck cannot be re-shuffled after the cut (start a new reading); custom spreads max 12 cards, 30 per person.
