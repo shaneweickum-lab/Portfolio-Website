@@ -1,6 +1,32 @@
 # Community area: plan and decisions
 
-A small, calm social space for metaphysics, inside the Sanctuary. Working name: **The Circle** (change freely). This is a proposal for you to react to; nothing is built yet.
+## Name
+
+Sacred-geometry options, with my pick first:
+
+1. **The Vesica** (recommended). The *vesica piscis* is the almond shape where two circles overlap, each passing through the other's centre. It is the oldest picture of "two becoming a shared space", which is exactly what a community is, and it is distinctive enough to own as a name and a logo (two overlapping rings).
+2. **The Flower of Life.** The most recognisable pattern, built from overlapping circles. Warm and familiar, but heavily used by other brands.
+3. **The Seed of Life.** Seven circles from the first act of creation. Suits a beginners' feel.
+4. **Metatron's Cube.** Striking, but reads as heavier and more esoteric.
+5. **The Merkaba.** Familiar in spiritual circles, but its meanings vary a lot between traditions.
+
+## Who gets in: access earned by a paid course or a reading
+
+Membership is **earned by paying for something**, not by signing up. A verified Sanctuary client is a member when **either** is true:
+
+- **A paid course.** They have an active, payment-confirmed enrolment in any paid course (the free intro course does not count).
+- **A reading.** They have a confirmed, paid appointment (any service with a price above zero).
+
+How this works in practice:
+- Access is **computed from existing records** (enrolments and appointments), not a separate list, so Cash App payments you confirm by hand and Stripe payments both unlock it with no extra step.
+- If a payment is refunded, an appointment is cancelled or an enrolment is withdrawn, access is withdrawn with it.
+- You can also **grant or revoke access by hand** for a client (a gift, a friend, a teacher, a ban).
+- Non-members see a short "The Vesica opens with a course or a reading" page with links to both. That page also sells the community without exposing any posts.
+
+Open question (decision 1 below): does access last forever once earned, or run for a set time after a reading?
+
+
+A small, calm social space for metaphysics, inside the Sanctuary. Name: **The Vesica** (decided direction: a sacred-geometry name; alternatives below). This is a proposal for you to react to; nothing is built yet.
 
 ## Principles
 1. **Small on purpose.** A hearth, not a feed. No algorithmic ranking, no follower counts, no direct messages in the first version.
@@ -30,6 +56,7 @@ Direct messages, follower graphs, image or video uploads, public (logged-out) re
 
 ## Data model (sketch)
 All tables RLS-on and server-only, like the rest of the platform.
+- `community_access_grants` (client_id, reason: manual, expires_at, granted_by, note) for hand-made grants only; course and reading access is computed.
 - `community_members` (client_id, handle unique, bio, avatar, status: pending/active/muted/banned, joined_at, guidelines_accepted_at, adult_confirmed_at)
 - `community_rooms` (slug, name, description, posting: members/admin-only, sort, active)
 - `community_posts` (room_id, member_id, body, kind: text/card/chart, attachment jsonb, status: visible/hidden/pending, pinned, created_at, edited_at)
@@ -46,14 +73,14 @@ All tables RLS-on and server-only, like the rest of the platform.
 - **Phase 3, only if it earns it:** events and live reading nights, member badges (course completions), optional paid membership tier, public read-only room for discovery and search traffic.
 
 ## Decisions I need from you
-1. **Who can join?** Any verified Sanctuary client, or only people who have booked or enrolled? (I recommend: any verified client, with new-member approval at first.)
-2. **Visibility.** Members-only (my recommendation for v1) or public to read?
+1. **How long does access last?** Course buyers keep it for as long as the enrolment is active. For a reading, do you want it for a set period (my suggestion: 90 days after the reading, renewed by each new one), for as long as they remain a client, or forever? Does a single $40 three-card reading qualify, or only readings above a price you choose?
+2. **Visibility.** Members-only (my recommendation for v1, which suits earned access) or public to read?
 3. **Identity.** Handles by default, with real names optional? (Recommended.)
 4. **Approval.** Do you approve each new member, or only each new member's first post? How much moderation time can you give per day? This sets how tight the controls need to be.
 5. **Images.** Tarot-art avatars only (recommended), or allow uploads later?
 6. **Rooms.** Is the starting list right? Any rooms you do not want (for example, anything on health, grief or mediumship that you would rather not host)?
-7. **Name and tone.** "The Circle" or something else, and how formal the community rules should read.
-8. **Money.** Free for all, free for clients, or a future members' tier?
+7. **Name and tone.** Is "The Vesica" the name, and how formal should the community rules read?
+8. **Money.** Access comes with a course or a reading (decided). Is there ever a stand-alone membership for people who want the community without either?
 
 ## Risks to plan for
 - **Moderation load** falls on you. Mitigations: small rooms, new-member approval, reports routed to your phone, a conservative auto-hide after several reports.
