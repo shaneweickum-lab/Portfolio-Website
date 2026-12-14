@@ -60,3 +60,6 @@ Needs `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_ENABLED=true` and th
 - Four lint warnings (two `window.location.href` in booking and admin code, two unused variables).
 - The sitemap omits nothing public that I found.
 - `tsconfig.tsbuildinfo` is in the repo root.
+
+## Divination Studio (added 2026-12-14)
+Tarot practice tool at `/client/studio` in the Sanctuary: seeker and question, five spreads, animated shuffle/cut/deal and card flips, a per-card meaning quiz (graded on the server), and a journal for the seeker. Cards are drawn on the server with a cryptographic shuffle and stored, so a refresh cannot re-roll them. Table `studio_sessions` (migration 026). Open points: reversed cards use a fair 50/50 coin flip; 41 of 78 card faces still use a drawn placeholder until the artwork exists; it is open to every signed-in client, not yet tied to the tarot course; quiz questions use the keyword meanings in `src/data/tarot-deck.ts` (reversed Major Arcana wording written by me, needs your review).
