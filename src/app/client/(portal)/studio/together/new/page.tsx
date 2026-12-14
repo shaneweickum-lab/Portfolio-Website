@@ -7,6 +7,7 @@ import { Loader2 } from "lucide-react";
 import { PageSkeleton } from "@/components/client/skeleton";
 import { ErrorNote, PageHeader } from "@/components/client/page-header";
 import { api } from "@/components/client/api";
+import { useCustomSpreads } from "@/components/studio/use-custom-spreads";
 import { SPREADS } from "@/data/spreads";
 import { MAX_QUESTION } from "@/lib/studio";
 
@@ -17,6 +18,7 @@ function Form() {
   const preset = useSearchParams().get("friend") ?? "";
   const [friends, setFriends] = useState<Friend[] | null>(null);
   const [f, setF] = useState({ handle: preset, mode: "for_friend", seeker_name: "", question: "", spread: "past-present-future", reversals: false });
+  const custom = useCustomSpreads();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -75,7 +77,7 @@ function Form() {
       <div>
         <label htmlFor="tg-spread" className="label">Spread</label>
         <select id="tg-spread" className="field" value={f.spread} onChange={(e) => setF({ ...f, spread: e.target.value })}>
-          {SPREADS.map((s) => <option key={s.id} value={s.id}>{s.name} ({s.positions.length} {s.positions.length === 1 ? "card" : "cards"})</option>)}
+          {[...SPREADS, ...custom].map((s) => <option key={s.id} value={s.id}>{s.name} ({s.positions.length} {s.positions.length === 1 ? "card" : "cards"})</option>)}
         </select>
       </div>
       <label className="flex items-start gap-3 text-sm text-muted">

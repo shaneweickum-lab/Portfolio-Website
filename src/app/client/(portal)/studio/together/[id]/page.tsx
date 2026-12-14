@@ -8,12 +8,13 @@ import { ErrorNote, PageHeader } from "@/components/client/page-header";
 import { api } from "@/components/client/api";
 import { ChatPanel } from "@/components/community/chat-panel";
 import { SpreadBoard } from "@/components/studio/spread-board";
-import { SPREAD_BY_ID } from "@/data/spreads";
+import { spreadOf } from "@/lib/spread-def";
+import type { Spread } from "@/data/spreads";
 import { DECK_BY_KEY } from "@/data/tarot-deck";
 import type { DrawnCard, StudioJournal } from "@/lib/studio";
 
 interface Detail {
-  pair: { id: string; mode: "for_friend" | "same_scenario"; status: "invited" | "active"; role: "owner" | "partner"; seeker_name: string; question: string; spread: string };
+  pair: { id: string; mode: "for_friend" | "same_scenario"; status: "invited" | "active"; role: "owner" | "partner"; seeker_name: string; question: string; spread: string; spread_def?: Spread | null };
   with: { handle: string; display_name: string };
   mine_session_id: string | null;
   mine_completed: boolean;
@@ -23,7 +24,7 @@ interface Detail {
 
 function TheirReading({ d }: { d: Detail }) {
   const t = d.theirs!;
-  const spread = SPREAD_BY_ID[d.pair.spread];
+  const spread = spreadOf(d.pair)!;
   return (
     <section className="arcane-card static space-y-5 p-5">
       <h2 className="eyebrow">✦ {d.pair.mode === "for_friend" ? `${d.with.display_name}'s reading for you` : `${d.with.display_name}'s reading`}</h2>
@@ -65,7 +66,7 @@ export default function TogetherPage({ params }: { params: Promise<{ id: string 
   if (error && !d) return <ErrorNote message={error} />;
   if (!d) return <PageSkeleton />;
   const { pair } = d;
-  const spread = SPREAD_BY_ID[pair.spread];
+  const spread = spreadOf(pair)!;
   const iRead = pair.mode === "same_scenario" || pair.role === "owner";
 
   return (

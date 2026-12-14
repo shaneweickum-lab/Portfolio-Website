@@ -6,7 +6,9 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Check, Loader2 } from "lucide-react";
 import { api } from "@/components/client/api";
 import { ErrorNote } from "@/components/client/page-header";
-import { SPREAD_BY_ID, SPREADS } from "@/data/spreads";
+import { SPREADS, type Spread } from "@/data/spreads";
+import { spreadOf } from "@/lib/spread-def";
+import { useCustomSpreads } from "./use-custom-spreads";
 import { DECK_BY_KEY } from "@/data/tarot-deck";
 import { buildQuiz, MAX_NOTE, MAX_QUESTION, MAX_SEEKER, MAX_SUMMARY, type DrawnCard, type StudioJournal } from "@/lib/studio";
 import { FlipCard } from "./card-visual";
@@ -18,6 +20,7 @@ export interface StudioRow {
   seeker_name: string;
   question: string;
   spread: string;
+  spread_def?: Spread | null;
   reversals: boolean;
   cards: DrawnCard[];
   quiz: { answers: number[]; score: number; total: number } | null;
@@ -28,7 +31,7 @@ export interface StudioRow {
 }
 
 /** A reading that belongs to a shared one: the seeker, question and spread are already set by the invitation. */
-export interface PairScenario { id: string; seeker_name: string; question: string; spread: string; reversals: boolean }
+export interface PairScenario { id: string; seeker_name: string; question: string; spread: string; spread_def?: Spread | null; reversals: boolean }
 
 type Stage = "seeker" | "spread" | "shuffle" | "reveal" | "quiz" | "journal" | "done";
 const STEPS: { id: Stage[]; label: string }[] = [
@@ -64,6 +67,7 @@ export function StudioSession({ initial, pair }: { initial?: StudioRow; pair?: P
   const [seeker, setSeeker] = useState(pair?.seeker_name ?? "");
   const [question, setQuestion] = useState(pair?.question ?? "");
   const [spreadId, setSpreadId] = useState(pair?.spread ?? "past-present-future");
+  const custom = useCustomSpreads();
   const [reversals, setReversals] = useState(pair?.reversals ?? false);
   const [error, setError] = useState<string | null>(null);
   const [drawing, setDrawing] = useState(false);
@@ -126,7 +130,7 @@ export function StudioSession({ initial, pair }: { initial?: StudioRow; pair?: P
             <div className="space-y-6">
               <p className="text-muted">Choose the spread for <span className="text-foreground">{seeker}</span>&rsquo;s question: &ldquo;{question}&rdquo;</p>
               <div role="radiogroup" aria-label="Spread" className="grid gap-4 sm:grid-cols-2">
-                {SPREADS.map((s) => (
+                {[...SPREADS, ...custom].map((s) => (
                   <button
                     key={s.id} type="button" role="radio" aria-checked={spreadId === s.id} onClick={() => setSpreadId(s.id)}
                     className={`arcane-card static p-5 text-left transition ${spreadId === s.id ? "border-bright ring-1 ring-bright/60" : ""}`}
@@ -163,7 +167,7 @@ export function StudioSession({ initial, pair }: { initial?: StudioRow; pair?: P
             <div className="py-4">
               {pair ? (
                 <div className="mx-auto mb-8 max-w-xl text-center">
-                  <p className="eyebrow mb-1">✦ For {pair.seeker_name} · {SPREAD_BY_ID[pair.spread]?.name}</p>
+                  <p className="eyebrow mb-1">✦ For {pair.seeker_name} · {pair.spread_def?.name ?? SPREADS.find((x) => x.id === pair.spread)?.name}</p>
                   <p className="font-display text-xl text-foreground">&ldquo;{pair.question}&rdquo;</p>
                 </div>
               ) : null}
@@ -183,7 +187,7 @@ export function StudioSession({ initial, pair }: { initial?: StudioRow; pair?: P
 }
 
 function Reveal({ row, flipped, setFlipped, onNext }: { row: StudioRow; flipped: boolean[]; setFlipped: (f: boolean[]) => void; onNext: () => void }) {
-  const spread = SPREAD_BY_ID[row.spread];
+  const spread = spreadOf(row)!;
   const [dealt, setDealt] = useState(false);
   const total = row.cards.length;
   const turned = flipped.filter(Boolean).length;
@@ -287,7 +291,7 @@ function Quiz({ row, onSaved }: { row: StudioRow; onSaved: (r: StudioRow) => voi
 }
 
 function Journal({ row, onSaved }: { row: StudioRow; onSaved: (r: StudioRow) => void }) {
-  const spread = SPREAD_BY_ID[row.spread];
+  const spread = spreadOf(row)!;
   const [notes, setNotes] = useState<string[]>(row.journal?.notes ?? row.cards.map(() => ""));
   const [summary, setSummary] = useState(row.journal?.summary ?? "");
   const [busy, setBusy] = useState(false);
@@ -335,7 +339,7 @@ function Journal({ row, onSaved }: { row: StudioRow; onSaved: (r: StudioRow) => 
 }
 
 function Done({ row, onEdit, onQuiz }: { row: StudioRow; onEdit: () => void; onQuiz: () => void }) {
-  const spread = SPREAD_BY_ID[row.spread];
+  const spread = spreadOf(row)!;
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div className="text-center">
