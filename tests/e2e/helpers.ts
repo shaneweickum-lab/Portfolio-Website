@@ -55,10 +55,14 @@ export async function makeAdminCookie(): Promise<string> {
   return "admin_session=" + token;
 }
 
+// Each test file gets its own fake caller address, so the site's per-IP rate limits never
+// bleed between files or between runs. Pass "x-real-ip" explicitly to test the limiter itself.
+const CALLER = `10.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`;
+
 export async function call(path: string, opts: { cookie?: string; method?: string; body?: unknown; headers?: Record<string, string> } = {}) {
   const res = await fetch(BASE + path, {
     method: opts.method ?? "GET",
-    headers: { ...(opts.cookie ? { cookie: opts.cookie } : {}), ...(opts.body !== undefined ? { "content-type": "application/json" } : {}), ...opts.headers },
+    headers: { "x-real-ip": CALLER, ...(opts.cookie ? { cookie: opts.cookie } : {}), ...(opts.body !== undefined ? { "content-type": "application/json" } : {}), ...opts.headers },
     body: opts.body === undefined ? undefined : typeof opts.body === "string" ? opts.body : JSON.stringify(opts.body),
   });
   const text = await res.text();

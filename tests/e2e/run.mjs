@@ -15,7 +15,11 @@ const env = {
 
 let server;
 if (!process.env.E2E_BASE_URL) {
-  server = spawn("npx", ["next", "start", "-p", PORT], { env, stdio: ["ignore", "inherit", "inherit"] });
+  // Refuse to reuse a server that is already listening: it might be an old build.
+  const busy = await fetch(base + "/robots.txt").then(() => true, () => false);
+  if (busy) { console.error(`Something is already listening on ${base}; stop it first, or set E2E_BASE_URL to test it deliberately.`); process.exit(1); }
+  // Run next directly (not via npx) so that stopping it really stops the server.
+  server = spawn(process.execPath, [new URL("../../node_modules/next/dist/bin/next", import.meta.url).pathname, "start", "-p", PORT], { env, stdio: ["ignore", "inherit", "inherit"] });
   server.on("exit", (code) => { if (code) console.error("server exited early:", code); });
 }
 const stop = () => { if (server && !server.killed) server.kill("SIGTERM"); };

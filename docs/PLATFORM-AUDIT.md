@@ -37,7 +37,7 @@ Needs `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_ENABLED=true` and th
 
 ### 6. Tests and CI
 - 26 unit tests, all for the Codex and tarot art. Nothing covers booking, slots, payments, auth or the Stripe webhook.
-- **Done:** CI (`.github/workflows/ci.yml`) runs lint, type-check and unit tests on every push and PR. 53 end-to-end tests are committed under `tests/e2e/` (Codex, sharing, all six quizzes, rate limiter, account deletion, Stripe webhook, public pages); see `tests/e2e/README.md`.
+- **Done:** CI (`.github/workflows/ci.yml`) runs lint, type-check and unit tests on every push and PR. 54 end-to-end tests are committed under `tests/e2e/` (Codex, sharing, all six quizzes, rate limiter, account deletion, Stripe webhook, public pages); see `tests/e2e/README.md`.
 - The CI `e2e` job skips itself until a dedicated *test* Supabase project and three `E2E_SUPABASE_*` secrets exist. The tests refuse to run against production unless forced.
 - Still uncovered: booking and slot logic, admin flows, and browser (Playwright) UI checks. Those earlier scripts are not committed.
 
@@ -48,7 +48,7 @@ Needs `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_ENABLED=true` and th
 
 ### 8. Product gaps
 - Services marked "coming soon": Oracle, I Ching, Runes (inactive), Numerology, cleansings. The new tarot session "Three-Card Spread & Rune" includes a rune reading while the Runes service itself is inactive; fine as a bundled session, but worth a deliberate decision.
-- Admin cannot see student quiz scores or course analytics, and quizzes live in code, not in the admin.
+- Admin can now open any enrolled student's lesson-by-lesson progress and best quiz scores (Courses > Enrolments > Progress). There are still no course-wide analytics, and quizzes live in code, not in the admin.
 - Open decisions in `docs/codex/AUDIT-AND-PLAN.md` (apostrophes and hyphens, master numbers, Chaldean table, runic glosses, and others) and unverified bibliography citations.
 - The tarot course text and quiz questions were written by me from your lessons and a study guide; they need your read-through.
 

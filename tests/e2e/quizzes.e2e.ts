@@ -1,6 +1,6 @@
 import { before, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { call, clientCookie, db, makeClient, onCleanup, registerCleanup } from "./helpers";
+import { call, clientCookie, db, makeAdminCookie, makeClient, onCleanup, registerCleanup } from "./helpers";
 import { findQuiz } from "../../src/lib/quizzes";
 
 registerCleanup();
@@ -55,6 +55,17 @@ describe("Course quizzes", () => {
       });
     });
   }
+
+  it("shows the admin each lesson and best quiz score", async () => {
+    const admin = await makeAdminCookie();
+    const r = await call(`/api/admin/enrollments/${enrollmentId}/progress`, { cookie: admin });
+    assert.equal(r.status, 200);
+    const rows = r.json as Array<{ slug: string; score: number | null; completed_at: string | null; quiz: boolean }>;
+    assert.equal(rows.length, 25);
+    for (const l of LESSONS) { const row = rows.find((x) => x.slug === l)!; assert.ok(row.quiz && row.score === 100 && row.completed_at, l); }
+    assert.equal((await call(`/api/admin/enrollments/${enrollmentId}/progress`)).status, 401);
+    assert.equal((await call(`/api/admin/enrollments/nope/progress`, { cookie: admin })).status, 400);
+  });
 
   it("handles junk and unauthenticated requests", async () => {
     const url = `/api/client/learning/${COURSE}/lessons/${LESSONS[0]}/quiz`;
