@@ -8,7 +8,7 @@ import { normalizeEmail } from "@/lib/validate";
 const DUMMY_HASH = bcrypt.hashSync("timing-equalizer", 10);
 
 export async function POST(request: NextRequest) {
-  const limited = rateLimit(request, "login", 10, 15 * 60_000);
+  const limited = await rateLimit(request, "login", 10, 15 * 60_000);
   if (limited) return limited;
 
   let body: { email?: unknown; password?: unknown };

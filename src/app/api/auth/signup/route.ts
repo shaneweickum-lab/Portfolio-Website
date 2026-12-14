@@ -6,7 +6,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import { isValidTimezone, normalizeEmail } from "@/lib/validate";
 
 export async function POST(request: NextRequest) {
-  const limited = rateLimit(request, "signup", 5, 60 * 60_000);
+  const limited = await rateLimit(request, "signup", 5, 60 * 60_000);
   if (limited) return limited;
 
   let body: { email?: unknown; password?: unknown; name?: unknown; timezone?: unknown };

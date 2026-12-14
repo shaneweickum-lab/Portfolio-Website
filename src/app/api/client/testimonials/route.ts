@@ -21,7 +21,7 @@ export async function GET() {
  * It waits for Shane's approval before appearing anywhere.
  */
 export async function POST(request: NextRequest) {
-  const limited = rateLimit(request, "testimonial", 5, 10 * 60_000);
+  const limited = await rateLimit(request, "testimonial", 5, 10 * 60_000);
   if (limited) return limited;
   const { session, error } = await requireClient();
   if (error) return error;

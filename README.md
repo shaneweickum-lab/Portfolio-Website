@@ -62,7 +62,11 @@ Subscriptions live in `admin_push_subscriptions` (migration 011; private, servic
 
 `vercel.json` runs `/api/cron/journal-retention` nightly (Bearer `CRON_SECRET`), removing journal entries older
 than each client's chosen retention period. `/api/cron/admin-agenda` runs daily at 12:00 UTC (8 AM Eastern in summer,
-7 AM in winter) and sends the admin morning agenda.
+7 AM in winter) and sends the admin morning agenda. `/api/cron/rate-limit-cleanup` clears expired rate-limit windows.
+
+Rate limiting is shared across server instances: counters live in the `rate_limits` table (migration 025), updated by the
+atomic `rate_limit_hit` function, and callers are stored as a keyed hash, never a raw IP. `rateLimit()` is async, so always
+`await` it. If the database is unreachable it falls back to a per-instance in-memory counter and logs the error.
 
 ## Seeding reference data
 

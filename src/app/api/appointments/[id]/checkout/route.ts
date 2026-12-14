@@ -8,7 +8,7 @@ import { UUID_RE } from "@/lib/validate";
 // Starts a card payment for a booking that is waiting for payment. The price comes from the booking row.
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   if (!stripeEnabled()) return NextResponse.json({ error: "Card payments are not available yet" }, { status: 503 });
-  const limited = rateLimit(request, "checkout", 10, 10 * 60_000);
+  const limited = await rateLimit(request, "checkout", 10, 10 * 60_000);
   if (limited) return limited;
   const { id } = await params;
   if (!UUID_RE.test(id)) return NextResponse.json({ error: "Invalid reference" }, { status: 400 });

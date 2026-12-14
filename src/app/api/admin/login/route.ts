@@ -7,7 +7,7 @@ import { rateLimit } from "@/lib/rate-limit";
 const DUMMY_HASH = bcrypt.hashSync("timing-equalizer", 12);
 
 export async function POST(request: NextRequest) {
-  const limited = rateLimit(request, "admin-login", 5, 15 * 60_000);
+  const limited = await rateLimit(request, "admin-login", 5, 15 * 60_000);
   if (limited) return limited;
 
   let body: { email?: unknown; password?: unknown };

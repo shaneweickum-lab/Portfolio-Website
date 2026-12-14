@@ -7,7 +7,7 @@ import { rateLimit } from "@/lib/rate-limit";
 export async function POST(request: NextRequest, { params }: { params: Promise<{ scope: string }> }) {
   const { scope } = await params;
   if (!isScope(scope)) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  const limited = rateLimit(request, `pk-login-${scope}`, 30, 15 * 60_000);
+  const limited = await rateLimit(request, `pk-login-${scope}`, 30, 15 * 60_000);
   if (limited) return limited;
   const { rpID } = relyingParty(request);
   const options = await generateAuthenticationOptions({ rpID, userVerification: scope === "admin" ? "required" : "preferred" });

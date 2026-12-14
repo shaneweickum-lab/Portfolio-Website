@@ -22,7 +22,9 @@ Date: 2026-12-14. Method: read the repo, route list, migrations and tests; ran t
 ### 2. Production is behind the work
 117 commits on the working branch are not in `main`, so the live site does not have the Codex, Stripe code, tarot sessions, course lessons or quizzes. The database migrations and course content are already live, so the live site and database are out of step until the merge. (You merge PRs yourself; I have not opened one.)
 
-### 3. Rate limiting is per server instance
+### 3. Rate limiting is per server instance (FIXED 2026-12-14)
+**Resolved:** counters now live in the database (`rate_limits`, migration 025) behind an atomic SQL function, shared by every instance, with callers stored as a keyed hash. Verified across two separate server processes. The text below describes the original problem.
+
 `src/lib/rate-limit.ts` is an in-memory map. On serverless hosting each instance has its own, so it slows a casual abuser but does not stop a determined one. Login, signup, quiz grading and any community posting need a shared limiter (a database table or a hosted Redis).
 
 ### 4. Legal and privacy pages are missing

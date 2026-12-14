@@ -9,7 +9,7 @@ export async function DELETE(request: NextRequest) {
   const { session, error } = await requireClient();
   if (error) return error;
 
-  const limited = rateLimit(request, "delete-account", 5, 15 * 60_000);
+  const limited = await rateLimit(request, "delete-account", 5, 15 * 60_000);
   if (limited) return limited;
 
   let body: { password?: unknown };

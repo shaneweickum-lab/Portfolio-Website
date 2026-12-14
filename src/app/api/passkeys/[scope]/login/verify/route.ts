@@ -11,7 +11,7 @@ const FAIL = { error: "That passkey wasn't recognised. Try again, or sign in wit
 export async function POST(request: NextRequest, { params }: { params: Promise<{ scope: string }> }) {
   const { scope } = await params;
   if (!isScope(scope)) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  const limited = rateLimit(request, `pk-loginv-${scope}`, scope === "admin" ? 10 : 20, 15 * 60_000);
+  const limited = await rateLimit(request, `pk-loginv-${scope}`, scope === "admin" ? 10 : 20, 15 * 60_000);
   if (limited) return limited;
 
   const body = (await request.json().catch(() => null)) as { response?: AuthenticationResponseJSON } | null;
