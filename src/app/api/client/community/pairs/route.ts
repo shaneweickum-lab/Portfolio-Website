@@ -1,0 +1,57 @@
+import { NextRequest, NextResponse } from "next/server";
+import { rateLimit } from "@/lib/rate-limit";
+import { supabaseServer } from "@/lib/supabase/server";
+import { friendshipBetween, requireMember } from "@/lib/community";
+import { cleanNew } from "@/lib/studio";
+import { normalizeHandle } from "@/lib/community";
+
+/** My shared readings, newest first, with where each one stands. */
+export async function GET() {
+  const { session, error } = await requireMember();
+  if (error) return error;
+  const me = session.clientId;
+  const db = supabaseServer();
+  const { data: pairs } = await db.from("studio_pairs").select("id, mode, owner_id, partner_id, status, seeker_name, question, spread, created_at")
+    .or(`owner_id.eq.${me},partner_id.eq.${me}`).neq("status", "declined").order("created_at", { ascending: false }).limit(50);
+  const list = pairs ?? [];
+  const otherIds = [...new Set(list.map((p) => (p.owner_id === me ? p.partner_id : p.owner_id)))];
+  const [{ data: profiles }, { data: sessions }] = await Promise.all([
+    otherIds.length ? db.from("member_profiles").select("client_id, handle, display_name").in("client_id", otherIds) : Promise.resolve({ data: [] }),
+    list.length ? db.from("studio_sessions").select("id, pair_id, client_id, completed_at").in("pair_id", list.map((p) => p.id)) : Promise.resolve({ data: [] }),
+  ]);
+  const prof = new Map((profiles ?? []).map((p) => [p.client_id, p]));
+  return NextResponse.json(list.map((p) => {
+    const otherId = p.owner_id === me ? p.partner_id : p.owner_id;
+    const mine = (sessions ?? []).find((s) => s.pair_id === p.id && s.client_id === me);
+    const theirs = (sessions ?? []).find((s) => s.pair_id === p.id && s.client_id === otherId);
+    return {
+      id: p.id, mode: p.mode, role: p.owner_id === me ? "owner" : "partner", status: p.status, spread: p.spread, question: p.question, seeker_name: p.seeker_name, created_at: p.created_at,
+      with: { handle: prof.get(otherId)?.handle ?? "", display_name: prof.get(otherId)?.display_name ?? "A member" },
+      mine: mine ? (mine.completed_at ? "completed" : "started") : "none",
+      theirs: theirs ? (theirs.completed_at ? "completed" : "started") : "none",
+    };
+  }));
+}
+
+/** Invite a friend to a shared reading. */
+export async function POST(request: NextRequest) {
+  const { session, error } = await requireMember();
+  if (error) return error;
+  const limited = await rateLimit(request, "pair-create", 20, 60 * 60_000);
+  if (limited) return limited;
+  let body: Record<string, unknown>;
+  try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid request" }, { status: 400 }); }
+  if (body.mode !== "for_friend" && body.mode !== "same_scenario") return NextResponse.json({ error: "Choose how you want to read together" }, { status: 400 });
+
+  const db = supabaseServer();
+  const { data: target } = await db.from("member_profiles").select("client_id, display_name, suspended").eq("handle", normalizeHandle(body.handle)).maybeSingle();
+  const f = target ? await friendshipBetween(session.clientId, target.client_id) : null;
+  if (!target || target.suspended || !f || f.status !== "accepted") return NextResponse.json({ error: "You can only read with a friend" }, { status: 403 });
+
+  const seeker = body.mode === "for_friend" ? target.display_name : body.seeker_name;
+  const c = cleanNew({ seeker_name: seeker, question: body.question, spread: body.spread, reversals: body.reversals });
+  if (!c.ok) return NextResponse.json({ error: c.error }, { status: 400 });
+  const { data, error: e } = await db.from("studio_pairs").insert({ mode: body.mode, owner_id: session.clientId, partner_id: target.client_id, ...c.value }).select("id").single();
+  if (e || !data) return NextResponse.json({ error: "Could not send the invitation" }, { status: 500 });
+  return NextResponse.json({ id: data.id }, { status: 201 });
+}

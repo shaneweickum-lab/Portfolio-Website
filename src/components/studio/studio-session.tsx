@@ -24,7 +24,11 @@ export interface StudioRow {
   journal: StudioJournal | null;
   completed_at: string | null;
   created_at: string;
+  pair_id?: string | null;
 }
+
+/** A reading that belongs to a shared one: the seeker, question and spread are already set by the invitation. */
+export interface PairScenario { id: string; seeker_name: string; question: string; spread: string; reversals: boolean }
 
 type Stage = "seeker" | "spread" | "shuffle" | "reveal" | "quiz" | "journal" | "done";
 const STEPS: { id: Stage[]; label: string }[] = [
@@ -53,14 +57,14 @@ function Stepper({ stage }: { stage: Stage }) {
 
 const stageOf = (r: StudioRow): Stage => (r.completed_at ? "done" : r.journal ? "journal" : r.quiz ? "journal" : "reveal");
 
-export function StudioSession({ initial }: { initial?: StudioRow }) {
+export function StudioSession({ initial, pair }: { initial?: StudioRow; pair?: PairScenario }) {
   const reduce = useReducedMotion();
   const [row, setRow] = useState<StudioRow | null>(initial ?? null);
-  const [stage, setStage] = useState<Stage>(initial ? stageOf(initial) : "seeker");
-  const [seeker, setSeeker] = useState("");
-  const [question, setQuestion] = useState("");
-  const [spreadId, setSpreadId] = useState("past-present-future");
-  const [reversals, setReversals] = useState(false);
+  const [stage, setStage] = useState<Stage>(initial ? stageOf(initial) : pair ? "shuffle" : "seeker");
+  const [seeker, setSeeker] = useState(pair?.seeker_name ?? "");
+  const [question, setQuestion] = useState(pair?.question ?? "");
+  const [spreadId, setSpreadId] = useState(pair?.spread ?? "past-present-future");
+  const [reversals, setReversals] = useState(pair?.reversals ?? false);
   const [error, setError] = useState<string | null>(null);
   const [drawing, setDrawing] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -73,7 +77,7 @@ export function StudioSession({ initial }: { initial?: StudioRow }) {
   // The reading is started, and the cards drawn, on the server as the deck is cut.
   function startDraw() {
     setError(null);
-    const p = api<StudioRow>("/api/client/studio", { method: "POST", body: JSON.stringify({ seeker_name: seeker, question, spread: spreadId, reversals }) });
+    const p = api<StudioRow>("/api/client/studio", { method: "POST", body: JSON.stringify(pair ? { pair_id: pair.id } : { seeker_name: seeker, question, spread: spreadId, reversals }) });
     p.catch((e) => setError(e instanceof Error ? e.message : "Could not start the reading"));
     drawRef.current = p;
     setDrawing(true);
@@ -157,6 +161,12 @@ export function StudioSession({ initial }: { initial?: StudioRow }) {
 
           {stage === "shuffle" && (
             <div className="py-4">
+              {pair ? (
+                <div className="mx-auto mb-8 max-w-xl text-center">
+                  <p className="eyebrow mb-1">✦ For {pair.seeker_name} · {SPREAD_BY_ID[pair.spread]?.name}</p>
+                  <p className="font-display text-xl text-foreground">&ldquo;{pair.question}&rdquo;</p>
+                </div>
+              ) : null}
               <DeckShuffle key={attempt} disabled={drawing && !error} onCut={startDraw} onCutDone={finishCut} />
               {error && drawing ? <div className="mt-6 text-center"><button type="button" className="btn-ghost" onClick={() => { drawRef.current = null; setDrawing(false); setError(null); setAttempt((a) => a + 1); }}>Try again</button></div> : null}
             </div>
@@ -347,6 +357,7 @@ function Done({ row, onEdit, onQuiz }: { row: StudioRow; onEdit: () => void; onQ
       <div className="flex flex-wrap gap-3">
         <button type="button" className="btn-ghost" onClick={onEdit}>Edit my journal</button>
         <button type="button" className="btn-ghost" onClick={onQuiz}>Retake the study questions</button>
+        {row.pair_id ? <Link href={`/client/studio/together/${row.pair_id}`} className="btn-gold">Back to the shared reading</Link> : null}
         <Link href="/client/studio/new" className="btn-gold">New reading</Link>
         <Link href="/client/studio" className="btn-ghost">All readings</Link>
       </div>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { BookMarked, BookOpenCheck, CalendarDays, GraduationCap, LayoutDashboard, LogOut, Moon, Settings, Sparkles, Ticket, Users } from "lucide-react";
+import { BookMarked, BookOpenCheck, CalendarDays, GraduationCap, LayoutDashboard, LogOut, MessagesSquare, Moon, Settings, Sparkles, Ticket, Users } from "lucide-react";
 import { motion } from "framer-motion";
 import { adminRequest } from "@/components/admin/api";
 
@@ -14,6 +14,7 @@ const ITEMS = [
   { href: "/admin/codes", label: "Codes", short: "Codes", icon: Ticket },
   { href: "/admin/accounting", label: "Accounting", short: "Books", icon: BookOpenCheck },
   { href: "/admin/clients", label: "Clients", short: "Clients", icon: Users },
+  { href: "/admin/community", label: "Community", short: "Chat", icon: MessagesSquare },
   { href: "/admin/codex", label: "Codex", short: "Codex", icon: BookMarked },
   { href: "/admin/services", label: "Services", short: "Services", icon: Sparkles },
   { href: "/admin/account", label: "Account", short: "Account", icon: Settings },

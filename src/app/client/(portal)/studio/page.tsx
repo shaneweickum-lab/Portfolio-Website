@@ -8,6 +8,7 @@ import { ErrorNote, PageHeader } from "@/components/client/page-header";
 import { api, formatDay } from "@/components/client/api";
 import { SPREAD_BY_ID } from "@/data/spreads";
 
+interface Shared { id: string; mode: "for_friend" | "same_scenario"; role: "owner" | "partner"; status: "invited" | "active"; question: string; with: { handle: string; display_name: string }; mine: string; theirs: string }
 interface Item {
   id: string; seeker_name: string; question: string; spread: string; reversals: boolean;
   quiz: { score: number; total: number } | null; completed_at: string | null; created_at: string;
@@ -16,12 +17,15 @@ interface Item {
 export default function StudioListPage() {
   const [items, setItems] = useState<Item[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [shared, setShared] = useState<Shared[]>([]);
 
   useEffect(() => {
     let cancelled = false;
     api<Item[]>("/api/client/studio")
       .then((d) => !cancelled && setItems(d))
       .catch((e) => !cancelled && setError(e instanceof Error ? e.message : "Could not load your readings"));
+    // Shared readings only exist for people who have joined the friends area; no profile just means none to show.
+    api<Shared[]>("/api/client/community/pairs").then((d) => !cancelled && setShared(d)).catch(() => {});
     return () => { cancelled = true; };
   }, []);
 
@@ -38,9 +42,26 @@ export default function StudioListPage() {
         eyebrow="Practice"
         title="Divination Studio"
         subtitle="Practice reading for a seeker. Draw the cards, test what you know of their traditional meanings, then journal what you would tell them."
-        action={<Link href="/client/studio/new" className="btn-gold"><Plus size={16} aria-hidden /> New reading</Link>}
+        action={<div className="flex flex-wrap gap-3"><Link href="/client/studio/together/new" className="btn-ghost">Read with a friend</Link><Link href="/client/studio/new" className="btn-gold"><Plus size={16} aria-hidden /> New reading</Link></div>}
       />
       {error ? <div className="mb-6"><ErrorNote message={error} /></div> : null}
+      {shared.length > 0 ? (
+        <section className="mb-10">
+          <h2 className="eyebrow mb-3">✦ Reading together</h2>
+          <ul className="space-y-3">
+            {shared.map((p) => (
+              <li key={p.id} className="arcane-card static flex flex-wrap items-center justify-between gap-3 p-4">
+                <div className="min-w-0">
+                  <p className="font-display text-lg text-foreground">With {p.with.display_name}</p>
+                  <p className="line-clamp-1 text-sm text-muted">&ldquo;{p.question}&rdquo;</p>
+                  <p className="mt-1 text-xs text-faint">{p.mode === "for_friend" ? (p.role === "owner" ? "You read for them" : "They read for you") : "Same scenario"} · {p.status === "invited" ? (p.role === "partner" ? "Invitation waiting for you" : "Waiting for them to accept") : p.mine === "completed" ? "You are done" : p.mine === "started" ? "Your reading is in progress" : "Not started"}</p>
+                </div>
+                <Link href={`/client/studio/together/${p.id}`} className="btn-ghost btn-sm">Open</Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       {items && items.length === 0 ? (
         <div className="arcane-card static p-8 text-center">
           <p className="font-display text-2xl text-foreground">Your table is ready.</p>
