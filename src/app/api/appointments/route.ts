@@ -6,6 +6,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import { isValidTimezone, normalizeEmail, UUID_RE } from "@/lib/validate";
 import { loadSchedule } from "@/lib/schedule";
 import { SLOT_MESSAGES, slotProblem } from "@/lib/slots";
+import { checkCode, normalizeCode } from "@/lib/promo";
 import { buildSnapshot, numerologyProblem, type NumerologyInput } from "@/lib/numerology-booking";
 
 interface BookingRequest {
@@ -17,6 +18,8 @@ interface BookingRequest {
   client_notes?: unknown;
   /** Optional: { birth_name, birth_date, current_name? } the client wants to discuss in the session. */
   numerology?: unknown;
+  /** Optional promo code. */
+  code?: unknown;
 }
 
 export async function POST(request: NextRequest) {
@@ -83,6 +86,17 @@ export async function POST(request: NextRequest) {
     client = created;
   }
 
+  // A promo code: a discount, or a free session that is confirmed straight away.
+  let amount = Number(service.price_usd);
+  let promoId: string | null = null;
+  if (normalizeCode(body.code)) {
+    const check = await checkCode(body.code, { type: "appointment", service }, client.id);
+    if (!check.ok) return NextResponse.json({ error: check.error }, { status: 400 });
+    amount = check.final;
+    promoId = check.promo.id;
+  }
+  const free = promoId !== null && amount <= 0;
+
   const { data: appointment, error: appointmentError } = await supabase
     .from("appointments")
     .insert({
@@ -91,11 +105,11 @@ export async function POST(request: NextRequest) {
       scheduled_at: when.toISOString(),
       duration_minutes: service.duration_minutes,
       timezone: body.timezone,
-      amount_usd: service.price_usd,
+      amount_usd: amount,
       client_notes: notes,
       numerology: numInput ? buildSnapshot(numInput, { at: when.toISOString(), timezone: body.timezone as string }) : null,
-      status: "pending_payment",
-      cash_app_qr_sent_at: new Date().toISOString(),
+      status: free ? "confirmed" : "pending_payment",
+      cash_app_qr_sent_at: free ? null : new Date().toISOString(),
     })
     .select("id, scheduled_at, status, amount_usd")
     .single();
@@ -109,12 +123,25 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Failed to create appointment" }, { status: 500 });
   }
 
+  if (promoId) {
+    // Record the use (unique per person), then take it atomically so a last use can't go to two people.
+    const { error: redErr } = await supabase.from("promo_redemptions").insert({
+      code_id: promoId, client_id: client.id, appointment_id: appointment.id, amount_before: Number(service.price_usd), amount_after: amount,
+    });
+    const { data: taken } = redErr ? { data: false } : await supabase.rpc("promo_take_use", { p_id: promoId });
+    if (redErr || !taken) {
+      if (!redErr) await supabase.from("promo_redemptions").delete().eq("code_id", promoId).eq("client_id", client.id);
+      await supabase.from("appointments").delete().eq("id", appointment.id);
+      return NextResponse.json({ error: "That code has just been used up. Please try again without it." }, { status: 409 });
+    }
+  }
+
   // Tell Shane's phone (after the response, so a notification problem never affects the booking). The text
   // leaves out the client's name and notes: it can appear on a lock screen.
   after(async () => {
     await sendAdminPush("bookings", {
       title: "New booking request ✦",
-      body: `${service.name} · ${formatBusinessTime(when.toISOString(), true)} · $${Number(service.price_usd).toFixed(0)}`,
+      body: `${service.name} · ${formatBusinessTime(when.toISOString(), true)} · $${amount.toFixed(0)}${promoId ? " (code)" : ""}`,
       url: "/admin/appointments?status=pending_payment",
       tag: `booking-${appointment.id}`,
       badge: await pendingCount(),
@@ -125,9 +152,9 @@ export async function POST(request: NextRequest) {
   return NextResponse.json(
     {
       appointment,
-      payment_url: `https://cash.app/${cashAppTag}/${service.price_usd}`,
+      payment_url: free ? null : `https://cash.app/${cashAppTag}/${amount}`,
       hold_hours: schedule.rules.hold_hours,
-      message: "Appointment requested. Complete payment to confirm it.",
+      message: free ? "Your session is confirmed." : "Appointment requested. Complete payment to confirm it.",
     },
     { status: 201 }
   );

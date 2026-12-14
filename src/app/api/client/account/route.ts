@@ -44,6 +44,19 @@ export async function DELETE(request: NextRequest) {
   if (codex.error) return fail("codex_profiles", codex.error);
   const studio = await supabase.from("studio_sessions").delete().eq("client_id", id);
   if (studio.error) return fail("studio_sessions", studio.error);
+  // Friends, chat and shared readings: what the person wrote, their friendships and their profile all go.
+  for (const [what, op] of [
+    ["chat_messages", supabase.from("chat_messages").delete().eq("sender_id", id)],
+    ["chat_reads", supabase.from("chat_reads").delete().eq("client_id", id)],
+    ["chat_reports", supabase.from("chat_reports").delete().eq("reporter_id", id)],
+    ["studio_pairs", supabase.from("studio_pairs").delete().or(`owner_id.eq.${id},partner_id.eq.${id}`)],
+    ["friendships", supabase.from("friendships").delete().or(`requester_id.eq.${id},addressee_id.eq.${id}`)],
+    ["member_blocks", supabase.from("member_blocks").delete().or(`blocker_id.eq.${id},blocked_id.eq.${id}`)],
+    ["member_profiles", supabase.from("member_profiles").delete().eq("client_id", id)],
+  ] as const) {
+    const r = await op;
+    if (r.error) return fail(what, r.error);
+  }
   const enrollments = await supabase.from("enrollments").delete().eq("client_id", id);
   if (enrollments.error) return fail("enrollments", enrollments.error);
   const passkeys = await supabase.from("passkeys").delete().eq("owner_kind", "client").eq("owner_id", id);

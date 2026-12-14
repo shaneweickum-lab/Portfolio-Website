@@ -5,6 +5,7 @@ import { UUID_RE } from "@/lib/validate";
 import { loadRules } from "@/lib/schedule";
 import { clientChangeBlocked } from "@/lib/client-booking";
 import { formatBusinessTime } from "@/lib/agenda";
+import { releaseCancelledAppointmentCodes } from "@/lib/promo";
 import { pendingCount, sendAdminPush } from "@/lib/push";
 
 /** A signed-in client cancels their own upcoming session, inside the cancellation policy. */
@@ -40,6 +41,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     .select("id").maybeSingle();
   if (dbError || !data) return NextResponse.json({ error: "Could not cancel the session" }, { status: 500 });
 
+  await releaseCancelledAppointmentCodes();
   const service = Array.isArray(appt.service) ? appt.service[0] : appt.service;
   after(async () => {
     await sendAdminPush("bookings", {

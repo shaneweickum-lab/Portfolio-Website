@@ -121,6 +121,10 @@ export function BookingForm({ category = "spiritual", preselect }: { category?: 
   const [submitting, setSubmitting] = useState(false);
   const [booking, setBooking] = useState<Booking | null>(null);
   const [copied, setCopied] = useState(false);
+  const [codeText, setCodeText] = useState("");
+  const [codeInfo, setCodeInfo] = useState<{ code: string; label: string; final: number } | null>(null);
+  const [codeError, setCodeError] = useState("");
+  const [codeBusy, setCodeBusy] = useState(false);
   const [cardOn, setCardOn] = useState(false);
   const [cardBusy, setCardBusy] = useState(false);
   const [cardError, setCardError] = useState("");
@@ -129,6 +133,21 @@ export function BookingForm({ category = "spiritual", preselect }: { category?: 
   useEffect(() => {
     fetch("/api/payments/config").then((r) => (r.ok ? r.json() : null)).then((d) => setCardOn(Boolean(d?.card))).catch(() => {});
   }, []);
+
+  const applyCode = async () => {
+    if (!selectedService || !codeText.trim()) return;
+    setCodeBusy(true); setCodeError("");
+    try {
+      const res = await fetch("/api/appointments/promo", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: codeText, service_id: selectedService.id, client_email: clientEmail.trim() }),
+      });
+      const d = await res.json();
+      if (!res.ok) { setCodeInfo(null); setCodeError(d.error || "That code did not work"); }
+      else setCodeInfo({ code: codeText, label: d.label, final: Number(d.final) });
+    } catch { setCodeError("Could not check the code. Try again."); }
+    setCodeBusy(false);
+  };
 
   const payByCard = async () => {
     if (!booking) return;
@@ -245,6 +264,7 @@ export function BookingForm({ category = "spiritual", preselect }: { category?: 
           client_name: clientName.trim(),
           client_email: clientEmail.trim(),
           client_notes: clientNotes,
+          code: codeInfo ? codeInfo.code : undefined,
           numerology: sharingNumbers
             ? { birth_name: numName.trim(), birth_date: numDate, current_name: numCurrent.trim() || null }
             : undefined,
@@ -267,7 +287,7 @@ export function BookingForm({ category = "spiritual", preselect }: { category?: 
         id: data.appointment.id,
         scheduled_at: data.appointment.scheduled_at,
         amount_usd: Number(data.appointment.amount_usd),
-        paymentUrl: data.payment_url,
+        paymentUrl: data.payment_url ?? "",
         holdHours: Number(data.hold_hours ?? 48),
       });
       sparkleBurst(window.innerWidth / 2, Math.min(window.innerHeight * 0.4, 320), 60);
@@ -299,6 +319,24 @@ export function BookingForm({ category = "spiritual", preselect }: { category?: 
   }
 
   // ───────── Success ─────────
+  if (booking && booking.amount_usd <= 0) {
+    return (
+      <motion.div className="mx-auto max-w-2xl" initial={reduce ? false : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }}>
+        <div className="arcane-card static p-8 text-center sm:p-12">
+          <CheckCircle2 className="mx-auto mb-5 text-bright" size={52} aria-hidden />
+          <h2 className="mb-3 font-display text-4xl font-semibold text-gilded">Session confirmed</h2>
+          <p className="mx-auto mb-6 max-w-md text-muted">Your code covered the whole session, so there is nothing to pay.</p>
+          <p className="mb-1 font-medium text-foreground">{selectedService?.name}</p>
+          <p className="mb-6 text-foreground">{formatWhen(booking.scheduled_at, timezone)}</p>
+          <p className="text-sm text-muted">
+            Reference <code className="font-mono text-foreground">{booking.id}</code>.{" "}
+            {signedInAs ? <>You can reschedule or cancel from <Link href="/client/appointments" className="text-signal hover:text-bright">your Sanctuary</Link>.</> : null}
+          </p>
+        </div>
+      </motion.div>
+    );
+  }
+
   if (booking) {
     const cashTag = (() => {
       try {
@@ -674,14 +712,28 @@ export function BookingForm({ category = "spiritual", preselect }: { category?: 
                 ) : null}
                 <div className="border-t border-signal/15 pt-6">
                   <p className="label">Amount due</p>
-                  <p className="font-display text-4xl font-semibold text-bright">${money(selectedService.price_usd)}</p>
+                  {codeInfo ? <p className="text-sm text-muted line-through">${money(selectedService.price_usd)}</p> : null}
+                  <p className="font-display text-4xl font-semibold text-bright">${money(codeInfo ? codeInfo.final : selectedService.price_usd)}</p>
+                  {codeInfo ? <p className="mt-1 text-sm text-signal">{codeInfo.label} applied ({codeInfo.code.toUpperCase()})</p> : null}
                 </div>
               </div>
 
+              <div className="mb-6">
+                <label htmlFor="bk-code" className="label">Have a code?</label>
+                <div className="flex gap-2">
+                  <input id="bk-code" className="field min-w-0 flex-1 uppercase" value={codeText} maxLength={32} autoComplete="off"
+                    onChange={(e) => { setCodeText(e.target.value); setCodeInfo(null); setCodeError(""); }} />
+                  <button type="button" className="btn-ghost btn-sm" onClick={applyCode} disabled={codeBusy || !codeText.trim()}>
+                    {codeBusy ? <Loader2 className="animate-spin" size={14} aria-hidden /> : null} Apply
+                  </button>
+                </div>
+                {codeError ? <p role="alert" className="mt-2 text-sm text-danger">{codeError}</p> : null}
+              </div>
+
               <div className="mb-6 rounded-xl border border-signal/25 bg-signal/[0.05] p-5 text-sm">
-                <p className="mb-1 font-medium text-foreground">Payment method: Cash App</p>
+                <p className="mb-1 font-medium text-foreground">{codeInfo && codeInfo.final <= 0 ? "Nothing to pay" : "Payment method: Cash App"}</p>
                 <p className="text-muted">
-                  After you confirm, you&apos;ll get a Cash App link with the amount filled in. Your time is held for {policy?.hold_hours ?? 48} hours once you book and confirmed when Shane verifies payment.
+                  {codeInfo && codeInfo.final <= 0 ? "Your code covers the whole session. It is confirmed as soon as you book." : null}{codeInfo && codeInfo.final <= 0 ? null : <>After you confirm, you&apos;ll get a Cash App link with the amount filled in. Your time is held for {policy?.hold_hours ?? 48} hours once you book and confirmed when Shane verifies payment.</>}
                 </p>
               </div>
 

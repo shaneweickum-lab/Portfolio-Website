@@ -37,7 +37,7 @@ Needs `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_ENABLED=true` and th
 
 ### 6. Tests and CI
 - 26 unit tests, all for the Codex and tarot art. Nothing covers booking, slots, payments, auth or the Stripe webhook.
-- **Done:** CI (`.github/workflows/ci.yml`) runs lint, type-check and unit tests on every push and PR. 54 end-to-end tests are committed under `tests/e2e/` (Codex, sharing, all six quizzes, rate limiter, account deletion, Stripe webhook, public pages); see `tests/e2e/README.md`.
+- **Done:** CI (`.github/workflows/ci.yml`) runs lint, type-check and unit tests on every push and PR. 78 end-to-end tests are committed under `tests/e2e/` (Codex, sharing, all six quizzes, rate limiter, account deletion, Stripe webhook, public pages); see `tests/e2e/README.md`.
 - The CI `e2e` job skips itself until a dedicated *test* Supabase project and three `E2E_SUPABASE_*` secrets exist. The tests refuse to run against production unless forced.
 - Still uncovered: booking and slot logic, admin flows, and browser (Playwright) UI checks. Those earlier scripts are not committed.
 
@@ -63,3 +63,9 @@ Needs `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_ENABLED=true` and th
 
 ## Divination Studio (added 2026-12-14)
 Tarot practice tool at `/client/studio` in the Sanctuary: seeker and question, five spreads, animated shuffle/cut/deal and card flips, a per-card meaning quiz (graded on the server), and a journal for the seeker. Cards are drawn on the server with a cryptographic shuffle and stored, so a refresh cannot re-roll them. Table `studio_sessions` (migration 026). Open points: reversed cards use a fair 50/50 coin flip; 41 of 78 card faces still use a drawn placeholder until the artwork exists; it is open to every signed-in client, not yet tied to the tarot course; quiz questions use the keyword meanings in `src/data/tarot-deck.ts` (reversed Major Arcana wording written by me, needs your review).
+
+## Friends, chat and shared readings; promo codes (added 2026-12-14)
+- **Promo codes** (`/admin/codes`, migration 027): free access, percent or dollar discounts on one course or any, a use limit, optional expiry, one use per person, atomic use-taking, a declined request returns its use. Applies to courses only (not appointments yet).
+- **Friends and chat** (`/client/friends`, migration 028): opt-in profile with handle, guidelines and 18+ agreement; search by handle; requests; block; report; plain-text chat that polls every 4 seconds (no websockets); unread badges in the nav. Admin page `/admin/community` for reports, hiding messages and pausing members.
+- **Reading together** (`/client/studio/together/...`): "Read for my friend" (friend is the seeker, sees the cards once studied and the notes once finished) or "Same scenario, separately" (nobody sees the other's reading until both finish). Each has its own chat.
+- **Open decisions:** who may use it (now any signed-in client who joins), email notifications (none), message retention (kept until deleted by account deletion), moderation workload, whether promo codes should also cover appointments or grant community access.

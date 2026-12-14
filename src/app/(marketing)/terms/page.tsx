@@ -77,6 +77,8 @@ export default function TermsPage() {
           "Do not try to break into the site, overload it, scrape it in bulk or get around its limits or protections.",
           "Do not use it to harass anyone, to impersonate someone, or to enter other people&rsquo;s personal details without their right to share them.".replace("&rsquo;", "’"),
           "Do not use anything on it for an unlawful purpose.",
+          "In the friends area and chat: be kind, no harassment, hate, threats or sexual content, and keep what a friend shares in a reading private. You must be 18 or older. I may hide messages and pause or remove a member’s access to friends and chat if these rules are broken. Readings and chat are for reflection and learning, not medical, legal, financial or crisis advice.",
+          "Promo codes are for the person they were given to, cannot be sold, and may be switched off or limited by me at any time.",
         ]} />
       </Section>
 
