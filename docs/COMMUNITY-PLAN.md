@@ -39,7 +39,7 @@ A small, calm social space for metaphysics, inside the Sanctuary. Name: **The Ve
 - **Rooms.** A handful of topic spaces: Tarot, Runes, Numerology, Dreams, Rituals and Cleansing, Questions for Beginners, Course Study Hall. Shane can add or retire rooms.
 - **Posts and replies.** Plain text with a few allowed formats (bold, italic, lists). No raw links at first (a link list needs moderation); no HTML.
 - **One reaction.** "Resonates", one per person per post. No downvotes.
-- **Share a card pull.** A button on the daily card ("Share to The Circle") posts the card, its art and the member's own words.
+- **Share a card pull.** A button on the daily card ("Share to The Vesica") posts the card, its art and the member's own words.
 - **Share a chart, optionally.** Attach a numerology result a member chooses to show (numbers only, never the birth date or full name).
 - **Report, mute, block.** Every post and reply has a report; members can mute or block a person.
 - **From Shane.** Pinned posts and an announcements room members cannot post in. Also a weekly prompt ("Draw one card for the week and tell us what you notice").
