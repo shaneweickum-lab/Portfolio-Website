@@ -12,6 +12,37 @@ interface Friend { id: string; handle: string; display_name: string; bio: string
 interface FriendsData { friends: Friend[]; incoming: Friend[]; outgoing: Friend[] }
 interface Person { handle: string; display_name: string; bio: string; relation: "none" | "friends" | "requested" | "incoming" }
 
+function Unlock({ onUnlocked }: { onUnlocked: () => void }) {
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  async function go(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true); setError(null);
+    try { await api("/api/client/community/access", { method: "POST", body: JSON.stringify({ code }) }); onUnlocked(); }
+    catch (err) { setError(err instanceof Error ? err.message : "That code did not work"); }
+    setBusy(false);
+  }
+  return (
+    <div className="arcane-card static mx-auto max-w-xl space-y-4 p-5 sm:p-8">
+      <p className="font-display text-xl text-foreground">Friends is for students and clients</p>
+      <p className="text-muted">It opens when you join a paid course, book a session, or have an invitation code from Shane.</p>
+      <form onSubmit={go} className="space-y-3">
+        <label htmlFor="fr-code" className="label">Invitation code</label>
+        <div className="flex gap-2">
+          <input id="fr-code" className="field min-w-0 flex-1 uppercase" value={code} maxLength={32} autoComplete="off" onChange={(e) => setCode(e.target.value)} />
+          <button type="submit" className="btn-gold btn-sm" disabled={busy || !code.trim()}>{busy ? <Loader2 size={14} className="animate-spin" aria-hidden /> : null} Unlock</button>
+        </div>
+        {error ? <ErrorNote message={error} /> : null}
+      </form>
+      <div className="flex flex-wrap gap-3 text-sm">
+        <Link href="/client/learning" className="text-signal hover:text-bright">Browse courses</Link>
+        <Link href="/appointments" className="text-signal hover:text-bright">Book a session</Link>
+      </div>
+    </div>
+  );
+}
+
 function ProfileForm({ initial, guidelines, onSaved }: { initial: Profile | null; guidelines: string[]; onSaved: (p: Profile) => void }) {
   const [f, setF] = useState({ handle: initial?.handle ?? "", display_name: initial?.display_name ?? "", bio: initial?.bio ?? "" });
   const [agree, setAgree] = useState(false);
@@ -69,6 +100,8 @@ export function FriendsView() {
   const [q, setQ] = useState("");
   const [results, setResults] = useState<Person[] | null>(null);
   const [editing, setEditing] = useState(false);
+  const [locked, setLocked] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   const load = useCallback(async () => {
     try { setData(await api<FriendsData>("/api/client/community/friends")); setError(null); }
@@ -77,11 +110,11 @@ export function FriendsView() {
 
   useEffect(() => {
     let cancelled = false;
-    api<{ profile: Profile | null; guidelines: string[] }>("/api/client/community/profile")
-      .then((r) => { if (cancelled) return; setProfile(r.profile); setGuidelines(r.guidelines); if (r.profile) load(); })
+    api<{ profile: Profile | null; guidelines: string[]; access: boolean }>("/api/client/community/profile")
+      .then((r) => { if (cancelled) return; setLocked(!r.access); setProfile(r.profile); setGuidelines(r.guidelines); if (r.profile) load(); })
       .catch((e) => !cancelled && setError(e instanceof Error ? e.message : "Could not load"));
     return () => { cancelled = true; };
-  }, [load]);
+  }, [load, reloadKey]);
 
   useEffect(() => {
     if (!profile) return;
@@ -105,6 +138,7 @@ export function FriendsView() {
   const block = (handle: string) => { if (window.confirm(`Block @${handle}? You will no longer see each other, and your chat ends.`)) act(() => api("/api/client/community/blocks", { method: "POST", body: JSON.stringify({ handle }) })); };
 
   if (profile === undefined && !error) return <PageSkeleton />;
+  if (locked) return <Unlock onUnlocked={() => { setLocked(false); setProfile(undefined); setReloadKey((k) => k + 1); }} />;
   if (profile === null) return <ProfileForm initial={null} guidelines={guidelines} onSaved={(p) => { setProfile(p); load(); }} />;
   if (!profile) return <ErrorNote message={error ?? "Could not load"} />;
 

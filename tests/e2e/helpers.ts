@@ -70,3 +70,9 @@ export async function call(path: string, opts: { cookie?: string; method?: strin
   try { json = JSON.parse(text); } catch { /* not JSON */ }
   return { status: res.status, json, text, headers: res.headers };
 }
+
+/** Gives a test client Friends access (the cascade on the client row removes it at cleanup). */
+export async function grantFriends(c: TestClient) {
+  const { error } = await db.from("community_grants").insert({ client_id: c.id, source: "admin" });
+  if (error) throw new Error("grantFriends: " + error.message);
+}

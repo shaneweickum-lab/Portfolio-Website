@@ -1,7 +1,7 @@
 import { before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import bcrypt from "bcryptjs";
-import { call, clientCookie, db, makeAdminCookie, makeClient, onCleanup, registerCleanup } from "./helpers";
+import { call, clientCookie, db, grantFriends, makeAdminCookie, makeClient, onCleanup, registerCleanup } from "./helpers";
 import { buildQuiz } from "../../src/lib/studio";
 
 registerCleanup();
@@ -15,6 +15,7 @@ describe("Friends, chat and shared readings", () => {
   const join = async (name: string) => {
     const c = await makeClient("comm-" + name);
     const handle = `e2e_${name}_${tag}`;
+    if (name !== "locked") await grantFriends(c);
     P[name] = { id: c.id, cookie: clientCookie(c), handle, email: c.email };
     return P[name];
   };

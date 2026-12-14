@@ -7,10 +7,12 @@ import { EmptyState, ErrorState, LoadingState, PageHeader, one } from "@/compone
 
 interface Code {
   id: string; code: string; description: string | null; kind: "free" | "percent" | "amount"; value: number | string;
+  applies_to: "course" | "appointment" | "access"; service_id: string | null; service: { name: string } | { name: string }[] | null;
   course_id: string | null; max_uses: number | null; uses: number; expires_at: string | null; active: boolean;
   course: { title: string } | { title: string }[] | null;
 }
 interface Redemption { id: string; created_at: string; amount_before: number | string; amount_after: number | string; client: { name: string; email: string } | { name: string; email: string }[] | null }
+interface ServiceOpt { id: string; name: string }
 interface CourseOpt { id: string; title: string }
 
 const label = (c: Pick<Code, "kind" | "value">) => (c.kind === "free" ? "Free access" : c.kind === "percent" ? `${Number(c.value)}% off` : `$${Number(c.value).toFixed(2)} off`);
@@ -25,7 +27,8 @@ const status = (c: Code) =>
 export function CodesView() {
   const { data, setData, error, loading, reload } = useAdminData<Code[]>("/api/admin/codes");
   const { data: courses } = useAdminData<CourseOpt[]>("/api/admin/courses");
-  const [form, setForm] = useState({ code: "", kind: "free", value: "", course_id: "", max_uses: "", expires_at: "", description: "" });
+  const { data: services } = useAdminData<ServiceOpt[]>("/api/admin/services");
+  const [form, setForm] = useState({ code: "", applies_to: "course", kind: "free", value: "", course_id: "", service_id: "", max_uses: "", expires_at: "", description: "" });
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
@@ -36,12 +39,12 @@ export function CodesView() {
     setBusy(true); setMsg(null);
     const r = await adminRequest<Code>("/api/admin/codes", {
       method: "POST",
-      body: JSON.stringify({ ...form, value: form.kind === "free" ? 0 : form.value, course_id: form.course_id || null, max_uses: form.max_uses || null, expires_at: form.expires_at ? new Date(form.expires_at + "T23:59:59").toISOString() : null }),
+      body: JSON.stringify({ ...form, value: form.kind === "free" ? 0 : form.value, course_id: form.course_id || null, service_id: form.service_id || null, max_uses: form.max_uses || null, expires_at: form.expires_at ? new Date(form.expires_at + "T23:59:59").toISOString() : null }),
     });
     setBusy(false);
     if (!r.ok || !r.data) return setMsg(r.error ?? "Could not create the code");
     setData((p) => [r.data!, ...(p ?? [])]);
-    setForm({ code: "", kind: "free", value: "", course_id: "", max_uses: "", expires_at: "", description: "" });
+    setForm({ code: "", applies_to: "course", kind: "free", value: "", course_id: "", service_id: "", max_uses: "", expires_at: "", description: "" });
   }
   async function patch(c: Code, body: object) {
     setMsg(null);
@@ -76,8 +79,16 @@ export function CodesView() {
             </div>
           </div>
           <div>
+            <label htmlFor="pc-for" className="label">What it is for</label>
+            <select id="pc-for" className="field" value={form.applies_to} onChange={(e) => setForm({ ...form, applies_to: e.target.value, kind: e.target.value === "access" ? "free" : form.kind })}>
+              <option value="course">A course</option>
+              <option value="appointment">A session booking</option>
+              <option value="access">Friends access (an invitation)</option>
+            </select>
+          </div>
+          <div>
             <label htmlFor="pc-kind" className="label">What it gives</label>
-            <select id="pc-kind" className="field" value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })}>
+            <select id="pc-kind" className="field" disabled={form.applies_to === "access"} value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })}>
               <option value="free">Free access</option>
               <option value="percent">Percentage off</option>
               <option value="amount">Dollar amount off</option>
@@ -89,13 +100,23 @@ export function CodesView() {
               <input id="pc-val" className="field" inputMode="decimal" value={form.value} onChange={(e) => setForm({ ...form, value: e.target.value })} />
             </div>
           ) : null}
-          <div>
-            <label htmlFor="pc-course" className="label">Works for</label>
-            <select id="pc-course" className="field" value={form.course_id} onChange={(e) => setForm({ ...form, course_id: e.target.value })}>
-              <option value="">Any paid course</option>
-              {(courses ?? []).map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
-            </select>
-          </div>
+          {form.applies_to === "course" ? (
+            <div>
+              <label htmlFor="pc-course" className="label">Works for</label>
+              <select id="pc-course" className="field" value={form.course_id} onChange={(e) => setForm({ ...form, course_id: e.target.value })}>
+                <option value="">Any paid course</option>
+                {(courses ?? []).map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
+              </select>
+            </div>
+          ) : form.applies_to === "appointment" ? (
+            <div>
+              <label htmlFor="pc-service" className="label">Works for</label>
+              <select id="pc-service" className="field" value={form.service_id} onChange={(e) => setForm({ ...form, service_id: e.target.value })}>
+                <option value="">Any session</option>
+                {(services ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+            </div>
+          ) : null}
           <div>
             <label htmlFor="pc-max" className="label">How many times it can be used</label>
             <input id="pc-max" className="field" inputMode="numeric" value={form.max_uses} onChange={(e) => setForm({ ...form, max_uses: e.target.value })} placeholder="Leave empty for unlimited" />
@@ -113,7 +134,7 @@ export function CodesView() {
         <button type="submit" className="btn-gold" disabled={busy}>
           {busy ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Plus size={16} aria-hidden />} Create code
         </button>
-        <p className="text-xs text-faint">Each person can use a code once. A code that covers the whole price unlocks the course straight away. A partial discount lowers the Cash App amount they are asked to pay.</p>
+        <p className="text-xs text-faint">Each person can use a code once. A code that covers the whole price unlocks the course or confirms the session straight away. A partial discount lowers the amount they are asked to pay. If a booking is cancelled or its hold runs out, the code\u2019s use is given back.</p>
       </form>
 
       {loading && !data ? <LoadingState /> : error && !data ? <ErrorState message={error} onRetry={reload} /> : (data ?? []).length === 0 ? (
@@ -127,7 +148,7 @@ export function CodesView() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="font-mono text-xl tracking-wider text-foreground">{c.code}</p>
-                    <p className="mt-1 text-sm text-muted">{label(c)} · {one(c.course)?.title ?? "any paid course"}</p>
+                    <p className="mt-1 text-sm text-muted">{c.applies_to === "access" ? "Friends access" : label(c)} · {c.applies_to === "access" ? "invitation" : c.applies_to === "appointment" ? (one(c.service)?.name ?? "any session") : (one(c.course)?.title ?? "any paid course")}</p>
                     {c.description ? <p className="mt-1 text-xs text-faint">{c.description}</p> : null}
                     <p className="mt-1 text-xs text-faint">
                       Used {c.uses}{c.max_uses !== null ? ` of ${c.max_uses}` : " (no limit)"}{c.expires_at ? ` · until ${new Date(c.expires_at).toLocaleDateString("en-US")}` : ""}

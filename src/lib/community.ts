@@ -1,3 +1,4 @@
+import { hasCommunityAccess } from "@/lib/promo";
 import { NextResponse } from "next/server";
 import { requireClient, type ClientSession } from "@/lib/auth/client";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -27,6 +28,7 @@ export async function getProfile(clientId: string): Promise<MemberProfile | null
 export async function requireMember(): Promise<{ session: ClientSession; profile: MemberProfile; error: null } | { session: null; profile: null; error: NextResponse }> {
   const { session, error } = await requireClient();
   if (error) return { session: null, profile: null, error };
+  if (!(await hasCommunityAccess(session.clientId))) return { session: null, profile: null, error: NextResponse.json({ error: "Friends is unlocked with a paid course, a booked session, or an invitation code.", code: "locked" }, { status: 403 }) };
   const profile = await getProfile(session.clientId);
   if (!profile) return { session: null, profile: null, error: NextResponse.json({ error: "Create your friends profile first", code: "no_profile" }, { status: 403 }) };
   if (profile.suspended) return { session: null, profile: null, error: NextResponse.json({ error: "Your community access is paused. Please contact Shane." , code: "suspended" }, { status: 403 }) };

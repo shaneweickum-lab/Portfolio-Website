@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
 import { supabaseServer } from "@/lib/supabase/server";
+import { releaseCancelledAppointmentCodes } from "@/lib/promo";
 import { adminSlotCheck } from "@/lib/admin-schedule";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -112,5 +113,6 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     console.error("Admin appointment update error:", error);
     return NextResponse.json({ error: "Failed to update appointment" }, { status: 500 });
   }
+  if (body.action === "cancel") await releaseCancelledAppointmentCodes();
   return NextResponse.json(data);
 }

@@ -2,13 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireClient } from "@/lib/auth/client";
 import { rateLimit } from "@/lib/rate-limit";
 import { supabaseServer } from "@/lib/supabase/server";
+import { hasCommunityAccess } from "@/lib/promo";
 import { cleanProfile, getProfile, GUIDELINES } from "@/lib/community";
 
 export async function GET() {
   const { session, error } = await requireClient();
   if (error) return error;
   const profile = await getProfile(session.clientId);
-  return NextResponse.json({ profile, guidelines: GUIDELINES });
+  return NextResponse.json({ profile, guidelines: GUIDELINES, access: await hasCommunityAccess(session.clientId) });
 }
 
 /** Creates or updates the member profile. Making one is the opt-in: it needs the guidelines to be accepted. */
@@ -22,6 +23,7 @@ export async function PUT(request: NextRequest) {
   const c = cleanProfile(body);
   if (!c.ok) return NextResponse.json({ error: c.error }, { status: 400 });
 
+  if (!(await hasCommunityAccess(session.clientId))) return NextResponse.json({ error: "Friends is unlocked with a paid course, a booked session, or an invitation code.", code: "locked" }, { status: 403 });
   const existing = await getProfile(session.clientId);
   if (existing?.suspended) return NextResponse.json({ error: "Your community access is paused" }, { status: 403 });
   if (!existing && body.agree !== true) return NextResponse.json({ error: "Please agree to the community guidelines, and confirm you are 18 or older" }, { status: 400 });

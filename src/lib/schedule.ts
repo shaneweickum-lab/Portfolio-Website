@@ -1,3 +1,4 @@
+import { releaseCancelledAppointmentCodes } from "@/lib/promo";
 import { supabaseServer } from "@/lib/supabase/server";
 import { DEFAULT_RULES, dateInZone, type BookingRules, type Range, type Schedule } from "@/lib/slots";
 
@@ -67,6 +68,7 @@ export async function expireStaleHolds(db: Db = supabaseServer(), hours = DEFAUL
     .eq("source", "online") // sessions you booked yourself are never released automatically
     .lt("created_at", cutoff);
   if (error) console.error("Failed to expire stale holds:", error);
+  else await releaseCancelledAppointmentCodes();
 }
 
 /** Validates a list of [start, end) minute ranges: in order, inside the day, not overlapping. */
