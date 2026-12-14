@@ -9,7 +9,7 @@ export async function DELETE(request: NextRequest) {
   const { session, error } = await requireClient();
   if (error) return error;
 
-  const limited = rateLimit(request, "delete-account", 5, 15 * 60_000);
+  const limited = await rateLimit(request, "delete-account", 5, 15 * 60_000);
   if (limited) return limited;
 
   let body: { password?: unknown };
@@ -54,6 +54,11 @@ export async function DELETE(request: NextRequest) {
   if (countError) return fail("appointment count", countError);
 
   if ((count ?? 0) > 0) {
+    // What the client wrote or shared (their notes, birth details, their reading summary) goes; the dates, service,
+    // amount and payment references stay as an anonymous business record.
+    const scrub = await supabase.from("appointments")
+      .update({ client_notes: null, numerology: null, reading_summary: null }).eq("client_id", id);
+    if (scrub.error) return fail("scrub appointments", scrub.error);
     const anon = await supabase.from("clients").update({
       name: "Deleted account",
       email: `deleted+${randomUUID()}@invalid`,

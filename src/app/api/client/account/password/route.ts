@@ -8,7 +8,7 @@ export async function POST(request: NextRequest) {
   const { session, error } = await requireClient();
   if (error) return error;
 
-  const limited = rateLimit(request, "change-password", 5, 15 * 60_000);
+  const limited = await rateLimit(request, "change-password", 5, 15 * 60_000);
   if (limited) return limited;
 
   let body: { current_password?: unknown; new_password?: unknown };

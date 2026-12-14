@@ -20,7 +20,7 @@ interface BookingRequest {
 }
 
 export async function POST(request: NextRequest) {
-  const limited = rateLimit(request, "booking", 10, 10 * 60_000);
+  const limited = await rateLimit(request, "booking", 10, 10 * 60_000);
   if (limited) return limited;
 
   let body: BookingRequest;

@@ -13,7 +13,7 @@ import { dayWindow, monthAvailability, monthWindow, parseDate, slotsForClientDat
  * `appointment_id` (signed-in client, own appointment) leaves that booking out, for rescheduling it.
  */
 export async function POST(request: NextRequest) {
-  const limited = rateLimit(request, "availability", 90, 60_000);
+  const limited = await rateLimit(request, "availability", 90, 60_000);
   if (limited) return limited;
 
   let body: { service_id?: unknown; date?: unknown; month?: unknown; timezone?: unknown; appointment_id?: unknown };

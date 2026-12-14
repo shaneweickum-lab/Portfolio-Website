@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { Check, Loader2, X } from "lucide-react";
 import { adminRequest, useAdminData } from "@/components/admin/api";
 import { EmptyState, ErrorState, LoadingState, money, one } from "@/components/admin/ui";
@@ -20,10 +21,31 @@ interface Row {
 const when = (iso: string) =>
   new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
+interface LessonRow { title: string; slug: string; completed_at: string | null; score: number | null; quiz: boolean }
+
+function ProgressDetail({ id }: { id: string }) {
+  const { data, error, loading } = useAdminData<LessonRow[]>(`/api/admin/enrollments/${id}/progress`);
+  if (loading && !data) return <p className="mt-3 text-xs text-faint">Loading…</p>;
+  if (error || !data) return <p className="mt-3 text-xs text-danger">{error ?? "Could not load progress"}</p>;
+  return (
+    <ol className="mt-3 space-y-1 border-t border-white/10 pt-3 text-xs">
+      {data.map((l, i) => (
+        <li key={l.slug} className="flex items-baseline justify-between gap-3">
+          <span className={l.completed_at ? "text-foreground" : "text-faint"}>{i + 1}. {l.title}</span>
+          <span className="shrink-0 text-muted">
+            {l.quiz && l.score != null ? `best ${l.score}% · ` : ""}{l.completed_at ? "done" : l.quiz && l.score != null ? "not passed" : "—"}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export function EnrolmentsPanel() {
   const { data, setData, error, loading, reload } = useAdminData<Row[]>("/api/admin/enrollments");
   const [busy, setBusy] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
 
   const { pending, active } = useMemo(() => {
     const rows = data ?? [];
@@ -77,11 +99,17 @@ export function EnrolmentsPanel() {
               </button>
             </>
           ) : (
-            <button type="button" className="btn-ghost btn-sm" disabled={busy === row.id} onClick={() => act(row, "revoke")}>
-              Revoke access
-            </button>
+            <>
+              <button type="button" className="btn-ghost btn-sm" aria-expanded={openId === row.id} onClick={() => setOpenId(openId === row.id ? null : row.id)}>
+                <ChevronDown size={14} aria-hidden className={openId === row.id ? "rotate-180" : ""} /> Progress
+              </button>
+              <button type="button" className="btn-ghost btn-sm" disabled={busy === row.id} onClick={() => act(row, "revoke")}>
+                Revoke access
+              </button>
+            </>
           )}
         </div>
+        {!isPending && openId === row.id ? <ProgressDetail id={row.id} /> : null}
       </li>
     );
   }

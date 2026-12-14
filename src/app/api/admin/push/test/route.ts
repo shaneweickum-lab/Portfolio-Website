@@ -7,7 +7,7 @@ import { isAllowedPushEndpoint, pendingCount, sendAdminPush } from "@/lib/push";
 export async function POST(request: NextRequest) {
   const session = await getAdminSession();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const limited = rateLimit(request, "admin-push-test", 10, 10 * 60_000);
+  const limited = await rateLimit(request, "admin-push-test", 10, 10 * 60_000);
   if (limited) return limited;
 
   let body: { endpoint?: unknown };

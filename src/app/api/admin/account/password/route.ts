@@ -10,7 +10,7 @@ export async function POST(request: NextRequest) {
   const session = await getAdminSession();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const limited = rateLimit(request, "admin-password", 5, 15 * 60_000);
+  const limited = await rateLimit(request, "admin-password", 5, 15 * 60_000);
   if (limited) return limited;
 
   let body: { current_password?: unknown; new_password?: unknown };

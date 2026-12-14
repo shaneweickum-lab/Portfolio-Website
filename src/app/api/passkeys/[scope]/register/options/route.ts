@@ -7,7 +7,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 export async function POST(request: NextRequest, { params }: { params: Promise<{ scope: string }> }) {
   const { scope } = await params;
   if (!isScope(scope)) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  const limited = rateLimit(request, `pk-reg-${scope}`, 20, 15 * 60_000);
+  const limited = await rateLimit(request, `pk-reg-${scope}`, 20, 15 * 60_000);
   if (limited) return limited;
   const who = await currentOwner(scope);
   if (who.error) return who.error;

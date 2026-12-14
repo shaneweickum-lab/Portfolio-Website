@@ -11,7 +11,7 @@ import { pendingCount, sendAdminPush } from "@/lib/push";
 export async function POST(request: NextRequest, ctx: { params: Promise<{ slug: string }> }) {
   const { session, error } = await requireClient();
   if (error) return error;
-  const limited = rateLimit(request, "enroll", 20, 10 * 60_000);
+  const limited = await rateLimit(request, "enroll", 20, 10 * 60_000);
   if (limited) return limited;
 
   const { slug } = await ctx.params;

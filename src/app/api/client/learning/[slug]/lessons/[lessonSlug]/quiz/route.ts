@@ -10,7 +10,7 @@ import { findQuiz, grade } from "@/lib/quizzes";
 export async function POST(request: NextRequest, ctx: { params: Promise<{ slug: string; lessonSlug: string }> }) {
   const { session, error } = await requireClient();
   if (error) return error;
-  const limited = rateLimit(request, "lesson-quiz", 30, 10 * 60_000);
+  const limited = await rateLimit(request, "lesson-quiz", 30, 10 * 60_000);
   if (limited) return limited;
 
   const { slug, lessonSlug } = await ctx.params;

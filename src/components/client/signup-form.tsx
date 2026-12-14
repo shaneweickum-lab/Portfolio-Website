@@ -68,6 +68,7 @@ export function SignupForm() {
           <label htmlFor="confirm" className="label">Confirm password</label>
           <input id="confirm" type="password" required minLength={8} maxLength={72} autoComplete="new-password" className="field" value={form.confirm} onChange={set("confirm")} />
         </div>
+        <p className="text-xs text-faint">By creating an account you confirm you are 18 or older and agree to the <Link href="/terms" className="text-bright hover:underline">Terms</Link> and <Link href="/privacy" className="text-bright hover:underline">Privacy Policy</Link>.</p>
         <button type="submit" disabled={busy} className="btn-gold w-full">{busy ? "Creating…" : "Create account"}</button>
       </form>
     </AuthShell>

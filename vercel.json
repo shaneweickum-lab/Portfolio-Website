@@ -1,6 +1,16 @@
 {
   "crons": [
-    { "path": "/api/cron/journal-retention", "schedule": "17 4 * * *" },
-    { "path": "/api/cron/admin-agenda", "schedule": "0 12 * * *" }
+    {
+      "path": "/api/cron/journal-retention",
+      "schedule": "17 4 * * *"
+    },
+    {
+      "path": "/api/cron/admin-agenda",
+      "schedule": "0 12 * * *"
+    },
+    {
+      "path": "/api/cron/rate-limit-cleanup",
+      "schedule": "41 4 * * *"
+    }
   ]
 }

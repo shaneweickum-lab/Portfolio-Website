@@ -17,7 +17,7 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   const { session, error } = await requireClient();
   if (error) return error;
-  const limited = rateLimit(request, "codex-write", 30, 10 * 60_000);
+  const limited = await rateLimit(request, "codex-write", 30, 10 * 60_000);
   if (limited) return limited;
   let body: Record<string, unknown>;
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid request" }, { status: 400 }); }
