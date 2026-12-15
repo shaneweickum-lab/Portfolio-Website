@@ -16,7 +16,7 @@ import { sparkleBurst } from "@/lib/magic-events";
 
 export const THRESHOLD_KEY = "sw-entered";
 const RUNES = Array.from("ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ");
-const NAME = "Shane Weickum";
+const NAME = "DreamWell";
 
 // Deterministic star field (same on server and client).
 const STARS = (() => {
@@ -120,7 +120,7 @@ export function Threshold() {
       data-phase={phase}
       role="dialog"
       aria-modal="true"
-      aria-label="Welcome to Shane Weickum"
+      aria-label="Welcome to DreamWell School of Magick"
       onClick={() => { if (Date.now() - started.current > 900) enter(); }}
       onTouchStart={(e) => { touchY.current = e.touches[0]?.clientY ?? null; }}
       onTouchEnd={(e) => {
@@ -191,7 +191,7 @@ export function Threshold() {
               <span key={i} aria-hidden style={{ ["--i" as string]: i }}>{ch === " " ? " " : ch}</span>
             ))}
           </h2>
-          <p className="th-tag">Ancient wisdom · Modern understanding</p>
+          <p className="th-tag">School of Magick</p>
           <button ref={enterBtn} type="button" className="th-enter" onClick={(e) => { e.stopPropagation(); enter(); }}>
             <span>Enter</span>
           </button>
