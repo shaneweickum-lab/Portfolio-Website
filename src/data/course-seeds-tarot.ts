@@ -697,6 +697,8 @@ Now, to the cards. In this first lesson we meet the eight cards from The Fool to
 
 ## 0. The Fool
 
+{{card:major-0}}
+
 **Imagery.** A young traveller steps off, or very near, the edge of a cliff. The sun is bright, a small dog bounds alongside, a white rose is held loosely and a little bundle hangs from a stick. The figure looks up and ahead, not down.
 
 **Core meaning.** A new path opens. The Fool is the beginning of everything: openness, trust and the willingness to step forward without the whole map. The Grimoire's reading puts it simply: you do not need to see the entire route to begin.
@@ -710,6 +712,8 @@ Now, to the cards. In this first lesson we meet the eight cards from The Fool to
 **Study guide.** *Where it sits:* Free-floating, pure potential. The Fool belongs to no row; in a personal reading, the Fool is the seeker. *Keywords:* innocence, new beginnings, spontaneity, leap of faith, free spirit, novice, pure potential. *Symbolism to look for:* the cliff's edge (stepping into the unknown), the white rose (purity), the light knapsack (travelling light) and the dog (protective instinct), named Pippen in one popular teaching. The seeker at the start of a journey.
 
 ## 1. The Magician
+
+{{card:major-1}}
 
 **Imagery.** A figure stands behind a table that holds a cup, a sword, a wand and a pentacle, the four suits. One hand points to the sky holding a wand, the other points to the earth. Above the head floats an infinity-shaped symbol. Roses and lilies bloom at the table's front.
 
@@ -725,6 +729,8 @@ Now, to the cards. In this first lesson we meet the eight cards from The Fool to
 
 ## 2. The High Priestess
 
+{{card:major-2}}
+
 **Imagery.** A woman sits between two pillars, one dark and one light, in front of a veil decorated with pomegranates. A crescent moon rests at her feet. A scroll is partly hidden in her lap. Her expression is still and watchful.
 
 **Core meaning.** Listen beneath the noise. The High Priestess is the card of intuition, mystery and inner knowing. She guards a threshold and invites you to wait quietly rather than push through. The Grimoire's reading is: what you are seeking is already stirring within you.
@@ -738,6 +744,8 @@ Now, to the cards. In this first lesson we meet the eight cards from The Fool to
 **Study guide.** *Where it sits:* Phase 1, Row 1 (Intuition). *Keywords:* intuition, subconscious wisdom, sacred knowledge, secrets, mystery, the divine feminine. *Symbolism to look for:* the pillars of Solomon (Boaz and Jachin, earthly and celestial duality), the Torah scroll (spiritual law), the pomegranates (fertility of mind) and the crescent moon. Deep inner knowing.
 
 ## 3. The Empress
+
+{{card:major-3}}
 
 **Imagery.** A woman reclines on cushions in a lush landscape: a field of ripe grain, flowing water, trees. She wears a crown of stars and holds a sceptre. A heart-shaped shield rests beside her.
 
@@ -753,6 +761,8 @@ Now, to the cards. In this first lesson we meet the eight cards from The Fool to
 
 ## 4. The Emperor
 
+{{card:major-4}}
+
 **Imagery.** A stern figure sits on a stone throne carved with rams' heads, holding an orb and a sceptre. He wears armour beneath his robes. Behind him stand rugged, barren mountains.
 
 **Core meaning.** Structure, authority and stability. The Emperor is the card of boundaries, order and responsible leadership. His throne is not comfortable; it is steady. The Grimoire's reading is that clear boundaries and disciplined care create safety.
@@ -766,6 +776,8 @@ Now, to the cards. In this first lesson we meet the eight cards from The Fool to
 **Study guide.** *Where it sits:* Phase 1, Row 1 (Structure). *Keywords:* authority, established structure, father figure, stability, discipline, protection, logic. *Symbolism to look for:* the stone throne carved with rams (Aries, determination) and the armour under the red robe (ready for battle, yet regal). Turning creative ideas into tangible order.
 
 ## 5. The Hierophant
+
+{{card:major-5}}
 
 **Imagery.** A robed figure in a triple crown sits between two pillars, one hand raised in blessing, with two crossed keys at his feet. Two followers kneel before him.
 
@@ -781,6 +793,8 @@ Now, to the cards. In this first lesson we meet the eight cards from The Fool to
 
 ## 6. The Lovers
 
+{{card:major-6}}
+
 **Imagery.** A man and a woman stand unclothed beneath an angel with outspread wings. Behind her, a tree with a serpent; behind him, a tree of flames. A mountain rises between them.
 
 **Core meaning.** Union, choice and alignment. Despite its name, this card is about much more than romance. It describes a meaningful decision that asks you to align your actions with your deepest values, and it often involves a relationship (with a person, a path or a part of yourself).
@@ -794,6 +808,8 @@ Now, to the cards. In this first lesson we meet the eight cards from The Fool to
 **Study guide.** *Where it sits:* Phase 1, Row 1 (Choice). *Keywords:* choices of the heart, duality, alignment, deep partnerships, mutual values, harmony. *Symbolism to look for:* the angel above (Raphael or Gabriel, depending on the source) and Adam and Eve before the Tree of Life and the Tree of Knowledge. Not limited to romance: it describes decisive choices that touch values and career. If it lands in a confusing position, draw a clarifying card before and after it.
 
 ## 7. The Chariot
+
+{{card:major-7}}
 
 **Imagery.** An armoured figure stands in a canopied chariot before a walled city. Two sphinxes, one dark and one light, rest before it. In the Rider-Waite-Smith image the charioteer holds no visible reins, steering instead by will.
 
@@ -850,6 +866,8 @@ A note on numbering. In the Rider-Waite-Smith tradition and the Golden Dawn line
 
 ## 8. Strength
 
+{{card:major-8}}
+
 **Imagery.** A woman in white, with an infinity-shaped symbol above her head, gently closes the mouth of a lion, or rests her hands on it. She uses no force. Mountains stand behind her, and a garland of flowers links the two figures.
 
 **Core meaning.** True strength is gentle. Strength is courage, compassion and patience, the quiet capacity to meet fear with a steady heart rather than to overpower it. The lion is the wild, instinctive self: appetite, anger, panic. The woman does not defeat it; she befriends and directs it.
@@ -863,6 +881,8 @@ A note on numbering. In the Rider-Waite-Smith tradition and the Golden Dawn line
 **Study guide.** *Where it sits:* Phase 1, Row 2 (Moral Force). Numbered XI in Marseille decks. *Keywords:* courage, gentle persuasion, inner fortitude, patience, taming the passions, compassion. *Symbolism to look for:* the maiden gently closing the lion's jaw, the chain of roses and the lemniscate above her head. Conquering instinctual fear and anger through patience, not brute force.
 
 ## 9. The Hermit
+
+{{card:major-9}}
 
 **Imagery.** An old figure in a grey cloak stands on a snowy peak, holding a staff and a lantern with a six-pointed star inside. He looks down, lighting only the next step.
 
@@ -878,6 +898,8 @@ A note on numbering. In the Rider-Waite-Smith tradition and the Golden Dawn line
 
 ## 10. Wheel of Fortune
 
+{{card:major-10}}
+
 **Imagery.** A great wheel in the sky, marked with letters and symbols, turns above clouds. Figures cling to its rim: a rising creature, a descending one, a sphinx at the top. In the corners, four winged beings, often read as the four fixed signs of the zodiac, hold books.
 
 **Core meaning.** Everything turns. This is the card of cycles, change and the larger pattern. The Grimoire's reading is to meet change with flexibility and trust in the larger pattern. It reminds us that no season, high or low, lasts indefinitely.
@@ -891,6 +913,8 @@ A note on numbering. In the Rider-Waite-Smith tradition and the Golden Dawn line
 **Study guide.** *Where it sits:* Phase 2, Row 2 (Cycles). *Keywords:* destiny, cycles of change, karma, evolving luck, turning points, life's fluctuations. *Symbolism to look for:* the rotating wheel, the letters T-A-R-O, the Sphinx, Anubis, Typhon and the four winged creatures holding open books. A reminder that what goes up must come down, so seize opportunities.
 
 ## 11. Justice
+
+{{card:major-11}}
 
 **Imagery.** A figure sits between two pillars, holding upright scales in one hand and an upright sword in the other. A crown rests on the head, a purple cloth hangs behind.
 
@@ -906,6 +930,8 @@ A note on numbering. In the Rider-Waite-Smith tradition and the Golden Dawn line
 
 ## 12. The Hanged Man
 
+{{card:major-12}}
+
 **Imagery.** A man hangs by one foot from a T-shaped tree, the other leg crossed behind. His hands are behind his back. His face is calm, and a halo of light surrounds his head.
 
 **Core meaning.** Surrender, new perspective and pause. This is the card of the willing suspension: letting go of the struggle so that a reversed view reveals what effort could not. Nothing is being punished. The expression on the face is the key: serene, not tormented.
@@ -920,6 +946,8 @@ A note on numbering. In the Rider-Waite-Smith tradition and the Golden Dawn line
 
 ## 13. Death
 
+{{card:major-13}}
+
 **Imagery.** A skeleton in black armour rides a white horse, carrying a banner with a white rose. A king lies fallen, a bishop prays, a child and a maiden look on. In the distance, the sun rises between two towers.
 
 **Core meaning.** Endings, transformation and release. In modern practice, Death almost never means literal death. It is the card of something complete: a job, a phase, a belief, a version of yourself. The Grimoire's reading is to release it with gratitude to make room for what comes next. Note the sunrise: the card holds the ending and the dawn in one picture.
@@ -933,6 +961,8 @@ A note on numbering. In the Rider-Waite-Smith tradition and the Golden Dawn line
 **Study guide.** *Where it sits:* Phase 2, Row 2 (Transition). *Keywords:* profound transformation, endings, clearing the old, transition, rebirth, inevitable change. *Symbolism to look for:* the black banner with the mystic rose, the rising sun between twin pillars and the skeleton knight. Reassure the querent straight away: it signifies the end of a situation, not physical death.
 
 ## 14. Temperance
+
+{{card:major-14}}
 
 **Imagery.** A winged figure stands with one foot in water and one on land, pouring liquid between two cups in a smooth, impossible stream. A path leads toward a glowing horizon, and irises grow nearby.
 
@@ -987,6 +1017,8 @@ I want you to hold one principle as we go: **no card is a bad omen.** The Devil,
 
 ## 15. The Devil
 
+{{card:major-15}}
+
 **Imagery.** A horned, bat-winged figure squats on a pedestal. Below, a man and woman stand chained at the neck. Look closely and you can see that the chains are loose enough to lift off. Both have small tails.
 
 **Core meaning.** Attachment, shadow and liberation. The Devil is the card of what binds us: compulsion, unhealthy bonds, addiction, shame, work or habits that we hold onto even when they hurt. The Grimoire's reading is that the chains are looser than they appear, and you may set them down. The card is a diagnosis that comes with its own cure: notice, and then choose.
@@ -1000,6 +1032,8 @@ I want you to hold one principle as we go: **no card is a bad omen.** The Devil,
 **Study guide.** *Where it sits:* Phase 2, Row 3 (Shadow). *Keywords:* vices, addictions, codependency, material traps, negative thought loops, shadow work. *Symbolism to look for:* the Baphomet figure and the loose chains around the horned figures' necks. The trap is an illusion of powerlessness; the seeker can lift the chains off by free will at any time.
 
 ## 16. The Tower
+
+{{card:major-16}}
 
 **Imagery.** A tall stone tower, crowned, is struck by lightning. Flames burst from the windows and two figures tumble through the air. The sky is dark and small falling sparks surround them.
 
@@ -1015,6 +1049,8 @@ I want you to hold one principle as we go: **no card is a bad omen.** The Devil,
 
 ## 17. The Star
 
+{{card:major-17}}
+
 **Imagery.** A woman kneels at the edge of a pool, naked and unguarded, pouring water from two jugs, one onto the land and one into the pool. Above her shines a great star, surrounded by smaller ones. A bird perches in a tree behind.
 
 **Core meaning.** Hope, renewal and serenity. After the storm, healing begins. The Star is not a triumphant card; it is a quiet one, a gentle replenishing. The Grimoire's reading invites you to let yourself be restored and to trust the quiet light.
@@ -1028,6 +1064,8 @@ I want you to hold one principle as we go: **no card is a bad omen.** The Devil,
 **Study guide.** *Where it sits:* Phase 3, Row 3 (Hope). *Keywords:* hope, healing, inspiration, renewed faith, serenity, spiritual clarity, optimism. *Symbolism to look for:* the eight-pointed stars and the maiden pouring water onto land and pool. Healing after trauma: rebuilding trust and spiritual alignment under clear skies.
 
 ## 18. The Moon
+
+{{card:major-18}}
 
 **Imagery.** A full moon with a quiet face looks down on a path that winds between two towers. A dog and a wolf howl at it. A crayfish crawls out of a pool in the foreground. Everything is lit in shifting, silvery light.
 
@@ -1043,6 +1081,8 @@ I want you to hold one principle as we go: **no card is a bad omen.** The Devil,
 
 ## 19. The Sun
 
+{{card:major-19}}
+
 **Imagery.** A bright sun with a calm face shines down on a child riding a white horse, holding a red banner, in front of a wall of sunflowers.
 
 **Core meaning.** Joy, vitality and clarity. Warmth and clarity return. The Sun is the plainest happy card in the deck: honest pleasure, health of spirit, a thing out in the open. The Grimoire's reading: celebrate what is good and let yourself be seen.
@@ -1057,6 +1097,8 @@ I want you to hold one principle as we go: **no card is a bad omen.** The Devil,
 
 ## 20. Judgement
 
+{{card:major-20}}
+
 **Imagery.** An angel blows a great trumpet from the clouds. Below, figures rise from open coffins with arms outstretched, grey and luminous. Mountains and water lie beyond.
 
 **Core meaning.** Awakening, reckoning and calling. A call arrives. Judgement is the card of reappraisal: hearing something you cannot un-hear, forgiving the past and answering a deeper summons. The Grimoire's reading: forgive the past, and answer the version of you that is waking.
@@ -1070,6 +1112,8 @@ I want you to hold one principle as we go: **no card is a bad omen.** The Devil,
 **Study guide.** *Where it sits:* Phase 3, Row 3 (Awakening). Spelled Judgment in some decks. *Keywords:* rebirth, higher calling, self-evaluation, awakening, absolution, major life transition. *Symbolism to look for:* Archangel Gabriel blowing the golden horn and pale figures rising joyfully from their graves. An undeniable wake-up call: evaluate your life to step into your next evolution. If it lands in a confusing position, draw a clarifying card before and after it.
 
 ## 21. The World
+
+{{card:major-21}}
 
 **Imagery.** A dancing figure, draped in a scarf, moves inside a laurel wreath, holding a wand in each hand. In the four corners are four creatures: a human figure, an eagle, a bull and a lion.
 
@@ -1168,6 +1212,8 @@ Now, the fourteen cards.
 
 ## Ace of Wands
 
+{{card:wands-1}}
+
 **Image.** A hand emerges from a cloud holding a sprouting wand. Distant hills and a castle wait below.
 
 **Meaning.** A fresh surge of drive and possibility. Something wants to be started, and the Ace invites you to follow the spark. It is raw potential, not yet a plan.
@@ -1179,6 +1225,8 @@ Now, the fourteen cards.
 *Question: What would I begin today if I trusted the spark?*
 
 ## Two of Wands
+
+{{card:wands-2}}
 
 **Image.** A figure stands on a battlement, holding a globe in one hand and leaning on a wand beside another fixed one. He looks out over a sea toward the horizon.
 
@@ -1192,6 +1240,8 @@ Now, the fourteen cards.
 
 ## Three of Wands
 
+{{card:wands-3}}
+
 **Image.** A figure seen from behind stands on a cliff looking out to sea, where ships sail. Three wands are planted in the earth.
 
 **Meaning.** Expansion, foresight and progress. Efforts begin to bear fruit and the view is widening. The Three has sent its ships out, and now watches the horizon.
@@ -1203,6 +1253,8 @@ Now, the fourteen cards.
 *Question: What have I set in motion, and how patient can I be with its return?*
 
 ## Four of Wands
+
+{{card:wands-4}}
 
 **Image.** Four tall wands support a garland of flowers. Two figures raise bouquets in celebration, and a castle or manor stands behind.
 
@@ -1216,6 +1268,8 @@ Now, the fourteen cards.
 
 ## Five of Wands
 
+{{card:wands-5}}
+
 **Image.** Five young people, each with a staff, seem to be clashing, though without clear malice: a scrimmage of equal energies.
 
 **Meaning.** Competition, friction and conflict. Many voices and many egos pull in different directions. This can be playful rivalry, a brainstorming that gets heated, or an unhelpful tangle of competing agendas.
@@ -1227,6 +1281,8 @@ Now, the fourteen cards.
 *Question: Is this friction making something better, or only louder?*
 
 ## Six of Wands
+
+{{card:wands-6}}
 
 **Image.** A rider on a white horse wears a laurel wreath, carrying a wand adorned with another. A crowd of people with staves surrounds them.
 
@@ -1240,6 +1296,8 @@ Now, the fourteen cards.
 
 ## Seven of Wands
 
+{{card:wands-7}}
+
 **Image.** A figure stands on higher ground holding a wand while six others thrust upward from below. The stance is firm, the expression intent.
 
 **Meaning.** You hold a position that matters to you, and others are pressing. Stand firm and trust your stance. It is the card of defending a boundary, a belief or a hard-won place.
@@ -1251,6 +1309,8 @@ Now, the fourteen cards.
 *Question: What am I holding the line for, and do I still believe in it?*
 
 ## Eight of Wands
+
+{{card:wands-8}}
 
 **Image.** Eight wands fly through the air, parallel, across an open landscape. No hand holds them. A river curves below.
 
@@ -1264,6 +1324,8 @@ Now, the fourteen cards.
 
 ## Nine of Wands
 
+{{card:wands-9}}
+
 **Image.** A bandaged figure leans on a wand, glancing back, with a row of wands behind him like a palisade.
 
 **Meaning.** Weary but not beaten. You have come far, and the last stretch asks for guarded determination. Resilience, boundaries and a final push.
@@ -1275,6 +1337,8 @@ Now, the fourteen cards.
 *Question: What am I still guarding against, and is the danger real?*
 
 ## Ten of Wands
+
+{{card:wands-10}}
 
 **Image.** A figure struggles forward, carrying a bundle of ten wands, bent under the load, heading toward a distant village.
 
@@ -1288,6 +1352,8 @@ Now, the fourteen cards.
 
 ## Page of Wands
 
+{{card:wands-11}}
+
 **Image.** A young figure stands in a desert landscape, holding a wand and looking at it with curiosity. The tunic is patterned with salamanders.
 
 **Meaning.** A curious, energetic beginner brings news or a fresh idea. The Page says yes to adventure and explores for the fun of it.
@@ -1299,6 +1365,8 @@ Now, the fourteen cards.
 *Question: What would I try if I had nothing to lose?*
 
 ## Knight of Wands
+
+{{card:wands-12}}
 
 **Image.** An armoured rider on a rearing horse charges across a desert, plume streaming.
 
@@ -1312,6 +1380,8 @@ Now, the fourteen cards.
 
 ## Queen of Wands
 
+{{card:wands-13}}
+
 **Image.** A queen sits on a throne decorated with lions and sunflowers, with a black cat at her feet. She holds a sunflower in one hand and a wand in the other.
 
 **Meaning.** Charismatic, creative and generous. She draws others in with sincere warmth and a clear sense of self. The Queen of Wands is confident, vivid and magnetic.
@@ -1323,6 +1393,8 @@ Now, the fourteen cards.
 *Question: How would I show up if I trusted my own warmth?*
 
 ## King of Wands
+
+{{card:wands-14}}
 
 **Image.** A king sits on a throne carved with lions and salamanders, with a wand that appears to sprout green leaves, wearing a cloak embroidered with fire creatures.
 
@@ -1395,6 +1467,8 @@ Now, the fourteen cards.
 
 ## Ace of Cups
 
+{{card:cups-1}}
+
 **Image.** A hand emerges from a cloud holding a cup that overflows with five streams of water. A dove descends toward it, and lilies float on the water below.
 
 **Meaning.** An overflowing of feeling: a fresh bond, creative flow or spiritual opening. Let your heart receive. It is a pure beginning in the emotional realm.
@@ -1406,6 +1480,8 @@ Now, the fourteen cards.
 *Question: What feeling is asking to be welcomed?*
 
 ## Two of Cups
+
+{{card:cups-2}}
 
 **Image.** A man and a woman face each other, each holding a cup, perhaps exchanging them. A winged lion's head above them marks the pact.
 
@@ -1419,6 +1495,8 @@ Now, the fourteen cards.
 
 ## Three of Cups
 
+{{card:cups-3}}
+
 **Image.** Three women dance in a ring, cups raised, in a field of ripe fruit and flowers.
 
 **Meaning.** Shared celebration and support from kindred spirits. Enjoy the company that lifts you up. It is friendship, community and the joy of collective gladness.
@@ -1430,6 +1508,8 @@ Now, the fourteen cards.
 *Question: Who are the people with whom I can celebrate without performing?*
 
 ## Four of Cups
+
+{{card:cups-4}}
 
 **Image.** A figure sits beneath a tree with arms folded, gazing at three cups on the ground. From a cloud, a hand offers a fourth cup, which the figure has not noticed.
 
@@ -1443,6 +1523,8 @@ Now, the fourteen cards.
 
 ## Five of Cups
 
+{{card:cups-5}}
+
 **Image.** A cloaked figure faces away, mourning three spilled cups. Behind them, two cups stand upright. A river runs between them and a distant house.
 
 **Meaning.** Grief for what has spilled. Honour the loss, then notice what remains standing behind you. It is the card of regret and sorrow, and also a gentle reminder that something is still standing.
@@ -1454,6 +1536,8 @@ Now, the fourteen cards.
 *Question: What am I grieving, and what is still standing that I have not yet looked at?*
 
 ## Six of Cups
+
+{{card:cups-6}}
 
 **Image.** In a sunlit courtyard, one child offers another a cup filled with flowers. Other cups hold flowers around them.
 
@@ -1467,6 +1551,8 @@ Now, the fourteen cards.
 
 ## Seven of Cups
 
+{{card:cups-7}}
+
 **Image.** A silhouetted figure faces a cloud in which seven cups float, each holding a different vision: a castle, jewels, a wreath, a dragon, a veiled shape, a serpent, a face.
 
 **Meaning.** Many dreams and possibilities appear. Separate fantasy from what can be built. It is the card of imagination, wishful thinking and a wealth of options.
@@ -1478,6 +1564,8 @@ Now, the fourteen cards.
 *Question: Which of these dreams am I willing to do something about?*
 
 ## Eight of Cups
+
+{{card:cups-8}}
 
 **Image.** A figure in a cloak walks away from eight neatly stacked cups, toward barren hills under a moon. A staff is in hand.
 
@@ -1491,6 +1579,8 @@ Now, the fourteen cards.
 
 ## Nine of Cups
 
+{{card:cups-9}}
+
 **Image.** A satisfied figure sits with folded arms in front of a curved shelf holding nine cups, a cloth of blue behind.
 
 **Meaning.** Wishes fulfilled and a quiet sense of enough. Savour what you have worked for. It is contentment, gratitude and satisfaction.
@@ -1502,6 +1592,8 @@ Now, the fourteen cards.
 *Question: What would it mean to feel that I have enough?*
 
 ## Ten of Cups
+
+{{card:cups-10}}
 
 **Image.** A couple stands with arms around each other beneath a rainbow of ten cups. Two children dance nearby, and a house stands beyond.
 
@@ -1515,6 +1607,8 @@ Now, the fourteen cards.
 
 ## Page of Cups
 
+{{card:cups-11}}
+
 **Image.** A young figure stands by the sea holding a cup from which a small fish peers out.
 
 **Meaning.** A sensitive, creative messenger arrives with an emotional invitation. Be open to intuition. It is tenderness, imagination and a message from the heart.
@@ -1526,6 +1620,8 @@ Now, the fourteen cards.
 *Question: What small, strange feeling is asking for my attention?*
 
 ## Knight of Cups
+
+{{card:cups-12}}
 
 **Image.** A knight rides a calm horse, offering a cup. His helmet has small wings, and a gentle river flows beneath.
 
@@ -1539,6 +1635,8 @@ Now, the fourteen cards.
 
 ## Queen of Cups
 
+{{card:cups-13}}
+
 **Image.** A queen sits on a throne at the water's edge, gazing into an ornate, closed cup. The throne is carved with shell-like forms.
 
 **Meaning.** Deeply receptive and nurturing. Trust your emotional intelligence and hold space for others. It is empathy, intuition and care.
@@ -1550,6 +1648,8 @@ Now, the fourteen cards.
 *Question: How do I stay open without absorbing everything?*
 
 ## King of Cups
+
+{{card:cups-14}}
 
 **Image.** A king sits on a throne that floats on a turbulent sea, holding a cup and a sceptre. A fish pendant hangs from his neck, and a ship and a leaping fish are nearby.
 
@@ -1626,6 +1726,8 @@ Now, the fourteen cards.
 
 ## Ace of Swords
 
+{{card:swords-1}}
+
 **Image.** A hand emerges from a cloud, gripping a sword upright. A crown with a laurel wreath circles its tip. Jagged mountains stand below.
 
 **Meaning.** A moment of clear insight cuts through confusion. Speak the truth plainly. It is the card of breakthrough, honest communication and decisive understanding.
@@ -1637,6 +1739,8 @@ Now, the fourteen cards.
 *Question: What do I understand now that I did not before, and how will I use it?*
 
 ## Two of Swords
+
+{{card:swords-2}}
 
 **Image.** A blindfolded woman sits on a bench by the sea, holding two crossed swords across her chest. A crescent moon hangs in the sky behind her.
 
@@ -1650,6 +1754,8 @@ Now, the fourteen cards.
 
 ## Three of Swords
 
+{{card:swords-3}}
+
 **Image.** A heart pierced by three swords against a background of rain and grey cloud.
 
 **Meaning.** A painful truth or separation. Grief is real, and it clears the way for honesty. It is heartache, sorrow and the cutting reality of loss.
@@ -1661,6 +1767,8 @@ Now, the fourteen cards.
 *Question: What hurts, and how can I be gentle with it?*
 
 ## Four of Swords
+
+{{card:swords-4}}
 
 **Image.** A knight's effigy lies on a tomb inside a church. Three swords hang on the wall above him, and one lies below. A stained-glass window shows a figure of care.
 
@@ -1674,6 +1782,8 @@ Now, the fourteen cards.
 
 ## Five of Swords
 
+{{card:swords-5}}
+
 **Image.** A smirking figure gathers up swords while two others walk away, shoulders sagging, their own swords left lying on the ground. The sky is stormy.
 
 **Meaning.** A win that costs too much. Choose your battles and ask what the contest is really about. It is conflict, hollow victory and tension.
@@ -1685,6 +1795,8 @@ Now, the fourteen cards.
 *Question: What did I win, and what did it cost?*
 
 ## Six of Swords
+
+{{card:swords-6}}
 
 **Image.** A ferryman poles a boat carrying a cloaked, hunched passenger and a child. Six swords stand upright in the boat. The water ahead is calmer.
 
@@ -1698,6 +1810,8 @@ Now, the fourteen cards.
 
 ## Seven of Swords
 
+{{card:swords-7}}
+
 **Image.** A figure tiptoes away from a camp carrying five swords, with two left standing behind.
 
 **Meaning.** Careful, independent action. Be clever, but be honest with yourself about what you are avoiding. It is strategy, stealth and resourcefulness.
@@ -1709,6 +1823,8 @@ Now, the fourteen cards.
 *Question: Am I being strategic, or am I avoiding something I should face?*
 
 ## Eight of Swords
+
+{{card:swords-8}}
 
 **Image.** A woman stands bound and blindfolded, surrounded by eight swords planted in the ground. Shallow water surrounds her feet, and a castle sits on a distant hill.
 
@@ -1722,6 +1838,8 @@ Now, the fourteen cards.
 
 ## Nine of Swords
 
+{{card:swords-9}}
+
 **Image.** A figure sits upright in bed, face buried in hands. Nine swords hang on the wall behind. A quilt covers the bed, embroidered with roses and symbols.
 
 **Meaning.** Night thoughts and mental weight. Worry often looms larger than reality, so seek support. It is anxiety, worry and sleeplessness.
@@ -1733,6 +1851,8 @@ Now, the fourteen cards.
 *Question: What am I afraid of, and who could I tell?*
 
 ## Ten of Swords
+
+{{card:swords-10}}
 
 **Image.** A figure lies face down, ten swords in the back. The sky is black, but dawn is breaking on the horizon over calm water.
 
@@ -1746,6 +1866,8 @@ Now, the fourteen cards.
 
 ## Page of Swords
 
+{{card:swords-11}}
+
 **Image.** A young figure stands on a windy hillside, holding a sword aloft, looking alert. Clouds race overhead and birds fly in the distance.
 
 **Meaning.** A sharp, inquisitive mind with new ideas to test. Ask questions and keep learning. It is curiosity, alertness and inquiry.
@@ -1757,6 +1879,8 @@ Now, the fourteen cards.
 *Question: What question would I ask if I were not afraid of the answer?*
 
 ## Knight of Swords
+
+{{card:swords-12}}
 
 **Image.** A knight gallops across a windswept landscape, sword raised, trees bending around him.
 
@@ -1770,6 +1894,8 @@ Now, the fourteen cards.
 
 ## Queen of Swords
 
+{{card:swords-13}}
+
 **Image.** A queen sits on a throne beneath cloud-filled sky, one hand raised, the other holding an upright sword. Butterflies are carved on her throne.
 
 **Meaning.** Clear, direct and fair. Speak from experience and cut through illusion with kindness. It is perception, independence and honesty.
@@ -1781,6 +1907,8 @@ Now, the fourteen cards.
 *Question: What truth can I tell, and how can I tell it kindly?*
 
 ## King of Swords
+
+{{card:swords-14}}
 
 **Image.** A king sits on a stone throne, holding an upright sword, looking straight ahead. Butterflies and clouds fill the background.
 
@@ -1855,6 +1983,8 @@ Now, the fourteen cards.
 
 ## Ace of Pentacles
 
+{{card:pentacles-1}}
+
 **Image.** A hand emerges from a cloud, offering a single pentacle above a lush garden. A stone arch opens onto a path toward distant mountains.
 
 **Meaning.** A tangible new beginning in money, work or health. Plant the seed and tend it. It is opportunity, prosperity and the seed of something real.
@@ -1866,6 +1996,8 @@ Now, the fourteen cards.
 *Question: What practical first step could I take this week?*
 
 ## Two of Pentacles
+
+{{card:pentacles-2}}
 
 **Image.** A figure dances while juggling two pentacles linked by a looping ribbon in the shape of infinity. Ships ride large waves behind.
 
@@ -1879,6 +2011,8 @@ Now, the fourteen cards.
 
 ## Three of Pentacles
 
+{{card:pentacles-3}}
+
 **Image.** A craftsman works on a carving inside a cathedral while two others, a cleric and a nobleman, look over plans with him.
 
 **Meaning.** Quality work done well, together. Collaboration and mastery earn recognition. It is teamwork, craft and skill.
@@ -1890,6 +2024,8 @@ Now, the fourteen cards.
 *Question: Who do I need to work with, and what does each of us bring?*
 
 ## Four of Pentacles
+
+{{card:pentacles-4}}
 
 **Image.** A crowned figure sits clutching a pentacle against his chest, with another on his head and two under his feet. A city lies behind him.
 
@@ -1903,6 +2039,8 @@ Now, the fourteen cards.
 
 ## Five of Pentacles
 
+{{card:pentacles-5}}
+
 **Image.** Two figures, one on crutches, trudge through snow past a church window glowing with pentacles. Neither seems to notice the shelter.
 
 **Meaning.** A lean time of worry about money or health. Help is nearby if you are willing to ask. It is hardship, scarcity and isolation.
@@ -1914,6 +2052,8 @@ Now, the fourteen cards.
 *Question: What help is within reach that I have not yet knocked on?*
 
 ## Six of Pentacles
+
+{{card:pentacles-6}}
 
 **Image.** A well-dressed merchant holds scales in one hand and gives coins to a kneeling beggar with the other. Another figure waits.
 
@@ -1927,6 +2067,8 @@ Now, the fourteen cards.
 
 ## Seven of Pentacles
 
+{{card:pentacles-7}}
+
 **Image.** A farmer leans on a hoe, gazing at a bush bearing seven pentacles.
 
 **Meaning.** A pause to review your harvest. Be patient and judge whether the work needs a change in direction. It is patience, assessment and the long term.
@@ -1938,6 +2080,8 @@ Now, the fourteen cards.
 *Question: Is what I am growing what I actually want to harvest?*
 
 ## Eight of Pentacles
+
+{{card:pentacles-8}}
 
 **Image.** A craftsman at a bench carves a pentacle, with finished ones lined up beside him. A town lies in the distance.
 
@@ -1951,6 +2095,8 @@ Now, the fourteen cards.
 
 ## Nine of Pentacles
 
+{{card:pentacles-9}}
+
 **Image.** A woman in an elegant gown stands in a vineyard, a falcon on her gloved hand. A snail crawls beside her, and an estate lies behind.
 
 **Meaning.** Comfort and self-sufficiency earned by your own efforts. Enjoy what you have created. It is independence, refinement and self-reliance.
@@ -1962,6 +2108,8 @@ Now, the fourteen cards.
 *Question: What have I made for myself that I can truly enjoy?*
 
 ## Ten of Pentacles
+
+{{card:pentacles-10}}
 
 **Image.** An old man with two dogs sits beneath an archway, while a couple and a child stand nearby. Coins form a pattern like a Tree of Life, and a town lies beyond.
 
@@ -1975,6 +2123,8 @@ Now, the fourteen cards.
 
 ## Page of Pentacles
 
+{{card:pentacles-11}}
+
 **Image.** A young figure stands in a green field, holding up a single pentacle and gazing at it with great attention.
 
 **Meaning.** A careful student of practical matters. Start small, learn well and set goals. It is study, ambition and groundwork.
@@ -1986,6 +2136,8 @@ Now, the fourteen cards.
 *Question: What am I ready to study, slowly and well?*
 
 ## Knight of Pentacles
+
+{{card:pentacles-12}}
 
 **Image.** A knight sits motionless on a heavy black horse in a ploughed field, holding a pentacle and looking at it carefully.
 
@@ -1999,6 +2151,8 @@ Now, the fourteen cards.
 
 ## Queen of Pentacles
 
+{{card:pentacles-13}}
+
 **Image.** A queen sits on a throne carved with fruit and flowers, in a garden. She cradles a pentacle in her lap, and a rabbit sits nearby.
 
 **Meaning.** A warm, grounded provider. Care for your body, home and resources with generosity. It is nurture, practicality and abundance.
@@ -2010,6 +2164,8 @@ Now, the fourteen cards.
 *Question: How can I make my environment truly nourishing?*
 
 ## King of Pentacles
+
+{{card:pentacles-14}}
 
 **Image.** A king sits on a throne decorated with bulls and grapevines, in a garden with a castle behind him. He holds a pentacle and a sceptre.
 
