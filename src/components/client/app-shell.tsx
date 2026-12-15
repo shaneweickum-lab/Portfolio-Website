@@ -123,9 +123,12 @@ export function AppTopBar() {
             <ChevronLeft size={22} aria-hidden /> <span>Back</span>
           </button>
         ) : (
-          <Link href="/client/dashboard" className="press flex min-h-11 items-center gap-2.5 pl-1" aria-label="Sanctuary home">
+          <Link href="/client/dashboard" className="press flex min-h-11 items-center gap-2.5 pl-1" aria-label="DreamWell School of Magick, home">
             <Image src="/icons/app-192.png" alt="" width={30} height={30} className="rounded-[9px] shadow-[0_0_18px_rgb(var(--signal-rgb)/0.25)]" priority />
-            <span className={`font-display text-xl font-semibold text-gilded transition-opacity duration-300 ${scrolled ? "opacity-0" : "opacity-100"}`}>Sanctuary</span>
+            <span className={`flex flex-col leading-tight transition-opacity duration-300 ${scrolled ? "opacity-0" : "opacity-100"}`}>
+              <span className="font-display text-[1.15rem] font-semibold text-gilded">DreamWell</span>
+              <span className="text-[0.55rem] uppercase tracking-[0.3em] text-muted">School of Magick</span>
+            </span>
           </Link>
         )}
 
@@ -303,7 +306,7 @@ function MoreSheet({ open, onClose, pathname, waiting }: { open: boolean; onClos
             <div className="shrink-0 touch-none px-4 pt-2" onPointerDown={(e) => !reduce && dragControls.start(e)}>
               <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-white/15" aria-hidden />
               <div className="mb-2 flex items-center justify-between px-1">
-                <p className="font-display text-2xl font-semibold text-gilded">Sanctuary</p>
+                <p className="font-display text-2xl font-semibold text-gilded">DreamWell</p>
                 <button type="button" onClick={onClose} onPointerDown={(e) => e.stopPropagation()} className="press flex min-h-11 min-w-11 items-center justify-center rounded-full text-muted" aria-label="Close">
                   <X size={20} aria-hidden />
                 </button>
