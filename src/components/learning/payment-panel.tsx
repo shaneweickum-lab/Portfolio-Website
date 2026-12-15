@@ -37,7 +37,7 @@ export function PaymentPanel({
         </li>
         <li>Payments are confirmed by hand, usually within a day. Your course then appears under Your studies.</li>
       </ol>
-      {slug ? <PendingCode slug={slug} /> : null}
+      {slug ? <PendingCode endpoint={`/api/client/courses/${slug}/apply-code`} id={slug} /> : null}
       <p className="mt-4 text-xs text-faint">Prices are in US dollars. If something goes wrong, contact Shane and refunds are reviewed individually.</p>
     </div>
   );

@@ -85,6 +85,49 @@ describe("Promo codes for sessions and Friends access", () => {
     assert.equal((await book("nonsense" + tag, 2)).status, 400);
   });
 
+  it("adds a code to a booking that is already waiting for payment", async (t) => {
+    if (needSlots(t)) return;
+    assert.equal((await mk({ code: "LATEH" + tag, applies_to: "appointment", kind: "percent", value: 50 })).status, 201);
+    assert.equal((await mk({ code: "LATEF" + tag, applies_to: "appointment", kind: "free", max_uses: 1 })).status, 201);
+    const c = await makeClient("late"), cookie = clientCookie(c);
+    emails.push(c.email);
+    const b = await call("/api/appointments", { method: "POST", body: { service_id: serviceId, scheduled_at: slots[2], timezone: "UTC", client_name: "E2E Late", client_email: c.email }, headers: { "x-real-ip": "10.88." + Math.floor(Math.random() * 250) + ".3" } });
+    assert.equal(b.status, 201, b.text);
+    const id = b.json.appointment.id;
+    const apply = (code: string, ck = cookie) => call(`/api/client/appointments/${id}/apply-code`, { cookie: ck, method: "POST", body: { code } });
+    assert.equal((await call(`/api/client/appointments/${id}/apply-code`, { method: "POST", body: { code: "x" } })).status, 401);
+    assert.equal((await apply("nope" + tag)).status, 400);
+    assert.equal((await apply("acc" + tag)).status, 400); // wrong kind of code
+    const stranger = clientCookie(await makeClient("late-other"));
+    assert.equal((await apply("lateh" + tag, stranger)).status, 404);
+    const ok = await apply("lateh" + tag);
+    assert.equal(ok.status, 200, ok.text);
+    assert.equal(ok.json.final, Math.round(price * 50) / 100);
+    assert.equal(ok.json.confirmed, false);
+    const row = async () => (await db.from("appointments").select("status, amount_usd").eq("id", id).single()).data!;
+    assert.equal(Number((await row()).amount_usd), Math.round(price * 50) / 100);
+    assert.equal((await row()).status, "pending_payment");
+    assert.equal((await apply("latef" + tag)).status, 400); // one code per booking
+    // Cancelling gives the use back.
+    assert.equal((await call(`/api/admin/appointments/${id}`, { cookie: admin, method: "PATCH", body: { action: "cancel" } })).status, 200);
+    assert.equal((await db.from("promo_codes").select("uses").eq("code", "LATEH" + tag).single()).data!.uses, 0);
+    assert.equal((await apply("latef" + tag)).status, 400); // and a cancelled booking takes no code
+  });
+
+  it("a free code on a waiting booking confirms it", async (t) => {
+    if (needSlots(t)) return;
+    const c = await makeClient("latefree"), cookie = clientCookie(c);
+    emails.push(c.email);
+    const b = await call("/api/appointments", { method: "POST", body: { service_id: serviceId, scheduled_at: slots[3], timezone: "UTC", client_name: "E2E Late", client_email: c.email }, headers: { "x-real-ip": "10.89." + Math.floor(Math.random() * 250) + ".3" } });
+    assert.equal(b.status, 201, b.text);
+    const id = b.json.appointment.id;
+    const r = await call(`/api/client/appointments/${id}/apply-code`, { cookie, method: "POST", body: { code: "LATEF" + tag } });
+    assert.equal(r.status, 200, r.text);
+    assert.equal(r.json.confirmed, true);
+    const row = (await db.from("appointments").select("status, amount_usd").eq("id", id).single()).data!;
+    assert.equal(row.status, "confirmed"); assert.equal(Number(row.amount_usd), 0);
+  });
+
   it("Friends is locked until a code (or a purchase) unlocks it", async () => {
     const c = await makeClient("access"), cookie = clientCookie(c);
     const s = await call("/api/client/community/profile", { cookie });

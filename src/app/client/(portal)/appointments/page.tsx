@@ -10,6 +10,7 @@ import { ErrorNote, PageHeader } from "@/components/client/page-header";
 import { VerificationBanner } from "@/components/client/verification-banner";
 import { SlotPicker, type Slot } from "@/components/booking/slot-picker";
 import { NumbersSummary } from "@/components/numerology/numbers-summary";
+import { PendingCode } from "@/components/learning/pending-code";
 import {
   api,
   formatWhen,
@@ -244,6 +245,9 @@ function AppointmentCard({ a, index, upcoming = false, policy, onChanged, review
           <p className="mt-4 rounded-lg border border-signal/20 bg-signal/5 px-3 py-2 text-xs text-muted">
             Your time is held while Shane confirms your Cash App payment.
           </p>
+        ) : null}
+        {a.status === "pending_payment" && !panel ? (
+          <PendingCode endpoint={`/api/client/appointments/${a.id}/apply-code`} id={a.id} onApplied={onChanged} />
         ) : null}
       </article>
     </Reveal>
