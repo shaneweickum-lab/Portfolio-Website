@@ -34,7 +34,7 @@ export function AdminNav({ email }: { email: string }) {
 
   const isActive = (href: string) =>
     pathname === href || pathname.startsWith(`${href}/`) || (href === "/admin/appointments" && pathname.startsWith("/admin/availability")) ||
-    (href === "/admin/clients" && pathname.startsWith("/admin/testimonials"));
+    (href === "/admin/clients" && (pathname.startsWith("/admin/testimonials") || pathname.startsWith("/admin/spreads")));
 
   return (
     <>

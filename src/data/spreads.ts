@@ -85,6 +85,21 @@ export const SPREADS: Spread[] = [
       { label: "Outcome", hint: "Where this leads. A tendency, not a fixed fate.", x: 3.9, y: 0 },
     ],
   },
+  {
+    id: "safe-passage",
+    name: "Safe Passage",
+    blurb: "Seven cards for a journey. A fan reconstruction of the spread Agatha reads in the show's seventh episode, from the fiction's own description. The exact table layout is an interpretation.",
+    width: 2 * SX + 1, height: 2 * SY + CARD_H, maxRem: 26,
+    positions: [
+      { label: "The Traveler", hint: "The seeker: who they are and what they carry into this journey.", x: SX, y: SY },
+      { label: "The Quest", hint: "What is missing, and what is at stake in setting out.", x: SX, y: 0 },
+      { label: "The Path Behind", hint: "Wounds taken and lessons learned on the way here.", x: 0, y: 0.75 * SY },
+      { label: "The Path Ahead", hint: "Room to grow, and what is waiting to be discovered.", x: 2 * SX, y: 0.75 * SY },
+      { label: "Obstacles", hint: "The challenges that must be met on the road.", x: 0, y: 2 * SY },
+      { label: "Windfall", hint: "The gifts and blessings that follow the trials.", x: 2 * SX, y: 2 * SY },
+      { label: "The Destination", hint: "The omen of where the road ends. Laid across the Traveler.", x: SX, y: SY, crossed: true },
+    ],
+  },
 ];
 
 export const SPREAD_BY_ID: Record<string, Spread> = Object.fromEntries(SPREADS.map((s) => [s.id, s]));

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { MessageSquareQuote, Users } from "lucide-react";
+import { LayoutGrid, MessageSquareQuote, Users } from "lucide-react";
 import { useAdminData } from "@/components/admin/api";
 
 /** How many client testimonials are waiting for review. */
@@ -10,14 +10,22 @@ export function usePendingTestimonials(skip = false) {
   return data?.pending ?? 0;
 }
 
-/** Clients | Testimonials. Pass `pending` when the page already knows it; otherwise it is fetched. */
-export function CommunityTabs({ active, pending: given }: { active: "clients" | "testimonials"; pending?: number }) {
+/** How many member-designed spreads are waiting for review. */
+export function usePendingSpreads() {
+  const { data } = useAdminData<{ pending: number }>("/api/admin/spreads?count=pending");
+  return data?.pending ?? 0;
+}
+
+/** Clients | Testimonials | Spreads. Pass `pending` when the page already knows it; otherwise it is fetched. */
+export function CommunityTabs({ active, pending: given }: { active: "clients" | "testimonials" | "spreads"; pending?: number }) {
   const fetched = usePendingTestimonials(given !== undefined);
   const pending = given ?? fetched;
   const tabs = [
     { id: "clients", label: "Clients", href: "/admin/clients", icon: Users },
     { id: "testimonials", label: "Testimonials", href: "/admin/testimonials", icon: MessageSquareQuote },
+    { id: "spreads", label: "Spreads", href: "/admin/spreads", icon: LayoutGrid },
   ] as const;
+  const spreads = usePendingSpreads();
   return (
     <nav aria-label="Community views" className="mb-6 flex flex-wrap gap-2">
       {tabs.map((t) => (
@@ -26,7 +34,7 @@ export function CommunityTabs({ active, pending: given }: { active: "clients" | 
             active === t.id ? "border-signal bg-signal/15 text-bright" : "border-border text-muted hover:border-signal/50 hover:text-foreground"
           }`}>
           <t.icon size={14} aria-hidden /> {t.label}
-          {t.id === "testimonials" && pending > 0 ? <span className="ml-1 rounded-full bg-signal px-1.5 text-[11px] font-semibold text-background">{pending}</span> : null}
+          {(() => { const n = t.id === "testimonials" ? pending : t.id === "spreads" ? spreads : 0; return n > 0 ? <span className="ml-1 rounded-full bg-signal px-1.5 text-[11px] font-semibold text-background">{n}</span> : null; })()}
         </Link>
       ))}
     </nav>

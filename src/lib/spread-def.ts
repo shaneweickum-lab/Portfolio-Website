@@ -13,6 +13,10 @@ export const CANVAS_W = 8;
 export const CANVAS_H = 7;
 export const CUSTOM_ID_RE = /^custom:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
+export const COMMUNITY_ID_RE = /^community:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+export const MAX_PENDING_SUBMISSIONS = 3;
+export const MAX_NOTE = 500;
+
 const snap = (v: number) => Math.round(v / STEP) * STEP;
 const r2 = (v: number) => Math.round(v * 100) / 100;
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
