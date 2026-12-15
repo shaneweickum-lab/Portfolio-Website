@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { BookOpen, CalendarDays, GraduationCap, MessageSquareHeart, Moon, PenLine, Sparkles, WandSparkles } from "lucide-react";
 import { InstallCard } from "@/components/pwa/install-card";
+import { NotificationsNudge } from "@/components/client/notifications-card";
 import { Reveal } from "@/components/magic/reveal";
 import { PageSkeleton } from "@/components/client/skeleton";
 import { ErrorNote, PageHeader } from "@/components/client/page-header";
@@ -98,6 +99,7 @@ export default function DashboardPage() {
       {(!data.verified || data.needsVerification) && <VerificationBanner />}
 
       <InstallCard />
+      <NotificationsNudge />
 
       <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
         {stats.map(({ label, value, href, Icon }, i) => (

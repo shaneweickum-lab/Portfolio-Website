@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
+import { sendClientPush } from "@/lib/push";
 import { rateLimit } from "@/lib/rate-limit";
 import { supabaseServer } from "@/lib/supabase/server";
 import { friendshipBetween, requireMember } from "@/lib/community";
@@ -37,7 +38,7 @@ export async function GET() {
 
 /** Invite a friend to a shared reading. */
 export async function POST(request: NextRequest) {
-  const { session, error } = await requireMember();
+  const { session, profile, error } = await requireMember();
   if (error) return error;
   const limited = await rateLimit(request, "pair-create", 20, 60 * 60_000);
   if (limited) return limited;
@@ -64,5 +65,6 @@ export async function POST(request: NextRequest) {
   if (!r) return NextResponse.json({ error: "Choose a spread" }, { status: 400 });
   const { data, error: e } = await db.from("studio_pairs").insert({ mode: body.mode, owner_id: session.clientId, partner_id: target.client_id, ...c.value, spread_def: r.def, scenario_id: scenarioId }).select("id").single();
   if (e || !data) return NextResponse.json({ error: "Could not send the invitation" }, { status: 500 });
+  after(() => sendClientPush(target.client_id, "friends", { title: "An invitation to read together", body: `${profile.display_name} invited you to a shared reading.`, url: `/client/studio/together/${data.id}`, tag: `pair-${data.id}` }));
   return NextResponse.json({ id: data.id }, { status: 201 });
 }

@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
+import { sendClientPush } from "@/lib/push";
 import { rateLimit } from "@/lib/rate-limit";
 import { supabaseServer } from "@/lib/supabase/server";
 import { friendshipBetween, isBlockedEitherWay, normalizeHandle, requireMember } from "@/lib/community";
@@ -45,7 +46,7 @@ export async function GET() {
 
 /** Ask someone to be friends, by handle. */
 export async function POST(request: NextRequest) {
-  const { session, error } = await requireMember();
+  const { session, profile, error } = await requireMember();
   if (error) return error;
   const limited = await rateLimit(request, "friend-request", 20, 60 * 60_000);
   if (limited) return limited;
@@ -64,11 +65,13 @@ export async function POST(request: NextRequest) {
     if (existing.requester_id === target.client_id) {
       // They had already asked you: asking back is the same as accepting.
       await db.from("friendships").update({ status: "accepted" }).eq("id", existing.id);
+      after(() => sendClientPush(target.client_id, "friends", { title: "You're now friends ✦", body: `${profile.display_name} accepted your friend request.`, url: "/client/friends", tag: `friend-${existing.id}` }));
       return NextResponse.json({ id: existing.id, status: "accepted" });
     }
     return NextResponse.json({ error: "You have already asked them" }, { status: 409 });
   }
   const { data, error: e } = await db.from("friendships").insert({ requester_id: session.clientId, addressee_id: target.client_id }).select("id, status").single();
   if (e || !data) return NextResponse.json({ error: "Could not send the request" }, { status: 500 });
+  after(() => sendClientPush(target.client_id, "friends", { title: "New friend request", body: `${profile.display_name} would like to be friends.`, url: "/client/friends", tag: `friend-${data.id}` }));
   return NextResponse.json(data, { status: 201 });
 }

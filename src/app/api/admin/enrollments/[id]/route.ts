@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
+import { sendClientPush } from "@/lib/push";
 import { requireAdmin } from "@/lib/admin-auth";
 import { supabaseServer } from "@/lib/supabase/server";
 import { UUID_RE } from "@/lib/validate";
@@ -23,7 +24,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   }
 
   const supabase = supabaseServer();
-  const { data: current } = await supabase.from("enrollments").select("id, status, amount_usd").eq("id", id).maybeSingle();
+  const { data: current } = await supabase.from("enrollments").select("id, status, amount_usd, client_id, course:courses(title, slug)").eq("id", id).maybeSingle();
   const { data: viaCode } = current ? await supabase.from("promo_redemptions").select("id").eq("enrollment_id", id).maybeSingle() : { data: null };
   if (!current || !(Number(current.amount_usd) > 0 || viaCode)) return NextResponse.json({ error: "Enrolment not found" }, { status: 404 });
 
@@ -35,6 +36,13 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       console.error("Enrolment confirm error:", error);
       return NextResponse.json({ error: "Could not confirm the payment" }, { status: 500 });
     }
+    const course = (Array.isArray(current.course) ? current.course[0] : current.course) as { title: string; slug: string } | null;
+    after(() => sendClientPush(current.client_id, "sessions", {
+      title: "Your course is open ✦",
+      body: `${course?.title ?? "Your course"} is ready. Begin whenever you like.`,
+      url: course?.slug ? `/client/learning/${course.slug}` : "/client/learning",
+      tag: `course-${id}`,
+    }));
     return NextResponse.json({ ok: true, status: "active" });
   }
 
