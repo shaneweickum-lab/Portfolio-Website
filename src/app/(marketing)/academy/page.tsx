@@ -80,7 +80,7 @@ export default async function AcademyPage() {
                       Continue learning <ArrowRight size={16} />
                     </Link>
                   ) : isPending ? (
-                    <PaymentPanel courseTitle={course.title} amount={price} paymentUrl={cashAppUrl(price)} email={session?.email} />
+                    <PaymentPanel courseTitle={course.title} amount={price} paymentUrl={cashAppUrl(price)} email={session?.email} slug={course.slug} />
                   ) : session ? (
                     <EnrollButton slug={course.slug} price={price} title={course.title} email={session.email} />
                   ) : (

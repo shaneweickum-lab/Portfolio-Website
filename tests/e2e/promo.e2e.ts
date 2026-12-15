@@ -128,4 +128,47 @@ describe("Promo codes", () => {
     const fresh = (await mk({ code: "del" + tag, kind: "free" })).json;
     assert.equal((await call(`/api/admin/codes/${fresh.id}`, { cookie: admin, method: "DELETE" })).status, 200);
   });
+
+  // Their own address, so the enrolment limiter's count from the tests above does not leak into these.
+  const ip = { "x-real-ip": "10.77." + (Date.now() % 250) + ".9" };
+  const apply = (cookie: string, code: string) => call(`/api/client/courses/${slug}/apply-code`, { cookie, method: "POST", body: { code }, headers: ip });
+  const enrolHere = (cookie: string, code?: string) => call(`/api/client/courses/${slug}/enroll`, { cookie, method: "POST", body: { code }, headers: ip });
+
+  it("adds a code to a reservation that is already waiting for payment", async () => {
+    await mk({ code: "late" + tag, kind: "percent", value: 20, course_id: courseId });
+    const p = await person();
+    assert.equal((await apply(p.cookie, "LATE" + tag)).status, 400, "nothing reserved yet");
+    assert.equal((await enrolHere(p.cookie)).json.amount_usd, 50);
+    assert.equal((await apply(p.cookie, "nope" + tag)).status, 400, "unknown code");
+    const ok = await apply(p.cookie, "late" + tag);
+    assert.equal(ok.status, 200, ok.text);
+    assert.equal(ok.json.final, 40);
+    assert.equal(ok.json.unlocked, false);
+    assert.equal(Number((await db.from("enrollments").select("amount_usd").eq("client_id", p.id).eq("course_id", courseId).single()).data!.amount_usd), 40);
+    assert.equal((await enrolHere(p.cookie)).json.amount_usd, 40, "the new total is what they are asked to pay");
+    assert.equal((await apply(p.cookie, "late" + tag)).status, 400, "one code per reservation");
+    assert.equal((await db.from("promo_codes").select("uses").eq("code", "LATE" + tag).single()).data!.uses, 1);
+  });
+
+  it("a free code on a waiting reservation unlocks the course", async () => {
+    await mk({ code: "latefree" + tag, kind: "free", max_uses: 1, course_id: courseId });
+    const p = await person();
+    await enrolHere(p.cookie);
+    const r = await apply(p.cookie, "latefree" + tag);
+    assert.equal(r.status, 200, r.text);
+    assert.equal(r.json.unlocked, true);
+    assert.equal((await db.from("enrollments").select("status").eq("client_id", p.id).eq("course_id", courseId).single()).data!.status, "active");
+    const q = await person();
+    await enrolHere(q.cookie);
+    assert.equal((await apply(q.cookie, "latefree" + tag)).status, 400, "the single use is gone");
+  });
+
+  it("will not touch a course that is already unlocked, or someone else's reservation", async () => {
+    await mk({ code: "late2" + tag, kind: "free", course_id: courseId });
+    const a = await person(), b = await person();
+    await enrolHere(a.cookie, "late2" + tag);
+    assert.equal((await apply(a.cookie, "late2" + tag)).status, 400, "already active");
+    assert.equal((await apply(b.cookie, "late2" + tag)).status, 400, "b has no reservation");
+    assert.equal((await call(`/api/client/courses/${slug}/apply-code`, { method: "POST", body: { code: "x" } })).status, 401);
+  });
 });

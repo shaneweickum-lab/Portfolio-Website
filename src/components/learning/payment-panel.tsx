@@ -1,4 +1,5 @@
 import { ExternalLink, Hourglass } from "lucide-react";
+import { PendingCode } from "@/components/learning/pending-code";
 
 /** Shown once someone has asked to buy a paid course: how to pay and what happens next. */
 export function PaymentPanel({
@@ -6,11 +7,14 @@ export function PaymentPanel({
   amount,
   paymentUrl,
   email,
+  slug,
 }: {
   courseTitle: string;
   amount: number;
   paymentUrl: string;
   email?: string;
+  /** Course slug; when given, shows a box for adding a code to this unpaid reservation. */
+  slug?: string;
 }) {
   return (
     <div className="rounded-xl border border-signal/30 bg-signal/5 p-5 sm:p-6" role="status">
@@ -33,6 +37,7 @@ export function PaymentPanel({
         </li>
         <li>Payments are confirmed by hand, usually within a day. Your course then appears under Your studies.</li>
       </ol>
+      {slug ? <PendingCode slug={slug} /> : null}
       <p className="mt-4 text-xs text-faint">Prices are in US dollars. If something goes wrong, contact Shane and refunds are reviewed individually.</p>
     </div>
   );
