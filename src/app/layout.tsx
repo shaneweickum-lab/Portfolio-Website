@@ -8,6 +8,7 @@ import { SiteChrome } from "@/components/site-chrome";
 import { THRESHOLD_GATE_SCRIPT, Threshold } from "@/components/magic/threshold";
 import { WORKSHOP_ENABLED } from "@/lib/features";
 import { RegisterAppSw } from "@/components/pwa/register-app-sw";
+import { AppShell } from "@/components/client/app-shell";
 import { INSTALL_EARLY_SCRIPT } from "@/components/pwa/early-script";
 import "./globals.css";
 
@@ -42,9 +43,9 @@ export const metadata: Metadata = {
   },
   description:
     "Shane Weickum offers tarot, runes, I Ching and oracle readings, energy cleansing, and spiritual education through DreamWell School of Magick.",
-  applicationName: "Sanctuary",
+  applicationName: "DreamWell",
   manifest: "/app.webmanifest",
-  appleWebApp: { capable: true, title: "Sanctuary", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "DreamWell", statusBarStyle: "black-translucent" },
   formatDetection: { telephone: false },
   openGraph: {
     title: "Shane Weickum",
@@ -88,6 +89,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <MagicBackdrop />
         {!WORKSHOP_ENABLED ? <Threshold /> : null}
         <SiteChrome><SiteNav /></SiteChrome>
+        <AppShell />
         <main id="content" tabIndex={-1} className="relative z-10 flex-1 outline-none">{children}</main>
         <SiteChrome><SiteFooter /></SiteChrome>
       </body>

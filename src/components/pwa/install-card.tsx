@@ -40,7 +40,7 @@ export function InstallCard() {
       <div className="flex items-start gap-4 pr-8">
         <Image src="/icons/app-192.png" alt="" width={52} height={52} className="shrink-0 rounded-[14px] shadow-[0_0_24px_rgb(var(--signal-rgb)/0.3)]" />
         <div className="min-w-0">
-          <p className="font-display text-xl font-semibold text-bright">Keep the Sanctuary on your phone</p>
+          <p className="font-display text-xl font-semibold text-bright">Keep DreamWell on your phone</p>
           <p className="mt-1 text-sm leading-relaxed text-muted">Open your readings, sessions and studio in one tap, full screen, like an app.</p>
         </div>
       </div>

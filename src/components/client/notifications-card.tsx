@@ -23,11 +23,11 @@ export function NotificationsCard() {
 
       {state.kind === "loading" && <p className="mt-2 text-sm text-muted">Checking this device…</p>}
       {state.kind === "unsupported" && (
-        <p className="mt-2 text-sm text-muted">This browser can&apos;t receive notifications. Try Chrome on Android, or the Sanctuary app on iPhone.</p>
+        <p className="mt-2 text-sm text-muted">This browser can&apos;t receive notifications. Try Chrome on Android, or the DreamWell app on iPhone.</p>
       )}
       {state.kind === "needs-install" && (
         <p className="mt-2 text-sm leading-relaxed text-muted">
-          On iPhone, notifications work once the Sanctuary is on your home screen: in Safari tap <strong className="text-foreground">Share</strong>, then{" "}
+          On iPhone, notifications work once DreamWell is on your home screen: in Safari tap <strong className="text-foreground">Share</strong>, then{" "}
           <strong className="text-foreground">Add to Home Screen</strong>. Open it from there and come back to Settings.
         </p>
       )}
@@ -35,7 +35,7 @@ export function NotificationsCard() {
       {state.kind === "not-configured" && <p className="mt-2 text-sm text-muted">Notifications aren&apos;t available yet. Check back soon.</p>}
       {state.kind === "denied" && (
         <p className="mt-2 text-sm leading-relaxed text-muted">
-          Notifications are blocked for this site. Allow them in your browser or phone settings (Notifications → Sanctuary), then reload this page.
+          Notifications are blocked for this site. Allow them in your browser or phone settings (Notifications → DreamWell), then reload this page.
         </p>
       )}
 

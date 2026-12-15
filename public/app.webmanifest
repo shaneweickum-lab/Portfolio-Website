@@ -1,7 +1,7 @@
 {
   "id": "/client",
-  "name": "Shane Weickum — Sanctuary",
-  "short_name": "Sanctuary",
+  "name": "DreamWell School of Magick",
+  "short_name": "DreamWell",
   "description": "Your readings, sessions, lessons, journal and divination studio in one place.",
   "start_url": "/client/dashboard?source=app",
   "scope": "/",

@@ -16,5 +16,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   if (pathname === "/admin" || pathname.startsWith("/admin/")) return null;
   // display: contents keeps the sticky header working from md up.
   if (isPortalPath(pathname)) return <div className="hidden md:contents">{children}</div>;
-  return <>{children}</>;
+  // In the installed app on phones the app shell replaces the website header and footer (html.is-app is set
+  // by an inline script before first paint, so the website header never flashes).
+  return <div className="contents app-site-chrome">{children}</div>;
 }
