@@ -53,7 +53,7 @@ const TITLES: [RegExp, string][] = [
   [/^\/client\/settings/, "Settings"],
 ];
 
-const titleFor = (p: string) => TITLES.find(([re]) => re.test(p))?.[1] ?? "Sanctuary";
+const titleFor = (p: string) => TITLES.find(([re]) => re.test(p))?.[1] ?? "DreamWell";
 const matches = (p: string, t: Tab) => [t.href, ...(t.also ?? [])].some((h) => p === h || p.startsWith(`${h}/`));
 
 /** Full-screen moments (a reading in progress, a chat) where the tab bar would be in the way. */
@@ -185,7 +185,7 @@ export function AppTabBar() {
   return createPortal(
     <>
       <nav
-        aria-label="Sanctuary"
+        aria-label="DreamWell"
         className={`app-tabbar fixed inset-x-0 bottom-0 z-50 select-none border-t border-signal/15 bg-[#0c0b09]/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl transition-transform duration-300 md:hidden ${
           hidden ? "translate-y-full" : "translate-y-0"
         }`}

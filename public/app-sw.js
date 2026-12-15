@@ -4,7 +4,7 @@
 // Privacy rule: it only ever caches PUBLIC, immutable files (build assets, card art, icons, fonts).
 // Pages and /api responses hold private client data and always come fresh from the network.
 // /admin is left to the admin's own service worker.
-const VERSION = "v2";
+const VERSION = "v3";
 const SHELL = `sanctuary-shell-${VERSION}`;
 const ASSETS = `sanctuary-assets-${VERSION}`;
 const OFFLINE_URL = "/app-offline.html";
@@ -107,7 +107,7 @@ self.addEventListener("push", (event) => {
   } catch {
     data = {};
   }
-  const title = typeof data.title === "string" && data.title ? data.title : "Sanctuary";
+  const title = typeof data.title === "string" && data.title ? data.title : "DreamWell";
   event.waitUntil(
     self.registration.showNotification(title, {
       body: typeof data.body === "string" ? data.body : "",

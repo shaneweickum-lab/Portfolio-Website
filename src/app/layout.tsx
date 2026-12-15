@@ -42,9 +42,9 @@ export const metadata: Metadata = {
   },
   description:
     "Shane Weickum offers tarot, runes, I Ching and oracle readings, energy cleansing, and spiritual education through DreamWell School of Magick.",
-  applicationName: "Sanctuary",
+  applicationName: "DreamWell",
   manifest: "/app.webmanifest",
-  appleWebApp: { capable: true, title: "Sanctuary", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "DreamWell", statusBarStyle: "black-translucent" },
   formatDetection: { telephone: false },
   openGraph: {
     title: "Shane Weickum",
