@@ -28,7 +28,7 @@ describe("Spreads", () => {
         if (!p.crossed) { assert.ok(!seen.has(k), `${s.id} overlap at ${k}`); seen.add(k); }
       }
     }
-    assert.deepEqual(SPREADS.map((s) => s.positions.length), [1, 3, 3, 5, 10]);
+    assert.deepEqual(SPREADS.map((s) => s.positions.length), [1, 3, 3, 5, 10, 7]);
   });
 });
 
