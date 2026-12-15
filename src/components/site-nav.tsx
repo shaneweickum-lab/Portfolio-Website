@@ -50,7 +50,7 @@ export function SiteNav() {
   };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-signal/10 bg-background/80 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-signal/10 bg-background/80 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 md:px-10">
         <div onClick={() => setOpen(false)}>
           <Logo />

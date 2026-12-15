@@ -72,7 +72,7 @@ export default function TogetherPage({ params }: { params: Promise<{ id: string 
 
   return (
     <div className="space-y-8">
-      <Link href="/client/studio" className="inline-block text-sm text-ember hover:text-bright">&larr; Divination Studio</Link>
+      <Link href="/client/studio" className="max-md:!hidden inline-block text-sm text-ember hover:text-bright">&larr; Divination Studio</Link>
       <PageHeader eyebrow={pair.mode === "for_friend" ? "Reading for a friend" : "Same scenario, separate readings"} title={`With ${d.with.display_name}`} />
       {error ? <ErrorNote message={error} /> : null}
       <div className="arcane-card static p-5">

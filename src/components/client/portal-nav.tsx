@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
 import { LogoutButton } from "./logout-button";
+import { useWaiting } from "./use-waiting";
 
 const ITEMS = [
   { href: "/client/dashboard", label: "Dashboard" },
@@ -17,24 +17,12 @@ const ITEMS = [
   { href: "/client/settings", label: "Settings" },
 ];
 
-/** How many things are waiting in the friends area: requests, invitations and unread messages. */
-function useWaiting() {
-  const [n, setN] = useState(0);
-  useEffect(() => {
-    let off = false;
-    const load = () => { if (!document.hidden) fetch("/api/client/community/summary").then((r) => (r.ok ? r.json() : null)).then((d) => !off && setN(d?.total ?? 0)).catch(() => {}); };
-    load();
-    const t = setInterval(load, 30000);
-    return () => { off = true; clearInterval(t); };
-  }, []);
-  return n;
-}
-
+/** The tab row for tablets and desktops (phones get the app shell's bottom tab bar instead). */
 export function PortalNav() {
   const pathname = usePathname();
   const waiting = useWaiting();
   return (
-    <nav aria-label="Sanctuary" className="mb-10 border-b border-signal/15">
+    <nav aria-label="Sanctuary" className="mb-10 hidden border-b border-signal/15 md:block">
       <div className="-mx-1 flex items-center gap-1 overflow-x-auto px-1 pb-px [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {ITEMS.map((item) => {
           const active = [item.href, ...(item.also ?? [])].some((h) => pathname === h || pathname.startsWith(`${h}/`));

@@ -40,7 +40,7 @@ export function TarotSessions({ bookable, terms, href, heading = "h2" }: {
                   ))}
                 </ul>
                 {isBookable(bookable, t.title) ? (
-                  <Link href={`${href}?service=${encodeURIComponent(t.title)}#book`} className="mt-auto inline-block font-medium text-signal transition-colors hover:text-bright">Reserve this session →</Link>
+                  <Link href={`${href}?service=${encodeURIComponent(t.title)}#book`} className="mt-auto inline-flex min-h-11 items-center font-medium text-signal transition-colors hover:text-bright">Reserve this session →</Link>
                 ) : (
                   <div className="mt-auto"><ComingSoonTag /></div>
                 )}

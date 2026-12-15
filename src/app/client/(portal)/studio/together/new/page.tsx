@@ -116,7 +116,7 @@ function Form() {
 export default function TogetherNewPage() {
   return (
     <div>
-      <Link href="/client/studio" className="mb-3 inline-flex min-h-11 items-center text-sm text-ember hover:text-bright">&larr; Divination Studio</Link>
+      <Link href="/client/studio" className="max-md:!hidden mb-3 inline-flex min-h-11 items-center text-sm text-ember hover:text-bright">&larr; Divination Studio</Link>
       <PageHeader eyebrow="Divination Studio" title="Read with a friend" />
       <Suspense fallback={<PageSkeleton />}><Form /></Suspense>
     </div>

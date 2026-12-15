@@ -161,7 +161,7 @@ export function DeleteAccountSection() {
 
       {!open ? (
         <div className="mt-6">
-          <button type="button" onClick={() => setOpen(true)} className="btn-danger">Delete my account…</button>
+          <button type="button" onClick={() => setOpen(true)} className="btn-ghost btn-sm btn-danger">Delete my account…</button>
         </div>
       ) : (
         <form onSubmit={submit} className="mt-6 max-w-sm space-y-4">

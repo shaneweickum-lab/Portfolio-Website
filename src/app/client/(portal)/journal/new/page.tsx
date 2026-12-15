@@ -12,7 +12,7 @@ export default function NewJournalEntryPage() {
 
   return (
     <div>
-      <Link href="/client/journal" className="mb-6 inline-block text-sm text-ember hover:text-bright">
+      <Link href="/client/journal" className="mb-6 inline-block text-sm text-ember hover:text-bright max-md:!hidden">
         &larr; Back to journal
       </Link>
       <PageHeader eyebrow="Reflect" title="New entry" subtitle="Record your thoughts, dreams and insights." />

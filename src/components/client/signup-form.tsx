@@ -48,7 +48,7 @@ export function SignupForm() {
     <AuthShell
       title="Create your account"
       subtitle="A private place for your sessions, notes and reflections"
-      footer={<>Already have an account? <Link href="/client/login" className="text-bright hover:underline">Log in</Link></>}
+      footer={<>Already have an account? <Link href="/client/login" className="inline-block py-2.5 text-bright hover:underline">Log in</Link></>}
     >
       <form onSubmit={submit} className="space-y-5">
         {error && <ErrorNote message={error} />}

@@ -23,6 +23,9 @@ const nextConfig: NextConfig = {
         ],
       },
       { source: "/admin.webmanifest", headers: [{ key: "Content-Type", value: "application/manifest+json" }] },
+      // The Sanctuary app's service worker (whole-site scope; the admin keeps its own narrower one).
+      { source: "/app-sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }] },
+      { source: "/app.webmanifest", headers: [{ key: "Content-Type", value: "application/manifest+json" }] },
     ];
   },
 };

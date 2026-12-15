@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { BookOpen, CalendarDays, MessageSquareHeart, Moon, PenLine, Sparkles } from "lucide-react";
+import { BookOpen, CalendarDays, GraduationCap, MessageSquareHeart, Moon, PenLine, Sparkles, WandSparkles } from "lucide-react";
+import { InstallCard } from "@/components/pwa/install-card";
 import { Reveal } from "@/components/magic/reveal";
 import { PageSkeleton } from "@/components/client/skeleton";
 import { ErrorNote, PageHeader } from "@/components/client/page-header";
@@ -17,6 +18,13 @@ import {
   type ClientInfo,
   type JournalEntry,
 } from "@/components/client/api";
+
+const QUICK = [
+  { href: "/client/studio", label: "Studio", hint: "Draw a reading", Icon: WandSparkles },
+  { href: "/client/learning", label: "Learning", hint: "Your courses", Icon: GraduationCap },
+  { href: "/client/journal/new", label: "Journal", hint: "Write tonight", Icon: PenLine },
+  { href: "/appointments", label: "Book", hint: "Reserve time", Icon: Sparkles },
+];
 
 interface Data {
   client: ClientInfo;
@@ -89,20 +97,38 @@ export default function DashboardPage() {
 
       {(!data.verified || data.needsVerification) && <VerificationBanner />}
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <InstallCard />
+
+      <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
         {stats.map(({ label, value, href, Icon }, i) => (
           <Reveal key={label} delay={i * 0.08}>
-            <Link href={href} className="arcane-card block p-6">
-              <Icon size={20} className="mb-4 text-signal" aria-hidden />
-              <p className="font-display text-5xl font-semibold text-bright">{value}</p>
-              <p className="mt-1 text-sm text-muted">{label}</p>
+            <Link href={href} className="arcane-card press block h-full p-4 sm:p-6">
+              <Icon size={18} className="mb-3 text-signal sm:mb-4" aria-hidden />
+              <p className="font-display text-4xl font-semibold text-bright sm:text-5xl">{value}</p>
+              <p className="mt-1 text-xs leading-snug text-muted sm:text-sm">{label}</p>
             </Link>
           </Reveal>
         ))}
       </div>
 
+      {/* Phones: one-tap doors into the rest of the Sanctuary. */}
+      <Reveal delay={0.06} className="mt-6 md:hidden">
+        <p className="eyebrow mb-3">✦ Open</p>
+        <div className="grid grid-cols-2 gap-2.5">
+          {QUICK.map(({ href, label, hint, Icon }) => (
+            <Link key={href} href={href} className="press flex items-center gap-3 rounded-2xl border border-signal/15 bg-white/[0.02] p-3.5">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-signal/12 text-signal"><Icon size={19} aria-hidden /></span>
+              <span className="min-w-0">
+                <span className="block truncate text-[15px] text-foreground">{label}</span>
+                <span className="block truncate text-xs text-faint">{hint}</span>
+              </span>
+            </Link>
+          ))}
+        </div>
+      </Reveal>
+
       <Reveal delay={0.1} className="mt-8">
-        <section className="arcane-card static p-6 sm:p-8">
+        <section className="arcane-card static p-5 sm:p-8">
           <p className="eyebrow mb-3">✦ Next session</p>
           {next ? (
             <div className="flex flex-wrap items-start justify-between gap-4">
@@ -118,7 +144,7 @@ export default function DashboardPage() {
           ) : (
             <div>
               <p className="text-muted">Nothing on the horizon yet. When you&apos;re ready, a session is a few taps away.</p>
-              <Link href="/appointments" className="btn-gold mt-5">
+              <Link href="/appointments" className="btn-gold mt-5 w-full sm:w-auto">
                 <Sparkles size={16} aria-hidden /> Reserve a session
               </Link>
             </div>
@@ -134,7 +160,7 @@ export default function DashboardPage() {
               <p className="font-display text-2xl text-foreground">How was your {serviceName(toShare)}?</p>
               <p className="text-sm text-muted">A few words help other seekers find their way. Shane reads every one before anything is shared.</p>
             </div>
-            <Link href={`/client/appointments?share=${toShare.id}`} className="btn-gold btn-sm shrink-0">Share your experience</Link>
+            <Link href={`/client/appointments?share=${toShare.id}`} className="btn-gold btn-sm w-full shrink-0 sm:w-auto">Share your experience</Link>
           </section>
         </Reveal>
       ) : null}
@@ -143,7 +169,7 @@ export default function DashboardPage() {
         <div className="divider-ornate mb-6" aria-hidden>
           <span>✦</span>
         </div>
-        <div className="flex flex-wrap justify-center gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center">
           <Link href="/appointments" className="btn-ghost">
             <CalendarDays size={16} aria-hidden /> Reserve a session
           </Link>

@@ -1,0 +1,25 @@
+{
+  "id": "/client",
+  "name": "Shane Weickum — Sanctuary",
+  "short_name": "Sanctuary",
+  "description": "Your readings, sessions, lessons, journal and divination studio in one place.",
+  "start_url": "/client/dashboard?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#0a0a09",
+  "theme_color": "#0a0a09",
+  "categories": ["lifestyle", "education"],
+  "icons": [
+    { "src": "/icons/app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/app-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Divination Studio", "short_name": "Studio", "url": "/client/studio", "icons": [{ "src": "/icons/app-192.png", "sizes": "192x192" }] },
+    { "name": "My sessions", "short_name": "Sessions", "url": "/client/appointments", "icons": [{ "src": "/icons/app-192.png", "sizes": "192x192" }] },
+    { "name": "Learning", "url": "/client/learning", "icons": [{ "src": "/icons/app-192.png", "sizes": "192x192" }] },
+    { "name": "Journal", "url": "/client/journal", "icons": [{ "src": "/icons/app-192.png", "sizes": "192x192" }] }
+  ]
+}

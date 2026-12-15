@@ -1,0 +1,385 @@
+"use client";
+
+import Link from "next/link";
+import Image from "next/image";
+import { usePathname, useRouter } from "next/navigation";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+  BookOpen, CalendarDays, ChevronLeft, ChevronRight, Download, Globe, GraduationCap, Hash, Home, LogOut,
+  MoreHorizontal, NotebookPen, ScrollText, Settings, Sparkles, Users, WandSparkles, X,
+} from "lucide-react";
+import { useWaiting } from "./use-waiting";
+import { useInstall } from "@/components/pwa/install";
+
+type Tab = { href: string; label: string; icon: typeof Home; also?: string[] };
+
+const TABS: Tab[] = [
+  { href: "/client/dashboard", label: "Home", icon: Home },
+  { href: "/client/appointments", label: "Sessions", icon: CalendarDays },
+  { href: "/client/studio", label: "Studio", icon: WandSparkles },
+  { href: "/client/learning", label: "Learn", icon: GraduationCap },
+];
+
+const MORE: Tab[] = [
+  { href: "/client/readings", label: "Readings", icon: ScrollText },
+  { href: "/client/journal", label: "Journal", icon: NotebookPen },
+  { href: "/client/friends", label: "Friends", icon: Users },
+  { href: "/client/numerology", label: "Numerology", icon: Hash, also: ["/client/codex"] },
+  { href: "/client/settings", label: "Settings", icon: Settings },
+];
+
+const TITLES: [RegExp, string][] = [
+  [/^\/client\/dashboard/, "Home"],
+  [/^\/client\/appointments/, "Sessions"],
+  [/^\/client\/readings/, "Readings"],
+  [/^\/client\/learning\/[^/]+\/certificate/, "Certificate"],
+  [/^\/client\/learning\/[^/]+\/lesson/, "Lesson"],
+  [/^\/client\/learning\/[^/]+/, "Course"],
+  [/^\/client\/learning/, "Learning"],
+  [/^\/client\/journal\/new/, "New entry"],
+  [/^\/client\/journal\/[^/]+/, "Journal entry"],
+  [/^\/client\/journal/, "Journal"],
+  [/^\/client\/studio\/spreads/, "Spreads"],
+  [/^\/client\/studio\/together/, "Read together"],
+  [/^\/client\/studio\/new/, "New reading"],
+  [/^\/client\/studio\/[^/]+/, "Reading"],
+  [/^\/client\/studio/, "Studio"],
+  [/^\/client\/friends\/chat/, "Messages"],
+  [/^\/client\/friends/, "Friends"],
+  [/^\/client\/(numerology|codex)/, "Numerology"],
+  [/^\/client\/settings/, "Settings"],
+];
+
+const titleFor = (p: string) => TITLES.find(([re]) => re.test(p))?.[1] ?? "Sanctuary";
+const matches = (p: string, t: Tab) => [t.href, ...(t.also ?? [])].some((h) => p === h || p.startsWith(`${h}/`));
+
+/** Full-screen moments (a reading in progress, a chat) where the tab bar would be in the way. */
+const isFocusRoute = (p: string) =>
+  /^\/client\/studio\/(?!new$|spreads|together\/new)[^/]+/.test(p) || /^\/client\/friends\/chat\//.test(p);
+
+/** Pages one level below a tab show a back button instead of the brand mark. */
+function parentOf(p: string): string | null {
+  const parts = p.split("/").filter(Boolean); // client, section, ...
+  if (parts.length <= 2) return null;
+  if (parts[1] === "learning" && parts.length > 3) return `/client/learning/${parts[2]}`;
+  if (parts[1] === "studio" && parts[2] === "spreads" && parts.length > 3) return "/client/studio/spreads";
+  if (parts[1] === "numerology") return "/client/numerology";
+  return `/client/${parts[1]}`;
+}
+
+function useScrolled(threshold = 56) {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > threshold);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, [threshold]);
+  return scrolled;
+}
+
+/** True while the on-screen keyboard is likely up (a text field has focus). */
+function useTyping() {
+  const [typing, setTyping] = useState(false);
+  useEffect(() => {
+    const isField = (el: EventTarget | null) =>
+      el instanceof HTMLElement && (el.matches("input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]), textarea, select") || el.isContentEditable);
+    const onIn = (e: FocusEvent) => isField(e.target) && setTyping(true);
+    const onOut = (e: FocusEvent) => isField(e.target) && setTyping(false);
+    document.addEventListener("focusin", onIn);
+    document.addEventListener("focusout", onOut);
+    return () => {
+      document.removeEventListener("focusin", onIn);
+      document.removeEventListener("focusout", onOut);
+    };
+  }, []);
+  return typing;
+}
+
+/** Phone-only top bar: brand mark (or back), with the page title fading in once you scroll. */
+export function AppTopBar() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const scrolled = useScrolled();
+  const waiting = useWaiting();
+  const parent = parentOf(pathname);
+  const title = titleFor(pathname);
+
+  // Hierarchical, like a native app: Back always goes up a level, never out of the Sanctuary.
+  const back = () => parent && router.push(parent);
+
+  return (
+    <header
+      className={`sticky top-0 z-40 select-none pt-[env(safe-area-inset-top)] transition-[background-color,border-color,backdrop-filter] duration-300 md:hidden ${
+        scrolled ? "border-b border-signal/15 bg-background/80 backdrop-blur-xl" : "border-b border-transparent bg-background/0"
+      }`}
+    >
+      <div className="relative mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-3">
+        {parent ? (
+          <button type="button" onClick={back} className="press -ml-1 flex min-h-11 min-w-11 items-center gap-0.5 rounded-full pr-2 text-sm text-ember" aria-label="Back">
+            <ChevronLeft size={22} aria-hidden /> <span>Back</span>
+          </button>
+        ) : (
+          <Link href="/client/dashboard" className="press flex min-h-11 items-center gap-2.5 pl-1" aria-label="Sanctuary home">
+            <Image src="/icons/app-192.png" alt="" width={30} height={30} className="rounded-[9px] shadow-[0_0_18px_rgb(var(--signal-rgb)/0.25)]" priority />
+            <span className={`font-display text-xl font-semibold text-gilded transition-opacity duration-300 ${scrolled ? "opacity-0" : "opacity-100"}`}>Sanctuary</span>
+          </Link>
+        )}
+
+        <p
+          aria-hidden
+          className={`pointer-events-none absolute left-1/2 max-w-[55%] -translate-x-1/2 truncate font-display text-lg font-semibold text-bright transition-all duration-300 ${
+            scrolled || parent ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0"
+          }`}
+        >
+          {title}
+        </p>
+
+        <Link
+          href="/client/friends"
+          className="press relative flex min-h-11 min-w-11 items-center justify-center rounded-full text-muted hover:text-bright"
+          aria-label={waiting > 0 ? `Friends, ${waiting} waiting` : "Friends"}
+        >
+          <Users size={20} aria-hidden />
+          {waiting > 0 ? (
+            <span className="absolute right-1 top-1.5 min-w-[1.05rem] rounded-full bg-signal px-1 text-center text-[10px] font-semibold leading-[1.05rem] text-background">
+              {waiting > 9 ? "9+" : waiting}
+            </span>
+          ) : null}
+        </Link>
+      </div>
+    </header>
+  );
+}
+
+const noopSubscribe = () => () => {};
+
+/** Phone-only bottom tab bar plus the "More" sheet. Rendered into <body> so page transitions never move it. */
+export function AppTabBar() {
+  const pathname = usePathname();
+  const waiting = useWaiting();
+  const typing = useTyping();
+  const reduce = useReducedMotion();
+  const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  // The sheet belongs to the page it was opened on, so it closes by itself after any navigation.
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const moreOpen = openOn === pathname;
+  const closeMore = useCallback(() => setOpenOn(null), []);
+
+  const hidden = isFocusRoute(pathname) || typing;
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle("has-tabbar", !hidden);
+    return () => root.classList.remove("has-tabbar");
+  }, [hidden]);
+
+  if (!mounted) return null;
+  const moreActive = MORE.some((t) => matches(pathname, t));
+
+  return createPortal(
+    <>
+      <nav
+        aria-label="Sanctuary"
+        className={`app-tabbar fixed inset-x-0 bottom-0 z-50 select-none border-t border-signal/15 bg-[#0c0b09]/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl transition-transform duration-300 md:hidden ${
+          hidden ? "translate-y-full" : "translate-y-0"
+        }`}
+        aria-hidden={hidden || undefined}
+      >
+        <div className="mx-auto grid h-16 max-w-md grid-cols-5">
+          {TABS.map((t) => {
+            const active = matches(pathname, t);
+            return (
+              <Link
+                key={t.href}
+                href={t.href}
+                tabIndex={hidden ? -1 : undefined}
+                aria-current={active ? "page" : undefined}
+                className={`press relative flex flex-col items-center justify-center gap-1 text-[10.5px] tracking-wide transition-colors ${active ? "text-bright" : "text-muted"}`}
+              >
+                {active ? (
+                  <motion.span
+                    layoutId={reduce ? undefined : "tab-glow"}
+                    className="absolute top-0 h-[2px] w-8 rounded-full bg-signal shadow-[0_0_12px_2px_rgb(var(--signal-rgb)/0.7)]"
+                    transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                  />
+                ) : null}
+                <t.icon size={22} strokeWidth={active ? 2 : 1.6} aria-hidden className={active ? "text-signal drop-shadow-[0_0_8px_rgb(var(--signal-rgb)/0.6)]" : ""} />
+                {t.label}
+              </Link>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => setOpenOn(pathname)}
+            tabIndex={hidden ? -1 : undefined}
+            aria-haspopup="dialog"
+            aria-expanded={moreOpen}
+            className={`press relative flex flex-col items-center justify-center gap-1 text-[10.5px] tracking-wide transition-colors ${moreActive ? "text-bright" : "text-muted"}`}
+          >
+            {moreActive ? (
+              <motion.span
+                layoutId={reduce ? undefined : "tab-glow"}
+                className="absolute top-0 h-[2px] w-8 rounded-full bg-signal shadow-[0_0_12px_2px_rgb(var(--signal-rgb)/0.7)]"
+                transition={{ type: "spring", stiffness: 420, damping: 34 }}
+              />
+            ) : null}
+            <span className="relative">
+              <MoreHorizontal size={22} strokeWidth={moreActive ? 2 : 1.6} aria-hidden className={moreActive ? "text-signal" : ""} />
+              {waiting > 0 ? <span className="absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-signal shadow-[0_0_6px_rgb(var(--signal-rgb))]" aria-hidden /> : null}
+            </span>
+            More
+          </button>
+        </div>
+      </nav>
+      <MoreSheet open={moreOpen} onClose={closeMore} pathname={pathname} waiting={waiting} />
+    </>,
+    document.body
+  );
+}
+
+function MoreSheet({ open, onClose, pathname, waiting }: { open: boolean; onClose: () => void; pathname: string; waiting: number }) {
+  const router = useRouter();
+  const reduce = useReducedMotion();
+  const install = useInstall();
+  const [leaving, setLeaving] = useState(false);
+  const [iosHelp, setIosHelp] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open, onClose]);
+
+  async function logout() {
+    setLeaving(true);
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } finally {
+      router.replace("/client/login");
+      router.refresh();
+    }
+  }
+
+  const showInstall = install.ready && !install.standalone && (install.canPrompt || install.ios);
+
+  return (
+    <AnimatePresence>
+      {open ? (
+        <div className="fixed inset-0 z-[60] md:hidden" role="dialog" aria-modal="true" aria-label="More">
+          <motion.button
+            type="button"
+            aria-label="Close"
+            className="absolute inset-0 bg-black/60 backdrop-blur-[2px]"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={onClose}
+          />
+          <motion.div
+            className="absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto overscroll-contain rounded-t-[28px] border-t border-signal/25 bg-[#12110e] px-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-2 shadow-[0_-20px_60px_rgb(0_0_0/0.6)]"
+            initial={reduce ? { opacity: 0 } : { y: "100%" }}
+            animate={reduce ? { opacity: 1 } : { y: 0 }}
+            exit={reduce ? { opacity: 0 } : { y: "100%" }}
+            transition={{ type: "spring", stiffness: 380, damping: 38 }}
+            drag={reduce ? false : "y"}
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={{ top: 0, bottom: 0.6 }}
+            onDragEnd={(_, info) => (info.offset.y > 90 || info.velocity.y > 500) && onClose()}
+          >
+            <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-white/15" aria-hidden />
+            <div className="mb-3 flex items-center justify-between px-1">
+              <p className="font-display text-2xl font-semibold text-gilded">Sanctuary</p>
+              <button type="button" onClick={onClose} className="press flex min-h-11 min-w-11 items-center justify-center rounded-full text-muted" aria-label="Close">
+                <X size={20} aria-hidden />
+              </button>
+            </div>
+
+            <ul className="overflow-hidden rounded-2xl border border-signal/12 bg-white/[0.025]">
+              {MORE.map((t, i) => {
+                const active = matches(pathname, t);
+                return (
+                  <li key={t.href} className={i ? "border-t border-white/[0.06]" : ""}>
+                    <Link href={t.href} onClick={onClose} aria-current={active ? "page" : undefined} className={`press flex min-h-14 items-center gap-3.5 px-4 ${active ? "text-bright" : "text-foreground"}`}>
+                      <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${active ? "bg-signal/20 text-signal" : "bg-white/[0.05] text-ember"}`}>
+                        <t.icon size={18} aria-hidden />
+                      </span>
+                      <span className="flex-1">{t.label}</span>
+                      {t.href === "/client/friends" && waiting > 0 ? (
+                        <span className="rounded-full bg-signal px-2 text-xs font-semibold leading-5 text-background" aria-label={`${waiting} waiting`}>{waiting}</span>
+                      ) : null}
+                      <ChevronRight size={16} className="text-faint" aria-hidden />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <ul className="mt-3 overflow-hidden rounded-2xl border border-signal/12 bg-white/[0.025]">
+              <li>
+                <Link href="/appointments" onClick={onClose} className="press flex min-h-14 items-center gap-3.5 px-4">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-signal/15 text-signal"><Sparkles size={18} aria-hidden /></span>
+                  <span className="flex-1">Book a session</span>
+                  <ChevronRight size={16} className="text-faint" aria-hidden />
+                </Link>
+              </li>
+              <li className="border-t border-white/[0.06]">
+                <Link href="/dreamwell" onClick={onClose} className="press flex min-h-14 items-center gap-3.5 px-4">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/[0.05] text-ember"><BookOpen size={18} aria-hidden /></span>
+                  <span className="flex-1">DreamWell courses</span>
+                  <ChevronRight size={16} className="text-faint" aria-hidden />
+                </Link>
+              </li>
+              <li className="border-t border-white/[0.06]">
+                <Link href="/" onClick={onClose} className="press flex min-h-14 items-center gap-3.5 px-4">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/[0.05] text-ember"><Globe size={18} aria-hidden /></span>
+                  <span className="flex-1">Visit the website</span>
+                  <ChevronRight size={16} className="text-faint" aria-hidden />
+                </Link>
+              </li>
+              {showInstall ? (
+                <li className="border-t border-white/[0.06]">
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (install.canPrompt) {
+                        if (await install.prompt()) onClose();
+                      } else setIosHelp((v) => !v);
+                    }}
+                    className="press flex min-h-14 w-full items-center gap-3.5 px-4 text-left"
+                    aria-expanded={install.canPrompt ? undefined : iosHelp}
+                  >
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/[0.05] text-ember"><Download size={18} aria-hidden /></span>
+                    <span className="flex-1">Install the app</span>
+                  </button>
+                  {iosHelp ? (
+                    <p className="px-4 pb-4 text-sm leading-relaxed text-muted">
+                      In Safari, tap the <strong className="text-foreground">Share</strong> button, then{" "}
+                      <strong className="text-foreground">Add to Home Screen</strong>.
+                    </p>
+                  ) : null}
+                </li>
+              ) : null}
+            </ul>
+
+            <button
+              type="button"
+              onClick={logout}
+              disabled={leaving}
+              className="press mt-3 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl border border-white/[0.06] text-sm text-muted disabled:opacity-50"
+            >
+              <LogOut size={16} aria-hidden /> {leaving ? "Leaving…" : "Log out"}
+            </button>
+          </motion.div>
+        </div>
+      ) : null}
+    </AnimatePresence>
+  );
+}

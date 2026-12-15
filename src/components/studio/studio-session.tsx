@@ -243,7 +243,7 @@ function Reveal({ row, flipped, setFlipped, onNext }: { row: StudioRow; flipped:
       </div>
       {row.scenario_id ? <details className="mx-auto max-w-xl"><summary className="cursor-pointer py-3 text-center text-sm text-signal hover:text-bright">Remind me who is in front of me</summary><SeekerCard scenarioId={row.scenario_id} className="mt-3" /></details> : null}
       <SpreadBoard spread={spread} cards={row.cards} dealing deckGone={dealt} flipped={flipped} onFlip={dealt ? (i) => { flip(i); setLast(i); } : undefined} />
-      <div className="sticky bottom-0 z-20 -mx-1 space-y-3 bg-background/90 px-1 pb-3 pt-3 backdrop-blur sm:static sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+      <div className="sticky bottom-0 z-20 -mx-1 space-y-3 bg-background/90 px-1 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:static sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
       <div className="mx-auto max-w-xl text-center" aria-live="polite">
         {focus !== null && flipped[focus] ? (
           <div className="arcane-card static p-3 sm:p-4">

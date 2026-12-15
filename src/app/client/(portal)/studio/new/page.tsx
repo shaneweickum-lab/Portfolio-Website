@@ -30,7 +30,7 @@ function NewReading() {
 export default function NewStudioReadingPage() {
   return (
     <div>
-      <Link href="/client/studio" className="mb-3 inline-flex min-h-11 items-center text-sm text-ember hover:text-bright">&larr; All readings</Link>
+      <Link href="/client/studio" className="max-md:!hidden mb-3 inline-flex min-h-11 items-center text-sm text-ember hover:text-bright">&larr; All readings</Link>
       <PageHeader eyebrow="Divination Studio" title="A new reading" subtitle="Read for a seeker: choose a spread, draw the cards, study them, and journal what you would tell them." />
       <Suspense fallback={<PageSkeleton />}><NewReading /></Suspense>
     </div>

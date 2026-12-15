@@ -47,7 +47,7 @@ export default function CourseOverviewPage({ params }: { params: Promise<{ slug:
 
   return (
     <div>
-      <Link href="/client/learning" className="eyebrow mb-4">← Your studies</Link>
+      <Link href="/client/learning" className="max-md:!hidden eyebrow mb-4">← Your studies</Link>
       <Reveal>
         <header className="mb-8">
           <h1 className="font-display text-4xl font-semibold text-gilded sm:text-5xl">{data.course.title}</h1>

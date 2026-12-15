@@ -285,7 +285,7 @@ function ChartMode({ sanctuary }: { sanctuary?: SanctuaryProps }) {
               <legend className="label">Treat the letter Y as</legend>
               <div className="flex flex-wrap gap-2">
                 {(["auto", "vowel", "consonant"] as const).map((v) => (
-                  <label key={v} className={`cursor-pointer rounded-full border px-3 py-1.5 text-sm ${yMode === v ? "border-signal bg-signal/15 text-bright" : "border-border text-muted"}`}>
+                  <label key={v} className={`inline-flex min-h-10 cursor-pointer items-center rounded-full border px-3.5 py-1.5 text-sm ${yMode === v ? "border-signal bg-signal/15 text-bright" : "border-border text-muted"}`}>
                     <input type="radio" name="ymode" value={v} checked={yMode === v} onChange={() => setYMode(v)} className="sr-only" />
                     {v === "auto" ? "Decide by sound" : v === "vowel" ? "Always a vowel" : "Always a consonant"}
                   </label>
@@ -682,7 +682,7 @@ export function NumerologyCalculator({ sanctuary }: { sanctuary?: SanctuaryProps
       <div role="tablist" aria-label="Calculator" className="num-no-print mb-6 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
         {MODES.map(({ id, label, Icon }) => (
           <button key={id} type="button" role="tab" id={`tab-${id}`} aria-controls={`panel-${id}`} aria-selected={mode === id} onClick={() => choose(id)}
-            className={`inline-flex items-center justify-center gap-2 rounded-full border px-4 py-2 text-sm transition-colors ${mode === id ? "border-signal bg-signal/15 text-bright" : "border-border text-muted hover:border-signal/50 hover:text-foreground"}`}>
+            className={`press inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-4 py-2 text-sm transition-colors ${mode === id ? "border-signal bg-signal/15 text-bright" : "border-border text-muted hover:border-signal/50 hover:text-foreground"}`}>
             <Icon size={15} aria-hidden /> {label}
           </button>
         ))}
