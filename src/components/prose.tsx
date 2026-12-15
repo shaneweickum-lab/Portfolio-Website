@@ -1,4 +1,6 @@
 import { Fragment, type ReactNode } from "react";
+import { CardFace } from "@/components/studio/card-visual";
+import { DECK_BY_KEY } from "@/data/tarot-deck";
 
 /**
  * Minimal, dependency-free renderer for the lightweight markdown we store in
@@ -7,6 +9,7 @@ import { Fragment, type ReactNode } from "react";
  *
  * Supported: `## h2`, `### h3`, paragraphs, `- ` bullet lists, `1. ` numbered
  * lists, `> ` quotes, `---` rule, **bold**, *italic*, and [text](https://url).
+ * A line holding only `{{card:wands-1}}` (or `major-0`) shows that card's artwork as an example.
  */
 
 function inline(text: string, keyBase: string): ReactNode[] {
@@ -97,7 +100,17 @@ export function Prose({ content, className = "" }: { content: string; className?
       continue;
     }
     let m: RegExpExecArray | null;
-    if ((m = /^###\s+(.*)$/.exec(line))) {
+    if ((m = /^\{\{card:([a-z]+-\d{1,2})\}\}$/.exec(line.trim()))) {
+      flushAll();
+      const name = DECK_BY_KEY[m[1]]?.name;
+      if (name) {
+        blocks.push(
+          <figure key={`c${n++}`} className="mx-auto w-40 sm:w-48">
+            <div className="aspect-[2/3] w-full text-[1.15rem]"><CardFace cardKey={m[1]} /></div>
+          </figure>
+        );
+      }
+    } else if ((m = /^###\s+(.*)$/.exec(line))) {
       flushAll();
       blocks.push(<h3 key={`h${n++}`} className="pt-2 font-display text-xl font-semibold text-foreground">{m[1]}</h3>);
     } else if ((m = /^##\s+(.*)$/.exec(line))) {
