@@ -1,7 +1,13 @@
 "use client";
 
 /** Last resort if the root layout itself fails. Kept dependency-free, with its own html and body. */
-export default function GlobalError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+import { useEffect } from "react";
+
+export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  useEffect(() => {
+    fetch("/api/log-error", { method: "POST", headers: { "content-type": "application/json" }, keepalive: true,
+      body: JSON.stringify({ message: error.message, digest: error.digest, path: window.location.pathname }) }).catch(() => {});
+  }, [error]);
   return (
     <html lang="en">
       <body style={{ background: "#0b0b0b", color: "#e8e2d4", fontFamily: "system-ui, sans-serif", display: "grid", placeItems: "center", minHeight: "100vh", margin: 0, padding: "1.5rem", textAlign: "center" }}>

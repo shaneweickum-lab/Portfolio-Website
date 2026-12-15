@@ -3,6 +3,7 @@
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import { Download, KeyRound, Share, Smartphone } from "lucide-react";
 import { adminRequest } from "@/components/admin/api";
+import { SystemCard } from "@/components/admin/system-card";
 import { PushCard } from "@/components/admin/push-card";
 import { PasskeyManager } from "@/components/passkeys";
 
@@ -158,6 +159,7 @@ export function AccountView({ email }: { email: string }) {
         <PushCard />
         <PasskeyManager scope="admin" />
         <PasswordCard />
+        <SystemCard />
       </div>
     </div>
   );

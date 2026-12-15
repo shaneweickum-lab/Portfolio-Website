@@ -76,3 +76,22 @@ export async function grantFriends(c: TestClient) {
   const { error } = await db.from("community_grants").insert({ client_id: c.id, source: "admin" });
   if (error) throw new Error("grantFriends: " + error.message);
 }
+
+/** A live, bookable service and up to `n` open times for it that sit well apart (so their buffers never touch). */
+export async function findBookable(n: number): Promise<{ serviceId: string; price: number; slots: string[] } | null> {
+  const { data: svc } = await db.from("services").select("id, price_usd").eq("active", true).eq("coming_soon", false).gt("price_usd", 1).limit(1).maybeSingle();
+  if (!svc) return null;
+  const slots: string[] = [];
+  const now = new Date();
+  for (let m = 0; m < 3 && slots.length < n; m++) {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + m, 1));
+    const month = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+    const r = await call("/api/appointments/availability", { method: "POST", body: { service_id: svc.id, timezone: "UTC", month } });
+    for (const day of Object.keys(r.json?.days ?? {}).filter((k) => r.json.days[k] > 0)) {
+      const s = await call("/api/appointments/availability", { method: "POST", body: { service_id: svc.id, timezone: "UTC", date: day } });
+      for (const slot of (s.json?.slots ?? []).filter((_: unknown, i: number) => i % 3 === 0)) if (slots.length < n) slots.push(slot.time);
+      if (slots.length >= n) break;
+    }
+  }
+  return slots.length >= n ? { serviceId: svc.id, price: Number(svc.price_usd), slots } : null;
+}

@@ -5,11 +5,11 @@ import { isAllowedPushEndpoint, pushConfigured } from "@/lib/push";
 
 const B64URL = /^[A-Za-z0-9_-]{8,200}$/;
 
-function cleanPrefs(raw: unknown): { bookings: boolean; agenda: boolean } | null {
+function cleanPrefs(raw: unknown): { bookings: boolean; agenda: boolean; reports: boolean } | null {
   if (typeof raw !== "object" || raw === null) return null;
   const r = raw as Record<string, unknown>;
   if (typeof r.bookings !== "boolean" || typeof r.agenda !== "boolean") return null;
-  return { bookings: r.bookings, agenda: r.agenda };
+  return { bookings: r.bookings, agenda: r.agenda, reports: r.reports !== false };
 }
 
 /** Is push set up on the server, and (given ?endpoint=) is this device subscribed? */
@@ -18,11 +18,11 @@ export async function GET(request: NextRequest) {
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const configured = pushConfigured();
   const endpoint = request.nextUrl.searchParams.get("endpoint");
-  let prefs: { bookings: boolean; agenda: boolean } | null = null;
+  let prefs: { bookings: boolean; agenda: boolean; reports: boolean } | null = null;
   if (endpoint && isAllowedPushEndpoint(endpoint)) {
     const { data } = await supabaseServer()
       .from("admin_push_subscriptions").select("prefs").eq("endpoint", endpoint).eq("admin_id", session.sub).maybeSingle();
-    if (data) prefs = cleanPrefs(data.prefs) ?? { bookings: true, agenda: true };
+    if (data) prefs = cleanPrefs(data.prefs) ?? { bookings: true, agenda: true, reports: true };
   }
   return NextResponse.json({
     configured,
@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
     || !B64URL.test(p256dh) || !B64URL.test(auth)) {
     return NextResponse.json({ error: "Invalid subscription" }, { status: 400 });
   }
-  const prefs = cleanPrefs(body.prefs) ?? { bookings: true, agenda: true };
+  const prefs = cleanPrefs(body.prefs) ?? { bookings: true, agenda: true, reports: true };
 
   const { error } = await supabaseServer().from("admin_push_subscriptions").upsert(
     {

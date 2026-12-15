@@ -56,7 +56,7 @@ export function SiteNav() {
           <Logo />
         </div>
 
-        <nav className="hidden items-center gap-2 lg:flex">
+        <nav aria-label="Main" className="hidden items-center gap-2 lg:flex">
           {NAV_ITEMS.map((item) => {
             const active = isActive(item.href);
             return (
@@ -108,7 +108,7 @@ export function SiteNav() {
         {open && (
           <motion.nav
             id="mobile-menu"
-            aria-label="Main"
+            aria-label="Mobile"
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}

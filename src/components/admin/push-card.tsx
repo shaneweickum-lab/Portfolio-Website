@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { Bell, BellOff, Send } from "lucide-react";
 import { adminRequest } from "@/components/admin/api";
 
-type Prefs = { bookings: boolean; agenda: boolean };
+type Prefs = { bookings: boolean; agenda: boolean; reports: boolean };
 type State =
   | { kind: "loading" }
   | { kind: "unsupported" }
@@ -89,7 +89,7 @@ export function PushCard() {
       const sub =
         (await reg.pushManager.getSubscription()) ??
         (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToBytes(state.publicKey) }));
-      const prefs: Prefs = { bookings: true, agenda: true };
+      const prefs: Prefs = { bookings: true, agenda: true, reports: true };
       const saved = await adminRequest("/api/admin/push", {
         method: "POST",
         body: JSON.stringify({ subscription: sub.toJSON(), prefs }),
@@ -122,7 +122,7 @@ export function PushCard() {
 
   async function togglePref(key: keyof Prefs) {
     if (state.kind !== "on") return;
-    const next = { ...state.prefs, [key]: !state.prefs[key] };
+    const next = { ...state.prefs, reports: state.prefs.reports !== false, [key]: state.prefs[key] === false ? true : !state.prefs[key] };
     setState({ ...state, prefs: next });
     const r = await adminRequest("/api/admin/push", { method: "PATCH", body: JSON.stringify({ endpoint: state.endpoint, prefs: next }) });
     if (!r.ok) {
@@ -145,6 +145,7 @@ export function PushCard() {
   const toggles: { key: keyof Prefs; label: string; hint: string }[] = [
     { key: "bookings", label: "New booking requests", hint: "The moment someone requests a session." },
     { key: "agenda", label: "Morning agenda", hint: "Today's sessions and requests still awaiting payment, around 8 AM." },
+    { key: "reports", label: "Reported chat messages", hint: "When a member reports a message in Friends or shared readings." },
   ];
 
   return (
@@ -200,7 +201,7 @@ export function PushCard() {
                   <input
                     type="checkbox"
                     className="mt-1 h-4 w-4 shrink-0 accent-[rgb(var(--signal-rgb))]"
-                    checked={state.prefs[t.key]}
+                    checked={state.prefs[t.key] !== false}
                     onChange={() => togglePref(t.key)}
                   />
                   <span>
