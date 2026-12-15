@@ -26,7 +26,7 @@ export function Logo() {
   }, []);
 
   return (
-    <Link href="/" className="group flex items-center whitespace-nowrap text-foreground" aria-label="Shane Weickum, home">
+    <Link href="/" className="group flex min-h-11 items-center whitespace-nowrap text-foreground" aria-label="Shane Weickum, home">
       <AnimatePresence mode="wait" initial={false}>
         {collapsed ? (
           <motion.span key="c" className="font-display text-lg font-medium uppercase tracking-[0.42em]" {...crossfade}>

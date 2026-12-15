@@ -14,7 +14,7 @@ export function AuthShell({ title, subtitle, children, footer }: { title: string
         <div className="arcane-card static p-6 sm:p-8">{children}</div>
         <p className="mt-6 text-center text-sm text-muted">{footer}</p>
         <p className="mt-4 text-center text-sm">
-          <Link href="/" className="text-ember hover:text-bright">&larr; Return to the site</Link>
+          <Link href="/" className="inline-block py-2.5 text-ember hover:text-bright">&larr; Return to the site</Link>
         </p>
       </Reveal>
     </div>

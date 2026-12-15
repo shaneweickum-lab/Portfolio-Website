@@ -1,5 +1,5 @@
 import { SHARE_IMAGES } from "@/lib/share";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Inter, JetBrains_Mono, Noto_Sans_Runic } from "next/font/google";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
@@ -7,6 +7,8 @@ import { MagicBackdrop } from "@/components/magic/magic-backdrop";
 import { SiteChrome } from "@/components/site-chrome";
 import { THRESHOLD_GATE_SCRIPT, Threshold } from "@/components/magic/threshold";
 import { WORKSHOP_ENABLED } from "@/lib/features";
+import { RegisterAppSw } from "@/components/pwa/register-app-sw";
+import { INSTALL_EARLY_SCRIPT } from "@/components/pwa/early-script";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -40,6 +42,10 @@ export const metadata: Metadata = {
   },
   description:
     "Shane Weickum offers tarot, runes, I Ching and oracle readings, energy cleansing, and spiritual education through DreamWell School of Magick.",
+  applicationName: "Sanctuary",
+  manifest: "/app.webmanifest",
+  appleWebApp: { capable: true, title: "Sanctuary", statusBarStyle: "black-translucent" },
+  formatDetection: { telephone: false },
   openGraph: {
     title: "Shane Weickum",
     description:
@@ -56,6 +62,12 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  themeColor: "#0a0a09",
+  colorScheme: "dark",
+  viewportFit: "cover",
+};
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
@@ -64,6 +76,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`dark ${cormorant.variable} ${runic.variable} ${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col font-sans">
+        <script dangerouslySetInnerHTML={{ __html: INSTALL_EARLY_SCRIPT }} />
+        <RegisterAppSw />
         {!WORKSHOP_ENABLED ? (
           <>
             <script dangerouslySetInnerHTML={{ __html: THRESHOLD_GATE_SCRIPT }} />

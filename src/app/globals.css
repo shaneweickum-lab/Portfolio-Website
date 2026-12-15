@@ -518,3 +518,22 @@ html:not(.th-skip):has(.threshold) { overflow: hidden; }
 .lux .arcane-card h3 { font-weight: 400; }
 @media (max-width: 480px) { .eyebrow { letter-spacing: 0.24em; } }
 @media (min-width: 640px) { .btn-gold, .btn-ghost { white-space: nowrap; } }
+
+/* ───────── Sanctuary app (installed PWA + phone shell) ───────── */
+html { -webkit-tap-highlight-color: transparent; }
+/* Gentle press feedback on touch, like a native app. */
+.press { transition: transform 0.16s ease, opacity 0.16s ease; -webkit-touch-callout: none; }
+.press:active { transform: scale(0.95); opacity: 0.8; }
+.btn-gold:active:not(:disabled), .btn-ghost:active:not(:disabled) { transform: scale(0.98); }
+@media (max-width: 767px) {
+  /* Room for the bottom tab bar so it never covers the end of a page. */
+  html.has-tabbar body { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
+  html.has-tabbar .sticky-above-tabbar { bottom: calc(4rem + env(safe-area-inset-bottom)); }
+}
+@media (display-mode: standalone) {
+  /* No rubber-band reveal of the browser canvas behind the app, and no sideways bounce. */
+  html, body { overscroll-behavior-x: none; background-color: var(--background); }
+  body { -webkit-text-size-adjust: 100%; }
+}
+/* Touch screens: even the small buttons meet the 44px comfortable tap size. */
+@media (pointer: coarse) { .btn-sm { min-height: 44px; } }

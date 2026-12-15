@@ -18,7 +18,7 @@ export function NumerologyTabs() {
         const on = t.match(pathname);
         return (
           <Link key={t.href} href={t.href} aria-current={on ? "page" : undefined}
-            className={`rounded-full border px-4 py-2 text-sm transition-colors ${on ? "border-signal bg-signal/15 text-bright" : "border-border text-muted hover:border-signal/50 hover:text-foreground"}`}>
+            className={`press min-h-11 rounded-full border px-4 py-2 text-sm transition-colors ${on ? "border-signal bg-signal/15 text-bright" : "border-border text-muted hover:border-signal/50 hover:text-foreground"}`}>
             {t.label}
           </Link>
         );

@@ -22,7 +22,7 @@ export default function StudioReadingPage({ params }: { params: Promise<{ id: st
 
   return (
     <div>
-      <Link href="/client/studio" className="mb-3 inline-flex min-h-11 items-center text-sm text-ember hover:text-bright">&larr; All readings</Link>
+      <Link href="/client/studio" className="max-md:!hidden mb-3 inline-flex min-h-11 items-center text-sm text-ember hover:text-bright">&larr; All readings</Link>
       <PageHeader eyebrow="Divination Studio" title="Your reading" />
       {error ? <ErrorNote message={error} /> : !row ? <PageSkeleton /> : <StudioSession initial={row} />}
     </div>

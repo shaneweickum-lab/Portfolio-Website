@@ -33,7 +33,7 @@ export function LoginForm() {
     <AuthShell
       title="Welcome back"
       subtitle="Sign in to your private Sanctuary"
-      footer={<>New here? <Link href="/client/signup" className="text-bright hover:underline">Create an account</Link></>}
+      footer={<>New here? <Link href="/client/signup" className="inline-block py-2.5 text-bright hover:underline">Create an account</Link></>}
     >
       <form onSubmit={submit} className="space-y-5">
         {error && <ErrorNote message={error} />}

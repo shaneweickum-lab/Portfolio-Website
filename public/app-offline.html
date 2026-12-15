@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#0a0a09" />
+  <title>Offline · Sanctuary</title>
+  <style>
+    html,body{height:100%;margin:0}
+    body{display:flex;align-items:center;justify-content:center;box-sizing:border-box;
+      padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));
+      background:radial-gradient(ellipse at 50% 30%,#1f1c16,#0a0a09 70%);color:#e9e2cf;
+      font-family:Georgia,"Times New Roman",serif;text-align:center;-webkit-tap-highlight-color:transparent}
+    img{width:88px;height:88px;border-radius:22px;margin-bottom:22px;box-shadow:0 0 40px rgba(185,160,112,.25)}
+    h1{font-weight:500;font-size:30px;margin:0 0 10px;color:#f0e6c8}
+    p{margin:0 auto 26px;max-width:26rem;line-height:1.6;color:#a8a294;font-family:system-ui,sans-serif;font-size:16px}
+    button{background:linear-gradient(135deg,#f1e2b4,#b9a070);color:#14110a;border:0;border-radius:999px;
+      min-height:48px;padding:12px 28px;font:600 15px system-ui,sans-serif}
+    button:active{transform:scale(.97)}
+  </style>
+</head>
+<body>
+  <main>
+    <img src="/icons/app-192.png" alt="" />
+    <h1>You're offline</h1>
+    <p>The Sanctuary needs a connection to bring your readings, sessions and lessons. Find a signal, then try again.</p>
+    <button onclick="location.reload()">Try again</button>
+  </main>
+  <script>addEventListener("online",function(){location.reload()})</script>
+</body>
+</html>

@@ -77,7 +77,7 @@ export function JournalEntryView({ id }: { id: string }) {
 
   return (
     <div>
-      <Link href="/client/journal" className="mb-6 inline-block text-sm text-ember hover:text-bright">
+      <Link href="/client/journal" className="mb-6 inline-block text-sm text-ember hover:text-bright max-md:!hidden">
         &larr; Back to journal
       </Link>
       <Reveal>

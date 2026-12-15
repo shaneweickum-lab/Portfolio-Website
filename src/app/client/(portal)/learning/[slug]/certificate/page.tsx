@@ -64,7 +64,7 @@ export default function CertificatePage({ params }: { params: Promise<{ slug: st
     <div>
       <style>{PRINT_CSS}</style>
       <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-3">
-        <Link href={`/client/learning/${slug}`} className="eyebrow">← Back to the course</Link>
+        <Link href={`/client/learning/${slug}`} className="max-md:!hidden eyebrow">← Back to the course</Link>
         <button type="button" onClick={() => window.print()} className="btn-gold btn-sm">
           <Printer size={14} /> Print or save as PDF
         </button>
