@@ -4,7 +4,7 @@
 // Privacy rule: it only ever caches PUBLIC, immutable files (build assets, card art, icons, fonts).
 // Pages and /api responses hold private client data and always come fresh from the network.
 // /admin is left to the admin's own service worker.
-const VERSION = "v1";
+const VERSION = "v2";
 const SHELL = `sanctuary-shell-${VERSION}`;
 const ASSETS = `sanctuary-assets-${VERSION}`;
 const OFFLINE_URL = "/app-offline.html";
@@ -93,4 +93,67 @@ self.addEventListener("fetch", (event) => {
 
 self.addEventListener("message", (event) => {
   if (event.data === "skip-waiting") self.skipWaiting();
+});
+
+// ---- Push notifications ---------------------------------------------------------------------
+// Payload: { title, body, url, tag }. Text is written on the server to be safe on a lock screen.
+// Taps only ever open Sanctuary pages.
+const safeUrl = (raw) => (typeof raw === "string" && raw.startsWith("/client") ? raw : "/client/dashboard");
+
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = {};
+  }
+  const title = typeof data.title === "string" && data.title ? data.title : "Sanctuary";
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body: typeof data.body === "string" ? data.body : "",
+      icon: "/icons/app-192.png",
+      badge: "/icons/app-192.png",
+      tag: typeof data.tag === "string" ? data.tag : undefined,
+      data: { url: safeUrl(data.url) },
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL(safeUrl(event.notification.data && event.notification.data.url), self.location.origin).href;
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      for (const w of windows) {
+        const u = new URL(w.url);
+        if (u.origin === self.location.origin && !u.pathname.startsWith("/admin")) {
+          await w.focus();
+          if ("navigate" in w) await w.navigate(target).catch(() => {});
+          return;
+        }
+      }
+      await self.clients.openWindow(target);
+    })()
+  );
+});
+
+// If the browser rotates the subscription, re-subscribe and tell the server (best effort).
+self.addEventListener("pushsubscriptionchange", (event) => {
+  event.waitUntil(
+    (async () => {
+      try {
+        const sub = await self.registration.pushManager.subscribe(
+          (event.oldSubscription && event.oldSubscription.options) || { userVisibleOnly: true }
+        );
+        await fetch("/api/client/push", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ subscription: sub.toJSON() }),
+        });
+      } catch {
+        /* Settings shows when notifications need turning back on */
+      }
+    })()
+  );
 });

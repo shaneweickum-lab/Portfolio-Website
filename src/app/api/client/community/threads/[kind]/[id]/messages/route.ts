@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
+import { sendClientPush } from "@/lib/push";
 import { rateLimit } from "@/lib/rate-limit";
 import { supabaseServer } from "@/lib/supabase/server";
 import { cleanMessage, getProfile, isBlockedEitherWay, requireMember, threadAccess } from "@/lib/community";
@@ -31,7 +32,7 @@ export async function GET(request: NextRequest, { params }: Ctx) {
 }
 
 export async function POST(request: NextRequest, { params }: Ctx) {
-  const { session, error } = await requireMember();
+  const { session, profile, error } = await requireMember();
   if (error) return error;
   const limited = await rateLimit(request, "chat-send", 30, 60_000);
   if (limited) return limited;
@@ -50,5 +51,14 @@ export async function POST(request: NextRequest, { params }: Ctx) {
   const { data, error: e } = await supabaseServer().from("chat_messages")
     .insert({ [access.column]: id, sender_id: session.clientId, body: m.body }).select("id, body, created_at").single();
   if (e || !data) return NextResponse.json({ error: "Could not send" }, { status: 500 });
+  after(async () => {
+    // Skip it when they have the chat open right now (an open, visible chat marks itself read every 4s).
+    const { data: read } = await supabaseServer().from("chat_reads").select("last_read_at")
+      .eq("client_id", access.otherId).eq("thread", access.thread).maybeSingle();
+    if (read?.last_read_at && Date.now() - Date.parse(read.last_read_at) < 20_000) return;
+    const url = kind === "f" ? `/client/friends/chat/${id}` : `/client/studio/together/${id}`;
+    // The message itself stays off the lock screen.
+    await sendClientPush(access.otherId, "friends", { title: profile.display_name, body: "Sent you a message.", url, tag: `chat-${access.thread}` });
+  });
   return NextResponse.json({ id: data.id, mine: true, body: data.body, created_at: data.created_at }, { status: 201 });
 }

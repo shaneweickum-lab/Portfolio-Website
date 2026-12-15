@@ -43,7 +43,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     .from("appointments")
     .update({
       scheduled_at: when.toISOString(), rescheduled_from: appt.scheduled_at,
-      reschedule_count: appt.reschedule_count + 1, updated_at: new Date().toISOString(),
+      reschedule_count: appt.reschedule_count + 1, updated_at: new Date().toISOString(), reminder_sent_at: null,
     })
     .eq("id", id).eq("client_id", session.clientId).eq("scheduled_at", appt.scheduled_at)
     .select("id, scheduled_at").maybeSingle();

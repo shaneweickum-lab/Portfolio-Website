@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
+import { sendClientPush } from "@/lib/push";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getProfile, requireMember } from "@/lib/community";
 import { UUID_RE } from "@/lib/validate";
@@ -47,7 +48,7 @@ export async function GET(_r: NextRequest, { params }: Ctx) {
 
 /** The invited friend accepts or declines; the person who invited can cancel. */
 export async function PATCH(request: NextRequest, { params }: Ctx) {
-  const { session, error } = await requireMember();
+  const { session, profile, error } = await requireMember();
   if (error) return error;
   const { id } = await params;
   if (!UUID_RE.test(id)) return NextResponse.json({ error: "Not found" }, { status: 404 });
@@ -60,6 +61,7 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
   if (body.action === "accept" || body.action === "decline") {
     if (pair.partner_id !== session.clientId || pair.status !== "invited") return NextResponse.json({ error: "Nothing to answer" }, { status: 409 });
     await db.from("studio_pairs").update({ status: body.action === "accept" ? "active" : "declined" }).eq("id", id);
+    if (body.action === "accept") after(() => sendClientPush(pair.owner_id, "friends", { title: "Your shared reading is on ✦", body: `${profile.display_name} joined your reading.`, url: `/client/studio/together/${id}`, tag: `pair-${id}` }));
     return NextResponse.json({ ok: true, status: body.action === "accept" ? "active" : "declined" });
   }
   if (body.action === "cancel") {

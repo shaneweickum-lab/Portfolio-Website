@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useWaiting } from "./use-waiting";
 import { useInstall } from "@/components/pwa/install";
+import { forgetPushOnThisDevice } from "@/components/pwa/client-push";
 
 type Tab = { href: string; label: string; icon: typeof Home; also?: string[] };
 
@@ -261,6 +262,7 @@ function MoreSheet({ open, onClose, pathname, waiting }: { open: boolean; onClos
   async function logout() {
     setLeaving(true);
     try {
+      await forgetPushOnThisDevice();
       await fetch("/api/auth/logout", { method: "POST" });
     } finally {
       router.replace("/client/login");

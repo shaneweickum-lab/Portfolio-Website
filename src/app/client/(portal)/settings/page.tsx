@@ -6,6 +6,7 @@ import { PageSkeleton } from "@/components/client/skeleton";
 import { ErrorNote, PageHeader } from "@/components/client/page-header";
 import { api, type ClientInfo } from "@/components/client/api";
 import { PasskeyManager } from "@/components/passkeys";
+import { NotificationsCard } from "@/components/client/notifications-card";
 import { ChangePasswordSection, DeleteAccountSection, ExportSection } from "@/components/client/account-sections";
 
 const OPTIONS: { value: string; label: string }[] = [
@@ -84,6 +85,10 @@ export default function SettingsPage() {
               ))}
             </dl>
           </section>
+        </Reveal>
+
+        <Reveal delay={0.06}>
+          <NotificationsCard />
         </Reveal>
 
         <Reveal delay={0.08}>

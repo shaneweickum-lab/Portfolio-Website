@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { LogOut } from "lucide-react";
+import { forgetPushOnThisDevice } from "@/components/pwa/client-push";
 
 export function LogoutButton() {
   const router = useRouter();
@@ -11,6 +12,7 @@ export function LogoutButton() {
   async function logout() {
     setBusy(true);
     try {
+      await forgetPushOnThisDevice();
       await fetch("/api/auth/logout", { method: "POST" });
     } finally {
       router.replace("/client/login");

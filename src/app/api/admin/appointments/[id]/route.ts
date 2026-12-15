@@ -1,8 +1,9 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
 import { supabaseServer } from "@/lib/supabase/server";
 import { releaseCancelledAppointmentCodes } from "@/lib/promo";
 import { adminSlotCheck } from "@/lib/admin-schedule";
+import { clientWhen, sendClientPush, type ClientPushPayload } from "@/lib/push";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -84,6 +85,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       update.scheduled_at = new Date(when).toISOString();
       update.rescheduled_from = cur.scheduled_at;
       update.reschedule_count = cur.reschedule_count + 1;
+      update.reminder_sent_at = null; // remind again for the new time
     }
   }
 
@@ -94,11 +96,14 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     update.admin_notes = (body.admin_notes as string | null)?.trim() || null;
   }
 
+  let hadReading = true;
   if (body.reading_summary !== undefined) {
     if (typeof body.reading_summary !== "string" || body.reading_summary.length > 20000) {
       return NextResponse.json({ error: "Invalid reading summary" }, { status: 400 });
     }
     update.reading_summary = body.reading_summary;
+    const { data: prev } = await supabase.from("appointments").select("reading_summary").eq("id", id).single();
+    hadReading = Boolean(prev?.reading_summary?.trim());
   }
 
   if (Object.keys(update).length === 1) {
@@ -114,5 +119,20 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     return NextResponse.json({ error: "Failed to update appointment" }, { status: 500 });
   }
   if (body.action === "cancel") await releaseCancelledAppointmentCodes();
+
+  // Let the client know on their phone (never blocks or fails the admin's change).
+  const one = <T,>(v: T | T[] | null | undefined) => (Array.isArray(v) ? v[0] : v) ?? null;
+  const client = one(data.client as { id: string; timezone: string | null } | { id: string; timezone: string | null }[] | null);
+  const service = one(data.service as { name: string } | { name: string }[] | null)?.name ?? "Your session";
+  const when = clientWhen(data.scheduled_at, data.timezone || client?.timezone);
+  const notes: ClientPushPayload[] = [];
+  if (body.action === "confirm") notes.push({ title: "Your session is confirmed ✦", body: `${service} · ${when}`, url: "/client/appointments", tag: `appt-${id}` });
+  if (body.action === "cancel") notes.push({ title: "A session was cancelled", body: `${service} on ${when} has been cancelled. Open Sessions for details.`, url: "/client/appointments", tag: `appt-${id}` });
+  if (update.scheduled_at && body.action !== "cancel") notes.push({ title: "Your session has moved", body: `${service} is now ${when}.`, url: "/client/appointments", tag: `appt-${id}` });
+  if (update.reading_summary !== undefined && !hadReading && String(update.reading_summary).trim()) {
+    notes.push({ title: "Your reading is ready ✦", body: `Notes from your ${service} are waiting in Readings.`, url: "/client/readings", tag: `reading-${id}` });
+  }
+  if (client?.id && notes.length) after(async () => { for (const n of notes) await sendClientPush(client.id, "sessions", n); });
+
   return NextResponse.json(data);
 }
