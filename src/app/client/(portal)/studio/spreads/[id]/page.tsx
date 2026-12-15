@@ -18,7 +18,7 @@ export default function EditSpreadPage({ params }: { params: Promise<{ id: strin
   }, [id]);
   return (
     <div>
-      <Link href="/client/studio/spreads" className="mb-6 inline-block text-sm text-ember hover:text-bright">&larr; Your spreads</Link>
+      <Link href="/client/studio/spreads" className="mb-3 inline-flex min-h-11 items-center text-sm text-ember hover:text-bright">&larr; Your spreads</Link>
       <PageHeader eyebrow="Spread editor" title="Edit spread" />
       {error ? <ErrorNote message={error} /> : !row ? <PageSkeleton /> : <SpreadEditor initial={{ ...row, id }} />}
     </div>

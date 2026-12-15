@@ -89,7 +89,7 @@ export default function LearningPage() {
                 {e.course.description && <p className="mt-3 line-clamp-3 text-muted">{e.course.description}</p>}
                 {e.status === "pending_payment" && e.payment_url ? (
                   <div className="mt-6">
-                    <PaymentPanel courseTitle={e.course.title} amount={e.amount_usd ?? 0} paymentUrl={e.payment_url} />
+                    <PaymentPanel courseTitle={e.course.title} amount={e.amount_usd ?? 0} paymentUrl={e.payment_url} slug={e.course.slug} />
                   </div>
                 ) : (
                 <>

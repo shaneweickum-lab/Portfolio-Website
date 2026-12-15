@@ -29,7 +29,7 @@ export default function SpreadsPage() {
 
   return (
     <div>
-      <Link href="/client/studio" className="mb-6 inline-block text-sm text-ember hover:text-bright">&larr; Divination Studio</Link>
+      <Link href="/client/studio" className="mb-3 inline-flex min-h-11 items-center text-sm text-ember hover:text-bright">&larr; Divination Studio</Link>
       <PageHeader eyebrow="Divination Studio" title="Your spreads" />
       <p className="mb-6 max-w-2xl text-muted">Designing a spread is one of the best ways to learn one. Decide what each position means, place the cards, then use it in a reading.</p>
       {error ? <ErrorNote message={error} /> : null}

@@ -16,9 +16,9 @@ export function SiteFooter() {
         <div className="mx-auto mb-12 h-px w-16 bg-signal/40" aria-hidden />
         <div className="flex flex-col items-center gap-6 text-center">
           <p className="font-display text-2xl italic text-foreground/80">{tagline}</p>
-          <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-8 gap-y-4 text-[0.68rem] uppercase tracking-[0.24em] text-muted">
+          <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-8 gap-y-1 text-[0.68rem] uppercase tracking-[0.24em] text-muted">
             {links.map((l) => (
-              <Link key={l.href} href={l.href} className="transition-colors hover:text-bright">
+              <Link key={l.href} href={l.href} className="inline-flex min-h-11 items-center transition-colors hover:text-bright">
                 {l.label}
               </Link>
             ))}
@@ -32,9 +32,9 @@ export function SiteFooter() {
                 <span className="mx-2">·</span>
               </>
             )}
-            <Link href="/privacy" className="hover:text-bright">Privacy</Link>
+            <Link href="/privacy" className="inline-flex min-h-11 items-center hover:text-bright">Privacy</Link>
             <span aria-hidden>·</span>
-            <Link href="/terms" className="hover:text-bright">Terms</Link>
+            <Link href="/terms" className="inline-flex min-h-11 items-center hover:text-bright">Terms</Link>
             <span aria-hidden>·</span>
             <span>&copy; {new Date().getFullYear()} Shane Weickum</span>
           </p>
