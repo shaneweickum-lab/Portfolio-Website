@@ -32,13 +32,13 @@ export function CardBack() {
 }
 
 /** The face of a card: the real artwork when it exists, otherwise a drawn card carrying its name. */
-export function CardFace({ cardKey }: { cardKey: string }) {
+export function CardFace({ cardKey, sizes = "(min-width: 768px) 160px, 100px" }: { cardKey: string; sizes?: string }) {
   const card = DECK_BY_KEY[cardKey];
   const src = ART.cards[cardKey];
   if (src) {
     return (
       <div className={FRAME}>
-        <Image src={src} alt={card?.name ?? "Tarot card"} fill sizes="(min-width: 768px) 160px, 100px" className="object-cover" draggable={false} />
+        <Image src={src} alt={card?.name ?? "Tarot card"} fill sizes={sizes} className="object-cover" draggable={false} />
       </div>
     );
   }
@@ -60,17 +60,17 @@ export function CardFace({ cardKey }: { cardKey: string }) {
  * A reversed card shows its face upside down, as it fell. `sizeClass` should set the width; the height follows.
  */
 export function FlipCard({
-  cardKey, reversed, flipped, onFlip, label, glow,
+  cardKey, reversed, flipped, onFlip, onOpen, label, glow,
 }: {
-  cardKey: string; reversed: boolean; flipped: boolean; onFlip?: () => void; label: string; glow?: boolean;
+  cardKey: string; reversed: boolean; flipped: boolean; onFlip?: () => void; onOpen?: () => void; label: string; glow?: boolean;
 }) {
   const reduce = useReducedMotion();
   return (
     <button
       type="button"
-      onClick={onFlip}
-      disabled={flipped || !onFlip}
-      aria-label={flipped ? label : `Turn over the card in the ${label} position`}
+      onClick={flipped ? onOpen : onFlip}
+      disabled={flipped ? !onOpen : !onFlip}
+      aria-label={flipped ? (onOpen ? `Enlarge the card in the ${label} position` : label) : `Turn over the card in the ${label} position`}
       className="group relative block h-full w-full rounded-[6%/4%] outline-offset-4 [perspective:900px] disabled:cursor-default"
     >
       <motion.div

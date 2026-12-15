@@ -1,10 +1,14 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
+import { DECK_BY_KEY } from "@/data/tarot-deck";
 import { CARD_H, type Spread } from "@/data/spreads";
 import type { DrawnCard } from "@/lib/studio";
-import { CardBack, FlipCard } from "./card-visual";
+import { CardFace, FlipCard } from "./card-visual";
+import { CardBack } from "./card-visual";
 
 /** Where each card starts its flight: the offset from its slot to the deck, measured once the board is on screen. */
 type Offset = { dx: number; dy: number; rot: number };
@@ -18,6 +22,7 @@ export function SpreadBoard({
   const boardRef = useRef<HTMLDivElement>(null);
   const deckRef = useRef<HTMLDivElement>(null);
   const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const [viewing, setViewing] = useState<number | null>(null);
   const [offsets, setOffsets] = useState<Offset[] | null>(dealing ? null : []);
 
   useLayoutEffect(() => {
@@ -62,6 +67,7 @@ export function SpreadBoard({
                     reversed={cards[i].reversed}
                     flipped={flipped[i]}
                     onFlip={onFlip && !flipped[i] ? () => onFlip(i) : undefined}
+                    onOpen={flipped[i] ? () => setViewing(i) : undefined}
                     label={p.label}
                     glow
                   />
@@ -74,6 +80,59 @@ export function SpreadBoard({
           ))}
         </div>
       </div>
+      {viewing !== null && cards[viewing] ? (
+        <CardLightbox spread={spread} cards={cards} flipped={flipped} index={viewing} onChange={setViewing} onClose={() => setViewing(null)} />
+      ) : null}
     </div>
+  );
+}
+
+/** A turned-over card, enlarged. Arrows (or the arrow keys) step through the other turned cards, so one lying under another can be seen. */
+function CardLightbox({ spread, cards, flipped, index, onChange, onClose }: {
+  spread: Spread; cards: DrawnCard[]; flipped: boolean[]; index: number; onChange: (i: number) => void; onClose: () => void;
+}) {
+  const open = cards.map((_, i) => i).filter((i) => flipped[i]);
+  const at = open.indexOf(index);
+  const step = useCallback((d: number) => { if (open.length > 1) onChange(open[(at + d + open.length) % open.length]); }, [open, at, onChange]);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    closeRef.current?.focus();
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = prev; };
+  }, []);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      else if (e.key === "ArrowRight") step(1);
+      else if (e.key === "ArrowLeft") step(-1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose, step]);
+
+  const card = cards[index], pos = spread.positions[index], info = DECK_BY_KEY[card.key];
+  const arrow = "absolute top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-signal/40 bg-surface/80 text-bright backdrop-blur hover:border-signal";
+  return createPortal(
+    <div role="dialog" aria-modal="true" aria-label={`${info?.name ?? "Card"}, ${pos.label}`} className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-black/85 p-4 backdrop-blur-sm" onClick={onClose}>
+      <button ref={closeRef} type="button" aria-label="Close" onClick={onClose} className="absolute right-3 top-[max(0.75rem,env(safe-area-inset-top))] grid h-11 w-11 place-items-center rounded-full border border-signal/40 bg-surface/80 text-bright"><X size={18} aria-hidden /></button>
+      {open.length > 1 ? (
+        <>
+          <button type="button" aria-label="Previous card" className={`${arrow} left-2`} onClick={(e) => { e.stopPropagation(); step(-1); }}><ChevronLeft size={20} aria-hidden /></button>
+          <button type="button" aria-label="Next card" className={`${arrow} right-2`} onClick={(e) => { e.stopPropagation(); step(1); }}><ChevronRight size={20} aria-hidden /></button>
+        </>
+      ) : null}
+      <div className="flex max-h-full w-full max-w-sm flex-col items-center gap-4 overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+        <div className="aspect-[2/3] w-[min(62vw,20rem)] shrink-0 text-[1.1rem] sm:text-[1.4rem]" style={{ maxHeight: "62vh" }}>
+          <div className={`h-full w-full ${card.reversed ? "rotate-180" : ""}`}><CardFace cardKey={card.key} sizes="(min-width: 640px) 320px, 62vw" /></div>
+        </div>
+        <div className="text-center">
+          <p className="text-xs uppercase tracking-[0.2em] text-signal">{index + 1}. {pos.label}</p>
+          <p className="mt-1 font-display text-2xl text-foreground">{info?.name ?? "Card"}{card.reversed ? <span className="text-base text-muted"> · reversed</span> : null}</p>
+          {pos.hint ? <p className="mt-1 text-sm text-muted">{pos.hint}</p> : null}
+        </div>
+      </div>
+    </div>,
+    document.body
   );
 }
