@@ -11,7 +11,7 @@ export const COURSE: CourseSeed = {
   title: "Tarot: The Complete Course",
   slug: "tarot-complete-course",
   description:
-    "A deep, practical course on reading tarot well: every one of the 78 cards, the symbolism and numerology beneath them, court cards, reversals, combinations, spreads and full worked readings. By the end you will be able to read any card from its image, build and interpret spreads from a single card to a Celtic Cross, and read for yourself and others with honesty, care and clear boundaries. Tarot is taught here as a tool for reflection and decision-making, with no promises of prediction and no claims of supernatural power.",
+    "Based on the Rider-Waite-Smith tradition. A deep, practical course on reading tarot well: every one of the 78 cards, the symbolism and numerology beneath them, court cards, reversals, combinations, spreads and full worked readings. By the end you will be able to read any card from its image, build and interpret spreads from a single card to a Celtic Cross, and read for yourself and others with honesty, care and clear boundaries. Tarot is taught here as a tool for reflection and decision-making, with no promises of prediction and no claims of supernatural power.",
   level: "intermediate",
   duration_weeks: 8,
   price_usd: 39.99,
@@ -32,6 +32,8 @@ If you have taken *Foundations of Divination*, you already know the outline of a
 You do not need any belief in particular to follow this course. Some readers treat tarot as a conversation with the divine, some as a psychological mirror, some as a rich symbolic language and nothing more. Throughout, I will be clear about what is history, what is tradition and what is personal belief, and I will never ask you to accept that the cards predict anything. What they can do, reliably and usefully, is help you slow down, notice, and think about your situation from more than one angle. That is a skill, and skills can be taught.
 
 This first lesson covers the architecture of the deck and how to choose a deck that suits you.
+
+**The deck this course follows.** Every lesson in this course is based on the **Rider-Waite-Smith** tradition (1909): the card names, numbers, suits, court cards and the core meanings all follow it, because it is the system most English-language tarot is taught and written in. The artwork shown beside each card is this school's own illustration of the same cards, used as an example. Where a detail in a picture differs from the 1909 Rider-Waite-Smith design, the written description names the Rider-Waite-Smith image so you can tell which is which.
 
 ## The 78 cards at a glance
 
@@ -649,7 +651,9 @@ Some people see colour differently, including readers and querents with colour-v
     description:
       "Cards 0 to 7: imagery, core meaning, shadow, a question and positional behaviour for each.",
     duration_minutes: 40,
-    content: `## The Major Arcana as a living sequence
+    content: `> *Based on the Rider-Waite-Smith tradition. The card pictures are this school's own illustrations, shown as examples.*
+
+## The Major Arcana as a living sequence
 
 The 22 Major Arcana cards are the heart of the deck's symbolism. Over the next three lessons we will walk through all of them, and the approach will be the same for each: what the **image** shows (using the Rider-Waite-Smith picture as our common reference), the **core meaning**, the **shadow** side, a **question** the card asks, and how it tends to **behave in different positions**.
 
@@ -858,7 +862,9 @@ You can also read them as **eight different questions about agency**:
     description:
       "Cards 8 to 14, the testing and turning stretch of the journey, from Strength to Temperance.",
     duration_minutes: 40,
-    content: `## The middle of the journey
+    content: `> *Based on the Rider-Waite-Smith tradition. The card pictures are this school's own illustrations, shown as examples.*
+
+## The middle of the journey
 
 In this lesson we walk through seven cards, from Strength to Temperance, numbered 8 to 14. If the first eight Majors were about formation, these are about **testing and turning**: meeting your own fear, withdrawing to reflect, riding the cycles of change, taking responsibility, surrendering control, facing an ending and learning to integrate.
 
@@ -1009,7 +1015,9 @@ Death appears here, and many people recoil. A practical rule: whenever a hard-se
     description:
       "Cards 15 to 21: bondage, breakdown, healing, revelation and wholeness, with care for the cards that frighten.",
     duration_minutes: 40,
-    content: `## The final stretch
+    content: `> *Based on the Rider-Waite-Smith tradition. The card pictures are this school's own illustrations, shown as examples.*
+
+## The final stretch
 
 We now reach the last seven Major Arcana, numbered 15 to 21: The Devil, The Tower, The Star, The Moon, The Sun, Judgement and The World. They begin with some of the most feared cards in the deck and end with the most celebratory. Read in order, they trace a movement from **bondage to breakdown to healing to revelation and wholeness.**
 
@@ -1190,7 +1198,9 @@ Have your deck beside you if it helps. Laying out the Majors in their three rows
     description:
       "All fourteen cards of fire: will, passion, creativity and action, from the Ace to the King.",
     duration_minutes: 40,
-    content: `## The suit of fire
+    content: `> *Based on the Rider-Waite-Smith tradition. The card pictures are this school's own illustrations, shown as examples.*
+
+## The suit of fire
 
 Wands are the suit of **fire**: will, passion, creativity, ambition and action. If Cups ask *what do I feel?* and Swords ask *what is true?*, Wands ask *what do I want, and what am I going to do about it?* Their images are full of movement: people walking, riding, building, fighting, waiting at a ridge with a staff in hand.
 
@@ -1445,7 +1455,9 @@ You have just met all fourteen Wands cards: the Ace to Ten arc and the four cour
     description:
       "All fourteen cards of water: feeling, relationship, intuition and imagination, from the Ace to the King.",
     duration_minutes: 40,
-    content: `## The suit of water
+    content: `> *Based on the Rider-Waite-Smith tradition. The card pictures are this school's own illustrations, shown as examples.*
+
+## The suit of water
 
 Cups are the suit of **water**: feeling, relationship, intuition and imagination. Where Wands act, Cups *receive*. Their images show vessels held, offered, spilled, overflowing and turned away from, and the question running underneath them all is: **what does my heart want, and what am I willing to feel?**
 
@@ -1700,7 +1712,9 @@ You have just met all fourteen Cups cards: the Ace to Ten arc and the four court
     description:
       "All fourteen cards of air: thought, truth, conflict and decision, and why this suit is not as grim as it looks.",
     duration_minutes: 40,
-    content: `## The suit of air
+    content: `> *Based on the Rider-Waite-Smith tradition. The card pictures are this school's own illustrations, shown as examples.*
+
+## The suit of air
 
 Swords are the suit of **air**: thought, truth, communication, conflict and decision. A sword cuts. It separates one thing from another, which makes it the perfect symbol for analysis, honesty, judgement and the painful clarity that sometimes follows. The question beneath every Swords card is: **what do I think, and what is actually true?**
 
@@ -1959,7 +1973,9 @@ You have just met all fourteen Swords cards: the Ace to Ten arc and the four cou
     description:
       "All fourteen cards of earth: work, body, resources and the slow building of a life.",
     duration_minutes: 40,
-    content: `## The suit of earth
+    content: `> *Based on the Rider-Waite-Smith tradition. The card pictures are this school's own illustrations, shown as examples.*
+
+## The suit of earth
 
 Pentacles are the suit of **earth**: work, money, the body, home and the practical world. Sometimes called Coins or Discs, they show what we build, what we earn, what we tend and what we keep. The question beneath every Pentacles card is: **what am I building, and what will it cost and yield?**
 
@@ -2216,7 +2232,9 @@ You have just met all fourteen Pentacles cards: the Ace to Ten arc and the four 
     description:
       "Page, Knight, Queen and King read three ways: as people, as energies and as stages of mastery.",
     duration_minutes: 35,
-    content: `## Sixteen figures, three ways to read them
+    content: `> *Based on the Rider-Waite-Smith tradition. The card pictures are this school's own illustrations, shown as examples.*
+
+## Sixteen figures, three ways to read them
 
 You have now met all 56 Minor Arcana, including the court cards in each suit. This lesson steps back and looks at the sixteen figures **as a family**, because court cards are the part of tarot that most readers find slippery. A Seven of Swords is a situation. A Queen of Cups is... who, exactly? The person across the table? A friend? You? A mood? Yes, to all of those, depending on the reading.
 
