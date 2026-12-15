@@ -5,9 +5,9 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useDragControls, useReducedMotion } from "framer-motion";
 import {
-  BookOpen, CalendarDays, ChevronLeft, ChevronRight, Download, Globe, GraduationCap, Hash, Home, LogOut,
+  BookMarked, BookOpen, CalendarDays, ChevronLeft, ChevronRight, Download, Globe, GraduationCap, Hash, Home, LogOut,
   MoreHorizontal, NotebookPen, ScrollText, Settings, Sparkles, Users, WandSparkles, X,
 } from "lucide-react";
 import { useWaiting } from "./use-waiting";
@@ -243,6 +243,7 @@ export function AppTabBar() {
 function MoreSheet({ open, onClose, pathname, waiting }: { open: boolean; onClose: () => void; pathname: string; waiting: number }) {
   const router = useRouter();
   const reduce = useReducedMotion();
+  const dragControls = useDragControls();
   const install = useInstall();
   const [leaving, setLeaving] = useState(false);
   const [iosHelp, setIosHelp] = useState(false);
@@ -286,23 +287,30 @@ function MoreSheet({ open, onClose, pathname, waiting }: { open: boolean; onClos
             onClick={onClose}
           />
           <motion.div
-            className="absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto overscroll-contain rounded-t-[28px] border-t border-signal/25 bg-[#12110e] px-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-2 shadow-[0_-20px_60px_rgb(0_0_0/0.6)]"
+            className="absolute inset-x-0 bottom-0 flex max-h-[88dvh] flex-col rounded-t-[28px] border-t border-signal/25 bg-[#12110e] shadow-[0_-20px_60px_rgb(0_0_0/0.6)]"
             initial={reduce ? { opacity: 0 } : { y: "100%" }}
             animate={reduce ? { opacity: 1 } : { y: 0 }}
             exit={reduce ? { opacity: 0 } : { y: "100%" }}
             transition={{ type: "spring", stiffness: 380, damping: 38 }}
             drag={reduce ? false : "y"}
+            dragListener={false}
+            dragControls={dragControls}
             dragConstraints={{ top: 0, bottom: 0 }}
             dragElastic={{ top: 0, bottom: 0.6 }}
             onDragEnd={(_, info) => (info.offset.y > 90 || info.velocity.y > 500) && onClose()}
           >
-            <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-white/15" aria-hidden />
-            <div className="mb-3 flex items-center justify-between px-1">
-              <p className="font-display text-2xl font-semibold text-gilded">Sanctuary</p>
-              <button type="button" onClick={onClose} className="press flex min-h-11 min-w-11 items-center justify-center rounded-full text-muted" aria-label="Close">
-                <X size={20} aria-hidden />
-              </button>
+            {/* Only this header starts the swipe-down, so the list below can scroll freely. */}
+            <div className="shrink-0 touch-none px-4 pt-2" onPointerDown={(e) => !reduce && dragControls.start(e)}>
+              <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-white/15" aria-hidden />
+              <div className="mb-2 flex items-center justify-between px-1">
+                <p className="font-display text-2xl font-semibold text-gilded">Sanctuary</p>
+                <button type="button" onClick={onClose} onPointerDown={(e) => e.stopPropagation()} className="press flex min-h-11 min-w-11 items-center justify-center rounded-full text-muted" aria-label="Close">
+                  <X size={20} aria-hidden />
+                </button>
+              </div>
             </div>
+
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-3">
 
             <ul className="overflow-hidden rounded-2xl border border-signal/12 bg-white/[0.025]">
               {MORE.map((t, i) => {
@@ -329,6 +337,13 @@ function MoreSheet({ open, onClose, pathname, waiting }: { open: boolean; onClos
                 <Link href="/appointments" onClick={onClose} className="press flex min-h-14 items-center gap-3.5 px-4">
                   <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-signal/15 text-signal"><Sparkles size={18} aria-hidden /></span>
                   <span className="flex-1">Book a session</span>
+                  <ChevronRight size={16} className="text-faint" aria-hidden />
+                </Link>
+              </li>
+              <li className="border-t border-white/[0.06]">
+                <Link href="/grimoire" onClick={onClose} className="press flex min-h-14 items-center gap-3.5 px-4">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/[0.05] text-ember"><BookMarked size={18} aria-hidden /></span>
+                  <span className="flex-1">Grimoire</span>
                   <ChevronRight size={16} className="text-faint" aria-hidden />
                 </Link>
               </li>
@@ -371,14 +386,18 @@ function MoreSheet({ open, onClose, pathname, waiting }: { open: boolean; onClos
               ) : null}
             </ul>
 
+            </div>
+
+            <div className="shrink-0 border-t border-white/[0.06] px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3">
             <button
               type="button"
               onClick={logout}
               disabled={leaving}
-              className="press mt-3 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl border border-white/[0.06] text-sm text-muted disabled:opacity-50"
+              className="press flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-white/[0.06] text-sm text-muted disabled:opacity-50"
             >
               <LogOut size={16} aria-hidden /> {leaving ? "Leaving…" : "Log out"}
             </button>
+            </div>
           </motion.div>
         </div>
       ) : null}
