@@ -42,7 +42,7 @@ export default function StudioListPage() {
         eyebrow="Practice"
         title="Divination Studio"
         subtitle="Practice reading for a seeker. Draw the cards, test what you know of their traditional meanings, then journal what you would tell them."
-        action={<div className="flex flex-wrap gap-3"><Link href="/client/studio/spreads" className="btn-ghost">Your spreads</Link><Link href="/client/studio/together/new" className="btn-ghost">Read with a friend</Link><Link href="/client/studio/new" className="btn-gold"><Plus size={16} aria-hidden /> New reading</Link></div>}
+        action={<div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap [&>*]:w-full sm:[&>*]:w-auto"><Link href="/client/studio/spreads" className="btn-ghost">Your spreads</Link><Link href="/client/studio/together/new" className="btn-ghost">Read with a friend</Link><Link href="/client/studio/new" className="btn-gold"><Plus size={16} aria-hidden /> New reading</Link></div>}
       />
       {error ? <div className="mb-6"><ErrorNote message={error} /></div> : null}
       {shared.length > 0 ? (

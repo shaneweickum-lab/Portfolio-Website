@@ -119,14 +119,14 @@ export function SpreadEditor({ initial }: { initial?: EditableSpread }) {
 
       <div>
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm text-muted">Add cards, then drag them into place. Arrow keys nudge the selected card. {cards.length}/{MAX_CARDS} cards.</p>
-          <button type="button" className="btn-ghost btn-sm" onClick={add} disabled={cards.length >= MAX_CARDS}><Plus size={14} aria-hidden /> Add a card</button>
+          <p className="text-sm text-muted">Add cards, then drag them into place, or select one and use the arrows below. {cards.length}/{MAX_CARDS} cards.</p>
+          <button type="button" className="btn-ghost btn-sm min-h-11" onClick={add} disabled={cards.length >= MAX_CARDS}><Plus size={14} aria-hidden /> Add a card</button>
         </div>
         <div className="mx-auto max-w-3xl [container-type:inline-size]">
           <div
             ref={canvas}
             className="relative w-full overflow-hidden rounded-xl border border-signal/25 bg-surface-muted"
-            style={{ aspectRatio: `${CANVAS_W} / ${CANVAS_H}`, touchAction: "none", backgroundImage: "radial-gradient(circle, rgb(var(--signal-rgb) / 0.14) 1px, transparent 1px)", backgroundSize: `${100 / CANVAS_W / 4}cqw ${100 / CANVAS_W / 4}cqw` }}
+            style={{ aspectRatio: `${CANVAS_W} / ${CANVAS_H}`, backgroundImage: "radial-gradient(circle, rgb(var(--signal-rgb) / 0.14) 1px, transparent 1px)", backgroundSize: `${100 / CANVAS_W / 4}cqw ${100 / CANVAS_W / 4}cqw` }}
             onPointerMove={dragMove} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}
             onPointerDown={(e) => { if (e.target === e.currentTarget) setSel(null); }}
           >
@@ -137,7 +137,7 @@ export function SpreadEditor({ initial }: { initial?: EditableSpread }) {
                 aria-label={`Card ${i + 1}: ${c.label || "no meaning yet"}. Arrow keys move it.`}
                 aria-pressed={sel === i}
                 onPointerDown={(e) => down(e, i)} onKeyDown={(e) => key(e, i)} onFocus={() => setSel(i)}
-                className={`absolute cursor-grab select-none rounded-md border bg-surface text-center shadow active:cursor-grabbing ${clashes.has(i) ? "border-danger" : sel === i ? "border-bright ring-2 ring-bright/60" : "border-signal/50"} ${c.crossed ? "rotate-90" : ""}`}
+                className={`absolute cursor-grab touch-none select-none rounded-md border bg-surface text-center shadow active:cursor-grabbing ${clashes.has(i) ? "border-danger" : sel === i ? "border-bright ring-2 ring-bright/60" : "border-signal/50"} ${c.crossed ? "rotate-90" : ""}`}
                 style={{ left: `${(c.x / CANVAS_W) * 100}%`, top: `${(c.y / CANVAS_H) * 100}%`, width: `${100 / CANVAS_W}%`, height: `${(CARD_H / CANVAS_H) * 100}%`, zIndex: sel === i ? 30 : c.crossed ? 20 : 1 }}
               >
                 <span className="absolute -left-1 -top-1 grid h-5 w-5 place-items-center rounded-full border border-signal/60 bg-surface text-[10px] font-semibold text-bright">{i + 1}</span>
@@ -166,11 +166,11 @@ export function SpreadEditor({ initial }: { initial?: EditableSpread }) {
             <span>This card crosses another (laid sideways over it, like the Celtic Cross).</span>
           </label>
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" className="btn-ghost btn-sm" aria-label="Move left" onClick={() => move(sel, -STEP, 0)}><ArrowLeft size={14} aria-hidden /></button>
-            <button type="button" className="btn-ghost btn-sm" aria-label="Move right" onClick={() => move(sel, STEP, 0)}><ArrowRight size={14} aria-hidden /></button>
-            <button type="button" className="btn-ghost btn-sm" aria-label="Move up" onClick={() => move(sel, 0, -STEP)}><ArrowUp size={14} aria-hidden /></button>
-            <button type="button" className="btn-ghost btn-sm" aria-label="Move down" onClick={() => move(sel, 0, STEP)}><ArrowDown size={14} aria-hidden /></button>
-            <button type="button" className="btn-ghost btn-sm ml-auto" onClick={() => remove(sel)}><Trash2 size={14} aria-hidden /> Remove card</button>
+            <button type="button" className="btn-ghost btn-sm min-h-11 min-w-11" aria-label="Move left" onClick={() => move(sel, -STEP, 0)}><ArrowLeft size={14} aria-hidden /></button>
+            <button type="button" className="btn-ghost btn-sm min-h-11 min-w-11" aria-label="Move right" onClick={() => move(sel, STEP, 0)}><ArrowRight size={14} aria-hidden /></button>
+            <button type="button" className="btn-ghost btn-sm min-h-11 min-w-11" aria-label="Move up" onClick={() => move(sel, 0, -STEP)}><ArrowUp size={14} aria-hidden /></button>
+            <button type="button" className="btn-ghost btn-sm min-h-11 min-w-11" aria-label="Move down" onClick={() => move(sel, 0, STEP)}><ArrowDown size={14} aria-hidden /></button>
+            <button type="button" className="btn-ghost btn-sm ml-auto min-h-11" onClick={() => remove(sel)}><Trash2 size={14} aria-hidden /> Remove card</button>
           </div>
         </div>
       ) : cards.length ? <p className="text-sm text-faint">Select a card to name its position.</p> : null}

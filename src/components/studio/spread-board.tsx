@@ -36,7 +36,7 @@ export function SpreadBoard({
   return (
     <div className="flex flex-col items-center">
       {dealing ? (
-        <div ref={deckRef} className={`relative mb-5 h-[4.5rem] w-12 transition-opacity duration-700 ${deckGone ? "opacity-0" : ""}`} aria-hidden>
+        <div ref={deckRef} className={`relative w-12 transition-all duration-700 ${deckGone ? "mb-0 h-0 opacity-0" : "mb-5 h-[4.5rem]"}`} aria-hidden>
           {[0, 1, 2, 3].map((i) => <div key={i} className="absolute inset-0" style={{ transform: `translateY(${-i * 1.5}px)` }}><CardBack /></div>)}
         </div>
       ) : null}

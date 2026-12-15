@@ -49,7 +49,14 @@ const STEPS: { id: Stage[]; label: string }[] = [
 function Stepper({ stage }: { stage: Stage }) {
   const at = STEPS.findIndex((s) => s.id.includes(stage));
   return (
-    <ol className="mb-8 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs uppercase tracking-[0.16em]" aria-label="Progress">
+    <div className="mb-8">
+      <p className="flex items-center justify-between text-xs uppercase tracking-[0.16em] text-bright sm:hidden" aria-hidden>
+        <span>{STEPS[Math.max(at, 0)].label}</span><span className="text-faint">Step {Math.max(at, 0) + 1} of {STEPS.length}</span>
+      </p>
+      <div className="mt-2 flex gap-1 sm:hidden" aria-hidden>
+        {STEPS.map((s, i) => <span key={s.label} className={`h-1 flex-1 rounded-full ${i <= at ? "bg-signal" : "bg-signal/20"}`} />)}
+      </div>
+    <ol className="hidden flex-wrap items-center gap-x-2 gap-y-1 text-xs uppercase tracking-[0.16em] sm:flex" aria-label="Progress">
       {STEPS.map((s, i) => (
         <li key={s.label} aria-current={i === at ? "step" : undefined} className={`flex items-center gap-2 ${i === at ? "text-bright" : i < at ? "text-signal" : "text-faint"}`}>
           {i > 0 ? <span aria-hidden className="h-px w-4 bg-signal/30" /> : null}
@@ -58,6 +65,7 @@ function Stepper({ stage }: { stage: Stage }) {
         </li>
       ))}
     </ol>
+    </div>
   );
 }
 
@@ -233,14 +241,15 @@ function Reveal({ row, flipped, setFlipped, onNext }: { row: StudioRow; flipped:
         <p className="mx-auto max-w-xl font-display text-xl text-foreground">&ldquo;{row.question}&rdquo;</p>
         <p className="mt-1 text-sm text-faint">{spread.name}</p>
       </div>
-      {row.scenario_id ? <details className="mx-auto max-w-xl"><summary className="cursor-pointer text-center text-sm text-signal hover:text-bright">Remind me who is in front of me</summary><SeekerCard scenarioId={row.scenario_id} className="mt-3" /></details> : null}
+      {row.scenario_id ? <details className="mx-auto max-w-xl"><summary className="cursor-pointer py-3 text-center text-sm text-signal hover:text-bright">Remind me who is in front of me</summary><SeekerCard scenarioId={row.scenario_id} className="mt-3" /></details> : null}
       <SpreadBoard spread={spread} cards={row.cards} dealing deckGone={dealt} flipped={flipped} onFlip={dealt ? (i) => { flip(i); setLast(i); } : undefined} />
+      <div className="sticky bottom-0 z-20 -mx-1 space-y-3 bg-background/90 px-1 pb-3 pt-3 backdrop-blur sm:static sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
       <div className="mx-auto max-w-xl text-center" aria-live="polite">
         {focus !== null && flipped[focus] ? (
-          <div className="arcane-card static p-4">
+          <div className="arcane-card static p-3 sm:p-4">
             <p className="text-xs uppercase tracking-[0.18em] text-signal">{focus + 1}. {spread.positions[focus].label}</p>
             <p className="mt-1 font-display text-2xl text-bright">{DECK_BY_KEY[row.cards[focus].key].name}{row.cards[focus].reversed ? " · reversed" : ""}</p>
-            <p className="mt-1 text-sm text-muted">{spread.positions[focus].hint}</p>
+            <p className="mt-1 hidden text-sm text-muted sm:block">{spread.positions[focus].hint}</p>
           </div>
         ) : (
           <p className="text-sm text-muted">{dealt ? "Turn the cards over one at a time, in order." : "Dealing the cards…"}</p>
@@ -258,6 +267,7 @@ function Reveal({ row, flipped, setFlipped, onNext }: { row: StudioRow; flipped:
           <button type="button" className="btn-gold" onClick={onNext}>Study the cards</button>
         )}
       </div>
+      </div>
     </div>
   );
 }
@@ -272,6 +282,8 @@ function Quiz({ row, onSaved }: { row: StudioRow; onSaved: (r: StudioRow) => voi
   const q = questions[i];
   const card = DECK_BY_KEY[q.card];
   const right = picked === q.answer;
+  const feedback = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (picked !== null) feedback.current?.scrollIntoView({ block: "center", behavior: "smooth" }); }, [picked]);
 
   async function next() {
     const all = [...answers, picked as number];
@@ -295,14 +307,14 @@ function Quiz({ row, onSaved }: { row: StudioRow; onSaved: (r: StudioRow) => voi
               const state = picked === null ? "" : k === q.answer ? "border-signal bg-signal/10" : k === picked ? "border-danger/60 bg-danger/10" : "opacity-60";
               return (
                 <button key={k} type="button" role="radio" aria-checked={picked === k} disabled={picked !== null} onClick={() => setPicked(k)}
-                  className={`block w-full rounded-lg border border-signal/20 px-4 py-3 text-left text-sm transition hover:border-signal/60 disabled:cursor-default ${state}`}>
+                  className={`block min-h-12 w-full rounded-lg border border-signal/20 px-4 py-3 text-left text-sm transition hover:border-signal/60 disabled:cursor-default ${state}`}>
                   {o}
                 </button>
               );
             })}
           </div>
           {picked !== null ? (
-            <div className="mt-4 rounded-lg border border-signal/25 bg-surface-muted p-4 text-sm" role="status">
+            <div ref={feedback} className="mt-4 rounded-lg border border-signal/25 bg-surface-muted p-4 text-sm" role="status">
               <p className={right ? "text-bright" : "text-danger"}>{right ? "Yes, that is the traditional meaning." : "Not quite."}</p>
               <p className="mt-1 text-muted"><span className="text-foreground">{card.name}{q.reversed ? " reversed" : ""}:</span> {q.options[q.answer]}</p>
               <p className="mt-1 text-xs text-faint">Keywords: {card.keywords.join(", ")}</p>
@@ -310,7 +322,7 @@ function Quiz({ row, onSaved }: { row: StudioRow; onSaved: (r: StudioRow) => voi
           ) : null}
           {error ? <div className="mt-4"><ErrorNote message={error} /></div> : null}
           {picked !== null ? (
-            <button type="button" className="btn-gold mt-4" disabled={busy} onClick={next}>
+            <button type="button" className="btn-gold mt-4 w-full sm:w-auto" disabled={busy} onClick={next}>
               {busy ? <Loader2 size={16} className="animate-spin" aria-hidden /> : null} {i + 1 < questions.length ? "Next card" : "See my score"}
             </button>
           ) : null}
@@ -389,7 +401,7 @@ function Done({ row, onEdit, onQuiz }: { row: StudioRow; onEdit: () => void; onQ
         ))}
       </ol>
       {row.journal?.summary ? <div className="arcane-card static p-5"><p className="eyebrow mb-2">✦ Your message</p><p className="whitespace-pre-wrap text-foreground">{row.journal.summary}</p></div> : null}
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap [&>*]:w-full sm:[&>*]:w-auto">
         <button type="button" className="btn-ghost" onClick={onEdit}>Edit my journal</button>
         <button type="button" className="btn-ghost" onClick={onQuiz}>Retake the study questions</button>
         {row.pair_id ? <Link href={`/client/studio/together/${row.pair_id}`} className="btn-gold">Back to the shared reading</Link> : null}

@@ -23,7 +23,7 @@ export function LogoutButton() {
       type="button"
       onClick={logout}
       disabled={busy}
-      className="flex shrink-0 items-center gap-1.5 rounded-full px-3 py-2 text-sm text-muted transition-colors hover:text-bright disabled:opacity-50"
+      className="flex shrink-0 items-center gap-1.5 min-h-11 rounded-full px-3 py-2 text-sm text-muted transition-colors hover:text-bright disabled:opacity-50"
     >
       <LogOut size={15} aria-hidden /> {busy ? "Leaving…" : "Log out"}
     </button>
