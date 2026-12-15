@@ -537,3 +537,8 @@ html { -webkit-tap-highlight-color: transparent; }
 }
 /* Touch screens: even the small buttons meet the 44px comfortable tap size. */
 @media (pointer: coarse) { .btn-sm { min-height: 44px; } }
+
+/* Installed app on phones: the app shell (top bar + tab bar) replaces the website header and footer. */
+@media (max-width: 767px) {
+  html.is-app .app-site-chrome { display: none; }
+}

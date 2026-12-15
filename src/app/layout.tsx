@@ -8,6 +8,7 @@ import { SiteChrome } from "@/components/site-chrome";
 import { THRESHOLD_GATE_SCRIPT, Threshold } from "@/components/magic/threshold";
 import { WORKSHOP_ENABLED } from "@/lib/features";
 import { RegisterAppSw } from "@/components/pwa/register-app-sw";
+import { AppShell } from "@/components/client/app-shell";
 import { INSTALL_EARLY_SCRIPT } from "@/components/pwa/early-script";
 import "./globals.css";
 
@@ -88,6 +89,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <MagicBackdrop />
         {!WORKSHOP_ENABLED ? <Threshold /> : null}
         <SiteChrome><SiteNav /></SiteChrome>
+        <AppShell />
         <main id="content" tabIndex={-1} className="relative z-10 flex-1 outline-none">{children}</main>
         <SiteChrome><SiteFooter /></SiteChrome>
       </body>
