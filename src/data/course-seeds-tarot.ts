@@ -1718,14 +1718,14 @@ You have just met all fourteen Cups cards: the Ace to Ten arc and the four court
 
 Swords are the suit of **air**: thought, truth, communication, conflict and decision. A sword cuts. It separates one thing from another, which makes it the perfect symbol for analysis, honesty, judgement and the painful clarity that sometimes follows. The question beneath every Swords card is: **what do I think, and what is actually true?**
 
-Of the four suits, Swords has a reputation for being the hardest. Its cards show heartache, anxiety, defeat and ending. A beginner can feel that this suit is simply full of bad news. It is worth unlearning that impression, for two reasons.
+Of the four suits, Swords has a reputation for being the hardest. Its cards show worry, anxiety, defeat and ending. A beginner can feel that this suit is simply full of bad news. It is worth unlearning that impression, for two reasons.
 
 First, **Swords describe the mind**, and the mind is where a great deal of suffering takes place, not because the world is cruel but because we think about it in particular ways. Many Swords cards depict *thought patterns* (worry, avoidance, rumination, self-limitation) and thought patterns can change. Second, the suit is **honest**. The truth is rarely painless, but it is where freedom starts.
 
 ### Common misreadings of Swords
 
 - **Swords are not "negative".** Several of the best cards in the deck are Swords: the Ace (clarity), the Six (a passage to calmer water), the Page (curiosity), the Queen (honest perception).
-- **Swords are not external disasters.** The Three of Swords is not a sign that heartbreak is coming; it is a picture of heartbreak, with its own meaning for the person who sees it.
+- **Swords are not external disasters.** The Three of Swords is the clearest example. It is not a heartbreak card, and it does not predict a loss. In this school's classical teaching it describes a mind that has let emotion cloud its judgement.
 - **Swords often describe a story in the mind.** Ask: is this *fact*, or is it a *narrative*? The Eight and Nine of Swords in particular describe situations where the mind makes the cage.
 
 ### The suit's story
@@ -1772,13 +1772,15 @@ Now, the fourteen cards.
 
 **Image.** A heart pierced by three swords against a background of rain and grey cloud.
 
-**Meaning.** A painful truth or separation. Grief is real, and it clears the way for honesty. It is heartache, sorrow and the cutting reality of loss.
+**Meaning.** This is the card of **emotion clouding the mind.** The person lets feeling get in the way of what needs to be logical, so the mind does not stay sharp. A situation that calls for clear thinking becomes an emotional one, and the grief that follows comes from that. The picture is vivid, but it is read through the suit of Swords, which is the mind. In this school's classical teaching it is not a card about heartbreak or romantic loss.
 
-**Reversed or shadow.** Healing begins, or pain is being suppressed. Forgiveness takes time.
+*A note on this reading:* many modern books and decks name this card "heartbreak". That is a popular association rather than the only reading. This course teaches the classical one, and you should know both so you can recognise them when others use them.
 
-**In practice.** This card is **a picture of pain, not a prediction of it.** When it appears, resist the urge to hurry past. Name the hurt, and ask what support is available.
+**Reversed or shadow.** The mind steadies, and the person is able to set feeling aside long enough to think. Or the emotion is being denied, and it clouds the judgement quietly from underneath.
 
-*Question: What hurts, and how can I be gentle with it?*
+**In practice.** Ask where the situation needs logic and where feeling has taken the lead. Do not assume the card means a romance or a loss. It is **a picture of a pattern, not a prediction.** Help the person separate what they feel from what the facts say, and see what each one is asking for.
+
+*Question: Where am I letting feeling answer a question that needs clear thought?*
 
 ## Four of Swords
 
@@ -2983,7 +2985,7 @@ These are *models*, not recipes. Put them into your own voice.
 - **Death.** "This card is about endings and transformation. It is not about literal death. What in your life feels complete, or ready to be?"
 - **The Tower.** "This card shows a structure collapsing and sudden change. It may be describing something that has already happened. How has that been for you?"
 - **The Devil.** "This card is about what binds us: habits, attachments, beliefs. Notice that the chains in the picture are loose. What would loosening them look like?"
-- **Three of Swords.** "This is a picture of heartache. It can name a hurt that is real. What would be gentle for you right now?"
+- **Three of Swords.** "This card shows feeling clouding clear thinking. Is there a situation where emotion has taken over something that needs a cool head? What would the logical view say?"
 - **Ten of Swords.** "This looks dramatic, but its message is that something is finished, and there is a dawn in the picture. What is complete, and what is beginning?"
 - **Nine of Swords.** "This is the card of worry that grows at night. Who could you talk to about this? If it is weighing on you persistently, it would also be worth speaking to a doctor or counsellor."
 

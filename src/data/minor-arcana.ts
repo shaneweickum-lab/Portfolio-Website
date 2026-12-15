@@ -61,7 +61,7 @@ const CUPS: Entry[] = [
 const SWORDS: Entry[] = [
   [["clarity", "truth", "breakthrough"], "A moment of clear insight cuts through confusion. Speak the truth plainly.", "Muddled thinking or harsh words. Clarity is blocked by bias or overthinking."],
   [["stalemate", "denial", "avoidance"], "A difficult choice is being put off. Lowering your guard may be the only way to see what is true.", "The blindfold slips. Pressure to decide mounts, or information finally surfaces."],
-  [["heartache", "sorrow", "truth"], "A painful truth or separation. Grief is real, and it clears the way for honesty.", "Healing begins, or pain is being suppressed. Forgiveness takes time."],
+  [["clouded judgement", "emotion over logic", "an unsteady mind"], "Feeling is getting in the way of clear thinking. A situation that calls for logic is being handled emotionally, and the grief that follows comes from that.", "The mind steadies and feeling is set aside long enough to think. Or emotion is being denied while it quietly clouds the judgement."],
   [["rest", "recovery", "retreat"], "A necessary pause. Withdraw, restore your mind and let the mental noise settle.", "Restlessness or burnout. Rest is refused or you are returning too soon."],
   [["conflict", "hollow victory", "tension"], "A win that costs too much. Choose your battles and ask what the contest is really about.", "Reconciliation, or lingering resentment. Time to let the argument end."],
   [["transition", "passage", "moving on"], "A slow, quiet journey toward calmer waters. Carry only what you need and trust the crossing.", "Resistance to leaving or a stalled transition. Old burdens come along unexamined."],
