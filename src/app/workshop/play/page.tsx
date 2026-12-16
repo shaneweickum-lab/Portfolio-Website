@@ -23,6 +23,16 @@ export default function PlayPage() {
       />
       <section className="px-6 pb-20">
         <div className="mx-auto max-w-5xl">
+          <Reveal>
+            <div className="arcane-card static mb-8 flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
+              <div>
+                <p className="eyebrow mb-1">Take it as a course</p>
+                <p className="font-display text-2xl text-foreground">Prompting by Playing</p>
+                <p className="mt-1 text-sm text-muted">The same activities as a free, self-paced course with progress tracking and a certificate.</p>
+              </div>
+              <Link href="/workshop/courses" className="btn-gold shrink-0">See the course <ArrowRight size={16} aria-hidden /></Link>
+            </div>
+          </Reveal>
           <ol className="grid grid-cols-1 gap-5 md:grid-cols-2">
             {PLAY_ACTIVITIES.map((a, i) => (
               <li key={a.slug} className={a.order === 1 ? "md:col-span-2" : undefined}>
