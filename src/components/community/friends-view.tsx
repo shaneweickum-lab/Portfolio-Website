@@ -24,7 +24,7 @@ function Unlock({ onUnlocked }: { onUnlocked: () => void }) {
     setBusy(false);
   }
   return (
-    <div className="arcane-card static mx-auto max-w-xl space-y-4 p-5 sm:p-8">
+    <div className="arcane-card static max-w-xl space-y-4 p-5 sm:p-8">
       <p className="font-display text-xl text-foreground">Friends is for students and clients</p>
       <p className="text-muted">It opens when you join a paid course, book a session, or have an invitation code from Shane.</p>
       <form onSubmit={go} className="space-y-3">
@@ -57,7 +57,7 @@ function ProfileForm({ initial, guidelines, onSaved }: { initial: Profile | null
     setBusy(false);
   }
   return (
-    <form onSubmit={save} className="arcane-card static mx-auto max-w-2xl space-y-5 p-5 sm:p-8">
+    <form onSubmit={save} className="arcane-card static max-w-2xl space-y-5 p-5 sm:p-8">
       <p className="text-muted">{initial ? "Your public profile. Only members can see it." : "Make a profile to find friends, chat, and read together. You choose a handle and a display name. Your email and real details are never shown."}</p>
       {error ? <ErrorNote message={error} /> : null}
       <div className="grid gap-4 sm:grid-cols-2">

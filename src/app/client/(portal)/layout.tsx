@@ -10,10 +10,10 @@ export default async function PortalLayout({ children }: { children: React.React
 
   return (
     <>
-      {/* Phones get the app shell (see AppShell in the root layout); tablets and up get the site header and a tab row. */}
-      <div className="mx-auto w-full max-w-5xl px-4 pb-10 pt-3 sm:px-6 md:py-12">
+      {/* Phones get the app shell (see AppShell in the root layout); tablets get a tab row; desktops a sidebar. */}
+      <div className="mx-auto w-full max-w-6xl px-4 pb-10 pt-3 sm:px-6 md:py-12 lg:grid lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:gap-14">
         <PortalNav />
-        {children}
+        <div className="min-w-0 max-w-4xl">{children}</div>
       </div>
     </>
   );
