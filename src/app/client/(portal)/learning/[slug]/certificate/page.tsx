@@ -80,7 +80,7 @@ export default function CertificatePage({ params }: { params: Promise<{ slug: st
           <Sigil className="pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[min(110%,620px)] -translate-x-1/2 -translate-y-1/2 text-signal opacity-15" />
         )}
         <div className="relative">
-          <p className="eyebrow mb-4 justify-center">{isTech ? "DreamWell School of Artificial Intelligence" : "DreamWell School of Magick"}</p>
+          <p className="eyebrow mb-4 justify-center">{isTech ? "DreamWell School of Technology" : "DreamWell School of Magick"}</p>
           <h1 className="font-display text-3xl font-semibold text-gilded sm:text-5xl">Certificate of Completion</h1>
           <p className="mt-8 text-muted">This certifies that</p>
           <p className="mt-3 break-words font-display text-4xl font-semibold text-foreground sm:text-6xl">{data.name}</p>

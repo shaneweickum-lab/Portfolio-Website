@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { WORKSHOP_ENABLED } from "@/lib/features";
 
 export const metadata: Metadata = {
-  title: { default: "DreamWell School of Artificial Intelligence", template: "%s · DreamWell AI" },
+  title: { default: "DreamWell School of Technology", template: "%s · DreamWell Technology" },
   description:
     "AI tutoring, courses, a plain-English glossary and explainers from Shane Weickum. Making AI make sense.",
 };

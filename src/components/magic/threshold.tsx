@@ -16,10 +16,11 @@ import { sparkleBurst } from "@/lib/magic-events";
 
 export const THRESHOLD_KEY = "sw-entered";
 const AI_KEY = "sw-entered-ai";
-export type ThresholdWing = "spiritual" | "workshop";
+export type ThresholdWing = "spiritual" | "workshop" | "knowledge";
 const WINGS = {
+  knowledge: { path: "/", key: THRESHOLD_KEY, glyphs: Array.from("ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ"), font: "font-runic", eyebrow: "Welcome", tag: "School of Knowledge", label: "Welcome to DreamWell School of Knowledge", glow: ["#f6e7bd", "#c5a363"] },
   spiritual: { path: "/", key: THRESHOLD_KEY, glyphs: Array.from("ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ"), font: "font-runic", eyebrow: "Welcome, seeker", tag: "School of Magick", label: "Welcome to DreamWell School of Magick", glow: ["#f6e7bd", "#c5a363"] },
-  workshop: { path: "/workshop", key: AI_KEY, glyphs: Array.from("01⌬◇{}</>01⌬◇∴λ01⌘◇{}∑"), font: "font-mono", eyebrow: "Welcome, builder", tag: "School of Artificial Intelligence", label: "Welcome to DreamWell School of Artificial Intelligence", glow: ["#b9f0e8", "#5eb8b2"] },
+  workshop: { path: "/workshop", key: AI_KEY, glyphs: Array.from("01⌬◇{}</>01⌬◇∴λ01⌘◇{}∑"), font: "font-mono", eyebrow: "Welcome, builder", tag: "School of Technology", label: "Welcome to DreamWell School of Technology", glow: ["#b9f0e8", "#5eb8b2"] },
 } as const;
 const NAME = "DreamWell";
 

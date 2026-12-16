@@ -25,7 +25,7 @@ export function WorkshopHeader({
       <CircuitSigil className="pointer-events-none absolute left-1/2 top-6 aspect-square w-[min(110vw,640px)] -translate-x-1/2 text-signal opacity-15" />
       <div className="relative mx-auto max-w-5xl text-center">
         <Link href="/workshop" className="eyebrow mb-8 transition-colors hover:text-bright">
-          <ArrowLeft size={14} /> DreamWell AI
+          <ArrowLeft size={14} /> DreamWell Technology
         </Link>
         <Reveal>
           <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center text-signal drop-shadow-[0_0_14px_rgb(var(--signal-rgb)/0.6)]">

@@ -12,7 +12,7 @@ const ITEMS: { href: string; label: string; badge?: boolean; also?: string[] }[]
   { href: "/client/dashboard", label: "Dashboard" },
   { href: "/client/appointments", label: "Appointments" },
   { href: "/client/readings", label: "Readings" },
-  { href: "/client/learning", label: "Learning" },
+  { href: "/client/learning", label: "Learning", also: ["/client/classroom"] },
   { href: "/client/journal", label: "Journal" },
   { href: "/client/studio", label: "Studio" },
   ...(WORKSHOP ? [{ href: "/client/lab", label: "Prompt Lab" }, { href: "/client/build-log", label: "Build log" }] : []),

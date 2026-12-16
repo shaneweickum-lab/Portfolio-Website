@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { WORKSHOP_ENABLED } from "@/lib/features";
+import { SCHOOLS } from "@/lib/brand";
 import { HomeContent } from "@/components/home/home-content";
 import { ArrowRight, BookOpen, Cpu, GraduationCap, Library, MessagesSquare, Moon, Sparkles, Flame, Wand2 } from "lucide-react";
 import { Reveal } from "@/components/magic/reveal";
@@ -15,9 +16,9 @@ const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://shaneweickum.com";
 export function generateMetadata(): Metadata {
   if (WORKSHOP_ENABLED) {
     return {
-      title: "Shane Weickum | Spiritual Guidance & AI Teaching",
+      title: "DreamWell School of Knowledge | Shane Weickum",
       description:
-        "Two ways in: spiritual wisdom and guidance (tarot, runes, I Ching, energy cleansing) and the DreamWell School of Artificial Intelligence (AI tutoring, courses and plain-English explainers).",
+        "A home for what I learn and share: the DreamWell School of Magick (tarot, runes, I Ching, energy cleansing) and the DreamWell School of Technology (AI tutoring, courses and plain-English explainers).",
     };
   }
   return {
@@ -70,6 +71,8 @@ const WORKSHOP = [
   { icon: Wand2, text: "Articles and projects" },
 ];
 
+const SOON = SCHOOLS.filter((x) => !x.live);
+
 function Gateway() {
   return (
     <div className="px-6 pb-20 pt-16 md:pt-24">
@@ -77,12 +80,12 @@ function Gateway() {
         <Reveal>
           <div className="mx-auto mb-14 max-w-2xl text-center md:mb-20">
             <p className="eyebrow mb-5 justify-center">
-              <Sparkles size={14} aria-hidden /> Shane Weickum
+              <Sparkles size={14} aria-hidden /> DreamWell
             </p>
-            <h1 className="text-gilded mb-5 text-5xl font-semibold leading-[1.05] sm:text-6xl md:text-7xl">Two ways in</h1>
+            <h1 className="text-gilded mb-5 text-5xl font-semibold leading-[1.05] sm:text-6xl md:text-7xl">School of Knowledge</h1>
             <p className="text-lg leading-relaxed text-muted md:text-xl">
-              One curious mind, two paths of understanding. Choose the door that calls to you; both open into the same
-              place, with one account and one way to book.
+              A home for everything I learn and want to share. Each school below is its own path of understanding, and
+              all of them open into the same place, with one account and one way to book.
             </p>
           </div>
         </Reveal>
@@ -92,12 +95,12 @@ function Gateway() {
             <Link
               href="/home"
               className="arcane-card group relative flex h-full flex-col overflow-hidden p-8 md:p-10"
-              aria-label="Enter the spiritual wing"
+              aria-label="Enter the School of Magick"
             >
               <Sigil className="absolute -right-24 -top-24 h-72 w-72 text-signal opacity-25 transition-opacity duration-700 group-hover:opacity-45" />
               <div className="relative flex flex-1 flex-col">
                 <p className="eyebrow mb-3">
-                  <Moon size={14} aria-hidden /> The spiritual path
+                  <Moon size={14} aria-hidden /> School of Magick
                 </p>
                 <h2 className="mb-3 text-4xl font-semibold text-gilded md:text-5xl">Ancient wisdom, modern understanding</h2>
                 <p className="mb-7 leading-relaxed text-muted">
@@ -111,7 +114,7 @@ function Gateway() {
                   ))}
                 </ul>
                 <span className="btn-gold mt-auto self-start">
-                  Enter the spiritual wing <ArrowRight size={16} aria-hidden />
+                  Enter the School of Magick <ArrowRight size={16} aria-hidden />
                 </span>
               </div>
             </Link>
@@ -121,12 +124,12 @@ function Gateway() {
             <Link
               href="/workshop"
               className="theme-workshop arcane-card group relative flex h-full flex-col overflow-hidden p-8 md:p-10"
-              aria-label="Enter the AI School"
+              aria-label="Enter the School of Technology"
             >
               <CircuitSigil className="absolute -right-24 -top-24 h-72 w-72 text-signal opacity-25 transition-opacity duration-700 group-hover:opacity-45" />
               <div className="relative flex flex-1 flex-col">
                 <p className="eyebrow mb-3" style={{ fontFamily: "var(--font-mono)", letterSpacing: "0.18em" }}>
-                  <Cpu size={14} aria-hidden /> AI School
+                  <Cpu size={14} aria-hidden /> Technology
                 </p>
                 <h2 className="mb-3 text-4xl font-semibold text-gilded md:text-5xl">Making AI make sense</h2>
                 <p className="mb-7 leading-relaxed text-muted">
@@ -140,12 +143,20 @@ function Gateway() {
                   ))}
                 </ul>
                 <span className="btn-gold mt-auto self-start">
-                  Enter the AI School <ArrowRight size={16} aria-hidden />
+                  Enter the School of Technology <ArrowRight size={16} aria-hidden />
                 </span>
               </div>
             </Link>
           </Reveal>
         </div>
+
+        {SOON.length > 0 && (
+          <Reveal delay={0.1}>
+            <p className="mx-auto mt-12 max-w-xl text-center text-sm text-muted">
+              Opening in time: {SOON.map((x) => x.name).join(" · ")}. New schools join as I learn, and each one will sit under the same roof.
+            </p>
+          </Reveal>
+        )}
 
         <Reveal delay={0.1}>
           <p className="mx-auto mt-14 max-w-xl text-center text-sm text-faint">

@@ -9,7 +9,7 @@ import { StatusBadge, TechChips } from "@/components/workshop/projects/project-u
 
 export const metadata: Metadata = {
   title: "Projects",
-  description: "Things built in the AI School: browser tools, a chatbot studio, Claude skills and a family-learning app.",
+  description: "Things built in the School of Technology: browser tools, a chatbot studio, Claude skills and a family-learning app.",
 };
 
 // Re-check the database every few minutes so edits appear without a redeploy.
@@ -22,7 +22,7 @@ export default async function ProjectsPage() {
     <div>
       <WorkshopHeader
         icon={<Boxes size={44} />}
-        eyebrow="DreamWell AI · Projects"
+        eyebrow="DreamWell Technology · Projects"
         title="Projects"
         blurb="Things I've built while learning, teaching and tinkering, with notes on how they work and, where it matters, what hasn't been verified."
         count={projects?.length ?? null}
