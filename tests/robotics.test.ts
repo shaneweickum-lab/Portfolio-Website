@@ -104,10 +104,11 @@ describe("World and simulation", () => {
 });
 
 describe("AI briefing", () => {
-  it("contains rules but no map data", () => {
+  it("has the rules and script structure but nothing about any challenge", () => {
+    const p = aiPrompt();
+    assert.ok(p.includes("RobotScript") && p.includes("program:") && p.includes("CHEAT") === false);
     for (const ch of CHALLENGES) {
-      const p = aiPrompt(ch);
-      assert.ok(p.includes("RobotScript") && p.includes("program:") && p.includes(ch.name));
+      assert.ok(!p.includes(ch.name) && !p.includes(ch.story) && !ch.intel.terrain.some((t) => p.includes(t)));
     }
   });
 });
