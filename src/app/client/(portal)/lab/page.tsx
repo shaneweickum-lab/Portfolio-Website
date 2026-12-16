@@ -8,6 +8,7 @@ import { PageSkeleton } from "@/components/client/skeleton";
 import { ErrorNote, PageHeader } from "@/components/client/page-header";
 import { api, formatDay } from "@/components/client/api";
 import type { LabPrompt } from "@/components/client/lab-editor";
+import { LabCommunity } from "@/components/client/lab-community";
 
 export default function LabPage() {
   const [items, setItems] = useState<LabPrompt[] | null>(null);
@@ -48,6 +49,7 @@ export default function LabPage() {
           ))}
         </ul>
       )}
+      <LabCommunity />
     </div>
   );
 }

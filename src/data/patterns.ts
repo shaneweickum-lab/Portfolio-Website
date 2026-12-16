@@ -101,7 +101,7 @@ export const PATTERNS: Pattern[] = [
 export const getPattern = (slug: string) => PATTERNS.find((p) => p.slug === slug) ?? null;
 
 /** Joins the builder's parts into one prompt, skipping any that are empty. */
-export function assemblePrompt(p: { role?: string; task?: string; context?: string; format?: string; constraints?: string }): string {
-  const part = (label: string, v?: string) => (v && v.trim() ? `${label}\n${v.trim()}` : "");
+export function assemblePrompt(p: { role?: string | null; task?: string | null; context?: string | null; format?: string | null; constraints?: string | null }): string {
+  const part = (label: string, v?: string | null) => (v && v.trim() ? `${label}\n${v.trim()}` : "");
   return [part("Role", p.role), part("Task", p.task), part("Context", p.context), part("Format", p.format), part("Rules", p.constraints)].filter(Boolean).join("\n\n");
 }
