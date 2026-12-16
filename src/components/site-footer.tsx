@@ -26,9 +26,9 @@ export function SiteFooter() {
           <p className="flex flex-wrap items-center justify-center gap-x-2 text-[0.68rem] uppercase tracking-[0.2em] text-faint">
             {WORKSHOP && (
               <>
-                <Link href="/home" className="hover:text-bright">Spiritual wing</Link>
+                <Link href="/home" className="hover:text-bright">DreamWell School of Magick</Link>
                 <span className="mx-2">·</span>
-                <Link href="/workshop" className="hover:text-bright">The Workshop</Link>
+                <Link href="/workshop" className="hover:text-bright">DreamWell School of Artificial Intelligence</Link>
                 <span className="mx-2">·</span>
               </>
             )}

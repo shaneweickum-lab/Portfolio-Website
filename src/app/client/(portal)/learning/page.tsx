@@ -53,7 +53,7 @@ export default function LearningPage() {
               {WORKSHOP ? (
                 <>
                   Free courses are open in both wings: <em>Foundations of Divination</em> at the DreamWell School and{" "}
-                  <em>AI Foundations</em> in the Workshop.
+                  <em>AI Foundations</em> in the AI School.
                 </>
               ) : (
                 <>
@@ -67,7 +67,7 @@ export default function LearningPage() {
               </Link>
               {WORKSHOP && (
                 <Link href="/workshop/courses" className="btn-ghost">
-                  The Workshop <ArrowRight size={16} />
+                  The AI School <ArrowRight size={16} />
                 </Link>
               )}
             </div>
@@ -80,7 +80,7 @@ export default function LearningPage() {
               <article className="arcane-card static p-6 sm:p-8">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="eyebrow mb-1">{WORKSHOP && e.course.wing === "tech" ? "⌬ The Workshop" : "✦ DreamWell School"}</p>
+                    <p className="eyebrow mb-1">{WORKSHOP && e.course.wing === "tech" ? "⌬ DreamWell AI School" : "✦ DreamWell School of Magick"}</p>
                     <h2 className="font-display text-2xl font-semibold text-gilded sm:text-3xl">{e.course.title}</h2>
                   </div>
                   {e.completed_at && <span className="badge badge-confirmed">Completed</span>}

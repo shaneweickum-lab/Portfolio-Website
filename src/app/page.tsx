@@ -17,7 +17,7 @@ export function generateMetadata(): Metadata {
     return {
       title: "Shane Weickum | Spiritual Guidance & AI Teaching",
       description:
-        "Two ways in: spiritual wisdom and guidance (tarot, runes, I Ching, energy cleansing) and The Workshop (AI tutoring, courses and plain-English explainers).",
+        "Two ways in: spiritual wisdom and guidance (tarot, runes, I Ching, energy cleansing) and the DreamWell School of Artificial Intelligence (AI tutoring, courses and plain-English explainers).",
     };
   }
   return {
@@ -121,12 +121,12 @@ function Gateway() {
             <Link
               href="/workshop"
               className="theme-workshop arcane-card group relative flex h-full flex-col overflow-hidden p-8 md:p-10"
-              aria-label="Enter the Workshop"
+              aria-label="Enter the AI School"
             >
               <CircuitSigil className="absolute -right-24 -top-24 h-72 w-72 text-signal opacity-25 transition-opacity duration-700 group-hover:opacity-45" />
               <div className="relative flex flex-1 flex-col">
                 <p className="eyebrow mb-3" style={{ fontFamily: "var(--font-mono)", letterSpacing: "0.18em" }}>
-                  <Cpu size={14} aria-hidden /> The Workshop
+                  <Cpu size={14} aria-hidden /> AI School
                 </p>
                 <h2 className="mb-3 text-4xl font-semibold text-gilded md:text-5xl">Making AI make sense</h2>
                 <p className="mb-7 leading-relaxed text-muted">
@@ -140,7 +140,7 @@ function Gateway() {
                   ))}
                 </ul>
                 <span className="btn-gold mt-auto self-start">
-                  Enter the Workshop <ArrowRight size={16} aria-hidden />
+                  Enter the AI School <ArrowRight size={16} aria-hidden />
                 </span>
               </div>
             </Link>

@@ -20,7 +20,7 @@ export default async function FieldNotesPage() {
     <div>
       <WorkshopHeader
         icon={<NotebookPen size={44} />}
-        eyebrow="The Workshop · Field Notes"
+        eyebrow="DreamWell AI · Field Notes"
         title="Field Notes"
         blurb="Short, plain-English explainers and how-tos on AI. Durable ideas over hype, with honest notes on what these tools can't do."
         count={articles?.length ?? null}
