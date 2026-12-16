@@ -198,8 +198,9 @@ export function ProvingGround() {
               ))}
             </div>
             <p className="mt-4 text-xs text-faint">You are never shown the map in advance. A new one is generated every time you run, so design for any layout, not one you saw.</p>
-            <button type="button" className="btn-ghost btn-sm mt-4" onClick={() => copy("ai", aiPrompt(challenge))}>
-              {copied === "ai" ? <Check size={14} /> : <Copy size={14} />} Copy the briefing for your AI
+            <p className="mt-2 text-xs text-faint">The AI copy contains only the game rules and the RobotScript structure. Describe this challenge to your AI in your own words, then paste its blueprint back in.</p>
+            <button type="button" className="btn-ghost btn-sm mt-4" onClick={() => copy("ai", aiPrompt())}>
+              {copied === "ai" ? <Check size={14} /> : <Copy size={14} />} Copy the rules for your AI
             </button>
           </section>
 

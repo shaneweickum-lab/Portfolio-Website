@@ -73,25 +73,21 @@ export const getChallenge = (id: string) => CHALLENGES.find((c) => c.id === id);
 
 const row = (p: Part, extra = "") => `- ${p.id}: cost ${p.cost}, mass ${p.mass}${extra}. ${p.note}`;
 
-/** The complete instructions to paste into any AI chat. It contains rules and the briefing, never a map. */
-export function aiPrompt(c: Challenge): string {
-  return `You are helping me design and program a robot for a 2D engineering game called The Proving Ground. I will paste your answer into the game, run it, and tell you what happened. Please design the robot as a COPY-AND-PASTE BLUEPRINT in exactly the format shown below.
+/**
+ * What the player pastes into an AI first: the rules of the game and the RobotScript structure, and nothing about
+ * any particular challenge. The player has to describe their challenge to the AI themselves.
+ */
+export function aiPrompt(): string {
+  return `You are helping me design and program a robot for a 2D engineering game called The Proving Ground. I will describe a challenge to you in my own words. You then design the robot as a COPY-AND-PASTE BLUEPRINT in exactly the format shown below. I will paste your answer into the game, run it, and tell you what happened.
 
-CHALLENGE: ${c.name}
-${c.story}
-Goal: drive from the start (west side, heading east) to the goal circle (east side) within ${c.limit} seconds. The arena is 48 wide by 24 tall. The goal is reached within 2 units of its centre.
-IMPORTANT: the map is procedurally generated on every run. You are NOT told where anything is. Your robot must sense and react, and it will be tested on several different maps. Think like an engineer: robustness beats luck.
+Do not guess the challenge. If my description is missing something you need (budget limits, time limit, which hazards exist), ask me before designing.
 
-What I know in advance (kinds only, never positions):
-Hazards:
-${c.intel.hazards.map((s) => `- ${s}`).join("\n") || "- none"}
-Moving terrain:
-${c.intel.terrain.map((s) => `- ${s}`).join("\n") || "- none"}
-Moving objects:
-${c.intel.objects.map((s) => `- ${s}`).join("\n") || "- none"}
-Falling in a pit ends the run instantly. Running out of battery or integrity ends it too.
-
-BUDGET: total cost must be at most ${c.budget.cost} and total mass at most ${c.budget.mass}. Heavier robots are slower and accelerate worse. Sensors and the computer drain the battery.
+GENERAL RULES OF THE GAME
+- The robot starts at the west edge of a 48 by 24 arena, facing east, and must get within 2 units of the goal circle on the east side before time runs out.
+- The map is procedurally generated on every run and the robot is never told where anything is. It must sense and react, and it will be tested on many different maps. Robustness beats luck.
+- A challenge has a cost budget and a mass limit (I will tell you them). Heavier robots are slower and accelerate worse. Sensors and the computer drain the battery.
+- Things a map can contain: boulders (solid); bottomless pits (falling in ends the run); tide channels that fill with water and drain on a cycle (water slows a robot and damages it unless it has flotation skirts); conveyor belts that push a robot sideways and reverse direction (wheels slip badly, tracks grip); sliding shutter walls with a moving gap; patrol drones (a hit costs 25 damage, 12 with shield plating). Not every map has every kind.
+- A run also ends if the battery is empty and the robot stops, or its integrity reaches 0.
 
 PARTS (pick exactly one chassis, drive, motor, battery and cpu; any number of sensors and extras):
 Chassis:
