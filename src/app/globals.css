@@ -542,3 +542,29 @@ html { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 767px) {
   html.is-app .app-site-chrome { display: none; }
 }
+
+/* The AI school's entrance: same choreography, cool circuit colours. */
+.threshold[data-wing="workshop"] {
+  color: #b9f0e8;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 42%, rgb(20 70 76 / 0.55), transparent 70%),
+    radial-gradient(ellipse at 50% 120%, rgb(18 60 64 / 0.5), transparent 60%),
+    #06100f;
+}
+.threshold[data-wing="workshop"] .th-sky span { background: #b9f0e8; box-shadow: 0 0 6px rgb(185 240 232 / 0.8); }
+.threshold[data-wing="workshop"] .th-aurora {
+  background:
+    radial-gradient(circle at 30% 35%, rgb(40 120 130 / 0.45), transparent 32%),
+    radial-gradient(circle at 70% 60%, rgb(30 110 100 / 0.35), transparent 30%),
+    radial-gradient(circle at 55% 30%, rgb(94 184 178 / 0.2), transparent 25%);
+}
+.threshold[data-wing="workshop"] .th-petal, .threshold[data-wing="workshop"] .th-ticks { stroke: #4d9893; }
+.threshold[data-wing="workshop"] .th-rune { fill: #b9f0e8; font-size: 15px; }
+.threshold[data-wing="workshop"] .th-moon { filter: drop-shadow(0 0 10px rgb(185 240 232 / 0.9)); color: #b9f0e8; }
+.threshold[data-wing="workshop"] .th-eyebrow { color: #5eb8b2; font-family: var(--font-mono); }
+.threshold[data-wing="workshop"] .th-name { color: #dffaf5; text-shadow: 0 0 28px rgb(94 184 178 / 0.5), 0 0 2px rgb(185 240 232 / 0.6); }
+.threshold[data-wing="workshop"] .th-tag { color: #8fb8b4; }
+.threshold[data-wing="workshop"] .th-enter { border-color: rgb(94 184 178 / 0.7); background: rgb(94 184 178 / 0.08); color: #dffaf5; box-shadow: 0 0 24px rgb(94 184 178 / 0.25), inset 0 0 18px rgb(94 184 178 / 0.12); }
+.threshold[data-wing="workshop"] .th-enter:hover, .threshold[data-wing="workshop"] .th-enter:focus-visible { background: rgb(94 184 178 / 0.2); box-shadow: 0 0 40px rgb(185 240 232 / 0.5), inset 0 0 22px rgb(94 184 178 / 0.2); }
+.threshold[data-wing="workshop"] .th-skip-btn:hover, .threshold[data-wing="workshop"] .th-skip-btn:focus-visible { color: #b9f0e8; }
+.threshold[data-wing="workshop"] .th-draw { stroke: #5eb8b2; filter: drop-shadow(0 0 3px rgb(185 240 232 / 0.55)); }

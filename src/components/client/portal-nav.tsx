@@ -5,13 +5,17 @@ import { usePathname } from "next/navigation";
 import { LogoutButton } from "./logout-button";
 import { useWaiting } from "./use-waiting";
 
-const ITEMS = [
+// Read per module (not imported) so the build can drop hidden-Workshop code from the browser bundle.
+const WORKSHOP = process.env.WORKSHOP_FLAG === "true";
+
+const ITEMS: { href: string; label: string; badge?: boolean; also?: string[] }[] = [
   { href: "/client/dashboard", label: "Dashboard" },
   { href: "/client/appointments", label: "Appointments" },
   { href: "/client/readings", label: "Readings" },
   { href: "/client/learning", label: "Learning" },
   { href: "/client/journal", label: "Journal" },
   { href: "/client/studio", label: "Studio" },
+  ...(WORKSHOP ? [{ href: "/client/lab", label: "Prompt Lab" }, { href: "/client/build-log", label: "Build log" }] : []),
   { href: "/client/friends", label: "Friends", badge: true },
   { href: "/client/numerology", label: "Numerology", also: ["/client/codex"] },
   { href: "/client/settings", label: "Settings" },

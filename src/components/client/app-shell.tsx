@@ -8,12 +8,15 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useDragControls, useReducedMotion } from "framer-motion";
 import {
   BookMarked, CalendarDays, ChevronLeft, ChevronRight, Compass, Download, Eye, GraduationCap, Hash, Home, LogOut,
-  MoreHorizontal, Moon, NotebookPen, ScrollText, Scale, Settings, Sparkles, Users, WandSparkles, Wind, X,
+  Blocks, FlaskConical, Hammer, MoreHorizontal, Moon, NotebookPen, ScrollText, Scale, Settings, Sparkles, Users, WandSparkles, Wind, X,
 } from "lucide-react";
 import { isPortalPath } from "@/components/site-chrome";
 import { useWaiting } from "./use-waiting";
 import { useInstall } from "@/components/pwa/install";
 import { forgetPushOnThisDevice } from "@/components/pwa/client-push";
+
+// Read per module (not imported) so the build can drop hidden-Workshop code from the browser bundle.
+const WORKSHOP = process.env.WORKSHOP_FLAG === "true";
 
 type Tab = { href: string; label: string; icon: typeof Home; also?: string[] };
 
@@ -38,6 +41,7 @@ const MORE: Tab[] = [
   { href: "/client/readings", label: "Readings", icon: ScrollText },
   { href: "/client/journal", label: "Journal", icon: NotebookPen },
   { href: "/client/friends", label: "Friends", icon: Users },
+  ...(WORKSHOP ? [{ href: "/client/lab", label: "Prompt Lab", icon: FlaskConical }, { href: "/client/build-log", label: "Build log", icon: Hammer }] : []),
   { href: "/client/numerology", label: "Numerology", icon: Hash, also: ["/client/codex"] },
   { href: "/client/settings", label: "Settings", icon: Settings },
 ];
@@ -47,6 +51,7 @@ const EXPLORE: Tab[] = [
   { href: "/divination", label: "Divination", icon: Eye },
   { href: "/cleansing", label: "Cleansing", icon: Wind },
   { href: "/grimoire", label: "Grimoire", icon: BookMarked },
+  ...(WORKSHOP ? [{ href: "/workshop/patterns", label: "Pattern Library", icon: Blocks }, { href: "/workshop/glossary", label: "AI glossary", icon: BookMarked }] : []),
   { href: "/grimoire/numerology/calculator", label: "Numerology calculator", icon: Hash },
 ];
 const ABOUT: Tab[] = [
@@ -64,6 +69,13 @@ const SITE_TITLES: [RegExp, string][] = [
   [/^\/grimoire\/numerology/, "Numerology"],
   [/^\/grimoire\/entries/, "Entries"],
   [/^\/grimoire/, "Grimoire"],
+  [/^\/workshop\/patterns/, "Patterns"],
+  [/^\/workshop\/glossary/, "Glossary"],
+  [/^\/workshop\/courses/, "AI courses"],
+  [/^\/workshop\/tutoring/, "Tutoring"],
+  [/^\/workshop\/articles/, "Field notes"],
+  [/^\/workshop\/projects/, "Projects"],
+  [/^\/workshop/, "AI School"],
   [/^\/dreamwell/, "Courses"],
   [/^\/academy/, "Academy"],
   [/^\/appointments\/thanks/, "Thank you"],
@@ -83,6 +95,12 @@ const TITLES: [RegExp, string][] = [
   [/^\/client\/learning\/[^/]+\/lesson/, "Lesson"],
   [/^\/client\/learning\/[^/]+/, "Course"],
   [/^\/client\/learning/, "Learning"],
+  [/^\/client\/lab\/new/, "New prompt"],
+  [/^\/client\/lab\/[^/]+/, "Prompt"],
+  [/^\/client\/lab/, "Prompt Lab"],
+  [/^\/client\/build-log\/new/, "New entry"],
+  [/^\/client\/build-log\/[^/]+/, "Build log entry"],
+  [/^\/client\/build-log/, "Build log"],
   [/^\/client\/journal\/new/, "New entry"],
   [/^\/client\/journal\/[^/]+/, "Journal entry"],
   [/^\/client\/journal/, "Journal"],

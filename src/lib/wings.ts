@@ -35,6 +35,7 @@ export const WING_NAV: Record<WingKey, NavLink[]> = {
     { href: "/workshop/tutoring", label: "Tutoring" },
     { href: "/workshop/courses", label: "Courses" },
     { href: "/workshop/glossary", label: "Glossary" },
+    { href: "/workshop/patterns", label: "Patterns" },
     { href: "/workshop/articles", label: "Articles" },
     { href: "/workshop/projects", label: "Projects" },
     { href: "/appointments?wing=tech", label: "Book" },
