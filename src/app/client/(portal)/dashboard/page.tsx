@@ -113,23 +113,9 @@ export default function DashboardPage() {
         ))}
       </div>
 
-      {/* Phones: one-tap doors into the rest of the Sanctuary. */}
-      <Reveal delay={0.06} className="mt-6 md:hidden">
-        <p className="eyebrow mb-3">✦ Open</p>
-        <div className="grid grid-cols-2 gap-2.5">
-          {QUICK.map(({ href, label, hint, Icon }) => (
-            <Link key={href} href={href} className="press flex items-center gap-3 rounded-2xl border border-signal/15 bg-white/[0.02] p-3.5">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-signal/12 text-signal"><Icon size={19} aria-hidden /></span>
-              <span className="min-w-0">
-                <span className="block truncate text-[15px] text-foreground">{label}</span>
-                <span className="block truncate text-xs text-faint">{hint}</span>
-              </span>
-            </Link>
-          ))}
-        </div>
-      </Reveal>
-
-      <Reveal delay={0.1} className="mt-8">
+      <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-start">
+        <div className="min-w-0">
+      <Reveal delay={0.1} className="min-w-0">
         <section className="arcane-card static p-5 sm:p-8">
           <p className="eyebrow mb-3">✦ Next session</p>
           {next ? (
@@ -166,6 +152,25 @@ export default function DashboardPage() {
           </section>
         </Reveal>
       ) : null}
+
+        </div>
+        <Reveal delay={0.12}>
+          <aside aria-label="Quick links" className="rounded-2xl border border-signal/15 bg-white/[0.02] p-4 lg:p-5">
+            <p className="eyebrow mb-3">✦ Open</p>
+            <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-1">
+              {QUICK.map(({ href, label, hint, Icon }) => (
+                <Link key={href} href={href} className="press flex items-center gap-3 rounded-xl border border-signal/10 p-3 transition-colors hover:border-signal/30">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-signal/12 text-signal"><Icon size={19} aria-hidden /></span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-[15px] text-foreground">{label}</span>
+                    <span className="block truncate text-xs text-faint">{hint}</span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </aside>
+        </Reveal>
+      </div>
 
       <Reveal delay={0.15} className="mt-8">
         <div className="divider-ornate mb-6" aria-hidden>
