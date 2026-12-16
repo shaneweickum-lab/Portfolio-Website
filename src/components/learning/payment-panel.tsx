@@ -1,4 +1,5 @@
 import { ExternalLink, Hourglass } from "lucide-react";
+import { PayByCard } from "@/components/learning/pay-by-card";
 import { PendingCode } from "@/components/learning/pending-code";
 
 /** Shown once someone has asked to buy a paid course: how to pay and what happens next. */
@@ -25,6 +26,7 @@ export function PaymentPanel({
         <strong className="text-foreground">{courseTitle}</strong> is reserved for you. It unlocks as soon as your
         payment of <strong className="text-foreground">${amount.toFixed(2)}</strong> is confirmed.
       </p>
+      {slug ? <PayByCard endpoint={`/api/client/courses/${slug}/checkout`} returnId={slug} amount={amount} /> : null}
       <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm text-muted marker:text-signal">
         <li>
           Pay with Cash App:{" "}

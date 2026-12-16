@@ -13,6 +13,7 @@ interface Row {
   amount_usd: number | string;
   requested_at: string;
   paid_at: string | null;
+  payment_method?: string | null;
   progress_percent: number | null;
   client: Person | Person[] | null;
   course: { id: string; title: string; slug: string } | { id: string; title: string; slug: string }[] | null;
@@ -83,7 +84,7 @@ export function EnrolmentsPanel() {
               {c?.name ?? "Client"} · <span className="break-all">{c?.email}</span>
             </p>
             <p className="mt-1 text-xs text-faint">
-              {isPending ? `Requested ${when(row.requested_at)}` : `Paid ${row.paid_at ? when(row.paid_at) : ""} · ${row.progress_percent ?? 0}% complete`}
+              {isPending ? `Requested ${when(row.requested_at)}` : `Paid ${row.paid_at ? when(row.paid_at) : ""}${row.payment_method === "stripe" ? " by card" : ""} · ${row.progress_percent ?? 0}% complete`}
             </p>
           </div>
           <p className="font-display text-2xl text-signal">{money(row.amount_usd)}</p>
