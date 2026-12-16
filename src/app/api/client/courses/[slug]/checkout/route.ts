@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireClient } from "@/lib/auth/client";
 import { findPublishedCourse, isSlug } from "@/lib/learning";
 import { rateLimit } from "@/lib/rate-limit";
-import { siteUrl, stripe, stripeEnabled, toCents } from "@/lib/stripe";
+import type Stripe from "stripe";
+import { managedPaymentsEnabled, managedPaymentsTaxCode, siteUrl, stripe, stripeEnabled, toCents } from "@/lib/stripe";
 import { supabaseServer } from "@/lib/supabase/server";
 
 // Starts a card payment for a course the signed-in student has reserved. The price is the amount stored on their
@@ -32,7 +33,7 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ slug: 
     try {
       const prev = await s.checkout.sessions.retrieve(e.stripe_checkout_session_id);
       // Reuse an open page only while its price still matches the reservation (a code may have changed it).
-      if (prev.status === "open" && prev.url && prev.amount_total === cents) return NextResponse.json({ url: prev.url });
+      if (prev.status === "open" && prev.url && (prev.amount_subtotal ?? prev.amount_total) === cents) return NextResponse.json({ url: prev.url });
       if (prev.status === "complete" && prev.payment_status === "paid") return NextResponse.json({ error: "This course has already been paid for. It will unlock in a moment." }, { status: 409 });
     } catch { /* fall through and start a fresh session */ }
   }
@@ -40,16 +41,24 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ slug: 
   const base = siteUrl(request.nextUrl.origin);
   let checkout: Awaited<ReturnType<typeof s.checkout.sessions.create>>;
   try {
-  checkout = await s.checkout.sessions.create({
+  const managed = managedPaymentsEnabled();
+  const params = {
     mode: "payment",
     client_reference_id: e.id,
     customer_email: session.email || undefined,
-    line_items: [{ quantity: 1, price_data: { currency: "usd", unit_amount: cents, product_data: { name: course.title } } }],
+    line_items: [{ quantity: 1, price_data: { currency: "usd", unit_amount: cents, product_data: { name: course.title, ...(managed ? { tax_code: managedPaymentsTaxCode() } : {}) } } }],
     metadata: { kind: "enrollment", enrollment_id: e.id },
     payment_intent_data: { metadata: { kind: "enrollment", enrollment_id: e.id } },
     success_url: `${base}/client/learning?paid=${course.slug}`,
     cancel_url: `${base}/client/learning?canceled=${course.slug}`,
-  }, { idempotencyKey: `checkout-enr-${e.id}-${cents}-${e.stripe_checkout_session_id ?? "first"}` });
+    ...(managed ? { managed_payments: { enabled: true } } : {}),
+  } as Stripe.Checkout.SessionCreateParams;
+  // Managed Payments needs API version 2025-03-31.basil or later; an optional override pins the preview version.
+  const version = process.env.STRIPE_MANAGED_PAYMENTS_API_VERSION?.trim();
+  checkout = await s.checkout.sessions.create(params, {
+    idempotencyKey: `checkout-enr-${e.id}-${cents}-${managed ? "mp" : "std"}-${e.stripe_checkout_session_id ?? "first"}`,
+    ...(managed && version ? { apiVersion: version } : {}),
+  });
   } catch (e) {
     console.error("Stripe checkout error:", e);
     return NextResponse.json({ error: "Card payment is unavailable right now. You can pay with Cash App instead." }, { status: 502 });

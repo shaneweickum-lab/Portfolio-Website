@@ -83,7 +83,10 @@ export async function applyPaidEnrollment(session: Stripe.Checkout.Session, db: 
   }
   const course = (Array.isArray(e.course) ? e.course[0] : e.course) as { title: string; slug: string } | null;
   // The amount paid must be exactly what the reservation costs. Anything else is held for a human to look at.
-  if (session.currency !== "usd" || session.amount_total !== toCents(e.amount_usd ?? 0)) {
+  // Under Managed Payments Stripe adds tax on top, so the price before tax is what must match.
+  const managed = Boolean((session as { managed_payments?: { enabled?: boolean } | null }).managed_payments?.enabled);
+  const paid = managed ? session.amount_subtotal : session.amount_total;
+  if (session.currency !== "usd" || paid !== toCents(e.amount_usd ?? 0)) {
     await alert("Card payment needs review", `Payment did not match the course reservation ${id.slice(0, 8)}.`, id, url);
     return "mismatch";
   }
