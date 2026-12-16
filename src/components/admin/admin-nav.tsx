@@ -3,14 +3,18 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { BookMarked, BookOpenCheck, CalendarDays, GraduationCap, LayoutDashboard, LogOut, MessagesSquare, Moon, Settings, Sparkles, Ticket, Users } from "lucide-react";
+import { BookMarked, BookOpenCheck, CalendarDays, GraduationCap, LayoutDashboard, LogOut, MessagesSquare, Moon, School, Settings, Sparkles, Ticket, Users } from "lucide-react";
 import { motion } from "framer-motion";
 import { adminRequest } from "@/components/admin/api";
+
+// Read per module (not imported) so the build can drop hidden-Workshop code from the browser bundle.
+const WORKSHOP = process.env.WORKSHOP_FLAG === "true";
 
 const ITEMS = [
   { href: "/admin/dashboard", label: "Dashboard", short: "Home", icon: LayoutDashboard },
   { href: "/admin/appointments", label: "Appointments", short: "Sessions", icon: CalendarDays },
   { href: "/admin/courses", label: "Courses", short: "Courses", icon: GraduationCap },
+  ...(WORKSHOP ? [{ href: "/admin/classrooms", label: "Classrooms", short: "Classes", icon: School }] : []),
   { href: "/admin/codes", label: "Codes", short: "Codes", icon: Ticket },
   { href: "/admin/accounting", label: "Accounting", short: "Books", icon: BookOpenCheck },
   { href: "/admin/clients", label: "Clients", short: "Clients", icon: Users },

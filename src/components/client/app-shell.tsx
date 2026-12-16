@@ -74,7 +74,7 @@ const SITE_TITLES: [RegExp, string][] = [
   [/^\/workshop\/courses/, "AI courses"],
   [/^\/workshop\/tutoring/, "Tutoring"],
   [/^\/workshop\/articles/, "Field notes"],
-  [/^\/workshop\/projects/, "Projects"],
+  [/^\/workshop\/play/, "Play & Learn"],
   [/^\/workshop/, "Technology"],
   [/^\/dreamwell/, "Courses"],
   [/^\/academy/, "Academy"],

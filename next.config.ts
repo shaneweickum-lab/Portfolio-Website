@@ -11,6 +11,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Baked in at build time so code for the hidden Workshop is dropped from the browser bundles entirely.
   env: { WORKSHOP_FLAG: process.env.NEXT_PUBLIC_WORKSHOP_ENABLED === "true" ? "true" : "false" },
+  async redirects() {
+    // The old Projects area became Play & Learn.
+    return [{ source: "/workshop/projects/:path*", destination: "/workshop/play", permanent: true }];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: SECURITY_HEADERS },

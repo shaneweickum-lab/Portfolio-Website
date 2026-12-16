@@ -68,7 +68,7 @@ const WORKSHOP = [
   { icon: MessagesSquare, text: "One-to-one AI tutoring" },
   { icon: BookOpen, text: "A plain-English AI glossary" },
   { icon: GraduationCap, text: "Free beginner AI courses" },
-  { icon: Wand2, text: "Articles and projects" },
+  { icon: Wand2, text: "Learn to prompt by playing games" },
 ];
 
 const SOON = SCHOOLS.filter((x) => !x.live);
