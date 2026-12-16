@@ -40,7 +40,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const holdEnds = new Date(a.created_at).getTime() + rules.hold_hours * 3_600_000;
   const expires = Math.floor(Math.min(Math.max(holdEnds, Date.now() + 31 * 60_000), Date.now() + 23.5 * 3_600_000) / 1000);
 
-  const session = await s.checkout.sessions.create({
+  let session: Awaited<ReturnType<typeof s.checkout.sessions.create>>;
+  try {
+  session = await s.checkout.sessions.create({
     mode: "payment",
     client_reference_id: a.id,
     customer_email: email || undefined,
@@ -50,7 +52,11 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     expires_at: expires,
     success_url: `${base}/appointments/thanks?ref=${a.id}`,
     cancel_url: `${base}/appointments?canceled=1`,
-  }, { idempotencyKey: `checkout-${a.id}-${a.stripe_checkout_session_id ?? "first"}` });
+  }, { idempotencyKey: `checkout-${a.id}-${expires}-${a.stripe_checkout_session_id ?? "first"}` });
+  } catch (e) {
+    console.error("Stripe checkout error:", e);
+    return NextResponse.json({ error: "Card payment is unavailable right now. You can pay with Cash App instead." }, { status: 502 });
+  }
 
   await db.from("appointments").update({ stripe_checkout_session_id: session.id }).eq("id", a.id).eq("status", "pending_payment");
   return NextResponse.json({ url: session.url });

@@ -121,9 +121,9 @@ export async function loadLedger(range: Range): Promise<LedgerRow[]> {
         .select("id, status, amount_usd, payment_received_at, payment_method, client:clients(name), service:services(name)")
         .not("payment_received_at", "is", null).gte("payment_received_at", lo).lt("payment_received_at", hi)
         .order("payment_received_at", { ascending: false }).range(a, b)),
-    fetchAll<{ id: string; amount_usd: number | string; paid_at: string; client: unknown; course: unknown }>((a, b) =>
+    fetchAll<{ id: string; amount_usd: number | string; paid_at: string; payment_method: string | null; client: unknown; course: unknown }>((a, b) =>
       supabase.from("enrollments")
-        .select("id, amount_usd, paid_at, client:clients(name), course:courses(title)")
+        .select("id, amount_usd, paid_at, payment_method, client:clients(name), course:courses(title)")
         .eq("status", "active").gt("amount_usd", 0).not("paid_at", "is", null).gte("paid_at", lo).lt("paid_at", hi)
         .order("paid_at", { ascending: false }).range(a, b)),
     fetchAll<{ id: string; ref_no: number; kind: EntryKind; entry_date: string; amount_usd: number | string; category: string; party: string | null; description: string | null; payment_method: string | null; reference: string | null }>((a, b) =>
@@ -159,7 +159,7 @@ export async function loadLedger(range: Range): Promise<LedgerRow[]> {
     rows.push({
       id: `enr:${e.id}`, date, kind: "income", source: "course", category: "Courses",
       title: one(e.course as { title: string } | null)?.title ?? "Course",
-      party: one(e.client as { name: string } | null)?.name ?? null, method: "Cash App", note: null,
+      party: one(e.client as { name: string } | null)?.name ?? null, method: e.payment_method === "stripe" ? "Card" : "Cash App", note: null,
       cents: cents(e.amount_usd), ref: `C-${short(e.id)}`, reference: null, ...st(`enr:${e.id}`),
     });
   }

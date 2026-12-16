@@ -13,7 +13,7 @@ export async function GET() {
   const freeIds = (redeemed ?? []).map((r) => r.enrollment_id as string);
   const { data, error } = await db
     .from("enrollments")
-    .select("id, status, amount_usd, requested_at, paid_at, progress_percent, client:clients(id, name, email), course:courses(id, title, slug)")
+    .select("id, status, amount_usd, requested_at, paid_at, payment_method, progress_percent, client:clients(id, name, email), course:courses(id, title, slug)")
     .or(freeIds.length ? `amount_usd.gt.0,id.in.(${freeIds.join(",")})` : "amount_usd.gt.0")
     .order("requested_at", { ascending: false })
     .limit(500);
