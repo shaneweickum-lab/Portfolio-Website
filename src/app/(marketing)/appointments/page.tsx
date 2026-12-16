@@ -121,7 +121,7 @@ export default async function AppointmentsPage({
               <p className="mt-6 text-sm text-muted">
                 Looking for AI tutoring?{" "}
                 <Link href="/workshop" className="text-signal underline-offset-4 hover:text-bright hover:underline">
-                  Visit the AI School →
+                  Visit the School of Technology →
                 </Link>
               </p>
             ) : null}

@@ -72,10 +72,10 @@ export const WING_FOOTER: Record<WingKey, { tagline: string; links: NavLink[] }>
     ],
   } : { tagline: "", links: [] },
   neutral: WORKSHOP ? {
-    tagline: "One curious mind. Two ways in.",
+    tagline: "One curious mind. Many schools.",
     links: [
-      { href: "/home", label: "Spiritual wing" },
-      { href: "/workshop", label: "AI School" },
+      { href: "/home", label: "School of Magick" },
+      { href: "/workshop", label: "School of Technology" },
       { href: "/appointments", label: "Reserve" },
       { href: "/client/login", label: "Account" },
     ],

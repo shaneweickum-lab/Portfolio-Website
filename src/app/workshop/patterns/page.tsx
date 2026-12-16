@@ -15,7 +15,7 @@ export default function PatternsPage() {
     <div>
       <WorkshopHeader
         icon={<Blocks size={44} />}
-        eyebrow="DreamWell AI · Pattern Library"
+        eyebrow="DreamWell Technology · Pattern Library"
         title="Pattern Library"
         blurb="Reusable ways of asking an AI for what you need. Learn a pattern once and use it for years, whatever the tools do next."
         count={PATTERNS.length}

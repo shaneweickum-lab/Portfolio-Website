@@ -28,7 +28,7 @@ export function SiteFooter() {
               <>
                 <Link href="/home" className="hover:text-bright">DreamWell School of Magick</Link>
                 <span className="mx-2">·</span>
-                <Link href="/workshop" className="hover:text-bright">DreamWell School of Artificial Intelligence</Link>
+                <Link href="/workshop" className="hover:text-bright">DreamWell School of Technology</Link>
                 <span className="mx-2">·</span>
               </>
             )}

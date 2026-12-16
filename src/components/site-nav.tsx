@@ -22,7 +22,7 @@ function WingSwitch({ wing, onNavigate }: { wing: WingKey; onNavigate?: () => vo
         aria-current={wing === "spiritual" ? "true" : undefined}
         className={`${base} ${wing === "spiritual" ? "bg-signal/20 text-bright" : "text-muted hover:text-foreground"}`}
       >
-        <Moon size={14} aria-hidden /> <span className="hidden 2xl:inline">Spiritual</span><span className="sr-only 2xl:hidden">Spiritual</span>
+        <Moon size={14} aria-hidden /> <span className="hidden 2xl:inline">Magick</span><span className="sr-only 2xl:hidden">Magick</span>
       </Link>
       <Link
         href="/workshop"
@@ -30,7 +30,7 @@ function WingSwitch({ wing, onNavigate }: { wing: WingKey; onNavigate?: () => vo
         aria-current={wing === "workshop" ? "true" : undefined}
         className={`${base} ${wing === "workshop" ? "bg-signal/20 text-bright" : "text-muted hover:text-foreground"}`}
       >
-        <Cpu size={14} aria-hidden /> <span className="hidden 2xl:inline">AI School</span><span className="sr-only 2xl:hidden">AI School</span>
+        <Cpu size={14} aria-hidden /> <span className="hidden 2xl:inline">Technology</span><span className="sr-only 2xl:hidden">Technology</span>
       </Link>
     </div>
   );

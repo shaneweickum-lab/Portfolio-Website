@@ -33,7 +33,7 @@ export default async function WorkshopCoursesPage() {
         <Reveal>
           <div className="text-center">
             <Cpu size={44} className="mx-auto mb-6 text-signal drop-shadow-[0_0_14px_rgb(var(--signal-rgb)/0.6)]" />
-            <p className="eyebrow mb-4 justify-center">DreamWell AI · Courses</p>
+            <p className="eyebrow mb-4 justify-center">DreamWell Technology · Courses</p>
             <h1 className="text-gilded mb-6 break-words text-4xl font-semibold sm:text-5xl md:text-7xl">Learn AI, plainly</h1>
             <p className="mx-auto mb-14 max-w-xl text-lg leading-relaxed text-muted">
               Calm, jargon-light courses for people who want to understand AI, not be dazzled or frightened by it. Study at

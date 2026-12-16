@@ -96,7 +96,7 @@ function ServiceCard({ service, onSaved }: { service: Service; onSaved: (s: Serv
             <label className="label" htmlFor={`c-${service.id}`}>Wing</label>
             <select id={`c-${service.id}`} className="field" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value as Service["category"] })}>
               <option value="spiritual">Spiritual</option>
-              {WORKSHOP ? <option value="tech">AI School (tutoring)</option> : null}
+              {WORKSHOP ? <option value="tech">Technology (tutoring)</option> : null}
             </select>
           </div>
           {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
@@ -117,7 +117,7 @@ function ServiceCard({ service, onSaved }: { service: Service; onSaved: (s: Serv
           </div>
           <p className="mt-2">
             <span className={`badge ${service.category === "tech" ? "badge-completed" : "badge-confirmed"}`}>
-              {WORKSHOP && service.category === "tech" ? "AI School" : "Spiritual"}
+              {WORKSHOP && service.category === "tech" ? "Technology" : "Spiritual"}
             </span>
             {service.coming_soon ? <span className="badge badge-pending ml-2">Coming soon</span> : null}
           </p>

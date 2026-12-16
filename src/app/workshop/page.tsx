@@ -17,7 +17,7 @@ import { CircuitSigil } from "@/components/magic/circuit-sigil";
 import { TermOfTheDay } from "@/components/workshop/term-of-the-day";
 
 export const metadata: Metadata = {
-  title: "DreamWell School of Artificial Intelligence · tutoring, courses & explainers",
+  title: "DreamWell School of Technology · tutoring, courses & explainers",
   description:
     "Plain-English AI tutoring, free beginner courses, a glossary of AI terms, articles and projects from Shane Weickum.",
 };
@@ -66,7 +66,7 @@ export default function WorkshopHome() {
         <div className="relative mx-auto max-w-3xl text-center">
           <Reveal>
             <div className="eyebrow mb-8 rounded-full border border-signal/30 bg-signal/5 px-4 py-2">
-              <Cpu size={14} aria-hidden /> DreamWell AI
+              <Cpu size={14} aria-hidden /> DreamWell Technology
             </div>
           </Reveal>
           <Reveal delay={0.1}>
@@ -130,7 +130,7 @@ export default function WorkshopHome() {
       <section className="px-6 py-14 md:py-20">
         <div className="mx-auto max-w-6xl">
           <Reveal>
-            <h2 className="mb-10 text-center text-3xl font-semibold text-foreground md:text-4xl">Everything in the AI School</h2>
+            <h2 className="mb-10 text-center text-3xl font-semibold text-foreground md:text-4xl">Everything in the School of Technology</h2>
           </Reveal>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
             {PILLARS.map(({ icon: Icon, title, href, text }, i) => (

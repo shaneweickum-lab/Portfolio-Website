@@ -365,7 +365,7 @@ function CourseForm({ course, enrollmentCount, publishedLessons, onSaved, onDele
             <label className="label" htmlFor="c-wing">Wing</label>
             <select id="c-wing" className="field" value={form.wing} onChange={set("wing")}>
               <option value="spiritual">Spiritual</option>
-              <option value="tech">AI School</option>
+              <option value="tech">Technology</option>
             </select>
           </div>
         ) : null}
