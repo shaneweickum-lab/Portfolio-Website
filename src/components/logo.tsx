@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { brandFor } from "@/lib/brand";
+import { wingForPath } from "@/lib/wings";
 
 const COLLAPSE_THRESHOLD = 120;
 
@@ -15,6 +18,8 @@ const crossfade = {
 
 export function Logo() {
   const [collapsed, setCollapsed] = useState(false);
+  const wing = wingForPath(usePathname());
+  const brand = brandFor(wing);
 
   useEffect(() => {
     function handleScroll() {
@@ -26,18 +31,18 @@ export function Logo() {
   }, []);
 
   return (
-    <Link href="/" className="group flex min-h-11 items-center whitespace-nowrap text-foreground" aria-label="DreamWell School of Magick, home">
+    <Link href={wing === "workshop" ? brand.home : "/"} className="group flex min-h-11 items-center whitespace-nowrap text-foreground" aria-label={brand.label}>
       <AnimatePresence mode="wait" initial={false}>
         {collapsed ? (
-          <motion.span key="c" className="font-display text-lg font-medium uppercase tracking-[0.42em]" {...crossfade}>
-            D<span className="text-signal">·</span>W
+          <motion.span key={`c-${wing}`} className="font-display text-lg font-medium uppercase tracking-[0.42em]" {...crossfade}>
+            {brand.short[0]}<span className="text-signal">·</span>{brand.short[1]}
           </motion.span>
         ) : (
-          <motion.span key="e" className="flex flex-col leading-tight" {...crossfade}>
+          <motion.span key={`e-${wing}`} className="flex flex-col leading-tight" {...crossfade}>
             <span className="font-display text-[1.05rem] font-medium uppercase tracking-[0.34em]">
-              Dream<span className="text-signal">Well</span>
+              {brand.first}<span className="text-signal">{brand.second}</span>
             </span>
-            <span className="mt-0.5 text-[0.58rem] uppercase tracking-[0.34em] text-muted">School of Magick</span>
+            <span className="mt-0.5 text-[0.58rem] uppercase tracking-[0.34em] text-muted">{brand.tag}</span>
           </motion.span>
         )}
       </AnimatePresence>
