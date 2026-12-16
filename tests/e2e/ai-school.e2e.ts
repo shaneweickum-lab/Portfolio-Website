@@ -67,4 +67,9 @@ describe("AI school: Prompt Lab and Build log", () => {
     assert.equal(((await call("/api/client/lab/community", { cookie: b })).json as { id: string }[]).some((x) => x.id === sent.json.id), false);
     await call(`/api/client/lab/${mine.json.id}`, { cookie: a, method: "DELETE" });
   });
+
+  it("gives each school its own classroom page (and none while only one school is open)", async () => {
+    for (const school of ["magick", "technology"]) assert.equal((await call(`/client/classroom/${school}`, { cookie: a })).status, on ? 200 : 404);
+    assert.equal((await call("/client/classroom/philosophy", { cookie: a })).status, 404);
+  });
 });

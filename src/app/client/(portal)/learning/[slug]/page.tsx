@@ -9,8 +9,11 @@ import { ErrorNote } from "@/components/client/page-header";
 import { api } from "@/components/client/api";
 import { ProgressBar } from "@/components/learning/progress-bar";
 
+// Read per module (not imported) so the build can drop hidden-Workshop code from the browser bundle.
+const WORKSHOP = process.env.WORKSHOP_FLAG === "true";
+
 interface Data {
-  course: { title: string; slug: string; description: string | null };
+  course: { title: string; slug: string; description: string | null; wing?: "spiritual" | "tech" };
   progress_percent: number;
   completed_at: string | null;
   certificate: { id: string; issued_at: string } | null;
@@ -47,7 +50,7 @@ export default function CourseOverviewPage({ params }: { params: Promise<{ slug:
 
   return (
     <div>
-      <Link href="/client/learning" className="max-md:!hidden eyebrow mb-4">← Your studies</Link>
+      <Link href={data.course.wing === "tech" ? "/client/classroom/technology" : WORKSHOP ? "/client/classroom/magick" : "/client/learning"} className="max-md:!hidden eyebrow mb-4">← {WORKSHOP ? "Classroom" : "Your studies"}</Link>
       <Reveal>
         <header className="mb-8">
           <h1 className="font-display text-4xl font-semibold text-gilded sm:text-5xl">{data.course.title}</h1>

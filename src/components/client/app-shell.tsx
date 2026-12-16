@@ -25,7 +25,7 @@ const TABS: Tab[] = [
   { href: "/client/dashboard", label: "Overview", icon: Home },
   { href: "/client/appointments", label: "Sessions", icon: CalendarDays },
   { href: "/client/studio", label: "Studio", icon: WandSparkles },
-  { href: "/client/learning", label: "Learn", icon: GraduationCap },
+  { href: "/client/learning", label: "Learn", icon: GraduationCap, also: ["/client/classroom"] },
 ];
 
 /** Everywhere else in the installed app: the school itself. */
@@ -91,6 +91,8 @@ const TITLES: [RegExp, string][] = [
   [/^\/client\/dashboard/, "Home"],
   [/^\/client\/appointments/, "Sessions"],
   [/^\/client\/readings/, "Readings"],
+  [/^\/client\/classroom\/technology/, "Technology"],
+  [/^\/client\/classroom\/magick/, "Magick"],
   [/^\/client\/learning\/[^/]+\/certificate/, "Certificate"],
   [/^\/client\/learning\/[^/]+\/lesson/, "Lesson"],
   [/^\/client\/learning\/[^/]+/, "Course"],
@@ -132,6 +134,7 @@ function parentOf(p: string, ctx: ShellContext): string | null {
   }
   const parts = p.split("/").filter(Boolean); // client, section, ...
   if (parts.length <= 2) return null;
+  if (parts[1] === "classroom") return "/client/learning";
   if (parts[1] === "learning" && parts.length > 3) return `/client/learning/${parts[2]}`;
   if (parts[1] === "studio" && parts[2] === "spreads" && parts.length > 3) return "/client/studio/spreads";
   if (parts[1] === "numerology") return "/client/numerology";
@@ -174,8 +177,10 @@ export function AppTopBar({ context }: { context: ShellContext }) {
   const scrolled = useScrolled();
   const waiting = useWaiting();
   const parent = parentOf(pathname, context);
-  const isAi = WORKSHOP && /^\/(workshop|client\/(lab|build-log))(\/|$)/.test(pathname);
+  const isMagick = /^\/client\/classroom\/magick/.test(pathname);
+  const isAi = WORKSHOP && /^\/(workshop|client\/(lab|build-log|classroom\/technology))(\/|$)/.test(pathname);
   const title = titleFor(pathname, context);
+  const schoolName = isAi ? "DreamWell School of Technology" : WORKSHOP && !isMagick ? "DreamWell School of Knowledge" : "DreamWell School of Magick";
 
   // Hierarchical, like a native app: Back always goes up a level, never out of the section you are in.
   const back = () => parent && router.push(parent);
@@ -192,10 +197,10 @@ export function AppTopBar({ context }: { context: ShellContext }) {
             <ChevronLeft size={22} aria-hidden /> <span>Back</span>
           </button>
         ) : (
-          <Link href="/" className="press flex min-h-11 items-center gap-2.5 pl-1" aria-label={isAi ? "DreamWell School of Technology, home" : "DreamWell School of Magick, home"}>
+          <Link href="/" className="press flex min-h-11 items-center gap-2.5 pl-1" aria-label={`${schoolName}, home`}>
             <Image src="/icons/app-192.png" alt="" width={30} height={30} className="shrink-0 rounded-[9px] shadow-[0_0_18px_rgb(var(--signal-rgb)/0.25)]" priority />
             <span className={`flex flex-col whitespace-nowrap leading-tight transition-opacity duration-300 ${scrolled ? "opacity-0" : "opacity-100"}`}>
-              <span className="font-display text-[0.98rem] font-semibold text-gilded min-[380px]:text-[1.05rem]">{isAi ? "DreamWell School of Technology" : "DreamWell School of Magick"}</span>
+              <span className="font-display text-[0.98rem] font-semibold text-gilded min-[380px]:text-[1.05rem]">{schoolName}</span>
               <span className="text-[0.58rem] uppercase tracking-[0.34em] text-muted">{context === "sanctuary" ? "Sanctuary" : title === "Welcome" ? "Welcome" : title}</span>
             </span>
           </Link>

@@ -22,7 +22,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ slug: string }
   ]);
   const doneIds = new Set((done ?? []).map((d) => d.lesson_id));
   return NextResponse.json({
-    course: { title: check.course.title, slug: check.course.slug, description: check.course.description, level: check.course.level, duration_weeks: check.course.duration_weeks },
+    course: { title: check.course.title, slug: check.course.slug, description: check.course.description, level: check.course.level, duration_weeks: check.course.duration_weeks, wing: check.course.wing },
     progress_percent: enrollment?.progress_percent ?? 0,
     completed_at: enrollment?.completed_at ?? null,
     certificate: cert ? { id: cert.id, issued_at: cert.issued_at } : null,
