@@ -72,4 +72,29 @@ describe("AI school: Prompt Lab and Build log", () => {
     for (const school of ["magick", "technology"]) assert.equal((await call(`/client/classroom/${school}`, { cookie: a })).status, on ? 200 : 404);
     assert.equal((await call("/client/classroom/philosophy", { cookie: a })).status, 404);
   });
+
+  it("shows each school's teacher's board only to that school's students", async (t) => {
+    if (!on) return t.skip("Workshop flag is off in this build");
+    const admin = await makeAdminCookie();
+    const { data: tech } = await db.from("courses").select("id").eq("wing", "tech").eq("published", true).limit(1).single();
+    const student = await makeClient("ai-board-student");
+    await db.from("enrollments").insert({ client_id: student.id, course_id: tech!.id, status: "active", amount_usd: 0 });
+    const sc = clientCookie(student);
+    onCleanup(async () => { await db.from("classroom_posts").delete().like("title", "E2E board%"); });
+
+    assert.equal((await call("/api/admin/classroom?school=technology")).status, 401);
+    assert.equal((await call("/api/admin/classroom", { cookie: admin, method: "POST", body: { school: "technology", kind: "resource", title: "E2E board bad link", url: "javascript:alert(1)" } })).status, 400);
+    assert.equal((await call("/api/admin/classroom", { cookie: admin, method: "POST", body: { school: "philosophy", kind: "note", title: "E2E board x", body: "x" } })).status, 400);
+    const post = await call("/api/admin/classroom", { cookie: admin, method: "POST", body: { school: "technology", kind: "announcement", title: "E2E board hello", body: "Welcome to class", pinned: true } });
+    assert.equal(post.status, 201);
+    const hidden = await call("/api/admin/classroom", { cookie: admin, method: "POST", body: { school: "technology", kind: "note", title: "E2E board draft", body: "Not yet", published: false } });
+
+    const seen = (await call("/api/client/classroom/technology", { cookie: sc })).json as { title: string }[];
+    assert.deepEqual(seen.map((x) => x.title), ["E2E board hello"]);
+    assert.deepEqual((await call("/api/client/classroom/magick", { cookie: sc })).json, []);
+    assert.deepEqual((await call("/api/client/classroom/technology", { cookie: a })).json, []);
+    assert.equal((await call("/api/client/classroom/philosophy", { cookie: sc })).status, 404);
+    assert.equal((await call(`/api/admin/classroom/${hidden.json.id}`, { cookie: admin, method: "DELETE" })).status, 200);
+    assert.equal((await call(`/api/admin/classroom/${post.json.id}`, { cookie: admin, method: "PUT", body: { school: "technology", kind: "announcement", title: "E2E board hello again", body: "Updated" } })).status, 200);
+  });
 });

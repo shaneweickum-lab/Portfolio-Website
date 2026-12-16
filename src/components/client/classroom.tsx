@@ -8,6 +8,7 @@ import { PageSkeleton } from "@/components/client/skeleton";
 import { ErrorNote, PageHeader } from "@/components/client/page-header";
 import { api } from "@/components/client/api";
 import { ProgressBar } from "@/components/learning/progress-bar";
+import { TeachersBoard } from "@/components/client/teachers-board";
 import { PaymentPanel } from "@/components/learning/payment-panel";
 
 // Read per module (not imported) so the build can drop hidden-Workshop code from the browser bundle.
@@ -56,6 +57,7 @@ export function Classroom({ school }: { school: ClassroomSchool }) {
         title={school === "all" ? "Your studies" : school === "technology" ? "Technology classroom" : "Magick classroom"}
         subtitle="Pick up where you left off, at your own pace."
       />
+      {school !== "all" && <TeachersBoard school={school} />}
 
       {shown.length === 0 ? (
         <Reveal>

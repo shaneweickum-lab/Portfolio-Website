@@ -5,7 +5,7 @@ import {
   BookOpen,
   Compass,
   Cpu,
-  FolderGit2,
+  Gamepad2,
   GraduationCap,
   MessagesSquare,
   Newspaper,
@@ -19,7 +19,7 @@ import { TermOfTheDay } from "@/components/workshop/term-of-the-day";
 export const metadata: Metadata = {
   title: "DreamWell School of Technology · tutoring, courses & explainers",
   description:
-    "Plain-English AI tutoring, free beginner courses, a glossary of AI terms, articles and projects from Shane Weickum.",
+    "Plain-English AI tutoring, free beginner courses, a glossary of AI terms, articles and game-based activities from Shane Weickum.",
 };
 
 const PATHS = [
@@ -48,7 +48,7 @@ const PILLARS = [
   { icon: GraduationCap, title: "Courses", href: "/workshop/courses", text: "Structured, self-paced learning with progress and a certificate." },
   { icon: BookOpen, title: "Glossary", href: "/workshop/glossary", text: "AI lingo in plain English, searchable and cross-linked." },
   { icon: Newspaper, title: "Articles", href: "/workshop/articles", text: "Short explainers and how-tos on how AI really works." },
-  { icon: FolderGit2, title: "Projects", href: "/workshop/projects", text: "Things I've built, with notes on how and why." },
+  { icon: Gamepad2, title: "Play & Learn", href: "/workshop/play", text: "Learn to prompt and chat with an LLM by playing games you love." },
 ];
 
 const PRINCIPLES = [
