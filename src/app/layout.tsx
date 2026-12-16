@@ -87,7 +87,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         ) : null}
         <a href="#content" className="skip-link">Skip to content</a>
         <MagicBackdrop />
-        {!WORKSHOP_ENABLED ? <Threshold /> : null}
+        <Threshold wing={WORKSHOP_ENABLED ? "workshop" : "spiritual"} />
         <SiteChrome><SiteNav /></SiteChrome>
         <AppShell />
         <main id="content" tabIndex={-1} className="relative z-10 flex-1 outline-none">{children}</main>

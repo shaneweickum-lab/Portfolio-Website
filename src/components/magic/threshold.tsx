@@ -15,7 +15,12 @@ import { sparkleBurst } from "@/lib/magic-events";
  */
 
 export const THRESHOLD_KEY = "sw-entered";
-const RUNES = Array.from("ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ");
+const AI_KEY = "sw-entered-ai";
+export type ThresholdWing = "spiritual" | "workshop";
+const WINGS = {
+  spiritual: { path: "/", key: THRESHOLD_KEY, glyphs: Array.from("ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ"), font: "font-runic", eyebrow: "Welcome, seeker", tag: "School of Magick", label: "Welcome to DreamWell School of Magick", glow: ["#f6e7bd", "#c5a363"] },
+  workshop: { path: "/workshop", key: AI_KEY, glyphs: Array.from("01⌬◇{}</>01⌬◇∴λ01⌘◇{}∑"), font: "font-mono", eyebrow: "Welcome, builder", tag: "School of Artificial Intelligence", label: "Welcome to DreamWell School of Artificial Intelligence", glow: ["#b9f0e8", "#5eb8b2"] },
+} as const;
 const NAME = "DreamWell";
 
 // Deterministic star field (same on server and client).
@@ -28,15 +33,15 @@ const STARS = (() => {
 })();
 
 /** Runs before paint (from the page's inline script) and again on mount. */
-export const THRESHOLD_GATE_SCRIPT = `try{var n=performance.getEntriesByType("navigation")[0];if(sessionStorage.getItem("${THRESHOLD_KEY}")||matchMedia("(prefers-reduced-motion: reduce)").matches||(n&&n.type==="back_forward"))document.documentElement.classList.add("th-skip")}catch(e){}`;
+export const THRESHOLD_GATE_SCRIPT = `try{var n=performance.getEntriesByType("navigation")[0],w=location.pathname==="/workshop";if(sessionStorage.getItem(w?"${AI_KEY}":"${THRESHOLD_KEY}")||matchMedia("(prefers-reduced-motion: reduce)").matches||(n&&n.type==="back_forward"))document.documentElement.classList.add("th-skip")}catch(e){}`;
 
-function shouldShow(): boolean {
+function shouldShow(wing: ThresholdWing): boolean {
   if (typeof window === "undefined") return true; // the server render is gated by pathname + the inline script
   if (document.documentElement.classList.contains("th-skip")) return true; // hidden by CSS; removed after mount
   // Only when this document was loaded at "/" (not when navigating here inside the site).
   const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
   try {
-    return !!nav && new URL(nav.name).pathname === "/" && !sessionStorage.getItem(THRESHOLD_KEY);
+    return !!nav && new URL(nav.name).pathname === WINGS[wing].path && !sessionStorage.getItem(WINGS[wing].key);
   } catch {
     return false;
   }
@@ -50,9 +55,10 @@ function buzz() {
 type Phase = "intro" | "ready" | "leaving" | "skipping";
 
 /** Mounted once in the root layout (outside the page's transformed wrapper, above the header). */
-export function Threshold() {
+export function Threshold({ wing = "spiritual" }: { wing?: ThresholdWing }) {
+  const W = WINGS[wing];
   const pathname = usePathname();
-  const [show, setShow] = useState(shouldShow);
+  const [show, setShow] = useState(() => shouldShow(wing));
   const [phase, setPhase] = useState<Phase>("intro");
   const root = useRef<HTMLDivElement>(null);
   const sigil = useRef<SVGSVGElement>(null);
@@ -61,10 +67,10 @@ export function Threshold() {
   const touchY = useRef<number | null>(null);
 
   const finish = useCallback(() => {
-    try { sessionStorage.setItem(THRESHOLD_KEY, "1"); } catch {}
+    try { sessionStorage.setItem(W.key, "1"); } catch {}
     document.documentElement.classList.add("th-skip");
     setShow(false);
-  }, []);
+  }, [W.key]);
 
   const enter = useCallback(() => {
     setPhase((p) => {
@@ -90,7 +96,7 @@ export function Threshold() {
     });
   }, [finish]);
 
-  const active = show && pathname === "/";
+  const active = show && pathname === W.path;
 
   useEffect(() => {
     if (!active) return;
@@ -118,9 +124,10 @@ export function Threshold() {
       ref={root}
       className="threshold"
       data-phase={phase}
+      data-wing={wing}
       role="dialog"
       aria-modal="true"
-      aria-label="Welcome to DreamWell School of Magick"
+      aria-label={W.label}
       onClick={() => { if (Date.now() - started.current > 900) enter(); }}
       onTouchStart={(e) => { touchY.current = e.touches[0]?.clientY ?? null; }}
       onTouchEnd={(e) => {
@@ -142,8 +149,8 @@ export function Threshold() {
         <svg ref={sigil} className="th-sigil" viewBox="-200 -200 400 400" aria-hidden>
           <defs>
             <radialGradient id="th-moon-glow">
-              <stop offset="0" stopColor="#f6e7bd" stopOpacity="0.55" />
-              <stop offset="1" stopColor="#c5a363" stopOpacity="0" />
+              <stop offset="0" stopColor={W.glow[0]} stopOpacity="0.55" />
+              <stop offset="1" stopColor={W.glow[1]} stopOpacity="0" />
             </radialGradient>
             <mask id="th-crescent">
               <circle r="26" fill="#fff" />
@@ -159,10 +166,10 @@ export function Threshold() {
           </g>
 
           <g className="th-spin-rev">
-            {RUNES.map((r, i) => {
-              const a = (i * 360) / RUNES.length;
+            {W.glyphs.map((r, i) => {
+              const a = (i * 360) / W.glyphs.length;
               return (
-                <text key={i} className="th-rune font-runic" transform={`rotate(${a}) translate(0 -162)`} textAnchor="middle" dominantBaseline="central"
+                <text key={i} className={`th-rune ${W.font}`} transform={`rotate(${a}) translate(0 -162)`} textAnchor="middle" dominantBaseline="central"
                   style={{ ["--i" as string]: i }}>{r}</text>
               );
             })}
@@ -180,18 +187,18 @@ export function Threshold() {
           </g>
 
           <g className="th-moon">
-            <circle r="26" fill="#f1dda6" mask="url(#th-crescent)" />
+            {wing === "workshop" ? <rect x="-18" y="-18" width="36" height="36" rx="6" fill="none" stroke="currentColor" strokeWidth="3" /> : <circle r="26" fill="#f1dda6" mask="url(#th-crescent)" />}
           </g>
         </svg>
 
         <div className="th-copy">
-          <p className="th-eyebrow">✦ &nbsp;Welcome, seeker&nbsp; ✦</p>
+          <p className="th-eyebrow">✦ &nbsp;{W.eyebrow}&nbsp; ✦</p>
           <h2 className="th-name" aria-label={NAME}>
             {Array.from(NAME).map((ch, i) => (
               <span key={i} aria-hidden style={{ ["--i" as string]: i }}>{ch === " " ? " " : ch}</span>
             ))}
           </h2>
-          <p className="th-tag">School of Magick</p>
+          <p className="th-tag">{W.tag}</p>
           <button ref={enterBtn} type="button" className="th-enter" onClick={(e) => { e.stopPropagation(); enter(); }}>
             <span>Enter</span>
           </button>
