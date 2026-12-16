@@ -1,0 +1,161 @@
+/** Procedural arena generation. A seed fully determines a map; the generator guarantees a safe route exists. */
+import { makeRng, type Rng } from "./rng";
+
+export const ARENA = { w: 48, h: 24 };
+export const ROBOT_R = 0.8;
+export const GOAL_R = 2;
+
+export interface Circle { x: number; y: number; r: number }
+export interface Flood { x0: number; w: number; period: number; phase: number; wetFrac: number }
+export interface Belt { x0: number; y0: number; w: number; h: number; period: number; phase: number; speed: number }
+export interface Shutter { x: number; w: number; c: number; amp: number; gap: number; period: number; phase: number }
+export interface Drone { ax: number; ay: number; bx: number; by: number; speed: number; phase: number }
+
+export interface World {
+  seed: number;
+  start: { x: number; y: number; theta: number };
+  goal: Circle;
+  rocks: Circle[];
+  pits: Circle[];
+  floods: Flood[];
+  belts: Belt[];
+  shutters: Shutter[];
+  drones: Drone[];
+}
+
+export type Range = [number, number];
+export interface GenConfig {
+  rocks: Range;
+  pits: Range;
+  floods: Range;
+  belts: Range;
+  shutters: Range;
+  drones: Range;
+}
+
+export function generate(seed: number, cfg: GenConfig): World {
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const w = build(makeRng(seed + attempt * 7919), seed, attempt > 20 ? shrink(cfg) : cfg);
+    if (routeExists(w)) return w;
+  }
+  return build(makeRng(seed), seed, { rocks: [0, 0], pits: [0, 0], floods: [0, 0], belts: [0, 0], shutters: [0, 0], drones: [0, 0] });
+}
+
+function shrink(c: GenConfig): GenConfig {
+  const half = (r: Range): Range => [0, Math.max(0, Math.floor(r[1] / 2))];
+  return { rocks: half(c.rocks), pits: half(c.pits), floods: c.floods, belts: c.belts, shutters: c.shutters, drones: c.drones };
+}
+
+function build(rng: Rng, seed: number, cfg: GenConfig): World {
+  const sy = rng.range(7, 17);
+  const gy = rng.range(6, 18);
+  const start = { x: 3, y: sy, theta: 0 };
+  const goal = { x: 45, y: gy, r: GOAL_R };
+  const w: World = { seed, start, goal, rocks: [], pits: [], floods: [], belts: [], shutters: [], drones: [] };
+
+  // Column features (flood channels, belts, shutters) are laid out left to right with gaps.
+  type Col = "flood" | "belt" | "shutter";
+  const cols: Col[] = [];
+  const n = (r: Range) => rng.int(r[0], r[1]);
+  for (let i = n(cfg.floods); i > 0; i--) cols.push("flood");
+  for (let i = n(cfg.belts); i > 0; i--) cols.push("belt");
+  for (let i = n(cfg.shutters); i > 0; i--) cols.push("shutter");
+  for (let i = cols.length - 1; i > 0; i--) { const j = rng.int(0, i); [cols[i], cols[j]] = [cols[j], cols[i]]; }
+  let cx = 9;
+  const spans: [number, number][] = [];
+  for (const c of cols) {
+    if (c === "flood") {
+      const fw = rng.range(3.5, 6);
+      if (cx + fw > 39) continue;
+      w.floods.push({ x0: cx, w: fw, period: rng.range(8, 16), phase: rng.range(0, 16), wetFrac: 0.55 });
+      spans.push([cx, cx + fw]); cx += fw + rng.range(2, 4.5);
+    } else if (c === "belt") {
+      const bw = rng.range(5, 8);
+      if (cx + bw > 39) continue;
+      const bh = rng.range(9, 15);
+      w.belts.push({ x0: cx, y0: rng.range(0, ARENA.h - bh), w: bw, h: bh, period: rng.range(5, 11), phase: rng.range(0, 11), speed: rng.range(2, 3) });
+      spans.push([cx, cx + bw]); cx += bw + rng.range(2, 4.5);
+    } else {
+      const sw = 0.9;
+      if (cx + sw > 39) continue;
+      w.shutters.push({ x: cx, w: sw, c: 12, amp: rng.range(5, 8), gap: rng.range(5, 6.5), period: rng.range(5, 9), phase: rng.range(0, 9) });
+      spans.push([cx, cx + sw]); cx += sw + rng.range(2.5, 5);
+    }
+  }
+
+  const inSpan = (x: number, r: number) => spans.some(([a, b]) => x + r > a - 0.5 && x - r < b + 0.5);
+  const clear = (x: number, y: number, r: number) =>
+    Math.hypot(x - start.x, y - start.y) > r + 4 && Math.hypot(x - goal.x, y - goal.y) > r + 3.5;
+
+  for (let i = n(cfg.rocks), guard = 0; i > 0 && guard < 200; guard++) {
+    const r = rng.range(0.9, 2.2), x = rng.range(7, 42), y = rng.range(1, ARENA.h - 1);
+    if (!clear(x, y, r) || inSpan(x, r)) continue;
+    w.rocks.push({ x, y, r }); i--;
+  }
+  for (let i = n(cfg.pits), guard = 0; i > 0 && guard < 200; guard++) {
+    const r = rng.range(1.5, 3), x = rng.range(9, 41), y = rng.range(2, ARENA.h - 2);
+    if (!clear(x, y, r + 1) || inSpan(x, r)) continue;
+    w.pits.push({ x, y, r }); i--;
+  }
+  for (let i = n(cfg.drones); i > 0; i--) {
+    const ax = rng.range(10, 38), ay = rng.range(3, 21);
+    const horizontal = rng.chance(0.5);
+    const len = rng.range(6, 12);
+    const bx = horizontal ? Math.min(42, ax + len) : ax;
+    const by = horizontal ? ay : Math.min(21, ay + len);
+    w.drones.push({ ax, ay, bx, by, speed: rng.range(2, 3.8), phase: rng.range(0, 20) });
+  }
+  return w;
+}
+
+/** BFS over a coarse grid that treats rocks and pits as blocked. Moving things are ignored (they open and close). */
+export function routeExists(w: World): boolean {
+  const cell = 0.5;
+  const cols = Math.ceil(ARENA.w / cell), rows = Math.ceil(ARENA.h / cell);
+  const margin = ROBOT_R + 0.35;
+  const blocked = (x: number, y: number) =>
+    x < ROBOT_R || y < ROBOT_R || x > ARENA.w - ROBOT_R || y > ARENA.h - ROBOT_R ||
+    w.rocks.some((c) => Math.hypot(x - c.x, y - c.y) < c.r + margin) ||
+    w.pits.some((c) => Math.hypot(x - c.x, y - c.y) < c.r + margin);
+  const seen = new Uint8Array(cols * rows);
+  const idx = (cx: number, cy: number) => cy * cols + cx;
+  const q: number[] = [];
+  const s = [Math.floor(w.start.x / cell), Math.floor(w.start.y / cell)];
+  q.push(idx(s[0], s[1])); seen[q[0]] = 1;
+  for (let h = 0; h < q.length; h++) {
+    const c = q[h], cx = c % cols, cy = Math.floor(c / cols);
+    const px = (cx + 0.5) * cell, py = (cy + 0.5) * cell;
+    if (Math.hypot(px - w.goal.x, py - w.goal.y) < w.goal.r - 0.3) return true;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = cx + dx, ny = cy + dy;
+      if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
+      const ni = idx(nx, ny);
+      if (seen[ni] || blocked((nx + 0.5) * cell, (ny + 0.5) * cell)) continue;
+      seen[ni] = 1; q.push(ni);
+    }
+  }
+  return false;
+}
+
+// ---- time-varying parts of the world, all pure functions of t ----
+
+export const floodWet = (f: Flood, t: number) => (((t + f.phase) % f.period) + f.period) % f.period / f.period < f.wetFrac;
+/** +1 pushes toward the bottom of the map, -1 toward the top. */
+export const beltDir = (b: Belt, t: number) => (Math.floor((t + b.phase) / b.period) % 2 === 0 ? 1 : -1);
+export const shutterCentre = (s: Shutter, t: number) => s.c + s.amp * Math.sin((2 * Math.PI * (t + s.phase)) / s.period);
+export function dronePos(d: Drone, t: number): { x: number; y: number } {
+  const len = Math.hypot(d.bx - d.ax, d.by - d.ay) || 1;
+  const s = (((d.speed * (t + d.phase)) % (2 * len)) + 2 * len) % (2 * len);
+  const f = (s < len ? s : 2 * len - s) / len;
+  return { x: d.ax + (d.bx - d.ax) * f, y: d.ay + (d.by - d.ay) * f };
+}
+export const DRONE_R = 0.9;
+
+/** Shutter walls as rectangles at time t. */
+export function shutterRects(s: Shutter, t: number): { x0: number; y0: number; x1: number; y1: number }[] {
+  const c = shutterCentre(s, t);
+  return [
+    { x0: s.x, y0: 0, x1: s.x + s.w, y1: Math.max(0, c - s.gap / 2) },
+    { x0: s.x, y0: Math.min(ARENA.h, c + s.gap / 2), x1: s.x + s.w, y1: ARENA.h },
+  ];
+}

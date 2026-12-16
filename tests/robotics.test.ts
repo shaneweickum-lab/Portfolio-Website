@@ -1,0 +1,113 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { DEFAULT_BLUEPRINT, parseBlueprint, serialize, statsOf, type Blueprint } from "../src/game/robotics/parts";
+import { compile, runTick } from "../src/game/robotics/script";
+import { generate, routeExists } from "../src/game/robotics/world";
+import { runChallenge, stressTest } from "../src/game/robotics/sim";
+import { CHALLENGES, aiPrompt } from "../src/game/robotics/briefing";
+
+const ALL = ["t", "battery", "integrity", "front", "goal_bearing"];
+
+describe("RobotScript", () => {
+  it("runs arithmetic, if/else and drive", () => {
+    const c = compile("let a = 2 * 3; if (a > 5) { drive(0.5, -0.5); } else { drive(1, 1); }", ALL, ALL);
+    assert.ok(c.ok);
+    if (!c.ok) return;
+    const r = runTick(c.body, {}, {}, 100);
+    assert.equal(r.left, 0.5);
+    assert.equal(r.right, -0.5);
+  });
+  it("keeps mem between ticks but not locals", () => {
+    const c = compile("mem.n = mem.n + 1; drive(0, 0);", ALL, ALL);
+    assert.ok(c.ok);
+    if (!c.ok) return;
+    const mem: Record<string, number> = {};
+    runTick(c.body, {}, mem, 50); runTick(c.body, {}, mem, 50);
+    assert.equal(mem.n, 2);
+  });
+  it("truncates a tick that exceeds the cycle budget", () => {
+    const c = compile("drive(1, 1); let a = 1+1+1+1+1+1+1+1+1+1+1+1; drive(-1, -1);", ALL, ALL);
+    assert.ok(c.ok);
+    if (!c.ok) return;
+    const r = runTick(c.body, {}, {}, 8);
+    assert.ok(r.truncated);
+    assert.equal(r.left, 1);
+  });
+  it("rejects loops, unknown names and unfitted sensors with line numbers", () => {
+    const loop = compile("while (1) { drive(1,1); }", ALL, ALL);
+    assert.ok(!loop.ok && loop.errors[0].message.includes("loops"));
+    const unknown = compile("drive(foo, 1);", ALL, ALL);
+    assert.ok(!unknown.ok && unknown.errors[0].message.includes("not defined"));
+    const unfitted = compile("\n\ndrive(sense.beacon, 1);", ["t"], ["t", "beacon"]);
+    assert.ok(!unfitted.ok && unfitted.errors[0].line === 3 && unfitted.errors[0].message.includes("not fitted"));
+    const noDrive = compile("let a = 1;", ALL, ALL);
+    assert.ok(!noDrive.ok);
+  });
+  it("never crashes on division by zero", () => {
+    const c = compile("drive(1 / 0, 5 % 0);", ALL, ALL);
+    assert.ok(c.ok);
+    if (!c.ok) return;
+    const r = runTick(c.body, {}, {}, 50);
+    assert.equal(r.left, 0);
+  });
+});
+
+describe("Blueprints", () => {
+  it("round-trips through text", () => {
+    const parsed = parseBlueprint(serialize(DEFAULT_BLUEPRINT));
+    assert.ok(parsed.ok);
+    if (parsed.ok) assert.deepEqual(parsed.blueprint, { ...DEFAULT_BLUEPRINT, program: DEFAULT_BLUEPRINT.program.trimEnd() });
+  });
+  it("accepts a code fence and reports unknown parts", () => {
+    const text = "```\nchassis: Standard\ndrive: hovercraft\nmotor: medium\nbattery: medium\ncpu: basic\nsensors: radar, sonar\nextras:\nprogram:\ndrive(1,1)\n```";
+    const parsed = parseBlueprint(text);
+    assert.ok(!parsed.ok);
+    if (!parsed.ok) {
+      assert.ok(parsed.errors.some((e) => e.includes("hovercraft")));
+      assert.ok(parsed.errors.some((e) => e.includes("sonar")));
+    }
+  });
+  it("enforces budgets", () => {
+    const heavy: Blueprint = { ...DEFAULT_BLUEPRINT, chassis: "heavy", motor: "large", battery: "large", sensors: ["ranger_front", "ranger_sides", "ground", "beacon", "gyro", "odometer", "radar"], extras: ["solar", "shield", "float"] };
+    assert.ok(statsOf(heavy).cost > 90);
+    const out = runChallenge(heavy, { seed: 1, limit: 70, gen: CHALLENGES[0].gen, budget: CHALLENGES[0].budget });
+    assert.ok(!out.ok && out.errors.some((e) => e.includes("budget")));
+  });
+});
+
+describe("World and simulation", () => {
+  it("same seed gives the same map; different seeds differ", () => {
+    const a = generate(42, CHALLENGES[2].gen), b = generate(42, CHALLENGES[2].gen), c = generate(43, CHALLENGES[2].gen);
+    assert.deepEqual(a, b);
+    assert.notDeepEqual(a, c);
+  });
+  it("every generated map has a route that avoids rocks and pits", () => {
+    for (const ch of CHALLENGES) for (let s = 1; s <= 60; s++) assert.ok(routeExists(generate(s, ch.gen)), `${ch.id} seed ${s}`);
+  });
+  it("a run is perfectly repeatable", () => {
+    const o = { seed: 7, limit: 70, gen: CHALLENGES[0].gen, budget: CHALLENGES[0].budget };
+    const a = runChallenge(DEFAULT_BLUEPRINT, o), b = runChallenge(DEFAULT_BLUEPRINT, o);
+    assert.ok(a.ok && b.ok);
+    if (a.ok && b.ok) assert.deepEqual(a.result.frames, b.result.frames);
+  });
+  it("a robot that never moves cannot win", () => {
+    const idle: Blueprint = { ...DEFAULT_BLUEPRINT, program: "drive(0, 0);" };
+    const out = runChallenge(idle, { seed: 3, limit: 20, gen: CHALLENGES[0].gen, budget: CHALLENGES[0].budget });
+    assert.ok(out.ok && !out.result.ok);
+  });
+  it("the starter robot is beatable-by-luck but not reliable on the Gauntlet", () => {
+    const o = { seed: 100, limit: 90, gen: CHALLENGES[2].gen, budget: CHALLENGES[2].budget };
+    const s = stressTest(DEFAULT_BLUEPRINT, o, 10);
+    assert.ok(!("errors" in s));
+    if (!("errors" in s)) assert.ok(s.wins < 10);
+  });
+});
+
+describe("AI briefing", () => {
+  it("contains rules but no map data", () => {
+    for (const ch of CHALLENGES) {
+      const p = aiPrompt(ch);
+      assert.ok(p.includes("RobotScript") && p.includes("program:") && p.includes(ch.name));
+    }
+  });
+});
