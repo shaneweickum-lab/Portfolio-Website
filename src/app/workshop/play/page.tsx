@@ -33,6 +33,16 @@ export default function PlayPage() {
               <Link href="/workshop/courses" className="btn-gold shrink-0">See the course <ArrowRight size={16} aria-hidden /></Link>
             </div>
           </Reveal>
+          <Reveal>
+            <div className="arcane-card static mb-8 flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
+              <div>
+                <p className="eyebrow mb-1">New · robotics game</p>
+                <p className="font-display text-2xl text-foreground">The Proving Ground</p>
+                <p className="mt-1 text-sm text-muted">Engineer a robot and program it for a map you never see in advance. Design by hand or paste in a plan from an AI.</p>
+              </div>
+              <Link href="/workshop/play/robotics" className="btn-gold shrink-0">Play <ArrowRight size={16} aria-hidden /></Link>
+            </div>
+          </Reveal>
           <ol className="grid grid-cols-1 gap-5 md:grid-cols-2">
             {PLAY_ACTIVITIES.map((a, i) => (
               <li key={a.slug} className={a.order === 1 ? "md:col-span-2" : undefined}>

@@ -1,0 +1,205 @@
+/** The parts catalogue, budgets, and the copy-and-paste blueprint format. */
+
+export interface Part {
+  id: string;
+  label: string;
+  cost: number;
+  mass: number;
+  note: string;
+}
+export interface Chassis extends Part { hp: number }
+export interface Motor extends Part { thrust: number; draw: number }
+export interface Battery extends Part { capacity: number }
+export interface Cpu extends Part { cycles: number; draw: number }
+
+export const CHASSIS: Chassis[] = [
+  { id: "light", label: "Light", cost: 8, mass: 6, hp: 70, note: "Cheap and nimble, breaks easily." },
+  { id: "standard", label: "Standard", cost: 14, mass: 10, hp: 100, note: "A sensible middle." },
+  { id: "heavy", label: "Heavy", cost: 24, mass: 16, hp: 150, note: "Tough, but every kilogram slows you." },
+];
+export const DRIVES: Part[] = [
+  { id: "wheels", label: "Wheels", cost: 6, mass: 2, note: "Fast and light. Slip badly on moving belts." },
+  { id: "tracks", label: "Tracks", cost: 12, mass: 5, note: "About 25% slower, but grip moving belts." },
+];
+export const MOTORS: Motor[] = [
+  { id: "small", label: "Small motor", cost: 8, mass: 3, thrust: 14, draw: 1.2, note: "Frugal with power." },
+  { id: "medium", label: "Medium motor", cost: 14, mass: 5, thrust: 22, draw: 2.1, note: "Balanced." },
+  { id: "large", label: "Large motor", cost: 24, mass: 8, thrust: 34, draw: 3.6, note: "Strong, hungry, heavy." },
+];
+export const BATTERIES: Battery[] = [
+  { id: "small", label: "Small battery", cost: 6, mass: 4, capacity: 60, note: "60 energy units." },
+  { id: "medium", label: "Medium battery", cost: 12, mass: 8, capacity: 120, note: "120 energy units." },
+  { id: "large", label: "Large battery", cost: 22, mass: 14, capacity: 220, note: "220 energy units." },
+];
+export const CPUS: Cpu[] = [
+  { id: "basic", label: "Basic computer", cost: 6, mass: 1, cycles: 40, draw: 0.3, note: "40 cycles per tick." },
+  { id: "fast", label: "Fast computer", cost: 16, mass: 2, cycles: 120, draw: 1, note: "120 cycles per tick." },
+];
+
+export interface Sensor extends Part {
+  reads: string[];
+  draw: number;
+}
+export const SENSORS: Sensor[] = [
+  { id: "ranger_front", label: "Front rangefinder", cost: 5, mass: 1, draw: 0.3, reads: ["front"], note: "Distance to the nearest solid thing straight ahead (max 12, noisy)." },
+  { id: "ranger_sides", label: "Side rangefinders", cost: 8, mass: 2, draw: 0.5, reads: ["left", "right"], note: "Distance to solids about 40° left and right (max 12, noisy)." },
+  { id: "ground", label: "Ground scanner", cost: 6, mass: 1, draw: 0.3, reads: ["under", "ahead"], note: "Terrain code under you and 2.5 units ahead: FLOOR, WATER, PIT or BELT." },
+  { id: "beacon", label: "Goal beacon", cost: 8, mass: 1, draw: 0.3, reads: ["goal_bearing", "goal_dist"], note: "Noisy bearing in radians (positive means the goal is to your right, negative to your left) and distance to the goal." },
+  { id: "gyro", label: "Gyroscope", cost: 4, mass: 1, draw: 0.1, reads: ["heading"], note: "Your heading in radians (0 = east, turns clockwise on the map)." },
+  { id: "odometer", label: "Odometer", cost: 3, mass: 1, draw: 0.1, reads: ["speed", "distance"], note: "Current speed and total distance travelled." },
+  { id: "radar", label: "Motion radar", cost: 10, mass: 2, draw: 0.6, reads: ["drone_dist", "drone_bearing"], note: "Nearest moving drone within 14 units (99 and 0 if none)." },
+];
+export const EXTRAS: Part[] = [
+  { id: "solar", label: "Solar panel", cost: 10, mass: 3, note: "Trickle-charges the battery (+0.8 per second)." },
+  { id: "shield", label: "Shield plating", cost: 10, mass: 4, note: "Halves drone collision damage." },
+  { id: "float", label: "Flotation skirts", cost: 8, mass: 3, note: "No damage or slowdown from flood water." },
+];
+
+/** Telemetry every robot gets for free. */
+export const FREE_SENSE = ["t", "battery", "integrity"];
+export const CONSTANTS: Record<string, number> = { PI: Math.PI, FLOOR: 0, WATER: 1, PIT: 2, BELT: 3 };
+
+export interface Blueprint {
+  chassis: string;
+  drive: string;
+  motor: string;
+  battery: string;
+  cpu: string;
+  sensors: string[];
+  extras: string[];
+  program: string;
+}
+
+export const DEFAULT_PROGRAM = `// runs once every tick (20 times a second)
+// try: drive toward the goal, steer round obstacles
+let turn = sense.goal_bearing * 1.5;
+if (sense.front < 3) {
+  turn = 1;
+}
+drive(0.8 + turn, 0.8 - turn);
+`;
+
+export const DEFAULT_BLUEPRINT: Blueprint = {
+  chassis: "standard",
+  drive: "wheels",
+  motor: "medium",
+  battery: "medium",
+  cpu: "basic",
+  sensors: ["ranger_front", "beacon"],
+  extras: [],
+  program: DEFAULT_PROGRAM,
+};
+
+const find = <T extends Part>(list: T[], id: string) => list.find((p) => p.id === id);
+
+export interface Stats {
+  cost: number;
+  mass: number;
+  hp: number;
+  thrust: number;
+  motorDraw: number;
+  capacity: number;
+  cycles: number;
+  cpuDraw: number;
+  sensorDraw: number;
+  topSpeed: number;
+  accel: number;
+}
+
+export function statsOf(bp: Blueprint): Stats {
+  const ch = find(CHASSIS, bp.chassis) ?? CHASSIS[1];
+  const dr = find(DRIVES, bp.drive) ?? DRIVES[0];
+  const mo = find(MOTORS, bp.motor) ?? MOTORS[1];
+  const ba = find(BATTERIES, bp.battery) ?? BATTERIES[1];
+  const cp = find(CPUS, bp.cpu) ?? CPUS[0];
+  const sens = bp.sensors.map((s) => find(SENSORS, s)).filter(Boolean) as Sensor[];
+  const ext = bp.extras.map((s) => find(EXTRAS, s)).filter(Boolean) as Part[];
+  const all: Part[] = [ch, dr, mo, ba, cp, ...sens, ...ext];
+  const cost = all.reduce((a, p) => a + p.cost, 0);
+  const mass = all.reduce((a, p) => a + p.mass, 0);
+  const drive = bp.drive === "tracks" ? 0.75 : 1;
+  const topSpeed = Math.min(6, (4.5 * mo.thrust) / mass) * drive;
+  return {
+    cost, mass, hp: ch.hp, thrust: mo.thrust, motorDraw: mo.draw, capacity: ba.capacity,
+    cycles: cp.cycles, cpuDraw: cp.draw, sensorDraw: sens.reduce((a, s) => a + s.draw, 0),
+    topSpeed, accel: Math.max(0.6, Math.min(6, (mo.thrust / mass) * 1.6)),
+  };
+}
+
+export function senseNamesFor(bp: Blueprint): string[] {
+  const out = [...FREE_SENSE];
+  for (const id of bp.sensors) {
+    const s = find(SENSORS, id);
+    if (s) out.push(...s.reads);
+  }
+  return out;
+}
+
+export function validate(bp: Blueprint, budget: { cost: number; mass: number }): string[] {
+  const errs: string[] = [];
+  const st = statsOf(bp);
+  if (st.cost > budget.cost) errs.push(`Over the cost budget: ${st.cost} of ${budget.cost}.`);
+  if (st.mass > budget.mass) errs.push(`Over the mass limit: ${st.mass} of ${budget.mass}.`);
+  return errs;
+}
+
+export function serialize(bp: Blueprint): string {
+  return [
+    `chassis: ${bp.chassis}`,
+    `drive: ${bp.drive}`,
+    `motor: ${bp.motor}`,
+    `battery: ${bp.battery}`,
+    `cpu: ${bp.cpu}`,
+    `sensors: ${bp.sensors.join(", ")}`,
+    `extras: ${bp.extras.join(", ")}`,
+    `program:`,
+    bp.program.trimEnd(),
+    "",
+  ].join("\n");
+}
+
+export type ParseResult = { ok: true; blueprint: Blueprint } | { ok: false; errors: string[] };
+
+const ONE: [keyof Blueprint, Part[]][] = [
+  ["chassis", CHASSIS], ["drive", DRIVES], ["motor", MOTORS], ["battery", BATTERIES], ["cpu", CPUS],
+];
+
+/** Parse a pasted blueprint. Tolerant of code fences, case and spacing; strict about part names. */
+export function parseBlueprint(text: string): ParseResult {
+  const errors: string[] = [];
+  const lines = text.replace(/\r/g, "").split("\n").filter((l) => !/^\s*```/.test(l));
+  const progAt = lines.findIndex((l) => /^\s*program\s*:?\s*$/i.test(l));
+  const head = progAt === -1 ? lines : lines.slice(0, progAt);
+  const program = progAt === -1 ? "" : lines.slice(progAt + 1).join("\n").trimEnd();
+  if (progAt === -1) errors.push('No "program:" line found. Put the code after a line that says program:');
+  const kv: Record<string, string> = {};
+  for (const raw of head) {
+    const line = raw.trim();
+    if (!line || line.startsWith("//") || line.startsWith("#")) continue;
+    const m = /^([a-z_]+)\s*:\s*(.*)$/i.exec(line);
+    if (!m) { errors.push(`Could not read the line: "${line}"`); continue; }
+    kv[m[1].toLowerCase()] = m[2].trim().toLowerCase();
+  }
+  const bp: Blueprint = { ...DEFAULT_BLUEPRINT, sensors: [], extras: [], program };
+  for (const [key, list] of ONE) {
+    const v = kv[key];
+    if (!v) { errors.push(`Missing "${key}:". Choose one of: ${list.map((p) => p.id).join(", ")}.`); continue; }
+    if (!list.some((p) => p.id === v)) { errors.push(`Unknown ${key} "${v}". Choose one of: ${list.map((p) => p.id).join(", ")}.`); continue; }
+    (bp as unknown as Record<string, string>)[key] = v;
+  }
+  const many = (key: string, list: Part[]) => {
+    const raw = kv[key] ?? "";
+    const ids = raw.split(/[,\s]+/).filter((s) => s && s !== "none");
+    const out: string[] = [];
+    for (const id of ids) {
+      if (!list.some((p) => p.id === id)) errors.push(`Unknown ${key.replace(/s$/, "")} "${id}". Choose from: ${list.map((p) => p.id).join(", ")}.`);
+      else if (!out.includes(id)) out.push(id);
+    }
+    return out;
+  };
+  bp.sensors = many("sensors", SENSORS);
+  bp.extras = many("extras", EXTRAS);
+  const known = new Set(["chassis", "drive", "motor", "battery", "cpu", "sensors", "extras"]);
+  for (const k of Object.keys(kv)) if (!known.has(k)) errors.push(`Unknown setting "${k}".`);
+  return errors.length ? { ok: false, errors } : { ok: true, blueprint: bp };
+}
