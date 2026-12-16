@@ -68,6 +68,14 @@ describe("Course card payments", () => {
     assert.equal((await get(e2))?.status, "pending_payment");
   });
 
+  it("under Managed Payments, matches the price before tax (tax is added on top)", async () => {
+    const mp = { managed_payments: { enabled: true }, amount_subtotal: cents };
+    assert.equal((await send(paid("c2m", e2, cents + 175, { ...mp, amount_subtotal: cents + 100 }))).body.outcome, "mismatch");
+    assert.equal((await get(e2))?.status, "pending_payment");
+    assert.equal((await send(paid("c2ok", e2, cents + 175, mp))).body.outcome, "confirmed");
+    assert.equal((await get(e2))?.status, "active");
+  });
+
   it("refunds a payment that arrives after the reservation was removed", async () => {
     await db.from("enrollments").delete().eq("id", e3);
     assert.equal((await send(paid("c3", e3, cents))).body.outcome, "refunded");
