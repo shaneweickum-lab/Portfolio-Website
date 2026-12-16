@@ -22,7 +22,7 @@ function WingSwitch({ wing, onNavigate }: { wing: WingKey; onNavigate?: () => vo
         aria-current={wing === "spiritual" ? "true" : undefined}
         className={`${base} ${wing === "spiritual" ? "bg-signal/20 text-bright" : "text-muted hover:text-foreground"}`}
       >
-        <Moon size={14} aria-hidden /> <span className="hidden sm:inline">Spiritual</span><span className="sr-only sm:hidden">Spiritual</span>
+        <Moon size={14} aria-hidden /> <span className="hidden 2xl:inline">Spiritual</span><span className="sr-only 2xl:hidden">Spiritual</span>
       </Link>
       <Link
         href="/workshop"
@@ -30,7 +30,7 @@ function WingSwitch({ wing, onNavigate }: { wing: WingKey; onNavigate?: () => vo
         aria-current={wing === "workshop" ? "true" : undefined}
         className={`${base} ${wing === "workshop" ? "bg-signal/20 text-bright" : "text-muted hover:text-foreground"}`}
       >
-        <Cpu size={14} aria-hidden /> <span className="hidden sm:inline">Workshop</span><span className="sr-only sm:hidden">Workshop</span>
+        <Cpu size={14} aria-hidden /> <span className="hidden 2xl:inline">AI School</span><span className="sr-only 2xl:hidden">AI School</span>
       </Link>
     </div>
   );
@@ -56,14 +56,14 @@ export function SiteNav() {
           <Logo />
         </div>
 
-        <nav aria-label="Main" className="hidden items-center gap-2 lg:flex">
+        <nav aria-label="Main" className="hidden items-center gap-0 xl:gap-2 lg:flex">
           {NAV_ITEMS.map((item) => {
             const active = isActive(item.href);
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`relative px-4 py-2 text-[0.7rem] uppercase tracking-[0.24em] transition-colors duration-500 ${
+                className={`relative px-2.5 py-2 text-[0.68rem] uppercase tracking-[0.18em] xl:px-4 xl:text-[0.7rem] xl:tracking-[0.24em] transition-colors duration-500 ${
                   active ? "text-bright" : "text-muted hover:text-foreground"
                 }`}
               >
@@ -71,7 +71,7 @@ export function SiteNav() {
                 {active && (
                   <motion.span
                     layoutId="nav-underline"
-                    className="absolute inset-x-4 -bottom-0.5 h-px bg-signal"
+                    className="absolute inset-x-2.5 xl:inset-x-4 -bottom-0.5 h-px bg-signal"
                     transition={{ type: "spring", stiffness: 380, damping: 32 }}
                   />
                 )}

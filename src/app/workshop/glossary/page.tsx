@@ -22,7 +22,7 @@ export default async function GlossaryPage() {
       <section className="relative overflow-hidden px-6 pb-8 pt-14 md:pt-20">
         <div className="mx-auto max-w-3xl text-center">
           <Link href="/workshop" className="eyebrow mb-8 transition-colors hover:text-bright">
-            <ArrowLeft size={14} /> The Workshop
+            <ArrowLeft size={14} /> DreamWell AI
           </Link>
           <Reveal>
             <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center text-signal drop-shadow-[0_0_14px_rgb(var(--signal-rgb)/0.65)]">

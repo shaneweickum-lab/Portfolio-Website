@@ -74,7 +74,7 @@ export const WING_FOOTER: Record<WingKey, { tagline: string; links: NavLink[] }>
     tagline: "One curious mind. Two ways in.",
     links: [
       { href: "/home", label: "Spiritual wing" },
-      { href: "/workshop", label: "The Workshop" },
+      { href: "/workshop", label: "AI School" },
       { href: "/appointments", label: "Reserve" },
       { href: "/client/login", label: "Account" },
     ],
