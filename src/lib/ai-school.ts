@@ -32,3 +32,8 @@ export function cleanBuildEntry(b: Record<string, unknown>) {
   const status = typeof b.status === "string" && (BUILD_STATUSES as readonly string[]).includes(b.status) ? b.status : null;
   return { title: str(b.title, 255) || null, content, status, tags: cleanTags(b.tags) };
 }
+
+export const MAX_PENDING_PROMPTS = 3;
+export const MAX_REVIEW_NOTE = 500;
+/** The part of a saved prompt that is shared when a student submits it. */
+export const PROMPT_SHARE_COLS = "title, pattern, role, task, context, format, constraints";

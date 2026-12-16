@@ -25,6 +25,9 @@ export function LabEditor({ id }: { id?: string }) {
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const [shareNote, setShareNote] = useState("");
+  const [shared, setShared] = useState<string | null>(null);
 
   useEffect(() => {
     if (!id) return;
@@ -56,6 +59,13 @@ export function LabEditor({ id }: { id?: string }) {
   }
   async function copy() {
     try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { setError("Copy is not available here. Select the text and copy it."); }
+  }
+  async function share() {
+    setError(null); setShared(null);
+    try {
+      await api("/api/client/lab/submit", { method: "POST", body: JSON.stringify({ prompt_id: id, note: shareNote }) });
+      setShared("Sent. Shane will review it, and you will get a note either way."); setSharing(false); setShareNote("");
+    } catch (err) { setError(err instanceof Error ? err.message : "Could not send it"); }
   }
   async function remove() {
     try { await api(`/api/client/lab/${id}`, { method: "DELETE" }); router.replace("/client/lab"); router.refresh(); }
@@ -103,6 +113,18 @@ export function LabEditor({ id }: { id?: string }) {
             {text ? <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-relaxed text-foreground/90" aria-live="polite">{text}</pre> : <p className="text-sm text-muted">Fill in the parts and your prompt appears here.</p>}
             <p className="mt-4 text-xs text-faint">{text.length.toLocaleString()} characters</p>
           </div>
+          {id && (
+            <div className="arcane-card static mt-4 p-5 text-sm">
+              <p className="eyebrow mb-2">Share with the community</p>
+              <p className="text-muted">Send a copy to Shane for review. If approved, other students can use it, credited to your display name. Your private notes are never shared. Save your latest changes first, and keep passwords and personal details out.</p>
+              {shared ? <p className="mt-3 text-ember" role="status">{shared}</p> : sharing ? (
+                <div className="mt-3 space-y-3">
+                  <textarea className="field w-full" rows={2} maxLength={500} value={shareNote} onChange={(e) => setShareNote(e.target.value)} placeholder="A note for Shane (optional)" aria-label="Note for Shane" />
+                  <div className="flex gap-3"><button type="button" onClick={share} className="btn-gold btn-sm">Send for review</button><button type="button" onClick={() => setSharing(false)} className="btn-ghost btn-sm">Cancel</button></div>
+                </div>
+              ) : <button type="button" onClick={() => setSharing(true)} className="btn-ghost btn-sm mt-3">Share with the community</button>}
+            </div>
+          )}
           {id && (
             <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-muted">
               {confirming ? <>Delete this prompt forever? <button type="button" onClick={remove} className="btn-ghost btn-danger btn-sm">Yes, delete</button><button type="button" onClick={() => setConfirming(false)} className="btn-ghost btn-sm">Keep it</button></>

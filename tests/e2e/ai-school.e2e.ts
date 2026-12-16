@@ -1,6 +1,6 @@
 import { describe, it, before } from "node:test";
 import assert from "node:assert/strict";
-import { call, clientCookie, makeClient, registerCleanup } from "./helpers";
+import { call, clientCookie, db, makeAdminCookie, makeClient, onCleanup, registerCleanup } from "./helpers";
 
 registerCleanup();
 
@@ -43,5 +43,28 @@ describe("AI school: Prompt Lab and Build log", () => {
     assert.equal((await call(`/api/client/build-log/${made.json.id}`, { cookie: b })).status, 404);
     assert.equal((await call(`/api/client/build-log/${made.json.id}`, { cookie: a, method: "DELETE" })).status, 200);
     await call(`/api/client/build-log/${odd.json.id}`, { cookie: a, method: "DELETE" });
+  });
+
+  it("sends a prompt for review, shares only what is public, and publishes on approval", async (t) => {
+    if (!on) return t.skip("Workshop flag is off in this build");
+    const admin = await makeAdminCookie();
+    const mine = await call("/api/client/lab", { cookie: a, method: "POST", body: { title: "Share me", task: "Summarise a meeting", role: "Note taker", notes: "PRIVATE NOTE" } });
+    onCleanup(async () => { await db.from("prompt_submissions").delete().eq("title", "Share me"); });
+    assert.equal((await call("/api/client/lab/submit", { cookie: a, method: "POST", body: { prompt_id: "nope" } })).status, 400);
+    assert.equal((await call("/api/client/lab/submit", { cookie: b, method: "POST", body: { prompt_id: mine.json.id } })).status, 404);
+    const sent = await call("/api/client/lab/submit", { cookie: a, method: "POST", body: { prompt_id: mine.json.id, note: "please" } });
+    assert.equal(sent.status, 201);
+    assert.equal((await call("/api/client/lab/submit", { cookie: a, method: "POST", body: { prompt_id: mine.json.id } })).status, 409);
+    const row = (await db.from("prompt_submissions").select("*").eq("id", sent.json.id).single()).data!;
+    assert.ok(!JSON.stringify(row).includes("PRIVATE NOTE"));
+    assert.equal(((await call("/api/client/lab/community", { cookie: b })).json as { id: string }[]).some((x) => x.id === sent.json.id), false);
+    assert.equal((await call("/api/admin/prompts")).status, 401);
+    assert.equal((await call(`/api/admin/prompts/${sent.json.id}`, { cookie: admin, method: "PATCH", body: { action: "reject" } })).status, 400);
+    assert.equal((await call(`/api/admin/prompts/${sent.json.id}`, { cookie: admin, method: "PATCH", body: { action: "publish", title: "Share me", task: "Summarise a meeting clearly" } })).status, 200);
+    const live = (await call("/api/client/lab/community", { cookie: b })).json as { id: string; task: string; author: string }[];
+    assert.equal(live.find((x) => x.id === sent.json.id)?.task, "Summarise a meeting clearly");
+    assert.equal((await call(`/api/admin/prompts/${sent.json.id}`, { cookie: admin, method: "PATCH", body: { action: "unpublish" } })).status, 200);
+    assert.equal(((await call("/api/client/lab/community", { cookie: b })).json as { id: string }[]).some((x) => x.id === sent.json.id), false);
+    await call(`/api/client/lab/${mine.json.id}`, { cookie: a, method: "DELETE" });
   });
 });

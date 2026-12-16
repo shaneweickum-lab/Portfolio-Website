@@ -174,6 +174,7 @@ export function AppTopBar({ context }: { context: ShellContext }) {
   const scrolled = useScrolled();
   const waiting = useWaiting();
   const parent = parentOf(pathname, context);
+  const isAi = WORKSHOP && /^\/(workshop|client\/(lab|build-log))(\/|$)/.test(pathname);
   const title = titleFor(pathname, context);
 
   // Hierarchical, like a native app: Back always goes up a level, never out of the section you are in.
@@ -191,10 +192,10 @@ export function AppTopBar({ context }: { context: ShellContext }) {
             <ChevronLeft size={22} aria-hidden /> <span>Back</span>
           </button>
         ) : (
-          <Link href="/" className="press flex min-h-11 items-center gap-2.5 pl-1" aria-label="DreamWell School of Magick, home">
+          <Link href="/" className="press flex min-h-11 items-center gap-2.5 pl-1" aria-label={isAi ? "DreamWell School of Artificial Intelligence, home" : "DreamWell School of Magick, home"}>
             <Image src="/icons/app-192.png" alt="" width={30} height={30} className="shrink-0 rounded-[9px] shadow-[0_0_18px_rgb(var(--signal-rgb)/0.25)]" priority />
             <span className={`flex flex-col whitespace-nowrap leading-tight transition-opacity duration-300 ${scrolled ? "opacity-0" : "opacity-100"}`}>
-              <span className="font-display text-[0.98rem] font-semibold text-gilded min-[380px]:text-[1.05rem]">DreamWell School of Magick</span>
+              <span className="font-display text-[0.98rem] font-semibold text-gilded min-[380px]:text-[1.05rem]">{isAi ? "DreamWell School of AI" : "DreamWell School of Magick"}</span>
               <span className="text-[0.58rem] uppercase tracking-[0.34em] text-muted">{context === "sanctuary" ? "Sanctuary" : title === "Welcome" ? "Welcome" : title}</span>
             </span>
           </Link>
