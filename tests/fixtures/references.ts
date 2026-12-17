@@ -43,3 +43,50 @@ export const FIXES: Record<string, Partial<Blueprint>> = {
   "c3p-misread-brief": { motor: "large", battery: "medium" },
   "c3p-second-opinion": { sensors: ["ground", "beacon"], program: S15("if (sense.ahead == PIT) { turn = 1; }\n") },
 };
+
+// ---- Courses 4 and 5 ----
+export const SPIN = `let turn = clamp(sense.goal_bearing * 1.5, -1, 1);
+if (mem.h > 0) {
+  mem.h = mem.h - 1;
+  drive(-0.5, 0.5);
+} else {
+  if (sense.ahead == PIT) {
+    mem.h = 8;
+    drive(-0.5, 0.5);
+  } else {
+    drive(clamp(1 + turn * 0.5, -1, 1), clamp(1 - turn * 0.5, -1, 1));
+  }
+}`;
+const PIT = { sensors: ["ground", "beacon"], program: SPIN };
+const ARMOR = { chassis: "armored" as const };
+const FLOAT = { extras: ["float"] };
+Object.assign(FIXES, {
+  "c4-single-variable": FLOAT,
+  "c4-change-log": ARMOR,
+  "c4-evidence-pack": PIT,
+  "c4-root-cause": ARMOR,
+  "c4-going-nowhere": PIT,
+  "c4-undo": { program: S15() },
+  "c4-fresh-start": { ...ARMOR, ...PIT },
+  "c4-beat-your-best": { ...ARMOR, ...PIT, ...FLOAT },
+  "c4p-slow-drift": { ...PIT, ...FLOAT },
+  "c4p-wobble": ARMOR,
+  "c4p-stuck-robot": PIT,
+  "c4p-chasing-ghosts": ARMOR,
+  "c4p-plateau": PIT,
+  "c4p-regression": { program: S15() },
+  "c4p-lucky-run": PIT,
+  "c4p-half-fixed": { ...PIT, ...FLOAT },
+  "c4p-patchwork": { ...ARMOR, ...PIT },
+  "c4p-clean-rebuild": { ...ARMOR, ...PIT, ...FLOAT },
+});
+/** Course 5 has no supplied robot; these are the reference designs (light hull, ground scanner and the spin-on-pit rule). */
+export const PIT_ROBOT: Blueprint = B({ chassis: "light", sensors: ["ground", "beacon"], program: SPIN });
+export const PIT_ROBOT_FLOAT: Blueprint = B({ chassis: "light", sensors: ["ground", "beacon"], extras: ["float"], program: SPIN });
+export const PIT_ROBOT_RANGER: Blueprint = B({ chassis: "light", sensors: ["ground", "beacon", "ranger_front"], program: SPIN });
+
+REFERENCES.pitRobot = PIT_ROBOT;
+REFERENCES.pitRobotFloat = PIT_ROBOT_FLOAT;
+REFERENCES.pitRobotRanger = PIT_ROBOT_RANGER;
+REFERENCES.pitArmor = { ...PIT_ROBOT, chassis: "armored" };
+REFERENCES.pitArmorFloat = { ...PIT_ROBOT_FLOAT, chassis: "armored" };

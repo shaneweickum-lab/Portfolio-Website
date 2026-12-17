@@ -18,6 +18,10 @@ export interface Challenge {
   intel: { hazards: string[]; terrain: string[]; objects: string[] };
   /** Curriculum "reading the machine" challenges: a ready-made robot with a flaw in it. It is a puzzle to diagnose, never a solution. */
   given?: { note: string; blueprint: Blueprint };
+  /** Curriculum: clear at least this many of 10 maps with Stress ×10 to count as done. Shown on the mission screen and in the stress banner. */
+  target?: number;
+  /** Curriculum: Blind Mode is switched on when this mission is chosen (the learner may switch it off). */
+  blind?: boolean;
 }
 
 export const CHALLENGES: Challenge[] = [

@@ -48,6 +48,7 @@ export function MissionScene() {
             ))}
           </div>
           <p className="mt-6 text-xs text-faint">You are never shown the map in advance. A new one is generated every launch, so design for any layout. The AI copy holds only the rules and the RoboScript structure: describe this mission to your AI in your own words.</p>
+          {c.target && <p className="mt-6 rounded-xl border border-signal/30 p-3 text-xs leading-relaxed text-muted"><span className="text-foreground">Your target:</span> clear at least {c.target} of 10 maps with <b>Stress ×10</b>. One lucky run does not count. Improve the design a step at a time until the result holds up.</p>}
           {c.given && (
             <div className="mt-6 rounded-xl border border-signal/30 bg-signal/[0.06] p-4 text-sm">
               <p className="eyebrow mb-1">A robot has been prepared for you</p>

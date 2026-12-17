@@ -141,7 +141,7 @@ export function ProvingGroundGame() {
 
       {s.stress && s.scene !== "launch" && (
         <div role="status" className="absolute left-1/2 top-14 z-10 flex -translate-x-1/2 items-center gap-3 rounded-xl border border-signal/40 bg-[#0b1415] px-4 py-2 text-sm shadow-xl">
-          <span><b>{s.stress.wins} of {s.stress.runs}</b> maps cleared · average score {s.stress.avgScore} · {Object.entries(s.stress.causes).map(([k, v]) => `${k} ${v}`).join(", ")}</span>
+          <span><b>{s.stress.wins} of {s.stress.runs}</b> maps cleared · average score {s.stress.avgScore} · {Object.entries(s.stress.causes).map(([k, v]) => `${k} ${v}`).join(", ")}{c.target ? (s.stress.wins >= c.target ? ` · target of ${c.target} met` : ` · target is ${c.target}, not yet`) : ""}</span>
           <button type="button" aria-label="Dismiss" onClick={() => st.set({ stress: null })} className="text-muted hover:text-foreground"><X size={14} /></button>
         </div>
       )}

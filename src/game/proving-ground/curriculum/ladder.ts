@@ -30,10 +30,12 @@ interface Def {
   id: string; name: string; tagline: string; story: string; limit: number; budget: { cost: number; mass: number };
   gen?: Partial<GenConfig>;
   given?: { note: string; blueprint: Blueprint };
+  target?: number;
+  blind?: boolean;
 }
 const make = (d: Def): Challenge => {
   const gen: GenConfig = { ...base, ...d.gen };
-  return { id: d.id, name: d.name, tagline: d.tagline, story: d.story, limit: d.limit, budget: d.budget, gen, intel: intelFor(gen), ...(d.given ? { given: d.given } : {}) };
+  return { id: d.id, name: d.name, tagline: d.tagline, story: d.story, limit: d.limit, budget: d.budget, gen, intel: intelFor(gen), ...(d.given ? { given: d.given } : {}), ...(d.target ? { target: d.target } : {}), ...(d.blind ? { blind: true } : {}) };
 };
 
 /** Course 1, First Words: the ten guided challenges that go with the ten lessons (step 9 is the existing Tidal Crossing). */
@@ -146,4 +148,71 @@ export const COURSE3_PRACTICE: Challenge[] = [
     given: bad("Steers to the beacon and avoids pits.", { program: `let turn = clamp(sense.goal_bearing * 0.1, -1, 1);\nif (sense.ahead == PIT) { turn = 1; }\ndrive(clamp(1 + turn * 0.5, -1, 1), clamp(1 - turn * 0.5, -1, 1));` }) }),
 ];
 
-export const LADDER: Challenge[] = [...COURSE1_GUIDED, ...COURSE1_PRACTICE, ...COURSE2_GUIDED, ...COURSE2_PRACTICE, ...COURSE3_GUIDED, ...COURSE3_PRACTICE];
+/**
+ * Courses 4 and 5 use the hazards that genuinely separate designs in this simulator (measured, see docs/curriculum-plan.md):
+ * crushers and sweepers (armour helps), flood channels without flotation, and several pits (a robot that senses the ground and
+ * backs away wins about 85% of pit-heavy maps; one that does not wins about 25 to 50%).
+ */
+const v = (o: Partial<Blueprint>): Blueprint => ({ ...LIGHT, ...o });
+const ver = (note: string, o: Partial<Blueprint>) => ({ note, blueprint: v(o) });
+
+/** Course 4, The Iteration Loop. Each challenge supplies "version 1" that partly works; the target is a result that holds across maps. */
+export const COURSE4_GUIDED: Challenge[] = [
+  make({ id: "c4-single-variable", name: "Single Variable", tagline: "Change one thing.", story: "Three tide channels. Version 1 loses most runs. Find what is hurting it and change exactly one thing.", limit: 40, budget: { cost: 70, mass: 28 }, gen: { floods: [3, 3] }, target: 8,
+    given: ver("Version 1. It wins some runs and loses others.", {}) }),
+  make({ id: "c4-change-log", name: "Change Log", tagline: "Write down what you changed.", story: "Two crushers. Keep a short log of each change and its result, and give the log to your assistant.", limit: 40, budget: { cost: 80, mass: 40 }, gen: { crushers: [2, 2] }, target: 8,
+    given: ver("Version 1. It is fast and fragile.", {}) }),
+  make({ id: "c4-evidence-pack", name: "Evidence Pack", tagline: "Bring the debrief with your question.", story: "Several pits. The debrief says how each run ended. Paste that with your question.", limit: 40, budget: { cost: 65, mass: 26 }, gen: { pits: [2, 3] }, target: 7,
+    given: ver("Version 1. It has a ground scanner but does not use it.", { sensors: ["ground", "beacon"] }) }),
+  make({ id: "c4-root-cause", name: "Root Cause", tagline: "Ask why, not just how to fix.", story: "Water and a crusher. Ask what is causing the losses before you ask for a change.", limit: 45, budget: { cost: 90, mass: 44 }, gen: { floods: [2, 2], crushers: [1, 1] }, target: 8,
+    given: ver("Version 1. It loses to damage.", {}) }),
+  make({ id: "c4-going-nowhere", name: "Going Nowhere", tagline: "Tuning does not help.", story: "Four or five pits. Changing numbers in the program will not fix this one. Step back and change what the robot does.", limit: 40, budget: { cost: 65, mass: 26 }, gen: { pits: [4, 5] }, target: 7,
+    given: ver("Version 1. You have tried changing the steering gain many times.", { sensors: ["ground", "beacon"] }) }),
+  make({ id: "c4-undo", name: "Undo", tagline: "Go back to what worked.", story: "Version 3 is worse than version 2. Work out which change broke it and undo that one.", limit: 40, budget: { cost: 80, mass: 40 }, gen: { sweepers: [2, 2] }, target: 8,
+    given: ver("Version 3. Version 2 used to win most runs.", { chassis: "armored", program: STEER("0.05") }) }),
+  make({ id: "c4-fresh-start", name: "Fresh Start", tagline: "Restart, do not patch.", story: "A sweeper and two pits. Patching version 1 will not do it. Plan a new design.", limit: 45, budget: { cost: 85, mass: 41 }, gen: { sweepers: [1, 1], pits: [2, 2] }, target: 8,
+    given: ver("Version 1. A patchwork of fixes.", {}) }),
+  make({ id: "c4-beat-your-best", name: "Beat Your Best", tagline: "Everything at once.", story: "Boulders, pits, a tide and a crusher. Perfect is not the goal. Improve on your own best, and measure it.", limit: 50, budget: { cost: 90, mass: 44 }, gen: { rocks: [3, 4], pits: [2, 3], floods: [1, 1], crushers: [1, 1] }, target: 6,
+    given: ver("Version 1. It wins about one run in five.", {}) }),
+];
+
+export const COURSE4_PRACTICE: Challenge[] = [
+  make({ id: "c4p-slow-drift", name: "Slow Drift", tagline: "Water and a pit.", story: "Two tide channels and a pit.", limit: 45, budget: { cost: 75, mass: 30 }, gen: { floods: [2, 2], pits: [1, 1] }, target: 7, given: ver("Version 1.", {}) }),
+  make({ id: "c4p-wobble", name: "Wobble", tagline: "A crusher and boulders.", story: "One crusher among boulders.", limit: 40, budget: { cost: 80, mass: 40 }, gen: { crushers: [1, 1], rocks: [3, 4] }, target: 6, given: ver("Version 1.", {}) }),
+  make({ id: "c4p-stuck-robot", name: "Stuck Robot", tagline: "Three pits.", story: "Three pits on the route.", limit: 40, budget: { cost: 65, mass: 26 }, gen: { pits: [3, 3] }, target: 7, given: ver("Version 1.", { sensors: ["ground", "beacon"] }) }),
+  make({ id: "c4p-chasing-ghosts", name: "Chasing Ghosts", tagline: "Sweepers and water.", story: "Two sweepers and a tide channel.", limit: 45, budget: { cost: 90, mass: 44 }, gen: { sweepers: [2, 2], floods: [1, 1] }, target: 7, given: ver("Version 1.", {}) }),
+  make({ id: "c4p-plateau", name: "Plateau", tagline: "Pits, again.", story: "Three or four pits.", limit: 40, budget: { cost: 65, mass: 26 }, gen: { pits: [3, 4] }, target: 7, given: ver("Version 1.", { sensors: ["ground", "beacon"] }) }),
+  make({ id: "c4p-regression", name: "Regression", tagline: "The latest change broke it.", story: "Two crushers. The newest version is worse.", limit: 40, budget: { cost: 85, mass: 43 }, gen: { crushers: [2, 2] }, target: 8, given: ver("Version 4.", { chassis: "armored", extras: ["float"], program: STEER("0.05") }) }),
+  make({ id: "c4p-lucky-run", name: "Lucky Run", tagline: "One win means little.", story: "Two pits and a field of boulders. A single win proves nothing: use Stress ×10.", limit: 40, budget: { cost: 70, mass: 28 }, gen: { pits: [2, 2], rocks: [5, 6] }, target: 7, given: ver("Version 1. It won your last run, by luck.", {}) }),
+  make({ id: "c4p-half-fixed", name: "Half Fixed", tagline: "Three pits and water.", story: "Pits, a tide channel and boulders.", limit: 45, budget: { cost: 75, mass: 30 }, gen: { pits: [3, 3], floods: [1, 1], rocks: [2, 3] }, target: 7, given: ver("Version 2. Half fixed.", {}) }),
+  make({ id: "c4p-patchwork", name: "Patchwork", tagline: "Sweeper and pits.", story: "A sweeper and two pits.", limit: 45, budget: { cost: 90, mass: 42 }, gen: { sweepers: [1, 1], pits: [2, 2] }, target: 8, given: ver("Version 5. Lots of patches.", {}) }),
+  make({ id: "c4p-clean-rebuild", name: "Clean Rebuild", tagline: "Start again.", story: "Boulders, pits, a tide and a crusher.", limit: 50, budget: { cost: 90, mass: 44 }, gen: { rocks: [3, 4], pits: [2, 3], floods: [1, 1], crushers: [1, 1] }, target: 6, given: ver("Version 1.", {}) }),
+];
+
+/** Course 5, Sensing the World. No supplied robot: you design the sensing. Pits are the hazard that rewards good sensing. */
+export const COURSE5_GUIDED: Challenge[] = [
+  make({ id: "c5-rangefinder", name: "Rangefinder", tagline: "Look ahead.", story: "Boulders and two pits. Your robot needs to sense, not just steer.", limit: 40, budget: { cost: 70, mass: 28 }, gen: { pits: [2, 2], rocks: [5, 6] } }),
+  make({ id: "c5-follow-the-beacon", name: "Follow the Beacon", tagline: "Steer toward a signal, avoid a hole.", story: "The beacon tells you where the goal is. The ground scanner tells you where it is not safe.", limit: 40, budget: { cost: 65, mass: 26 }, gen: { pits: [2, 3] } }),
+  make({ id: "c5-memory-lane", name: "Memory Lane", tagline: "Remember what you were doing.", story: "Three pits. One reading is not enough: the robot has to remember that it is backing away.", limit: 40, budget: { cost: 65, mass: 26 }, gen: { pits: [3, 3] } }),
+  make({ id: "c5-static", name: "Static", tagline: "Sensors are noisy.", story: "Pits and a tide channel. Readings jitter, so a good rule does not depend on a single perfect value.", limit: 45, budget: { cost: 72, mass: 28 }, gen: { pits: [3, 4], floods: [1, 1] } }),
+  make({ id: "c5-two-eyes", name: "Two Eyes", tagline: "Combine sensors.", story: "Many boulders and several pits. Use more than one sensor.", limit: 40, budget: { cost: 75, mass: 30 }, gen: { pits: [3, 4], rocks: [3, 4] } }),
+  make({ id: "c5-rule-of-thumb", name: "Rule of Thumb", tagline: "Describe a behaviour, not a program.", story: "Tell your assistant a rule in plain words: 'if the ground ahead is a pit, stop and turn on the spot, then carry on.'", limit: 45, budget: { cost: 72, mass: 28 }, gen: { pits: [3, 3], floods: [1, 1], rocks: [2, 3] } }),
+  make({ id: "c5-blind-crossing", name: "Blind Crossing", tagline: "You cannot see the map.", story: "Blind Mode is on: the map stays hidden while the robot runs. Everything depends on what the robot senses.", limit: 40, budget: { cost: 65, mass: 26 }, gen: { pits: [2, 3] }, blind: true }),
+  make({ id: "c5-tiny-brain", name: "Tiny Brain", tagline: "A cheap computer.", story: "The budget only allows the basic computer: short programs only. Every statement costs a cycle.", limit: 40, budget: { cost: 62, mass: 25 }, gen: { pits: [2, 2] } }),
+  make({ id: "c5-steady-hands", name: "Steady Hands", tagline: "Calm, not twitchy.", story: "Four or five pits and a short clock. Twitchy control wastes time.", limit: 35, budget: { cost: 65, mass: 26 }, gen: { pits: [4, 5] } }),
+];
+
+export const COURSE5_PRACTICE: Challenge[] = [
+  make({ id: "c5p-fog-bank", name: "Fog Bank", tagline: "Blind, with pits.", story: "Blind Mode and three or four pits.", limit: 40, budget: { cost: 65, mass: 26 }, gen: { pits: [3, 4] }, blind: true }),
+  make({ id: "c5p-mirror-maze", name: "Mirror Maze", tagline: "Boulder field and pits.", story: "A crowded field with three pits.", limit: 40, budget: { cost: 70, mass: 28 }, gen: { pits: [3, 3], rocks: [6, 7] } }),
+  make({ id: "c5p-loose-wire", name: "Loose Wire", tagline: "Cheapest sensing that works.", story: "A very small budget and two or three pits.", limit: 40, budget: { cost: 60, mass: 24 }, gen: { pits: [2, 3] } }),
+  make({ id: "c5p-echo", name: "Echo", tagline: "Pits, water, boulders.", story: "Three pits, a tide channel and boulders.", limit: 45, budget: { cost: 72, mass: 28 }, gen: { pits: [3, 3], floods: [1, 1], rocks: [2, 3] } }),
+  make({ id: "c5p-narrow-sight", name: "Narrow Sight", tagline: "Four pits, short clock.", story: "Four pits and a clock that does not wait.", limit: 30, budget: { cost: 65, mass: 26 }, gen: { pits: [4, 4] } }),
+  make({ id: "c5p-slow-reflex", name: "Slow Reflex", tagline: "Blind, with water.", story: "Blind Mode, pits and a tide channel.", limit: 45, budget: { cost: 72, mass: 28 }, gen: { pits: [3, 4], floods: [1, 1] }, blind: true }),
+  make({ id: "c5p-lost-and-found", name: "Lost and Found", tagline: "Blind, boulders.", story: "Blind Mode with boulders and two pits.", limit: 40, budget: { cost: 70, mass: 28 }, gen: { pits: [2, 2], rocks: [5, 6] }, blind: true }),
+  make({ id: "c5p-wrong-sensor", name: "Wrong Sensor", tagline: "Pits and a drone.", story: "Three pits and a patrol drone.", limit: 40, budget: { cost: 70, mass: 28 }, gen: { pits: [3, 3], drones: [1, 1] } }),
+  make({ id: "c5p-dark-hall", name: "Dark Hall", tagline: "Shutter and pits.", story: "A sliding shutter and two or three pits.", limit: 45, budget: { cost: 70, mass: 28 }, gen: { pits: [2, 3], shutters: [1, 1] } }),
+  make({ id: "c5p-pit-choir", name: "Pit Choir", tagline: "Five pits.", story: "Four or five pits, tight budget.", limit: 40, budget: { cost: 65, mass: 26 }, gen: { pits: [4, 5] } }),
+];
+
+export const LADDER: Challenge[] = [...COURSE1_GUIDED, ...COURSE1_PRACTICE, ...COURSE2_GUIDED, ...COURSE2_PRACTICE, ...COURSE3_GUIDED, ...COURSE3_PRACTICE, ...COURSE4_GUIDED, ...COURSE4_PRACTICE, ...COURSE5_GUIDED, ...COURSE5_PRACTICE];
