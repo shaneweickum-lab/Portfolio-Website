@@ -1,4 +1,5 @@
-import { DEFAULT_BLUEPRINT, parseBlueprint, serialize, type Blueprint } from "@/game/robotics/parts";
+import { DEFAULT_BLUEPRINT, type Blueprint } from "@/game/robotics/parts";
+import { parseEnvelope, serializeEnvelope } from "./blueprint/envelope";
 import { CHALLENGES, getChallenge } from "@/game/robotics/briefing";
 import type { RunResult, StressSummary } from "@/game/robotics/sim";
 import type { RunOptions } from "@/game/robotics/sim";
@@ -78,7 +79,8 @@ export class SessionStore {
   setBlueprint(blueprint: Blueprint) { this.set({ blueprint, graph: null, started: true, run: null, stress: null, errors: [] }); }
   /** A modular build. The simulation's blueprint is derived from it; while it is not a valid robot the old blueprint stays and launching is blocked. */
   setGraph(graph: RobotGraph) {
-    const bp = graphToBlueprint(graph, this.state.blueprint.program, this.state.blueprint.scoutProgram);
+    const bp0 = graphToBlueprint(graph, this.state.blueprint.program, this.state.blueprint.scoutProgram);
+    const bp = bp0 && this.state.blueprint.cpp !== undefined ? { ...bp0, cpp: this.state.blueprint.cpp } : bp0;
     this.set({ graph, blueprint: bp ?? this.state.blueprint, started: true, run: null, stress: null, errors: [] });
   }
   /** Why the current build cannot launch, or an empty list. */
@@ -86,13 +88,13 @@ export class SessionStore {
   setChallenge(challengeId: string) { this.set({ challengeId, run: null, stress: null, errors: [], started: true }); }
 
   saveToLibrary(name: string) {
-    const entry: SavedBlueprint = { id: `${Date.now().toString(36)}${Math.floor(Math.random() * 1e4).toString(36)}`, name: name.trim() || "Untitled robot", text: serialize(this.state.blueprint), savedAt: Date.now() };
+    const entry: SavedBlueprint = { id: `${Date.now().toString(36)}${Math.floor(Math.random() * 1e4).toString(36)}`, name: name.trim() || "Untitled robot", text: serializeEnvelope(this.state.blueprint), savedAt: Date.now() };
     this.set({ library: [entry, ...this.state.library].slice(0, 40) });
   }
   loadFromLibrary(id: string): boolean {
     const e = this.state.library.find((x) => x.id === id);
     if (!e) return false;
-    const p = parseBlueprint(e.text);
+    const p = parseEnvelope(e.text);
     if (!p.ok) return false;
     this.setBlueprint(p.blueprint);
     return true;
@@ -112,7 +114,7 @@ export class SessionStore {
     const patch: Partial<Session> = {};
     try {
       const raw = this.storage.getItem(BLUEPRINT_KEY);
-      if (raw) { const p = parseBlueprint(raw); if (p.ok) { patch.blueprint = p.blueprint; patch.started = true; } }
+      if (raw) { const p = parseEnvelope(raw); if (p.ok) { patch.blueprint = p.blueprint; patch.started = true; } }
     } catch { /* storage unavailable */ }
     try {
       const raw = this.storage.getItem(SESSION_KEY);
@@ -125,7 +127,7 @@ export class SessionStore {
         if (j.started) patch.started = true;
         if (j.blind === true) patch.blind = true;
         if (Array.isArray(j.certificates)) patch.certificates = j.certificates.filter((c) => c && typeof c.trialId === "string" && typeof c.wins === "number" && typeof c.of === "number" && typeof c.at === "number" && typeof c.fingerprint === "string").slice(0, 20);
-        if (typeof j.graph === "string" && j.graph) { const g = parseGraph(j.graph); if (g.ok) { patch.graph = g.graph; const b = graphToBlueprint(g.graph, (patch.blueprint ?? this.state.blueprint).program, (patch.blueprint ?? this.state.blueprint).scoutProgram); if (b) patch.blueprint = b; } }
+        if (typeof j.graph === "string" && j.graph) { const g = parseGraph(j.graph); if (g.ok) { patch.graph = g.graph; const cur = patch.blueprint ?? this.state.blueprint; const b = graphToBlueprint(g.graph, cur.program, cur.scoutProgram); if (b) patch.blueprint = cur.cpp !== undefined ? { ...b, cpp: cur.cpp } : b; } }
       }
     } catch { /* corrupt data: ignore */ }
     this.state = { ...this.state, ...patch };
@@ -135,7 +137,7 @@ export class SessionStore {
   private save() {
     if (!this.storage) return;
     try {
-      this.storage.setItem(BLUEPRINT_KEY, serialize(this.state.blueprint));
+      this.storage.setItem(BLUEPRINT_KEY, serializeEnvelope(this.state.blueprint));
       const { challengeId, quality, camera, library, started, graph, blind, certificates } = this.state;
       this.storage.setItem(SESSION_KEY, JSON.stringify({ challengeId, quality, camera, library, started, blind, certificates, graph: graph ? serializeGraph(graph) : "" }));
     } catch { /* storage full or blocked */ }

@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Bot, Rocket } from "lucide-react";
 import { STARTER_PROGRAM, FREE_SENSE, SENSORS, parseBlueprint, senseNamesFor, statsOf } from "@/game/robotics/parts";
+import { STARTER_CPP, translateCpp, mapLine } from "@/game/proving-ground/controller/cpp";
 import { MEM_LIMITS, SCRIPT_REFERENCE, compile } from "@/game/robotics/script";
 import { SCOUT_MEM, SCOUT_SENSE } from "@/game/robotics/sim";
 import { getStore, useSession } from "./use-session";
@@ -18,6 +19,17 @@ export function LabScene({ onLaunch }: { onLaunch: () => void }) {
   const bay = bp.extras.includes("scout_bay");
   const scoutCheck = useMemo(() => (bay && bp.scoutProgram?.trim() ? compile(bp.scoutProgram, SCOUT_SENSE, SCOUT_SENSE, { role: "scout", memLimit: SCOUT_MEM }) : null), [bay, bp.scoutProgram]);
   const [note, setNote] = useState<string | null>(null);
+  const isCpp = bp.cpp !== undefined;
+  const tr = useMemo(() => (bp.cpp !== undefined ? translateCpp(bp.cpp, bp) : null), [bp]);
+  const cppErrors = !tr ? [] : !tr.ok ? tr.errors : check.ok ? [] : check.errors.map((e) => ({ line: mapLine(tr.lineMap, e.line), message: e.message }));
+  const onCpp = (v: string) => {
+    const r = translateCpp(v, bp);
+    st.set({ blueprint: { ...bp, cpp: v, program: r.ok ? r.source : bp.program }, started: true, run: null, stress: null });
+  };
+  const setCppMode = (on: boolean) => {
+    if (on) { const r = translateCpp(STARTER_CPP, bp); st.set({ blueprint: { ...bp, cpp: STARTER_CPP, program: r.ok ? r.source : bp.program }, started: true, run: null, stress: null }); }
+    else { const { cpp: _drop, ...rest } = bp; void _drop; st.set({ blueprint: rest, started: true, run: null, stress: null }); }
+  };
 
   const onText = (v: string) => {
     // A whole blueprint pasted into the program box loads as a blueprint rather than failing on line 1.
@@ -35,18 +47,36 @@ export function LabScene({ onLaunch }: { onLaunch: () => void }) {
     <div className="flex h-full min-h-0 flex-col lg:flex-row">
       <div className="flex min-h-0 flex-1 flex-col p-3 sm:p-4">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <p className="eyebrow">Controller (RoboScript)</p>
+          <div className="flex items-center gap-2">
+            <p className="eyebrow">Controller</p>
+            <select className="field !w-auto !py-1 text-xs" value={isCpp ? "cpp" : "rs"} onChange={(e) => setCppMode(e.target.value === "cpp")} aria-label="Controller language">
+              <option value="rs">RoboScript</option><option value="cpp">Arduino C++ (subset)</option>
+            </select>
+          </div>
           <div className="flex gap-2">
             <button type="button" className="btn-ghost btn-sm" onClick={() => st.set({ blueprint: { ...bp, program: STARTER_PROGRAM }, started: true })}><Bot size={14} /> Starter program</button>
             <button type="button" className="btn-gold btn-sm" onClick={onLaunch}><Rocket size={14} /> Launch</button>
           </div>
         </div>
-        <textarea className="field min-h-0 w-full flex-1 resize-none font-mono text-xs leading-relaxed sm:text-sm" spellCheck={false} autoCapitalize="off" autoCorrect="off" value={bp.program} onChange={(e) => onText(e.target.value)} aria-label="RoboScript program" />
-        <div className="mt-2 text-xs" role="status">
-          {check.ok ? <span className="text-signal">Compiles. Program fits the budget as far as it can be told before a run ({stats.cycles} cycles per tick available).</span>
-            : <ul className="space-y-0.5 text-red-300">{check.errors.slice(0, 4).map((e, i) => <li key={i}>Line {e.line}: {e.message}</li>)}</ul>}
-          {note && <p className="mt-1 text-muted">{note}</p>}
-        </div>
+        {isCpp ? (
+          <>
+            <textarea className="field min-h-0 w-full flex-1 resize-none font-mono text-xs leading-relaxed sm:text-sm" spellCheck={false} autoCapitalize="off" autoCorrect="off" value={bp.cpp} onChange={(e) => onCpp(e.target.value)} aria-label="Arduino C++ controller" />
+            <div className="mt-2 text-xs" role="status">
+              {cppErrors.length === 0 ? <span className="text-signal">Translates and compiles ({stats.cycles} cycles per tick available). This is a documented subset of Arduino C++, not full C++.</span>
+                : <ul className="space-y-0.5 text-red-300">{cppErrors.slice(0, 4).map((e, i) => <li key={i}>Line {e.line}: {e.message}</li>)}</ul>}
+              {tr?.ok && tr.warnings.map((w, i) => <p key={i} className="mt-1 text-amber-200/80">{w}</p>)}
+            </div>
+          </>
+        ) : (
+          <>
+            <textarea className="field min-h-0 w-full flex-1 resize-none font-mono text-xs leading-relaxed sm:text-sm" spellCheck={false} autoCapitalize="off" autoCorrect="off" value={bp.program} onChange={(e) => onText(e.target.value)} aria-label="RoboScript program" />
+            <div className="mt-2 text-xs" role="status">
+              {check.ok ? <span className="text-signal">Compiles. Program fits the budget as far as it can be told before a run ({stats.cycles} cycles per tick available).</span>
+                : <ul className="space-y-0.5 text-red-300">{check.errors.slice(0, 4).map((e, i) => <li key={i}>Line {e.line}: {e.message}</li>)}</ul>}
+              {note && <p className="mt-1 text-muted">{note}</p>}
+            </div>
+          </>
+        )}
         {bay && (
           <div className="mt-3">
             <p className="eyebrow mb-1">Scout program</p>
