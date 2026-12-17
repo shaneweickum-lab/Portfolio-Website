@@ -5,6 +5,7 @@
  * a test proves every challenge here is winnable within its budget.
  */
 import type { Challenge } from "../../robotics/briefing";
+import { DEFAULT_BLUEPRINT, type Blueprint } from "../../robotics/parts";
 import type { GenConfig, Range } from "../../robotics/world";
 
 const R0: Range = [0, 0];
@@ -28,10 +29,11 @@ function intelFor(g: GenConfig): Challenge["intel"] {
 interface Def {
   id: string; name: string; tagline: string; story: string; limit: number; budget: { cost: number; mass: number };
   gen?: Partial<GenConfig>;
+  given?: { note: string; blueprint: Blueprint };
 }
 const make = (d: Def): Challenge => {
   const gen: GenConfig = { ...base, ...d.gen };
-  return { id: d.id, name: d.name, tagline: d.tagline, story: d.story, limit: d.limit, budget: d.budget, gen, intel: intelFor(gen) };
+  return { id: d.id, name: d.name, tagline: d.tagline, story: d.story, limit: d.limit, budget: d.budget, gen, intel: intelFor(gen), ...(d.given ? { given: d.given } : {}) };
 };
 
 /** Course 1, First Words: the ten guided challenges that go with the ten lessons (step 9 is the existing Tidal Crossing). */
@@ -91,4 +93,57 @@ export const COURSE2_PRACTICE: Challenge[] = [
   make({ id: "c2p-cheap-crossing", name: "Cheap Crossing", tagline: "Pit and boulders on a shoestring.", story: "A pit and boulders, with barely any budget.", limit: 16, budget: { cost: 60, mass: 24 }, gen: { rocks: [2, 3], pits: [1, 1] } }),
 ];
 
-export const LADDER: Challenge[] = [...COURSE1_GUIDED, ...COURSE1_PRACTICE, ...COURSE2_GUIDED, ...COURSE2_PRACTICE];
+/**
+ * Course 3, Reading the Machine. Each challenge hands you a robot "written by an assistant" with a flaw in it. It looks plausible and
+ * fails. The job is to find out why, from the run and from reading it, and fix it (yourself or with your assistant). The flawed robots are
+ * the puzzles; the fixes live only in tests/fixtures.
+ */
+const STEER = (gain: string) => `let turn = clamp(sense.goal_bearing * ${gain}, -1, 1);\ndrive(clamp(1 + turn * 0.5, -1, 1), clamp(1 - turn * 0.5, -1, 1));`;
+const LIGHT: Blueprint = { ...DEFAULT_BLUEPRINT, chassis: "light", sensors: ["beacon"], extras: [], program: STEER("1.5") };
+const bad = (note: string, o: Partial<Blueprint>) => ({ note, blueprint: { ...LIGHT, ...o } });
+
+export const COURSE3_GUIDED: Challenge[] = [
+  make({ id: "c3-plausible-nonsense", name: "Plausible Nonsense", tagline: "It sounds right. Is it?", story: "Your assistant says its robot steers toward the beacon. It reads fluently and has a neat explanation. Test it.", limit: 25, budget: { cost: 70, mass: 30 }, gen: { rocks: [1, 2] },
+    given: bad("The assistant's reply says: 'This robot steers toward the beacon using its bearing.'", { program: STEER("-1.5") }) }),
+  make({ id: "c3-trust-the-replay", name: "Trust the Replay", tagline: "The run is the judge.", story: "The robot is described as 'a careful, smooth steerer'. Watch the replay, then decide whether the description is true.", limit: 25, budget: { cost: 70, mass: 30 },
+    given: bad("The assistant's reply says: 'A smooth, careful steerer.'", { program: STEER("0.01") }) }),
+  make({ id: "c3-phantom-sensor", name: "Phantom Sensor", tagline: "A part that is not there.", story: "The program reads a sensor the robot was never given. The game will tell you, if you let it.", limit: 25, budget: { cost: 75, mass: 30 }, gen: { rocks: [1, 2] },
+    given: bad("The program uses the front rangefinder to avoid boulders.", { program: `let turn = clamp(sense.goal_bearing * 1.5, -1, 1);\nif (sense.front < 4) { turn = 1; }\ndrive(clamp(1 + turn * 0.5, -1, 1), clamp(1 - turn * 0.5, -1, 1));` }) }),
+  make({ id: "c3-count-the-cost", name: "Count the Cost", tagline: "Add it up yourself.", story: "The assistant says this robot is 'comfortably within budget'. Add up the part costs and masses before you believe it.", limit: 25, budget: { cost: 60, mass: 26 }, gen: { rocks: [2, 3] },
+    given: bad("The assistant's reply says: 'Total cost 55, total mass 24.'", { chassis: "armored", motor: "large", battery: "large" }) }),
+  make({ id: "c3-show-your-work", name: "Show Your Work", tagline: "Ask how it knows.", story: "The robot is meant to be 'careful and efficient'. Ask your assistant to explain every number in the program, then test it.", limit: 25, budget: { cost: 70, mass: 30 },
+    given: bad("The assistant's reply says: 'Drives gently to save battery.'", { program: `let turn = clamp(sense.goal_bearing * 1.5, -1, 1);\ndrive(clamp(0.2 + turn * 0.5, -1, 1), clamp(0.2 - turn * 0.5, -1, 1));` }) }),
+  make({ id: "c3-second-look", name: "Second Look", tagline: "Make it find its own bug.", story: "Ask your assistant to review its own program. Does it find the problem? Does it find a problem that is not there?", limit: 25, budget: { cost: 75, mass: 30 }, gen: { rocks: [3, 4] },
+    given: bad("The program steers to the goal and turns away from boulders.", { sensors: ["ranger_front", "beacon"], program: `let turn = clamp(sense.goal_bearing * 1.5, -1, 1);\nif (sense.front < 4) { turn = 1; }\nmem.n = mem.n + 1;\nif (mem.n > 10) { turn = 0; }\ndrive(clamp(1 + turn * 0.5, -1, 1), clamp(1 - turn * 0.5, -1, 1));` }) }),
+  make({ id: "c3-line-by-line", name: "Line by Line", tagline: "Read it yourself.", story: "One condition in this program is the wrong way round. Read it slowly, one line at a time.", limit: 25, budget: { cost: 75, mass: 30 }, gen: { rocks: [1, 2] },
+    given: bad("The program avoids obstacles ahead.", { sensors: ["ranger_front", "beacon"], program: `let turn = clamp(sense.goal_bearing * 1.5, -1, 1);\nif (sense.front > 4) { turn = 1; }\ndrive(clamp(1 + turn * 0.5, -1, 1), clamp(1 - turn * 0.5, -1, 1));` }) }),
+  make({ id: "c3-two-answers", name: "Two Answers", tagline: "Same question, a different answer.", story: "Ask your assistant the same question twice and compare. Here is one of its answers. Is it any good?", limit: 25, budget: { cost: 70, mass: 30 }, gen: { rocks: [1, 2] },
+    given: bad("The program points the robot at the goal using the distance reading.", { program: `let turn = clamp(sense.goal_dist * 0.1, -1, 1);\ndrive(clamp(1 + turn * 0.5, -1, 1), clamp(1 - turn * 0.5, -1, 1));` }) }),
+  make({ id: "c3-pre-flight", name: "Pre-Flight", tagline: "Check before you launch.", story: "Two things are wrong with this robot. A short checklist would catch both before launch.", limit: 25, budget: { cost: 65, mass: 26 }, gen: { pits: [1, 1] },
+    given: bad("The assistant's reply says: 'Ready to launch.'", { chassis: "heavy", program: `let turn = clamp(sense.goal_bearing * 1.5, -1, 1);\nif (sense.ahead == PIT) { turn = 1; }\ndrive(clamp(1 + turn * 0.5, -1, 1), clamp(1 - turn * 0.5, -1, 1));` }) }),
+];
+
+export const COURSE3_PRACTICE: Challenge[] = [
+  make({ id: "c3p-wrong-turn", name: "Wrong Turn", tagline: "Drones about.", story: "A flawed robot, a patrol drone and boulders.", limit: 25, budget: { cost: 70, mass: 30 }, gen: { drones: [1, 1], rocks: [1, 2] },
+    given: bad("Steers toward the beacon.", { program: STEER("-1.2") }) }),
+  make({ id: "c3p-quiet-bug", name: "Quiet Bug", tagline: "It never recovers.", story: "A robot that commits to a dodge and never lets go.", limit: 25, budget: { cost: 75, mass: 30 }, gen: { rocks: [6, 7] },
+    given: bad("Dodges boulders and then returns to the goal.", { sensors: ["ranger_front", "beacon"], program: `let turn = clamp(sense.goal_bearing * 1.5, -1, 1);\nif (sense.front < 4) { mem.hold = 1; }\nif (mem.hold == 1) { turn = 1; }\ndrive(clamp(1 + turn * 0.5, -1, 1), clamp(1 - turn * 0.5, -1, 1));` }) }),
+  make({ id: "c3p-off-by-ten", name: "Off by Ten", tagline: "A number that is too big.", story: "A threshold written in the wrong units.", limit: 25, budget: { cost: 75, mass: 30 }, gen: { rocks: [2, 3] },
+    given: bad("Avoids anything closer than four units.", { sensors: ["ranger_front", "beacon"], program: `let turn = clamp(sense.goal_bearing * 1.5, -1, 1);\nif (sense.front < 40) { turn = 1; }\ndrive(clamp(1 + turn * 0.5, -1, 1), clamp(1 - turn * 0.5, -1, 1));` }) }),
+  make({ id: "c3p-sensor-mix-up", name: "Sensor Mix-up", tagline: "Right idea, wrong part.", story: "The program needs a sensor the robot does not carry.", limit: 25, budget: { cost: 75, mass: 30 }, gen: { floods: [1, 1] },
+    given: bad("Steers to the beacon, slowing in water.", { sensors: [], program: `let turn = clamp(sense.goal_bearing * 1.5, -1, 1);\nlet s = 1;\nif (sense.under == WATER) { s = 0.6; }\ndrive(clamp(s + turn * 0.5, -1, 1), clamp(s - turn * 0.5, -1, 1));` }) }),
+  make({ id: "c3p-sure-but-wrong", name: "Sure but Wrong", tagline: "Confident, and slow.", story: "A robot that crawls.", limit: 22, budget: { cost: 70, mass: 30 }, gen: { rocks: [1, 2] },
+    given: bad("Moves at a safe speed.", { program: `let turn = clamp(sense.goal_bearing * 1.5, -1, 1);\ndrive(clamp(0.3 + turn * 0.5, -1, 1), clamp(0.3 - turn * 0.5, -1, 1));` }) }),
+  make({ id: "c3p-dead-code", name: "Dead Code", tagline: "A line that undoes the rest.", story: "The last line of a program decides what the robot does.", limit: 25, budget: { cost: 70, mass: 30 }, gen: { floods: [1, 1] },
+    given: bad("Steers toward the beacon.", { program: `let turn = clamp(sense.goal_bearing * 1.5, -1, 1);\ndrive(clamp(1 + turn * 0.5, -1, 1), clamp(1 - turn * 0.5, -1, 1));\ndrive(1, 1);` }) }),
+  make({ id: "c3p-budget-lie", name: "Budget Lie", tagline: "Two over.", story: "The assistant swears it fits. It does not.", limit: 25, budget: { cost: 60, mass: 24 }, gen: { rocks: [1, 2] },
+    given: bad("Total cost 58, total mass 23.", { chassis: "standard", sensors: ["beacon"] }) }),
+  make({ id: "c3p-silent-failure", name: "Silent Failure", tagline: "It just stops.", story: "A robot that freezes when something is close.", limit: 25, budget: { cost: 75, mass: 30 }, gen: { rocks: [6, 7] },
+    given: bad("Stops when something is in the way.", { sensors: ["ranger_front", "beacon"], program: `let turn = clamp(sense.goal_bearing * 1.5, -1, 1);\nif (sense.front < 4) {\n  drive(0, 0);\n} else {\n  drive(clamp(1 + turn * 0.5, -1, 1), clamp(1 - turn * 0.5, -1, 1));\n}` }) }),
+  make({ id: "c3p-misread-brief", name: "Misread Brief", tagline: "A cheap, slow build.", story: "The clock is only 11 seconds. Read the briefing again before you read the robot.", limit: 11, budget: { cost: 75, mass: 30 }, gen: { rocks: [1, 2] },
+    given: bad("A thrifty robot that fits the budget.", { motor: "small", battery: "small" }) }),
+  make({ id: "c3p-second-opinion", name: "Second Opinion", tagline: "Two flaws in one.", story: "A weak steering gain and a part that is not fitted.", limit: 25, budget: { cost: 70, mass: 30 }, gen: { pits: [1, 1] },
+    given: bad("Steers to the beacon and avoids pits.", { program: `let turn = clamp(sense.goal_bearing * 0.1, -1, 1);\nif (sense.ahead == PIT) { turn = 1; }\ndrive(clamp(1 + turn * 0.5, -1, 1), clamp(1 - turn * 0.5, -1, 1));` }) }),
+];
+
+export const LADDER: Challenge[] = [...COURSE1_GUIDED, ...COURSE1_PRACTICE, ...COURSE2_GUIDED, ...COURSE2_PRACTICE, ...COURSE3_GUIDED, ...COURSE3_PRACTICE];

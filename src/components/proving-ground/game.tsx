@@ -114,10 +114,10 @@ export function ProvingGroundGame() {
         </button>
         {!inMenu && stepper("ml-2 hidden items-center gap-1 md:flex", (a, off) => `flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-xs transition ${a ? "bg-signal/20 text-foreground" : "text-muted hover:text-foreground"} ${off ? "opacity-30" : ""}`)}
         <span className="flex-1" />
-        {back && <Link href={back} className="btn-ghost btn-sm whitespace-nowrap" aria-label="Back to the lesson">← <span className="hidden xl:inline">Back to the lesson</span><span className="xl:hidden">Lesson</span></Link>}
+        {back && <Link href={back} className="btn-ghost btn-sm whitespace-nowrap" aria-label="Back to the lesson">← <span className="hidden 2xl:inline">Back to the lesson</span><span className="2xl:hidden">Lesson</span></Link>}
         {!inMenu && s.scene !== "launch" && s.scene !== "arena" && (
           <>
-            <span className="hidden whitespace-nowrap text-xs text-muted xl:block">{c.name}</span>
+            <span className="hidden whitespace-nowrap text-xs text-muted 2xl:block">{c.name}</span>
             <button type="button" className="btn-ghost btn-sm" disabled={busy} onClick={stress}><Dices size={14} /> <span className="hidden sm:inline">Stress ×10</span></button>
             <button type="button" className="btn-gold btn-sm" disabled={busy} onClick={() => launch()}><Rocket size={14} /> Launch</button>
           </>

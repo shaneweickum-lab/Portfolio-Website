@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, Wrench } from "lucide-react";
+import { Check, Copy, PackageOpen, Wrench } from "lucide-react";
+import { serialize } from "@/game/robotics/parts";
 import { CHALLENGES, aiPrompt, getChallenge } from "@/game/robotics/briefing";
 import { getStore, useSession } from "./use-session";
 
@@ -11,6 +12,8 @@ export function MissionScene() {
   const st = getStore();
   const c = getChallenge(s.challengeId) ?? CHALLENGES[0];
   const [copied, setCopied] = useState(false);
+  const [givenCopied, setGivenCopied] = useState(false);
+  const [loaded, setLoaded] = useState<string | null>(null);
   const copy = async () => {
     try { await navigator.clipboard.writeText(aiPrompt()); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* clipboard blocked */ }
   };
@@ -45,6 +48,20 @@ export function MissionScene() {
             ))}
           </div>
           <p className="mt-6 text-xs text-faint">You are never shown the map in advance. A new one is generated every launch, so design for any layout. The AI copy holds only the rules and the RoboScript structure: describe this mission to your AI in your own words.</p>
+          {c.given && (
+            <div className="mt-6 rounded-xl border border-signal/30 bg-signal/[0.06] p-4 text-sm">
+              <p className="eyebrow mb-1">A robot has been prepared for you</p>
+              <p className="text-xs leading-relaxed text-muted">{c.given.note} It has a flaw. Run it, read what happens, then find the flaw yourself or with your assistant, and fix it.</p>
+              <div className="mt-3 flex flex-wrap gap-3">
+                <button type="button" className="btn-ghost btn-sm" onClick={() => { st.setBlueprint(c.given!.blueprint); setLoaded(c.id); }}>
+                  {loaded === c.id ? <Check size={14} /> : <PackageOpen size={14} />} {loaded === c.id ? "Loaded into the workshop" : "Load it into the workshop"}
+                </button>
+                <button type="button" className="btn-ghost btn-sm" onClick={async () => { try { await navigator.clipboard.writeText(serialize(c.given!.blueprint)); setGivenCopied(true); setTimeout(() => setGivenCopied(false), 1800); } catch { /* clipboard blocked */ } }}>
+                  {givenCopied ? <Check size={14} /> : <Copy size={14} />} Copy it for my AI
+                </button>
+              </div>
+            </div>
+          )}
           <label className="mt-6 flex items-start gap-3 rounded-xl border border-signal/20 p-3 text-xs text-muted">
             <input type="checkbox" className="mt-0.5" checked={s.blind} onChange={(e) => st.set({ blind: e.target.checked })} />
             <span><span className="text-foreground">Blind Mode.</span> The map stays hidden while the robot runs. You see only its instruments and event log, as if the robot were out of sight, and can reveal the map afterwards. Good practice for programs that must not rely on being watched.</span>
