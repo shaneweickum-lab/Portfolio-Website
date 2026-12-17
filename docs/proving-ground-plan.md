@@ -120,3 +120,24 @@ Delivered: fullscreen route `/proving-ground` (flag-gated, no site chrome), one 
 Found and fixed along the way: RoboScript resolved names like `constructor` and `toString` through JavaScript's built-in object lookups; those names are now reserved and lookups use own-property checks.
 
 Not yet done from the Batch 1 list: PWA install prompt specific to the game route (the site manifest already applies), measured performance budgets and low-end device testing (needed before any compatibility claim), IndexedDB (localStorage is used for now), a guided first-robot flow. The Sandbox, Engineering Academy, Certification Trials and Research Laboratory tiles are placeholders marked "Opening in time."
+
+## Phase 2 delivery notes (modular build workshop and physics spike)
+
+**Built**
+- `src/game/proving-ground/blueprint/registry.ts`: a data-driven component registry (frames, structure, drives, motors, batteries, computers, sensors, extras). Every classic catalogue part is generated into it with a footprint, mass, cost, material and behaviour labels; five new structural parts (two beams, armour plate, bracket, cargo platform) have no classic equivalent.
+- `blueprint/graph.ts`: the robot graph. Parts sit on a 16×8×15 grid with quarter-turn rotation. Rules: one frame (the root), no overlaps, every part must touch the robot, floating parts are dropped when their support is removed. Operations are immutable (place, remove, move, move-group, rotate, mirror), so undo and redo are just a stack of graphs. A text format (`modular-v1`) copies and pastes.
+- Adapters: `graphToBlueprint` turns a valid graph into the classic blueprint (first part of each kind fills its slot; extras such as a second battery, extra motors and armour travel as `Blueprint.mods`, which `statsOf` adds in). `blueprintToGraph` lays a classic robot out as a tidy starting graph. A graph robot runs on the existing simulation unchanged (tested: same outcome, frames and score as its classic twin). Classic builds are untouched (`mods` is absent).
+- Workshop UI: a "Modular build" tab beside "Quick build" with a palette, a layer-by-layer placement grid with a ghost preview, a 3D view (centre of mass and centre of drive marked), rotate, mirror, delete, move, shift-click multi-select, undo/redo and keyboard shortcuts, plus a diagnostics panel and copy/paste.
+- Launch is blocked, with reasons, while a modular build is not a valid robot.
+
+**Honest limits**
+- The simulation still treats the robot as one 2D point mass. Mass, cost, hit points, thrust, battery capacity and drive kind from the graph are all used; centre of mass, balance, frame rating and clearance are **diagnostics only**, labelled so in the panel. Cargo is not simulated.
+- Mixed drive kinds are rejected. Wiring, joints, snapping to named mount points and sensor field-of-view are not built (Phase 3).
+- Library saves hold the classic blueprint only; a modular build is kept in the session and copied through its own text box.
+- Undo history is per visit to the workshop.
+
+**Rapier spike (physics decision)**
+- `@dimforge/rapier3d-compat` 0.21.0 installs through the proxy. The package is about 15 MB unpacked on disk; the WASM is 3.1 MB raw and 1.17 MB gzipped. It was **not** added to the app: it lives only in the scratch test.
+- Test: 40 randomly placed boxes dropped onto a plane, 600 fixed steps at 60 Hz, state hashed (FNV over the raw float bits) every 30 steps. Same seed five times in Node: identical. Different seed: different. The same hashes came out of Node (V8) and headless Chromium 158 on the same machine. Speed: roughly 60 ms per 600-step, 40-body run.
+- **Not tested:** Firefox, Safari and mobile browsers (only Chromium is available in this environment), other CPU architectures (ARM), and joints, motors or wheels, which is what the game would really use. WASM floating point is specified to be deterministic apart from NaN payloads, and Rapier ships an enhanced-determinism build, but the claim cannot be made for Safari or ARM until it has run there.
+- **Recommendation:** adopt Rapier for Phase 3 behind the existing worker protocol, and add a cross-browser determinism check (hash of a fixed scenario) to a manual QA step on Safari, Firefox and an Android phone before relying on seeded replays being identical everywhere. Until then every replay stores its recorded frames, so a mismatch cannot corrupt a debrief. Ship the WASM only in the game route (it is lazy-loaded in the worker), keeping the rest of the site free of it.
