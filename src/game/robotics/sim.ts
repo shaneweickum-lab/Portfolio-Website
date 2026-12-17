@@ -3,7 +3,7 @@ import { makeRng } from "./rng";
 import { CHANNELS, MEM_LIMITS, compile, runTick, type ScriptError } from "./script";
 import { DRIVE_PHYS, SENSORS as ALL_SENSORS, senseNamesFor, statsOf, type Blueprint } from "./parts";
 import {
-  ARENA, BUTTON_R, CRATE_MASS, CRATE_R, CRUSHER_DAMAGE, GATE_OPEN_TIME, GRAB_REACH, gateRects, DRONE_R, ELEV_OPEN_TIME, ELEV_TRAVEL, GOAL_R, PAD_R, ROBOT_R, ROLLER_DAMAGE, SWEEPER_DAMAGE, beltDir,
+  ARENA, BUTTON_R, CHECKPOINT_R, CRATE_MASS, CRATE_R, CRUSHER_DAMAGE, GATE_OPEN_TIME, GRAB_REACH, gateRects, DRONE_R, ELEV_OPEN_TIME, ELEV_TRAVEL, GOAL_R, PAD_R, ROBOT_R, ROLLER_DAMAGE, SWEEPER_DAMAGE, beltDir,
   crusherRect, dronePos, elevatorRects, floodWet, floorOf, generate, innerPad, liftDoor, rollerPos, shutterRects, stairsFor,
   sweeperTip, windPush,
   type GenConfig, type World,
@@ -21,6 +21,8 @@ export interface Frame { x: number; y: number; theta: number; battery: number; i
   cx?: number; cy?: number; cc?: number;
   /** 1 when the gate's door is open (only on gate maps). */
   go?: number;
+  /** Checkpoints reached so far (only on staged missions). */
+  cp?: number;
   /** Scout position and state: 0 docked, 1 flying, 2 out of power (only with a scout bay). */
   sx?: number; sy?: number; ss?: number }
 export interface RunEvent { t: number; text: string }
@@ -113,8 +115,12 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
   let bumped = 0, hits = 0, topSeen = 0;
   let slip = 0;
   let windNow = 0;
+  const cps = world.checkpoints;
+  let cpIdx = 0;
+  const objective = () => (cpIdx < cps.length ? cps[cpIdx] : world.goal);
   let minGoal = Math.hypot(x - world.goal.x, y - world.goal.y);
   const startGoal = minGoal;
+  let legStart = Math.hypot(x - objective().x, y - objective().y), legMin = legStart;
   const mem: Record<string, number> = {};
   const frames: Frame[] = [];
   const events: RunEvent[] = [];
@@ -205,8 +211,10 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
       sense.ahead = terrainAt(x + Math.cos(th) * 2.5, y + Math.sin(th) * 2.5, t);
     }
     if (has("beacon")) {
-      const gd = Math.hypot(world.goal.x - x, world.goal.y - y);
-      sense.goal_bearing = sub(Math.atan2(world.goal.y - y, world.goal.x - x), th) + n(0.06);
+      const ob = objective();
+      const gd = Math.hypot(ob.x - x, ob.y - y);
+      sense.goal_stage = cpIdx;
+      sense.goal_bearing = sub(Math.atan2(ob.y - y, ob.x - x), th) + n(0.06);
       sense.goal_dist = gd + n(0.4);
       sense.goal_level = world.goalLevel;
     }
@@ -306,7 +314,7 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
         const pit = near(fl.pits), rock = near(fl.rocks);
         const ss: Record<string, number> = {
           t, battery: (scout.energy / SCOUT_ENERGY) * 100, x: scout.x + n(0.1), y: scout.y + n(0.1), heading: scout.th + n(0.01),
-          goal_bearing: sb(world.goal.x, world.goal.y) + n(0.06), goal_dist: sd(world.goal.x, world.goal.y) + n(0.4),
+          goal_bearing: sb(objective().x, objective().y) + n(0.06), goal_dist: sd(objective().x, objective().y) + n(0.4),
           pit_bearing: pit.b, pit_dist: pit.d, rock_bearing: rock.b, rock_dist: rock.d,
           home_bearing: sb(x, y) + n(0.04), home_dist: sd(x, y) + n(0.2),
         };
@@ -478,9 +486,18 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
       }
     }
 
-    frames.push({ x, y, theta: th, lvl: riding ? E.pos : level, ep: E.pos, eo: doorOpen(elevLevel()) ? 1 : 0, battery: Math.max(0, (energy / st.capacity) * 100), integrity: Math.max(0, (hp / st.hp) * 100), l: out.left, r: out.right , ...(crate ? { cx: crate.x, cy: crate.y, cc: crate.carried ? 1 : 0 } : {}), ...(gate ? { go: gateT > 0 ? 1 : 0 } : {}), ...(bay ? { sx: scout.s === 0 ? x : scout.x, sy: scout.s === 0 ? y : scout.y, ss: scout.s } : {})});
+    frames.push({ x, y, theta: th, lvl: riding ? E.pos : level, ep: E.pos, eo: doorOpen(elevLevel()) ? 1 : 0, battery: Math.max(0, (energy / st.capacity) * 100), integrity: Math.max(0, (hp / st.hp) * 100), l: out.left, r: out.right , ...(crate ? { cx: crate.x, cy: crate.y, cc: crate.carried ? 1 : 0 } : {}), ...(gate ? { go: gateT > 0 ? 1 : 0 } : {}), ...(cps.length ? { cp: cpIdx } : {}), ...(bay ? { sx: scout.s === 0 ? x : scout.x, sy: scout.s === 0 ? y : scout.y, ss: scout.s } : {})});
     const gd = Math.hypot(x - world.goal.x, y - world.goal.y);
     minGoal = Math.min(minGoal, gd);
+    if (cpIdx < cps.length) {
+      const od = Math.hypot(x - cps[cpIdx].x, y - cps[cpIdx].y);
+      legMin = Math.min(legMin, od);
+      if (od < CHECKPOINT_R && level === 0) {
+        cpIdx++;
+        events.push({ t, text: `Reached checkpoint ${cpIdx} of ${cps.length}.` });
+        const nx = objective(); legStart = Math.hypot(x - nx.x, y - nx.y); legMin = legStart;
+      }
+    }
     if (level === maxLevel) bestXY[maxLevel] = Math.min(bestXY[maxLevel] ?? Infinity, gd);
 
     const overPit = fl.pits.some((p) => Math.hypot(x - p.x, y - p.y) < p.r * 0.9);
@@ -488,15 +505,18 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
     if (hp <= 0) { cause = "destroyed"; events.push({ t, text: "Robot destroyed." }); break; }
     if (crate?.lost) { cause = "cargo"; events.push({ t, text: "The cargo was lost." }); break; }
     const delivered = !crate || Math.hypot(crate.x - world.goal.x, crate.y - world.goal.y) < GOAL_R + 0.8;
+    const staged = cpIdx >= cps.length;
+    if (gd < GOAL_R && level === world.goalLevel && !staged) note(t, "nocp", "Reached the goal zone before visiting every checkpoint.");
     if (gd < GOAL_R && level === world.goalLevel && !delivered) note(t, "nocargo", "Reached the goal zone without the cargo.");
-    if (gd < GOAL_R && level === world.goalLevel && delivered) { cause = "goal"; events.push({ t, text: "Reached the goal!" }); break; }
+    if (gd < GOAL_R && level === world.goalLevel && delivered && staged) { cause = "goal"; events.push({ t, text: "Reached the goal!" }); break; }
     if (!powered && speed < 0.05) { cause = "battery"; events.push({ t, text: "Out of battery and stopped." }); break; }
     if (tick === maxTicks - 1) events.push({ t, text: "Time ran out." });
   }
 
   const ok = cause === "goal";
   const xyProg = Math.max(0, Math.min(1, 1 - (bestXY[maxLevel] ?? minGoal) / startGoal));
-  const progress = world.levels > 1 ? Math.min(1, (maxLevel + xyProg) / world.levels) : Math.max(0, Math.min(1, 1 - minGoal / startGoal));
+  const legProg = Math.max(0, Math.min(1, 1 - legMin / Math.max(0.01, legStart)));
+  const progress = cps.length ? Math.min(1, (cpIdx + legProg) / (cps.length + 1)) : world.levels > 1 ? Math.min(1, (maxLevel + xyProg) / world.levels) : Math.max(0, Math.min(1, 1 - minGoal / startGoal));
   const time = frames.length * DT;
   const budgetLeft = Math.max(0, opt.budget.cost - st.cost);
   const last = frames[frames.length - 1];

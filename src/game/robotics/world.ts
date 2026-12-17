@@ -52,6 +52,8 @@ export interface World {
   gate: Gate | null;
   /** Cargo to carry to the goal zone. When present, the goal only counts with the crate inside it. */
   crate: Crate | null;
+  /** Stages: zones to visit in order before the goal counts. The beacon points at the current one. */
+  checkpoints: Circle[];
 }
 
 export type Range = [number, number];
@@ -74,6 +76,8 @@ export interface GenConfig {
   gate?: boolean;
   /** A crate that must be carried to the goal. */
   cargo?: boolean;
+  /** Number of checkpoints to visit in order before the goal (single floor). */
+  checkpoints?: number;
 }
 
 export const floorOf = (w: World, k: number): World => (k <= 0 ? w : w.upper[k - 1] ?? w);
@@ -100,12 +104,13 @@ export function generate(seed: number, cfg: GenConfig): World {
     const shrunk = attempt > 30 ? shrink(cfg) : cfg;
     const rng = makeRng(sd);
     const w = multi ? buildMulti(sd, seed, shrunk) : build(rng, seed, shrunk);
-    if (!multi && (cfg.gate || cfg.cargo) && !addMachines(w, makeRng(sd ^ 0x5bd1e995), cfg)) continue;
+    if (!multi && (cfg.gate || cfg.cargo || cfg.checkpoints) && !addMachines(w, makeRng(sd ^ 0x5bd1e995), cfg)) continue;
     if (multi ? multiValid(w) : routeExists(w)) return w;
   }
   return build(makeRng(seed), seed, { rocks: [0, 0], pits: [0, 0], floods: [0, 0], belts: [0, 0], shutters: [0, 0], drones: [0, 0] });
 }
 
+export const CHECKPOINT_R = 2;
 export const GATE_OPEN_TIME = 14;
 export const BUTTON_R = 1.1;
 export const CRATE_R = 0.7;
@@ -146,10 +151,29 @@ function addMachines(w: World, rng: Rng, cfg: GenConfig): boolean {
     }
     if (!w.crate) return false;
   }
+  if (cfg.checkpoints) {
+    const n = Math.max(1, Math.min(4, cfg.checkpoints));
+    const lo = 10, hi = 40, step = (hi - lo) / n;
+    let prev = { x: w.start.x, y: w.start.y };
+    for (let i = 0; i < n; i++) {
+      let placed = false;
+      for (let k = 0; k < 30 && !placed; k++) {
+        const x = lo + step * (i + rng.range(0.2, 0.9)), y = rng.range(3.5, 20.5);
+        if (Math.hypot(x - w.goal.x, y - w.goal.y) < 6 || Math.hypot(x - w.start.x, y - w.start.y) < 6) continue;
+        if (Math.abs(y - prev.y) < 3 && i > 0) continue;
+        w.checkpoints.push({ x, y, r: CHECKPOINT_R }); keep.push({ x, y, r: CHECKPOINT_R + 1.2 }); prev = { x, y }; placed = true;
+      }
+      if (!placed) return false;
+    }
+  }
   const hit = (c: Circle) => keep.some((k) => Math.hypot(c.x - k.x, c.y - k.y) < c.r + k.r);
   w.rocks = w.rocks.filter((c) => !hit(c));
   w.pits = w.pits.filter((c) => !hit(c));
   // The gate must not trap the start or the goal on the wrong side of a wall they cannot pass.
+  if (w.checkpoints.length) {
+    let a: { x: number; y: number } = w.start;
+    for (const c of [...w.checkpoints, w.goal]) { if (!routeBetween(w, a, c, c.r === CHECKPOINT_R ? 1.5 : 1.7)) return false; a = c; }
+  }
   if (w.gate && (w.start.x > w.gate.wx - 2 || w.goal.x < w.gate.wx + 3)) return false;
   return true;
 }
@@ -249,7 +273,7 @@ function build(rng: Rng, seed: number, cfg: GenConfig): World {
   const gy = rng.range(6, 18);
   const start = { x: 3, y: sy, theta: 0 };
   const goal = { x: 45, y: gy, r: GOAL_R };
-  const w: World = { seed, start, goal, rocks: [], pits: [], floods: [], belts: [], shutters: [], drones: [], rollers: [], crushers: [], sweepers: [], winds: [], levels: 1, goalLevel: 0, upper: [], stairs: [], elevator: null, gate: null, crate: null };
+  const w: World = { seed, start, goal, rocks: [], pits: [], floods: [], belts: [], shutters: [], drones: [], rollers: [], crushers: [], sweepers: [], winds: [], levels: 1, goalLevel: 0, upper: [], stairs: [], elevator: null, gate: null, crate: null, checkpoints: [] };
 
   // Column features (flood channels, belts, shutters) are laid out left to right with gaps.
   type Col = "flood" | "belt" | "shutter" | "crusher" | "wind";
