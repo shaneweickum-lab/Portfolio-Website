@@ -101,3 +101,18 @@ test("the C++ starter fits the basic computer's cycle budget", () => {
     assert.ok(o.ok); if (o.ok) assert.ok(o.result.events.every((e) => !/out of cycles/.test(e.text)), "no cycle cut-off on the basic computer");
   }
 });
+
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+test("the C++ starter and the sample controller are valid C++ (checked with a real compiler when one is installed)", (ctx) => {
+  const cxx = spawnSync("g++", ["--version"]);
+  if (cxx.status !== 0) { ctx.skip("no g++ available"); return; }
+  const dir = mkdtempSync(join(tmpdir(), "cppcheck-"));
+  for (const [name, src] of [["starter", STARTER_CPP], ["sample", GOOD]] as const) {
+    const f = join(dir, `${name}.cpp`); writeFileSync(f, src);
+    try { execFileSync("g++", ["-std=c++17", "-fsyntax-only", "-Wall", "-Werror", "-I", join(process.cwd(), "src/game/proving-ground/controller/arduino"), f], { stdio: "pipe" }); }
+    catch (e) { assert.fail(`${name} is not valid C++: ${(e as { stderr?: Buffer }).stderr?.toString()}`); }
+  }
+});
