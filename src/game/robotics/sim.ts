@@ -4,6 +4,7 @@ import { CHANNELS, MEM_LIMITS, compile, runTick, type ScriptError, type TickResu
 import { compileSketch } from "../proving-ground/arduino/compiler";
 import { DEFAULT_WIRING, Uno, type SerialLine } from "../proving-ground/arduino/board";
 import { sketchHardwareErrors } from "../proving-ground/arduino/robot";
+import { LEG_WIRING, Quadruped, pulseToAngle } from "../proving-ground/arduino/legs";
 import { DRIVE_PHYS, SENSORS as ALL_SENSORS, senseNamesFor, statsOf, type Blueprint } from "./parts";
 import {
   ARENA, BUTTON_R, CHARGE_MAX_SPEED, CHARGE_RATE, CHECKPOINT_R, CRATE_MASS, CRATE_R, CRUSHER_DAMAGE, GATE_OPEN_TIME, GRAB_REACH, gateRects, DRONE_R, ELEV_OPEN_TIME, ELEV_TRAVEL, GOAL_R, PAD_R, ROBOT_R, ROLLER_DAMAGE, SWEEPER_DAMAGE, beltDir,
@@ -29,10 +30,20 @@ export interface Frame { x: number; y: number; theta: number; battery: number; i
   /** Scout position and state: 0 docked, 1 flying, 2 out of power (only with a scout bay). */
   sx?: number; sy?: number; ss?: number;
   /** 1 while charging at a station (only on maps with chargers). */
-  ch?: number }
+  ch?: number;
+  /** Servo angles of a legged robot driven by a sketch: hips 0–3 then knees 0–3 (front-left, front-right, rear-left, rear-right). */
+  lg?: number[] }
 /** The HC-SR04 hears echoes inside a cone of roughly ±15° (provisional; see the fidelity audit). Out to 4 m (40 units). */
 const ECHO_BEAM = [-15, -7.5, 0, 7.5, 15].map((d) => (d * Math.PI) / 180);
 const ECHO_MAX_UNITS = 40;
+/**
+ * A legged robot running a real sketch walks at hobby-servo speed (a few cm/s), far slower than the classic model the
+ * challenge limits were set for. Such runs get this many times the time limit, and battery drain per second is divided
+ * by the same factor so a run uses a comparable share of the battery, as is flood-water damage per second. Moving
+ * hazards (drones, rollers, belts, shutters) keep their real speed. The screens show the limit used.
+ */
+export const LEGGED_TIME_FACTOR = 3;
+const LEG_SUBSTEPS = 5;
 export interface RunEvent { t: number; text: string }
 export type Cause = "goal" | "pit" | "battery" | "destroyed" | "timeout" | "cargo";
 
@@ -42,6 +53,8 @@ export interface RunResult {
   summary: string;
   seed: number;
   time: number;
+  /** The time limit that applied to this run, in seconds. */
+  limit: number;
   score: number;
   progress: number;
   world: World;
@@ -243,8 +256,12 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
     },
   }) : null;
   let boardDown = false;
+  let smoothSpeed = 0;
+  const legs = board && bp.drive === "legs" ? new Quadruped() : null;
+  const limit = legs ? opt.limit * LEGGED_TIME_FACTOR : opt.limit;
+  const legV = { fwd: 0, lat: 0, om: 0, effort: 0 };
 
-  const maxTicks = Math.round(opt.limit / DT);
+  const maxTicks = Math.round(limit / DT);
   for (let tick = 0; tick < maxTicks; tick++) {
     t = tick * DT;
     windNow = windAt(x, t);
@@ -362,9 +379,23 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
     let out: TickResult;
     if (board) {
       // The board runs its sketch in real (simulated) time up to the end of this tick; the motors follow its pins.
-      board.run(Math.round((t + DT) * 1e6));
+      if (legs) {
+        // Servos are sampled several times a tick so a gait's quick moves are not lost. Without power they go limp.
+        let dx = 0, dy = 0, dth = 0, effort = 0;
+        for (let k = 1; k <= LEG_SUBSTEPS; k++) {
+          board.run(Math.round((t + (k * DT) / LEG_SUBSTEPS) * 1e6));
+          const target = [...LEG_WIRING.hip, ...LEG_WIRING.knee].map((p) => { const us = board.servoPulse(p); return us === null || energy <= 0 ? null : pulseToAngle(us); });
+          const sstep = legs.step(DT / LEG_SUBSTEPS, target);
+          // Turn the body-frame step into the world as it happens, so a turning stride curves.
+          dth += sstep.dth; dx += sstep.dx * Math.cos(dth) - sstep.dy * Math.sin(dth); dy += sstep.dx * Math.sin(dth) + sstep.dy * Math.cos(dth);
+          effort += sstep.effort / LEG_SUBSTEPS;
+          if (sstep.support === "belly") note(t, "belly", "Fewer than two feet are on the ground, so the robot is resting on its belly and cannot push. A walking gait lifts one foot (or one diagonal pair) at a time.");
+          if (sstep.support === "tipping") note(t, "tipping", "Only two feet on one side (or one end) are down, so the body tips and the feet slip. Keep three feet down, or a diagonal pair.");
+        }
+        legV.fwd = dx / 10 / DT; legV.lat = dy / 10 / DT; legV.om = dth / DT; legV.effort = effort;
+      } else board.run(Math.round((t + DT) * 1e6));
       if (board.status.crashed && !boardDown) { boardDown = true; events.push({ t, text: `The Arduino crashed: ${board.status.crashed}` }); }
-      const m = board.motors();
+      const m = legs ? { left: legV.effort, right: legV.effort } : board.motors();
       out = { left: m.left, right: m.right, grip: 0, deploy: false, dock: false, outbox: [], cycles: 0, truncated: false };
     } else out = runTick(compiled.body, sense, mem, st.cycles, compiled, mainLink ? chToMain.slice() : new Array<number>(CHANNELS).fill(0));
     cyclesMax = Math.max(cyclesMax, out.cycles);
@@ -429,14 +460,16 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
     }
 
     // ---- power ----
-    const throttle = (Math.abs(out.left) + Math.abs(out.right)) / 2;
-    const drain = throttle * st.motorDraw + st.sensorDraw + st.cpuDraw - (solar ? 0.8 : 0);
+    // Servos draw some current just holding the body up (estimate), and more while they move.
+    const throttle = legs ? 0.25 + 0.75 * legV.effort : (Math.abs(out.left) + Math.abs(out.right)) / 2;
+    // A walker's battery is sized for its longer run: drain per second is divided by the same factor as the time allowance.
+    const drain = (throttle * st.motorDraw + st.sensorDraw + st.cpuDraw) / (legs ? LEGGED_TIME_FACTOR : 1) - (solar ? 0.8 : 0);
     energy = Math.min(st.capacity, energy - drain * DT);
     if (drain > 0) used += drain * DT;
     // A charging station refills the battery while the robot sits on it, nearly still.
     const onPad = level === 0 && world.chargers.some((c) => Math.hypot(c.x - x, c.y - y) < c.r);
     const wasCharging = charging;
-    charging = onPad && speed < CHARGE_MAX_SPEED && energy < st.capacity;
+    charging = onPad && smoothSpeed < CHARGE_MAX_SPEED && energy < st.capacity;
     if (charging) { const add = Math.min(st.capacity - energy, CHARGE_RATE * DT); energy += add; charged += add; }
     if (charging && !wasCharging) events.push({ t, text: `Charging at a station (battery ${Math.round((energy / st.capacity) * 100)}%).` });
     if (!charging && wasCharging) events.push({ t, text: `Stopped charging at ${Math.round((energy / st.capacity) * 100)}%.` });
@@ -452,12 +485,15 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
     vr += ((powered ? out.right * st.topSpeed * carryK : 0) - vr) * k;
     const slow = wet ? (bp.drive === "legs" ? 0.75 : 0.5) : 1;
     const climbing = phys.stairs > 0 && inStairs(x, y);
+    if (legs) { vl = powered ? legV.fwd + legV.om * 0.7 : 0; vr = powered ? legV.fwd - legV.om * 0.7 : 0; }
     if (riding) { vl = 0; vr = 0; hitCooldown = 1; crashCooldown = 1; }
     const fwd = ((vl + vr) / 2) * slow * (climbing ? phys.stairs : 1);
     th += ((vl - vr) / 1.4) * slow * DT;
     const vx0 = Math.cos(th) * fwd, vy0 = Math.sin(th) * fwd;
-    const vx = vx0;
-    let vy = vy0;
+    // A legged robot can also step sideways a little (feet are not wheels).
+    const lat = legs && powered && !riding ? legV.lat * slow : 0;
+    const vx = vx0 - Math.sin(th) * lat;
+    let vy = vy0 + Math.cos(th) * lat;
     let push = 0;
     for (const b of fl.belts) {
       if (x > b.x0 && x < b.x0 + b.w && y > b.y0 && y < b.y0 + b.h) {
@@ -476,14 +512,16 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
     if (riding) vy = 0;
     x += (riding ? 0 : vx) * DT; y += vy * DT;
     speed = Math.hypot(vx, vy);
+    // A walker's body lurches within each step; impacts and docking go by its speed over about 0.3 s.
+    smoothSpeed = legs ? smoothSpeed + (speed - smoothSpeed) * (1 - Math.exp(-DT / 0.3)) : speed;
     topSeen = Math.max(topSeen, speed);
     travelled += speed * DT;
-    if (wet) { hp -= 18 * DT; note(t, "wet", "Wading through flood water: taking damage."); }
+    if (wet) { hp -= (18 * DT) / (legs ? LEGGED_TIME_FACTOR : 1); note(t, "wet", "Wading through flood water: taking damage."); }
 
     // ---- collisions ----
     hitCooldown = Math.max(0, hitCooldown - DT);
     crashCooldown = Math.max(0, crashCooldown - DT);
-    const crashDamage = () => 0.04 * st.mass * Math.max(0, speed * speed - 2.25);
+    const crashDamage = () => 0.04 * st.mass * Math.max(0, smoothSpeed * smoothSpeed - 2.25);
     x = Math.max(ROBOT_R, Math.min(ARENA.w - ROBOT_R, x));
     y = Math.max(ROBOT_R, Math.min(ARENA.h - ROBOT_R, y));
     for (const c of fl.rocks) {
@@ -572,7 +610,7 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
       }
     }
 
-    frames.push({ x, y, theta: th, lvl: riding ? E.pos : level, ep: E.pos, eo: doorOpen(elevLevel()) ? 1 : 0, battery: Math.max(0, (energy / st.capacity) * 100), integrity: Math.max(0, (hp / st.hp) * 100), l: out.left, r: out.right , ...(crate ? { cx: crate.x, cy: crate.y, cc: crate.carried ? 1 : 0 } : {}), ...(gate ? { go: gateT > 0 ? 1 : 0 } : {}), ...(cps.length ? { cp: cpIdx } : {}), ...(bay ? { sx: scout.s === 0 ? x : scout.x, sy: scout.s === 0 ? y : scout.y, ss: scout.s } : {}), ...(world.chargers.length ? { ch: charging ? 1 : 0 } : {})});
+    frames.push({ x, y, theta: th, lvl: riding ? E.pos : level, ep: E.pos, eo: doorOpen(elevLevel()) ? 1 : 0, battery: Math.max(0, (energy / st.capacity) * 100), integrity: Math.max(0, (hp / st.hp) * 100), l: out.left, r: out.right, ...(legs ? { lg: legs.angle.map((a) => Math.round(a)) } : {}), ...(crate ? { cx: crate.x, cy: crate.y, cc: crate.carried ? 1 : 0 } : {}), ...(gate ? { go: gateT > 0 ? 1 : 0 } : {}), ...(cps.length ? { cp: cpIdx } : {}), ...(bay ? { sx: scout.s === 0 ? x : scout.x, sy: scout.s === 0 ? y : scout.y, ss: scout.s } : {}), ...(world.chargers.length ? { ch: charging ? 1 : 0 } : {})});
     const gd = Math.hypot(x - world.goal.x, y - world.goal.y);
     minGoal = Math.min(minGoal, gd);
     if (cpIdx < cps.length) {
@@ -607,7 +645,7 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
   const budgetLeft = Math.max(0, opt.budget.cost - st.cost);
   const last = frames[frames.length - 1];
   const score = ok
-    ? Math.round(500 + 300 * (1 - time / opt.limit) + 2 * last.integrity + last.battery + 1.5 * budgetLeft)
+    ? Math.round(500 + 300 * (1 - time / limit) + 2 * last.integrity + last.battery + 1.5 * budgetLeft)
     : Math.round(400 * progress);
   const summary = ok ? `Reached the goal in ${time.toFixed(1)}s.` : ({
     pit: "Fell into a pit.", cargo: "Lost the cargo.", battery: "Ran out of battery.", destroyed: "Destroyed by damage.", timeout: "Ran out of time.", goal: "",
@@ -615,7 +653,7 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
   return {
     ok: true,
     result: {
-      ok, cause, summary, seed: opt.seed, time, score, progress, world, frames, events,
+      ok, cause, summary, seed: opt.seed, time, limit, score, progress, world, frames, events,
       stats: { cyclesMax, truncatedTicks: truncated, energyUsed: used, integrityLeft: last.integrity, batteryLeft: last.battery, topSpeedSeen: topSeen, hits, charged },
       ...(board ? { board: { serial: board.serial, crashed: board.status.crashed, ramPeak: board.status.ramPeak, notes: board.status.notes, approxTicks: board.status.approxTicks } } : {}),
     },

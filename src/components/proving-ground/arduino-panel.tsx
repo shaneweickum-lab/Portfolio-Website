@@ -3,6 +3,7 @@
 import type { Blueprint } from "@/game/robotics/parts";
 import { wiringTable, type SketchReport } from "@/game/proving-ground/arduino/robot";
 import { PWM_PINS } from "@/game/proving-ground/arduino/board";
+import { LEGGED_TIME_FACTOR } from "@/game/robotics/sim";
 
 /** Compile status for an Arduino sketch: errors, warnings, the SRAM estimate and what will not port to a real board. */
 export function SketchStatus({ report }: { report: SketchReport }) {
@@ -32,7 +33,7 @@ export function ArduinoAside({ bp, report }: { bp: Blueprint; report: SketchRepo
       <p className="eyebrow mb-2">Wiring (Arduino Uno R3)</p>
       <table className="w-full text-[0.7rem]">
         <tbody>
-          {wiringTable().map((r, i) => (
+          {wiringTable(bp).map((r, i) => (
             <tr key={i} className={`border-b border-white/5 ${fitted(r.part) ? "" : "opacity-40"}`}>
               <td className="py-1 pr-2 text-muted">{r.device}{!fitted(r.part) && " (not fitted)"}</td>
               <td className="py-1 pr-2 text-faint">{r.pin}</td>
@@ -41,7 +42,16 @@ export function ArduinoAside({ bp, report }: { bp: Blueprint; report: SketchRepo
           ))}
         </tbody>
       </table>
-      <p className="mt-2 text-[0.7rem] text-faint">PWM pins: {PWM_PINS.map((p) => `D${p}`).join(", ")}. The L298N&apos;s left motor is motor A, the right motor is motor B. A duty below about 25% will not turn a small geared motor (estimate).</p>
+      {bp.drive === "legs" ? (
+        <div className="mt-2 space-y-1 text-[0.7rem] text-faint">
+          <p>How this walker is assembled: legs are numbered 0 front-left, 1 front-right, 2 rear-left, 3 rear-right. All hip servos are mounted the same way up, so a larger angle swings a left leg forward but a right leg backward. Hip 90 points each leg out diagonally. Knee 90 puts the foot down; smaller angles lift it (a foot touches the ground at 80 or more).</p>
+          <p>Feet on the ground stay put, so swinging a planted leg backward pushes the body forward. Keep at least three feet down, or a diagonal pair. Servo speed is an estimate for SG90-class servos (about 60° per 0.1 s).</p>
+          <p className="text-amber-200/80">On a real build, power the servos from their own 5–6 V supply (a battery pack or a BEC), not the Uno&apos;s 5 V pin, and join its ground to the Uno&apos;s GND. Eight moving servos draw more current than the board can give, and the Uno browns out and resets. The simulator does not model that reset yet.</p>
+          <p>A servo walker covers a few centimetres a second, so legged runs in this mode get {LEGGED_TIME_FACTOR}× the time limit, with battery drain and flood damage per second divided by the same factor.</p>
+        </div>
+      ) : (
+        <p className="mt-2 text-[0.7rem] text-faint">PWM pins: {PWM_PINS.map((p) => `D${p}`).join(", ")}. The L298N&apos;s left motor is motor A, the right motor is motor B. A duty below about 25% will not turn a small geared motor (estimate).</p>
+      )}
 
       <p className="eyebrow mb-2 mt-5">Real board or simulation only?</p>
       {report && report.simOnly.length > 0 ? (

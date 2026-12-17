@@ -151,3 +151,82 @@ test("an Arduino sketch survives the blueprint envelope byte for byte", async ()
   }
   assert.notEqual(programFingerprint(ardBot), programFingerprint({ ...ardBot, arduino: STARTER_SKETCH + "// edit\n" }));
 });
+
+// ---- the four-legged servo walker ----
+import { Quadruped, LEG_WIRING, pulseToAngle } from "../src/game/proving-ground/arduino/legs";
+import { STARTER_GAIT_SKETCH, starterSketchFor } from "../src/game/proving-ground/arduino/robot";
+import { LEGGED_TIME_FACTOR } from "../src/game/robotics/sim";
+
+function walk(src: string, bearing: number, seconds = 10) {
+  const r = compileSketch(src);
+  if (!r.ok) throw new Error(r.errors.map((e) => `${e.line}: ${e.message}`).join("\n"));
+  const b = new Uno(r.program, DEFAULT_WIRING, 1, { ...open, beacon: () => ({ bearing, distCm: 500 }) });
+  const q = new Quadruped();
+  let x = 0, y = 0, th = 0;
+  const dt = 0.01, support = new Set<string>();
+  for (let t = dt; t <= seconds + 1e-9; t += dt) {
+    b.run(Math.round(t * 1e6));
+    const s = q.step(dt, [...LEG_WIRING.hip, ...LEG_WIRING.knee].map((p) => { const us = b.servoPulse(p); return us === null ? null : pulseToAngle(us); }));
+    support.add(s.support);
+    x += Math.cos(th) * s.dx - Math.sin(th) * s.dy; y += Math.sin(th) * s.dx + Math.cos(th) * s.dy; th += s.dth;
+  }
+  return { x, y, th, support, board: b };
+}
+
+test("the wave gait walks forward at servo-walker speed, keeping three feet down", () => {
+  const w = walk(STARTER_GAIT_SKETCH, 0);
+  assert.ok(w.x > 25 && w.x < 80, `walked ${w.x.toFixed(1)} cm in 10 s`);
+  assert.ok(Math.abs(w.y) < 8, `drifted ${w.y.toFixed(1)} cm sideways`);
+  assert.deepEqual([...w.support], ["ok"]);
+});
+
+test("unequal strides steer: a goal to the right turns the walker right", () => {
+  assert.ok(walk(STARTER_GAIT_SKETCH, 40).th > 0.5);
+  assert.ok(walk(STARTER_GAIT_SKETCH, -40).th < -0.5);
+});
+
+test("forgetting the mirrored mounting makes the walker shuffle in place", () => {
+  // Writing the same hip angle change to both sides swings the right legs backward while the left go forward.
+  const naive = STARTER_GAIT_SKETCH.replace("int side = (leg == 0 || leg == 2) ? 1 : -1;", "int side = 1;");
+  const w = walk(naive, 0);
+  assert.ok(Math.abs(w.x) < 10, `moved ${w.x.toFixed(1)} cm`);
+});
+
+test("lifting every foot leaves the robot on its belly", () => {
+  const q = new Quadruped();
+  const s = q.step(0.2, [60, 120, 60, 120, 40, 40, 40, 40]);
+  assert.equal(s.support, "belly");
+  assert.deepEqual([s.dx, s.dy, s.dth], [0, 0, 0]);
+});
+
+test("servo arrays: const sizes, bounds checks and the 12-servo limit", () => {
+  const ok = compileSketch(`#include <Servo.h>\nconst int N = 4;\nServo s[N];\nvoid setup(){ for (int i = 0; i < N; i++) s[i].attach(3 + i); }\nvoid loop(){ s[1].write(45); }`);
+  assert.ok(ok.ok, ok.ok ? "" : ok.errors[0].message);
+  const b = boot(`#include <Servo.h>\nServo s[2];\nvoid setup(){ int i = 2; s[i].attach(3); }\nvoid loop(){}`);
+  assert.match(b.status.crashed ?? "", /s\[2\] is outside the array/);
+  assert.equal(compileSketch(`#include <Servo.h>\nServo s[13];\nvoid setup(){}\nvoid loop(){}`).ok, false);
+});
+
+test("a legged robot running the gait sketch reaches the goal on Gale Ridge with the walker's time allowance", () => {
+  const gr = getChallenge("gale-ridge")!;
+  const walker = { ...REFERENCES.pitL, drive: "legs", sensors: ["beacon", "ranger_front"], arduino: starterSketchFor({ ...REFERENCES.pitL, drive: "legs" }) };
+  assert.equal(walker.arduino, STARTER_GAIT_SKETCH);
+  let wins = 0;
+  for (let i = 0; i < 20; i++) {
+    const r = runChallenge(walker, { seed: 1000 + i * 17, limit: gr.limit, gen: gr.gen, budget: gr.budget, allow: gr.allow });
+    assert.ok(r.ok);
+    if (!r.ok) continue;
+    assert.equal(r.result.limit, gr.limit * LEGGED_TIME_FACTOR);
+    if (i === 0) assert.equal(r.result.frames[0].lg?.length, 8);
+    if (r.result.ok) wins++;
+  }
+  assert.ok(wins >= 8, `${wins} of 20`);
+});
+
+test("motor-driver code does not move a legged robot, and the Lab says why", () => {
+  const walker = { ...REFERENCES.pitL, drive: "legs", sensors: ["beacon", "ranger_front"], arduino: STARTER_SKETCH };
+  const r = runChallenge(walker, tcOpt(3));
+  assert.ok(r.ok);
+  if (r.ok) assert.ok(r.result.progress < 0.05);
+  assert.match(sketchReport(STARTER_SKETCH, walker).warnings.join(" "), /walks on eight servos/);
+});

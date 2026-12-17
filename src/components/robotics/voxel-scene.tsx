@@ -534,6 +534,13 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
       setDust(idx);
       for (const a of robotAnims) {
         if (a.anim.kind === "wheel") a.obj.rotation.z = -(a.anim.side === "l" ? wa.l[idx] : wa.r[idx]);
+        else if (a.anim.kind === "leg" && f.lg) {
+          // Real servo angles from the sketch. Leg index: 0 FL, 1 FR, 2 RL, 3 RR. A larger hip angle turns the leg
+          // clockwise seen from above (all hip servos mounted the same way up); a smaller knee angle lifts the foot.
+          const i = (a.anim.front ? 0 : 2) + (a.anim.side === "l" ? 0 : 1);
+          a.obj.rotation.y = -((f.lg[i] - 90) * Math.PI) / 180;
+          a.obj.position.y = a.anim.pivot[1] * VOXEL + Math.max(0, Math.min(1, (80 - f.lg[4 + i]) / 40)) * 0.12;
+        }
         else if (a.anim.kind === "leg") {
           // Trot: diagonal pairs swing together. The leg sweeps about its hip and lifts while it swings forward.
           const ph = (a.anim.side === "l" ? wa.l[idx] : wa.r[idx]) * 0.5 + a.anim.phase * Math.PI;

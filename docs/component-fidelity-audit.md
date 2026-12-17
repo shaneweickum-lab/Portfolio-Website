@@ -170,3 +170,18 @@ No part has been validated against hardware. No firmware has been compiled for a
   - **Not verified:** the compiler has not been compared against avr-gcc output. Downloading arduino-cli for that check was not permitted in this environment. Until it is checked, a real board is the reference.
   - **Not yet supported:** String, pointers, structs, interrupts, Wire (MPU-6050), and servo-driven leg gaits. Legged robots are driven through the L298N as left and right leg pairs for now.
   - **Tests:** `tests/arduino.test.ts`.
+- **Four-legged servo walker (Arduino mode with the leg drive).** Eight servos drive the legs: hips on D3–D6 and knees on D7–D10 (`arduino/legs.ts`).
+  - **Body motion from the feet:** planted feet stay fixed in the world. Each 10 ms the body motion is the least-squares fit that keeps them still, so feet that disagree slip. A foot touches the ground at knee ≥ 80°.
+  - **Support:**
+    - three or four feet down, or a diagonal pair: normal;
+    - two feet on one side or one end: the body tips and keeps 35% of the push;
+    - fewer than two feet: the body rests on its belly and gets no push.
+  - **Mounting:** all hip servos are mounted the same way up, so right legs mirror left legs, and code must handle that (tested). The 3D legs follow the recorded servo angles.
+  - **Estimates:**
+    - servo slew 600°/s (SG90 class, no load);
+    - pulse-to-angle 544–2400 µs for 0–180°;
+    - body 12 × 12 cm with a 10 cm reach;
+    - holding and moving power draw.
+  - **Disclosed scaling** (same spirit as D2(b)): a servo walker manages about 4 cm/s, against roughly 30 cm/s for the wheeled robot. Legged Arduino runs therefore get `LEGGED_TIME_FACTOR` = 3× the time limit, with battery drain and flood damage per second divided by 3. Moving hazards keep their real speed. Crash damage and docking use speed smoothed over 0.3 s, because a walker's body lurches within each step.
+  - **Not modelled:** servo stall under load, brown-out resets from servo current, foot friction differences, dynamic (trot) balance beyond the diagonal-pair rule, and terrain under individual feet.
+  - **Starter gait results over 20 maps each:** Gale Ridge 13 wins, Stair Climb 7, Tidal Crossing 6. Shifting Vault 0, because the belts outrun the walker.
