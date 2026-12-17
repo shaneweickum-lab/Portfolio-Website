@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { LADDER } from "../src/game/proving-ground/curriculum/ladder";
 import { runChallenge } from "../src/game/robotics/sim";
 import { statsOf } from "../src/game/robotics/parts";
-import { REFERENCES, NAIVE, FIXES } from "./fixtures/references";
+import { REFERENCES, NAIVE, FIXES, SOLUTIONS, designByName, BUY_EVERYTHING } from "./fixtures/references";
 
 const SEEDS = 20;
 const rate = (bp: Parameters<typeof runChallenge>[0], c: (typeof LADDER)[number]) => {
@@ -22,7 +22,7 @@ test("ladder ids and names are unique", () => {
 test("every curriculum challenge is winnable within its budget (best reference wins >= 60% of maps)", () => {
   for (const c of LADDER) {
     if (c.given) continue; // "given robot" challenges are proved by the repair test below
-    const best = Math.max(...Object.values(REFERENCES).map((bp) => rate(bp, c)));
+    const best = Math.max(...Object.values(REFERENCES).map((bp) => rate(bp, c)), ...(SOLUTIONS[c.id] ?? []).map((n) => rate(designByName(n), c)));
     assert.ok(best >= 0.6, `${c.id}: best reference wins only ${Math.round(best * 100)}%`);
   }
 });
@@ -49,7 +49,7 @@ test("Pick a Winner really rewards a faster motor: the smallest build is too slo
 
 test("every given-robot challenge: the supplied robot fails (or will not start) and its minimal repair wins", () => {
   const given = LADDER.filter((c) => c.given);
-  assert.ok(given.length >= 37);
+  assert.ok(given.length >= 55);
   for (const c of given) {
     const bp = c.given!.blueprint;
     const asGiven = rate(bp, c); // -1 means over budget, which counts as failing
@@ -71,5 +71,19 @@ test("Course 5: a robot that steers but does not sense the ground loses most map
     const sensing = Math.max(rate(REFERENCES.pitRobot, c), rate(REFERENCES.pitRobotFloat, c), rate(REFERENCES.pitArmor, c));
     assert.ok(blind <= 0.65, `${c.id}: steering alone wins ${Math.round(blind * 100)}%`);
     assert.ok(sensing >= 0.65, `${c.id}: the sensing robot wins only ${Math.round(sensing * 100)}%`);
+  }
+});
+
+test("Course 6: the listed designs fit and win, and 'buy everything' never fits the budget", () => {
+  const c6 = LADDER.filter((x) => x.id.startsWith("c6"));
+  assert.equal(c6.length, 18);
+  for (const c of c6) {
+    const names = SOLUTIONS[c.id];
+    assert.ok(names?.length, `${c.id} lists no solution`);
+    for (const n of names) {
+      const r = rate(designByName(n), c);
+      assert.ok(r >= 0.6, `${c.id}: ${n} wins ${Math.round(r * 100)}% (-1 = over budget)`);
+    }
+    assert.equal(rate(BUY_EVERYTHING, c), -1, `${c.id}: buying everything fits the budget`);
   }
 });

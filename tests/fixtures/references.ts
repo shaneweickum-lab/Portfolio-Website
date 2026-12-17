@@ -90,3 +90,59 @@ REFERENCES.pitRobotFloat = PIT_ROBOT_FLOAT;
 REFERENCES.pitRobotRanger = PIT_ROBOT_RANGER;
 REFERENCES.pitArmor = { ...PIT_ROBOT, chassis: "armored" };
 REFERENCES.pitArmorFloat = { ...PIT_ROBOT_FLOAT, chassis: "armored" };
+
+// ---- Course 6: designs by name "chassis/motor/battery[/pit][/float]" (the same naming the calibration sweep used) ----
+export function designByName(name: string): Blueprint {
+  const [chassis, motor, battery, ...flags] = name.split("/");
+  const pit = flags.includes("pit");
+  return B({
+    chassis: chassis as Blueprint["chassis"], motor: motor as Blueprint["motor"], battery: battery as Blueprint["battery"],
+    sensors: pit ? ["ground", "beacon"] : ["beacon"], extras: flags.includes("float") ? ["float"] : [], program: pit ? SPIN : STEER,
+  });
+}
+/** At least two different winning designs per trade-off challenge (so there is a real choice), listed by name. */
+export const SOLUTIONS: Record<string, string[]> = {
+  "c6-heavy-or-light": ["heavy/large/small", "standard/medium/small"],
+  "c6-last-drop": ["armored/medium/small", "heavy/large/small"],
+  "c6-right-tool": ["light/medium/small/float", "sealed/medium/small"],
+  "c6-penny-pincher": ["light/medium/small", "light/medium/small/pit"],
+  "c6-weak-link": ["heavy/medium/medium/pit", "heavy/medium/small/pit"],
+  "c6-pros-and-cons": ["heavy/large/small", "light/large/small"],
+  "c6-decision-record": ["heavy/medium/small/pit/float", "armored/medium/small/pit"],
+  "c6-fast-and-cheap": ["light/large/small"],
+  "c6p-shoestring": ["light/medium/small"],
+  "c6p-overbuilt": ["standard/large/small", "heavy/large/small"],
+  "c6p-fuel-gauge": ["light/large/medium/pit", "standard/large/small/pit"],
+  "c6p-heavy-haul": ["light/medium/small/pit"],
+  "c6p-balanced-act": ["heavy/large/medium/pit/float"],
+  "c6p-cheap-seats": ["light/medium/small/pit"],
+  "c6p-overkill": ["heavy/medium/small", "sealed/large/small"],
+  "c6p-two-budgets": ["heavy/medium/small/float", "heavy/large/small/float"],
+  "c6p-quick-win": ["heavy/large/small", "heavy/large/medium"],
+  "c6p-value-run": ["heavy/medium/small/pit", "heavy/medium/medium/pit"],
+};
+/** "Buy everything": the greatest armour, motor and battery, with both sensors and flotation. It must never fit a trade-off budget. */
+export const BUY_EVERYTHING = designByName("armored/large/medium/pit/float");
+
+// ---- Course 7: a robust design replaces the supplied version 1 ----
+const patch = (name: string): Partial<Blueprint> => { const b = designByName(name); return { chassis: b.chassis, motor: b.motor, battery: b.battery, sensors: b.sensors, extras: b.extras, program: b.program }; };
+Object.assign(FIXES, {
+  "c7-field-test": patch("light/medium/small/pit"),
+  "c7-five-maps": patch("armored/medium/small"),
+  "c7-failure-list": patch("heavy/small/small"),
+  "c7-safe-margin": patch("light/medium/small/pit"),
+  "c7-hazard-mix": patch("heavy/medium/small/pit/float"),
+  "c7-worst-start": patch("armored/medium/small"),
+  "c7-harden-it": patch("armored/medium/small/float"),
+  "c7-test-plan": patch("heavy/small/small/float"),
+  "c7p-odd-seeds": patch("light/medium/small/pit"),
+  "c7p-bad-luck": patch("armored/medium/small"),
+  "c7p-moving-floor": patch("light/large/medium/pit"),
+  "c7p-double-trouble": patch("heavy/medium/medium/pit"),
+  "c7p-crush-zone": patch("armored/medium/small"),
+  "c7p-sudden-tide": patch("light/small/small/float"),
+  "c7p-tight-squeeze": patch("heavy/small/small"),
+  "c7p-long-haul": patch("light/medium/small/pit"),
+  "c7p-relentless": patch("armored/medium/small/float"),
+  "c7p-survivor": patch("heavy/medium/small/pit/float"),
+});

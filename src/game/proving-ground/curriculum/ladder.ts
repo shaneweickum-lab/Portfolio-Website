@@ -215,4 +215,63 @@ export const COURSE5_PRACTICE: Challenge[] = [
   make({ id: "c5p-pit-choir", name: "Pit Choir", tagline: "Five pits.", story: "Four or five pits, tight budget.", limit: 40, budget: { cost: 65, mass: 26 }, gen: { pits: [4, 5] } }),
 ];
 
-export const LADDER: Challenge[] = [...COURSE1_GUIDED, ...COURSE1_PRACTICE, ...COURSE2_GUIDED, ...COURSE2_PRACTICE, ...COURSE3_GUIDED, ...COURSE3_PRACTICE, ...COURSE4_GUIDED, ...COURSE4_PRACTICE, ...COURSE5_GUIDED, ...COURSE5_PRACTICE];
+/**
+ * Course 6, Budgets and Trade-offs. The budgets are set so that "buy everything" does not fit, and the clocks so that "the safest build"
+ * is too slow. Measured on this simulator: armour lowers losses to crushers and sweepers but slows the robot; a bigger battery is a pure
+ * penalty (it adds mass, and no run here comes near draining a small one); a bigger motor buys speed for cost and mass; flotation and a
+ * ground scanner are cheap and decisive where their hazard exists. Several different designs win each challenge.
+ */
+export const COURSE6_GUIDED: Challenge[] = [
+  make({ id: "c6-heavy-or-light", name: "Heavy or Light", tagline: "Tough costs speed.", story: "Two crushers and a clock. A tough hull survives but is slow; a light one is quick but fragile. Find a build that does both.", limit: 18, budget: { cost: 85, mass: 38 }, gen: { crushers: [2, 2] } }),
+  make({ id: "c6-last-drop", name: "Last Drop", tagline: "The biggest battery is not free.", story: "More energy sounds safe, but every kilogram slows you down. Decide how much you really need.", limit: 22, budget: { cost: 80, mass: 36 }, gen: { crushers: [2, 2] } }),
+  make({ id: "c6-right-tool", name: "Right Tool", tagline: "Match the part to the job.", story: "Three tide channels and a short clock. One cheap part solves the water; a motor solves the clock.", limit: 12, budget: { cost: 62, mass: 26 }, gen: { floods: [3, 3] } }),
+  make({ id: "c6-penny-pincher", name: "Penny Pincher", tagline: "The cheapest that still wins.", story: "Open ground and a very small budget. Every part must justify itself.", limit: 9, budget: { cost: 55, mass: 23 } }),
+  make({ id: "c6-weak-link", name: "Weak Link", tagline: "Spend where it matters.", story: "A crusher and two pits. You cannot afford to be strong everywhere. Find the weak link and fix that.", limit: 25, budget: { cost: 85, mass: 40 }, gen: { crushers: [1, 1], pits: [2, 2] } }),
+  make({ id: "c6-pros-and-cons", name: "Pros and Cons", tagline: "Ask for options and compare them.", story: "Two sweepers. Ask your assistant for two or three designs, and weigh what each gives up.", limit: 18, budget: { cost: 80, mass: 36 }, gen: { sweepers: [2, 2] } }),
+  make({ id: "c6-decision-record", name: "Decision Record", tagline: "Write down why.", story: "A crusher, a tide channel and a pit. Whichever design you choose, write three lines on why, and what you gave up.", limit: 24, budget: { cost: 85, mass: 38 }, gen: { crushers: [1, 1], floods: [1, 1], pits: [1, 1] } }),
+  make({ id: "c6-fast-and-cheap", name: "Fast and Cheap", tagline: "Optimise one number.", story: "Open ground, eight seconds, and a small budget. Speed is what you are buying.", limit: 8, budget: { cost: 60, mass: 24 } }),
+];
+
+export const COURSE6_PRACTICE: Challenge[] = [
+  make({ id: "c6p-shoestring", name: "Shoestring", tagline: "Two tide channels, almost no money.", story: "A tiny budget.", limit: 12, budget: { cost: 50, mass: 20 }, gen: { floods: [2, 2] } }),
+  make({ id: "c6p-overbuilt", name: "Overbuilt", tagline: "One crusher.", story: "A single crusher and a short clock. Do you need armour at all?", limit: 14, budget: { cost: 75, mass: 32 }, gen: { crushers: [1, 1] } }),
+  make({ id: "c6p-fuel-gauge", name: "Fuel Gauge", tagline: "A sweeper and two pits.", story: "Sense the ground and stay quick.", limit: 16, budget: { cost: 70, mass: 28 }, gen: { sweepers: [1, 1], pits: [2, 2] } }),
+  make({ id: "c6p-heavy-haul", name: "Heavy Haul", tagline: "Many pits.", story: "Four or five pits on a small budget.", limit: 16, budget: { cost: 62, mass: 24 }, gen: { pits: [4, 5] } }),
+  make({ id: "c6p-balanced-act", name: "Balanced Act", tagline: "Everything, and not enough budget.", story: "Boulders, pits, water and a crusher. Perfect is not available.", limit: 30, budget: { cost: 95, mass: 44 }, gen: { rocks: [3, 4], pits: [2, 3], floods: [1, 1], crushers: [1, 1] } }),
+  make({ id: "c6p-cheap-seats", name: "Cheap Seats", tagline: "Pits on a shoestring.", story: "Two or three pits, very little money.", limit: 14, budget: { cost: 60, mass: 24 }, gen: { pits: [2, 3] } }),
+  make({ id: "c6p-overkill", name: "Overkill", tagline: "Sweepers and water.", story: "Two sweepers and a tide channel.", limit: 20, budget: { cost: 85, mass: 38 }, gen: { sweepers: [2, 2], floods: [1, 1] } }),
+  make({ id: "c6p-two-budgets", name: "Two Budgets", tagline: "Water and a crusher.", story: "Cost and mass are both tight.", limit: 20, budget: { cost: 85, mass: 38 }, gen: { floods: [2, 2], crushers: [1, 1] } }),
+  make({ id: "c6p-quick-win", name: "Quick Win", tagline: "Crushers, fast.", story: "Two crushers and a very short clock.", limit: 14, budget: { cost: 90, mass: 40 }, gen: { crushers: [2, 2] } }),
+  make({ id: "c6p-value-run", name: "Value Run", tagline: "Crusher and pits.", story: "A crusher and two pits, a little tighter than Weak Link.", limit: 22, budget: { cost: 80, mass: 36 }, gen: { crushers: [1, 1], pits: [2, 2] } }),
+];
+
+/**
+ * Course 7, Designs That Survive. Long clocks and demanding targets (8 of 10 on Stress ×10). Each challenge supplies a design that looks
+ * fine on one run and fails the rest; only a design that holds up across layouts meets the target. The Field Certificate and Transfer
+ * Certificate in the Trials scene are the course's formal tests.
+ */
+export const COURSE7_GUIDED: Challenge[] = [
+  make({ id: "c7-field-test", name: "Field Test", tagline: "One win means little.", story: "Two pits. Version 1 may win your next run. Check it on ten maps before you believe it.", limit: 40, budget: { cost: 65, mass: 26 }, gen: { pits: [2, 2] }, target: 8, given: ver("Version 1. It won your last run.", {}) }),
+  make({ id: "c7-five-maps", name: "Five Maps", tagline: "Test across layouts.", story: "Two sweepers. Version 1 wins plenty of single runs. Do not trust it until Stress ×10 agrees.", limit: 40, budget: { cost: 80, mass: 36 }, gen: { sweepers: [2, 2] }, target: 8, given: ver("Version 1. It won three runs in a row.", {}) }),
+  make({ id: "c7-failure-list", name: "Failure List", tagline: "List how it can fail.", story: "A crusher. Run Stress ×10, read the causes, and list every way the robot can lose before you change anything.", limit: 40, budget: { cost: 70, mass: 32 }, gen: { crushers: [1, 1] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c7-safe-margin", name: "Safe Margin", tagline: "Leave room for error.", story: "Several pits. A design that works on a perfect run falls over when the readings are a little off.", limit: 40, budget: { cost: 65, mass: 26 }, gen: { pits: [2, 3] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c7-hazard-mix", name: "Hazard Mix", tagline: "Several kinds of trouble.", story: "A crusher, a tide channel and a pit. Each kind needs its own answer.", limit: 40, budget: { cost: 90, mass: 40 }, gen: { crushers: [1, 1], floods: [1, 1], pits: [1, 1] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c7-worst-start", name: "Worst Start", tagline: "Plan for the bad layout.", story: "Two crushers. Some layouts are far worse than others. Your design has to survive the worst.", limit: 40, budget: { cost: 80, mass: 36 }, gen: { crushers: [2, 2] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c7-harden-it", name: "Harden It", tagline: "Fix the cause, not the symptom.", story: "Two sweepers and water. Retuning numbers will not fix this. Find what the robot cannot survive and harden that.", limit: 40, budget: { cost: 85, mass: 38 }, gen: { sweepers: [2, 2], floods: [1, 1] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c7-test-plan", name: "Test Plan", tagline: "Write the plan first.", story: "Water and a crusher. Before you change the robot, write down what you will test and what result you expect.", limit: 40, budget: { cost: 85, mass: 38 }, gen: { floods: [2, 2], crushers: [1, 1] }, target: 8, given: ver("Version 1.", {}) }),
+];
+
+export const COURSE7_PRACTICE: Challenge[] = [
+  make({ id: "c7p-odd-seeds", name: "Odd Seeds", tagline: "Pits.", story: "Two or three pits.", limit: 40, budget: { cost: 65, mass: 26 }, gen: { pits: [2, 3] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c7p-bad-luck", name: "Bad Luck", tagline: "Two sweepers.", story: "Two sweepers. Some maps are brutal.", limit: 40, budget: { cost: 80, mass: 36 }, gen: { sweepers: [2, 2] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c7p-moving-floor", name: "Moving Floor", tagline: "Sweeper and pits.", story: "A sweeper and two pits.", limit: 40, budget: { cost: 70, mass: 28 }, gen: { sweepers: [1, 1], pits: [2, 2] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c7p-double-trouble", name: "Double Trouble", tagline: "Crusher and pits.", story: "A crusher and two pits.", limit: 40, budget: { cost: 85, mass: 40 }, gen: { crushers: [1, 1], pits: [2, 2] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c7p-crush-zone", name: "Crush Zone", tagline: "Two crushers.", story: "Two crushers.", limit: 40, budget: { cost: 80, mass: 36 }, gen: { crushers: [2, 2] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c7p-sudden-tide", name: "Sudden Tide", tagline: "Three tide channels.", story: "Three tide channels and a small budget.", limit: 40, budget: { cost: 62, mass: 24 }, gen: { floods: [3, 3] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c7p-tight-squeeze", name: "Tight Squeeze", tagline: "A crusher, tight budget.", story: "One crusher.", limit: 40, budget: { cost: 66, mass: 30 }, gen: { crushers: [1, 1] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c7p-long-haul", name: "Long Haul", tagline: "Many pits.", story: "Four or five pits.", limit: 40, budget: { cost: 65, mass: 26 }, gen: { pits: [4, 5] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c7p-relentless", name: "Relentless", tagline: "Sweepers and water.", story: "Two sweepers and a tide channel.", limit: 40, budget: { cost: 85, mass: 38 }, gen: { sweepers: [2, 2], floods: [1, 1] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c7p-survivor", name: "Survivor", tagline: "Crusher, water, pit.", story: "A crusher, a tide channel and a pit.", limit: 40, budget: { cost: 90, mass: 40 }, gen: { crushers: [1, 1], floods: [1, 1], pits: [1, 1] }, target: 8, given: ver("Version 1.", {}) }),
+];
+
+export const LADDER: Challenge[] = [...COURSE1_GUIDED, ...COURSE1_PRACTICE, ...COURSE2_GUIDED, ...COURSE2_PRACTICE, ...COURSE3_GUIDED, ...COURSE3_PRACTICE, ...COURSE4_GUIDED, ...COURSE4_PRACTICE, ...COURSE5_GUIDED, ...COURSE5_PRACTICE, ...COURSE6_GUIDED, ...COURSE6_PRACTICE, ...COURSE7_GUIDED, ...COURSE7_PRACTICE];
