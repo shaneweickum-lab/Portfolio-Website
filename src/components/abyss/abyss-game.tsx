@@ -113,22 +113,32 @@ export function AbyssGame() {
     const id = setInterval(() => setFrame((i) => { const n = Math.min(fr.length - 1, i + Math.max(1, Math.round((speed * 0.05) / dtFrame))); if (n >= fr.length - 1) setPlaying(false); return n; }), 50);
     return () => clearInterval(id);
   }, [playing, run, speed]);
+  // Drawing runs in its own animation loop (about 30 fps) so the water keeps moving while the replay is paused.
+  const frameRef = useRef(0);
+  useEffect(() => { frameRef.current = frame; }, [frame]);
+  const tether = d.extras.includes("tether");
   useEffect(() => {
     const cv = canvas.current, el = box.current;
     if (!cv || !el || !run) return;
-    const draw = () => {
+    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    let raf = 0, last = 0, size = "";
+    const draw = (now: number) => {
+      raf = requestAnimationFrame(draw);
+      if (now - last < 33 || document.hidden) return;
+      last = now;
       const w = el.clientWidth, h = Math.max(260, Math.min(520, Math.round(w * 0.55)));
       const dpr = Math.min(2, window.devicePixelRatio || 1);
-      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.width = `${w}px`; cv.style.height = `${h}px`;
+      const key = `${w}x${h}@${dpr}`;
+      if (key !== size) { size = key; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.width = `${w}px`; cv.style.height = `${h}px`; }
       const ctx = cv.getContext("2d"); if (!ctx) return;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const f = run.frames[Math.min(frame, run.frames.length - 1)];
-      drawDive(ctx, run.world, f, w, h, { tether: d.extras.includes("tether"), t: f.t });
+      const index = Math.min(frameRef.current, run.frames.length - 1);
+      const f = run.frames[index];
+      drawDive(ctx, run.world, f, w, h, { tether, clock: still ? f.t : now / 1000, frames: run.frames, index });
     };
-    draw();
-    const ro = new ResizeObserver(draw); ro.observe(el);
-    return () => ro.disconnect();
-  }, [run, frame, d.extras]);
+    raf = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(raf);
+  }, [run, tether, tab]);
   const f = frames[Math.min(frame, frames.length - 1)];
 
   const tabBtn = (id: Tab, label: string) => <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`rounded-lg px-3 py-1.5 text-sm ${tab === id ? "bg-signal/20 text-foreground" : "text-muted hover:text-foreground"}`}>{label}</button>;
