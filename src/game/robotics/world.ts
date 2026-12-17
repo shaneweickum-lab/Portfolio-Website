@@ -20,6 +20,11 @@ export interface Sweeper { px: number; py: number; len: number; omega: number; p
 /** A column of gusting wind that pushes things sideways (up or down the map). */
 export interface Wind { x0: number; w: number; strength: number; period: number; phase: number }
 
+/** A staircase between level `from` and `from + 1`, climbed by driving east through the rectangle. */
+export interface Stairs { x: number; y: number; w: number; h: number; from: number }
+/** An elevator shaft (square, opening to the west) serving every level, with a call pad on each level. */
+export interface Elevator { x: number; y: number; half: number; levels: number; pads: { x: number; y: number }[] }
+
 export interface World {
   seed: number;
   start: { x: number; y: number; theta: number };
@@ -34,6 +39,12 @@ export interface World {
   crushers: Crusher[];
   sweepers: Sweeper[];
   winds: Wind[];
+  /** Number of floors (1 for ordinary maps). This object is floor 0; floors 1 and up are in `upper`. */
+  levels: number;
+  goalLevel: number;
+  upper: World[];
+  stairs: Stairs[];
+  elevator: Elevator | null;
 }
 
 export type Range = [number, number];
@@ -48,14 +59,124 @@ export interface GenConfig {
   crushers?: Range;
   sweepers?: Range;
   winds?: Range;
+  /** Multi-level maps: floors, and which connectors exist. The goal is on the top floor. */
+  levels?: number;
+  stairs?: boolean;
+  elevator?: boolean;
+}
+
+export const floorOf = (w: World, k: number): World => (k <= 0 ? w : w.upper[k - 1] ?? w);
+export const stairsFor = (w: World, level: number) => w.stairs.filter((s) => s.from === level || s.from + 1 === level);
+export const ELEV_OPEN_TIME = 16;
+export const ELEV_TRAVEL = 2.5;
+export const PAD_R = 0.9;
+export const innerPad = (e: Elevator) => ({ x: e.x + 1.1, y: e.y });
+export const liftDoor = (e: Elevator) => ({ x: e.x - e.half - 0.9, y: e.y });
+/** Solid pieces of the elevator on a floor: the whole door when the cab is away or closed, otherwise three walls. */
+export function elevatorRects(e: Elevator, present: boolean, open: boolean): { x0: number; y0: number; x1: number; y1: number }[] {
+  const h = e.half;
+  if (!(present && open)) return [{ x0: e.x - h, y0: e.y - h, x1: e.x + h, y1: e.y + h }];
+  return [
+    { x0: e.x - h, y0: e.y - h - 0.25, x1: e.x + h + 0.25, y1: e.y - h },
+    { x0: e.x - h, y0: e.y + h, x1: e.x + h + 0.25, y1: e.y + h + 0.25 },
+    { x0: e.x + h, y0: e.y - h, x1: e.x + h + 0.25, y1: e.y + h },
+  ];
 }
 
 export function generate(seed: number, cfg: GenConfig): World {
-  for (let attempt = 0; attempt < 40; attempt++) {
-    const w = build(makeRng(seed + attempt * 7919), seed, attempt > 20 ? shrink(cfg) : cfg);
-    if (routeExists(w)) return w;
+  const multi = (cfg.levels ?? 1) > 1;
+  for (let attempt = 0; attempt < 60; attempt++) {
+    const sd = seed + attempt * 7919;
+    const shrunk = attempt > 30 ? shrink(cfg) : cfg;
+    const w = multi ? buildMulti(sd, seed, shrunk) : build(makeRng(sd), seed, shrunk);
+    if (multi ? multiValid(w) : routeExists(w)) return w;
   }
   return build(makeRng(seed), seed, { rocks: [0, 0], pits: [0, 0], floods: [0, 0], belts: [0, 0], shutters: [0, 0], drones: [0, 0] });
+}
+
+const spanOf = (w: World): [number, number][] => [
+  ...w.floods.map((f): [number, number] => [f.x0, f.x0 + f.w]),
+  ...w.belts.map((b): [number, number] => [b.x0, b.x0 + b.w]),
+  ...w.shutters.map((s): [number, number] => [s.x, s.x + s.w]),
+  ...w.crushers.map((c): [number, number] => [c.x, c.x + c.w]),
+  ...w.winds.map((x): [number, number] => [x.x0, x.x0 + x.w]),
+];
+
+function buildMulti(sd: number, seed: number, cfg: GenConfig): World {
+  const rng = makeRng(sd);
+  const levels = Math.max(2, Math.min(3, cfg.levels ?? 2));
+  const base = build(rng, seed, cfg);
+  base.levels = levels; base.goalLevel = levels - 1;
+  for (let k = 1; k < levels; k++) {
+    const up = build(makeRng(sd + 104729 * k), seed + k, cfg);
+    up.levels = 1;
+    base.upper.push(up);
+  }
+  const floors = [base, ...base.upper];
+  const spans = floors.flatMap(spanOf);
+  const free = (x0: number, x1: number) => !spans.some(([a, b]) => x1 + 1 > a && x0 - 1 < b);
+  const reserve: { x0: number; y0: number; x1: number; y1: number }[] = [];
+  const pick = (w: number, h: number, xmin: number, xmax: number, ymargin = 2) => {
+    for (let i = 0; i < 60; i++) {
+      const x = rng.range(xmin, xmax), y = rng.range(ymargin, ARENA.h - h - ymargin);
+      if (!free(x, x + w)) continue;
+      const r = { x0: x - 2.5, y0: y - 2.5, x1: x + w + 2.5, y1: y + h + 2.5 };
+      if (reserve.some((q) => r.x0 < q.x1 && r.x1 > q.x0 && r.y0 < q.y1 && r.y1 > q.y0)) continue;
+      reserve.push(r);
+      return { x, y };
+    }
+    return null;
+  };
+  if (cfg.stairs !== false && (cfg.stairs || !cfg.elevator)) {
+    const p = pick(5, 4, 10, 24);
+    if (p) base.stairs.push({ x: p.x, y: p.y, w: 5, h: 4, from: 0 });
+  }
+  if (cfg.elevator) {
+    const half = 2.2;
+    const p = pick(half * 2, half * 2, 30, 38, 3);
+    if (p) {
+      const e: Elevator = { x: p.x + half, y: p.y + half, half, levels, pads: [] };
+      for (let k = 0; k < levels; k++) {
+        const q = pick(1.6, 1.6, 8, 30, 2);
+        e.pads.push(q ? { x: q.x + 0.8, y: q.y + 0.8 } : { x: 10, y: 3 + k * 3 });
+      }
+      base.elevator = e;
+    }
+  }
+  // Clear anything that would sit on a connector, on the floors it touches.
+  const overlaps = (c: Circle, rs: typeof reserve) => rs.some((q) => c.x + c.r > q.x0 && c.x - c.r < q.x1 && c.y + c.r > q.y0 && c.y - c.r < q.y1);
+  for (const f of floors) { f.rocks = f.rocks.filter((c) => !overlaps(c, reserve)); f.pits = f.pits.filter((c) => !overlaps(c, reserve)); }
+  // The goal sits on the top floor; the start is on the ground floor.
+  return base;
+}
+
+/** Every connector must be reachable on foot, and the goal reachable from where the robot arrives on the top floor. */
+function multiValid(w: World): boolean {
+  if (w.stairs.length === 0 && !w.elevator) return false;
+  const top = w.levels - 1;
+  const here = (k: number) => floorOf(w, k);
+  const targets0: { x: number; y: number }[] = [];
+  for (const s of w.stairs) targets0.push({ x: s.x - 1, y: s.y + s.h / 2 });
+  if (w.elevator) targets0.push(liftDoor(w.elevator), w.elevator.pads[0]);
+  const from = (k: number, a: { x: number; y: number }, b: { x: number; y: number }) => routeBetween(here(k), a, b);
+  if (!targets0.every((t) => from(0, { x: w.start.x, y: w.start.y }, t))) return false;
+  // Upper floors: from each arrival point to the next connector and the goal.
+  for (let k = 1; k <= top; k++) {
+    const arrivals: { x: number; y: number }[] = [];
+    for (const s of w.stairs) if (s.from === k - 1) arrivals.push({ x: s.x + s.w + 1, y: s.y + s.h / 2 });
+    if (w.elevator) arrivals.push(liftDoor(w.elevator));
+    const goals: { x: number; y: number }[] = [];
+    if (k === top) goals.push({ x: w.goal.x, y: w.goal.y });
+    else {
+      for (const s of w.stairs) if (s.from === k) goals.push({ x: s.x - 1, y: s.y + s.h / 2 });
+      if (w.elevator) goals.push(liftDoor(w.elevator));
+    }
+    if (w.elevator) goals.push(w.elevator.pads[k]);
+    if (!arrivals.some((a) => goals.every((g) => from(k, a, g)))) return false;
+  }
+  // Without stairs to the top, the elevator must exist to reach it.
+  if (w.levels > 1 && !w.elevator && w.stairs.length < w.levels - 1) return false;
+  return true;
 }
 
 function shrink(c: GenConfig): GenConfig {
@@ -68,7 +189,7 @@ function build(rng: Rng, seed: number, cfg: GenConfig): World {
   const gy = rng.range(6, 18);
   const start = { x: 3, y: sy, theta: 0 };
   const goal = { x: 45, y: gy, r: GOAL_R };
-  const w: World = { seed, start, goal, rocks: [], pits: [], floods: [], belts: [], shutters: [], drones: [], rollers: [], crushers: [], sweepers: [], winds: [] };
+  const w: World = { seed, start, goal, rocks: [], pits: [], floods: [], belts: [], shutters: [], drones: [], rollers: [], crushers: [], sweepers: [], winds: [], levels: 1, goalLevel: 0, upper: [], stairs: [], elevator: null };
 
   // Column features (flood channels, belts, shutters) are laid out left to right with gaps.
   type Col = "flood" | "belt" | "shutter" | "crusher" | "wind";
@@ -96,7 +217,7 @@ function build(rng: Rng, seed: number, cfg: GenConfig): World {
       const bw = rng.range(5, 8);
       if (cx + bw > 42) continue;
       const bh = rng.range(9, 15);
-      w.belts.push({ x0: cx, y0: rng.range(0, ARENA.h - bh), w: bw, h: bh, period: rng.range(5, 11), phase: rng.range(0, 11), speed: rng.range(2, 3) });
+      w.belts.push({ x0: cx, y0: rng.range(0, ARENA.h - bh), w: bw, h: bh, period: rng.range(5, 11), phase: rng.range(0, 11), speed: rng.range(3, 4.5) });
       spans.push([cx, cx + bw]); cx += bw + gap(2, 4.5);
     } else if (c === "crusher") {
       const cw = 2.2;
@@ -106,7 +227,7 @@ function build(rng: Rng, seed: number, cfg: GenConfig): World {
     } else if (c === "wind") {
       const ww = tight ? rng.range(5, 6.5) : rng.range(6, 9);
       if (cx + ww > 42) continue;
-      w.winds.push({ x0: cx, w: ww, strength: rng.range(3, 5), period: rng.range(5, 10), phase: rng.range(0, 10) });
+      w.winds.push({ x0: cx, w: ww, strength: rng.range(4, 6), period: rng.range(5, 10), phase: rng.range(0, 10) });
       spans.push([cx, cx + ww]); cx += ww + gap(1.5, 3.5);
     } else {
       const sw = 0.9;
@@ -157,6 +278,10 @@ function build(rng: Rng, seed: number, cfg: GenConfig): World {
 
 /** BFS over a coarse grid that treats rocks and pits as blocked. Moving things are ignored (they open and close). */
 export function routeExists(w: World): boolean {
+  return routeBetween(w, w.start, w.goal, w.goal.r - 0.3);
+}
+
+export function routeBetween(w: World, from: { x: number; y: number }, to: { x: number; y: number }, reach = 0.8): boolean {
   const cell = 0.5;
   const cols = Math.ceil(ARENA.w / cell), rows = Math.ceil(ARENA.h / cell);
   const margin = ROBOT_R + 0.35;
@@ -167,12 +292,12 @@ export function routeExists(w: World): boolean {
   const seen = new Uint8Array(cols * rows);
   const idx = (cx: number, cy: number) => cy * cols + cx;
   const q: number[] = [];
-  const s = [Math.floor(w.start.x / cell), Math.floor(w.start.y / cell)];
+  const s = [Math.max(0, Math.min(cols - 1, Math.floor(from.x / cell))), Math.max(0, Math.min(rows - 1, Math.floor(from.y / cell)))];
   q.push(idx(s[0], s[1])); seen[q[0]] = 1;
   for (let h = 0; h < q.length; h++) {
     const c = q[h], cx = c % cols, cy = Math.floor(c / cols);
     const px = (cx + 0.5) * cell, py = (cy + 0.5) * cell;
-    if (Math.hypot(px - w.goal.x, py - w.goal.y) < w.goal.r - 0.3) return true;
+    if (Math.hypot(px - to.x, py - to.y) < reach) return true;
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const nx = cx + dx, ny = cy + dy;
       if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;

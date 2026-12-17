@@ -20,17 +20,17 @@ export const CHASSIS: Chassis[] = [
   { id: "armored", label: "Armored hull", cost: 30, mass: 22, hp: 240, note: "Very tough and very heavy. Needs a strong motor." },
 ];
 export const DRIVES: Part[] = [
-  { id: "wheels", label: "Wheels", cost: 6, mass: 2, note: "Fast and light. Slip badly on moving belts." },
-  { id: "tracks", label: "Treads", cost: 12, mass: 5, note: "About 25% slower, but grip moving belts (40% of the slip)." },
-  { id: "legs", label: "Legs", cost: 16, mass: 7, note: "40% slower and power hungry, but step over small boulders (radius 1.3 or less), barely slip on belts and resist wind." },
-  { id: "hover", label: "Hover pads", cost: 22, mass: 6, note: "Ignore belts and flood water and cross a pit if moving faster than 1.2 units/s. Burn extra power and are shoved hard by wind." },
+  { id: "wheels", label: "Wheels", cost: 6, mass: 2, note: "Fast and light. Slip badly on moving belts. Cannot climb stairs." },
+  { id: "tracks", label: "Treads", cost: 12, mass: 5, note: "About 25% slower, but grip moving belts (40% of the slip) and climb stairs at 60% speed." },
+  { id: "legs", label: "Legs", cost: 16, mass: 7, note: "A fifth slower, with only a little extra power draw, but step over boulders up to 2.0 radius, climb stairs at 75% speed, barely slip on belts and resist wind." },
+  { id: "hover", label: "Hover pads", cost: 22, mass: 6, note: "Ignore belts and flood water and cross a pit if moving faster than 1.2 units/s. Burn extra power, cannot climb stairs and are shoved hard by wind." },
 ];
 /** How each drive behaves. Speed and draw multipliers, belt slip, wind sensitivity, and special abilities. */
-export const DRIVE_PHYS: Record<string, { speed: number; draw: number; belt: number; wind: number; baseDraw: number; stepsRocks: boolean; waterproof: boolean; hoversPits: boolean }> = {
-  wheels: { speed: 1, draw: 1, belt: 1, wind: 1, baseDraw: 0, stepsRocks: false, waterproof: false, hoversPits: false },
-  tracks: { speed: 0.75, draw: 1, belt: 0.4, wind: 0.8, baseDraw: 0, stepsRocks: false, waterproof: false, hoversPits: false },
-  legs: { speed: 0.6, draw: 1.4, belt: 0.15, wind: 0.5, baseDraw: 0, stepsRocks: true, waterproof: false, hoversPits: false },
-  hover: { speed: 0.9, draw: 1.6, belt: 0, wind: 2.5, baseDraw: 1.2, stepsRocks: false, waterproof: true, hoversPits: true },
+export const DRIVE_PHYS: Record<string, { speed: number; draw: number; belt: number; wind: number; baseDraw: number; stepsRocks: boolean; waterproof: boolean; hoversPits: boolean; stairs: number }> = {
+  wheels: { speed: 1, draw: 1, belt: 1, wind: 1, baseDraw: 0, stepsRocks: false, waterproof: false, hoversPits: false, stairs: 0 },
+  tracks: { speed: 0.75, draw: 1, belt: 0.4, wind: 0.8, baseDraw: 0, stepsRocks: false, waterproof: false, hoversPits: false, stairs: 0.6 },
+  legs: { speed: 0.8, draw: 1.0, belt: 0.1, wind: 0.25, baseDraw: 0, stepsRocks: true, waterproof: false, hoversPits: false, stairs: 0.75 },
+  hover: { speed: 1, draw: 1.3, belt: 0, wind: 2.5, baseDraw: 0.8, stepsRocks: false, waterproof: true, hoversPits: true, stairs: 0 },
 };
 
 export const MOTORS: Motor[] = [
@@ -56,7 +56,7 @@ export const SENSORS: Sensor[] = [
   { id: "ranger_front", label: "Front rangefinder", cost: 5, mass: 1, draw: 0.3, reads: ["front"], note: "Distance to the nearest solid thing straight ahead (max 12, noisy)." },
   { id: "ranger_sides", label: "Side rangefinders", cost: 8, mass: 2, draw: 0.5, reads: ["left", "right"], note: "Distance to solids about 40° left and right (max 12, noisy)." },
   { id: "ground", label: "Ground scanner", cost: 6, mass: 1, draw: 0.3, reads: ["under", "ahead"], note: "Terrain code under you and 2.5 units ahead: FLOOR, WATER, PIT or BELT." },
-  { id: "beacon", label: "Goal beacon", cost: 8, mass: 1, draw: 0.3, reads: ["goal_bearing", "goal_dist"], note: "Noisy bearing in radians (positive means the goal is to your right, negative to your left) and distance to the goal." },
+  { id: "beacon", label: "Goal beacon", cost: 8, mass: 1, draw: 0.3, reads: ["goal_bearing", "goal_dist", "goal_level"], note: "Noisy bearing in radians (positive means the goal is to your right, negative to your left) and distance to the goal on the map, plus which level the goal is on." },
   { id: "gyro", label: "Gyroscope", cost: 4, mass: 1, draw: 0.1, reads: ["heading"], note: "Your heading in radians (0 = east, turns clockwise on the map)." },
   { id: "odometer", label: "Odometer", cost: 3, mass: 1, draw: 0.1, reads: ["speed", "distance"], note: "Current speed and total distance travelled." },
   { id: "radar", label: "Motion radar", cost: 10, mass: 2, draw: 0.6, reads: ["drone_dist", "drone_bearing"], note: "Nearest moving drone, rolling boulder or sweeper tip within 14 units (99 and 0 if none)." },
@@ -64,6 +64,7 @@ export const SENSORS: Sensor[] = [
   { id: "bump", label: "Bump sensor", cost: 2, mass: 1, draw: 0.05, reads: ["bump"], note: "1 if you hit something solid last tick, else 0." },
   { id: "slip", label: "Slip meter", cost: 5, mass: 1, draw: 0.1, reads: ["slip"], note: "How much you are being pushed or slowed by belts, wind or water (0 when nothing is acting on you)." },
   { id: "gps", label: "Positioning unit", cost: 15, mass: 1, draw: 0.5, reads: ["pos_x", "pos_y"], note: "Your x and y on the map (x runs east 0 to 48, y runs south 0 to 24), slightly noisy." },
+  { id: "transit", label: "Transit scanner", cost: 10, mass: 1, draw: 0.4, reads: ["stair_bearing", "stair_dist", "lift_bearing", "lift_dist", "lift_state", "pad_bearing", "pad_dist"], note: "On multi-level maps: bearing and distance to the foot of the nearest staircase going up, the elevator door, and the button you need next (the call button, or the ride button inside the cab). lift_state: 0 away or closed, 1 open here, 2 moving. 99 and 0 if none on this level." },
   { id: "wind", label: "Anemometer", cost: 6, mass: 1, draw: 0.1, reads: ["wind_x", "wind_y"], note: "The wind pushing on you right now (only the y part is ever non-zero: positive pushes south)." },
 ];
 export const EXTRAS: Part[] = [
@@ -76,8 +77,8 @@ export const EXTRAS: Part[] = [
 ];
 
 /** Telemetry every robot gets for free. */
-export const FREE_SENSE = ["t", "battery", "integrity"];
-export const CONSTANTS: Record<string, number> = { PI: Math.PI, FLOOR: 0, WATER: 1, PIT: 2, BELT: 3 };
+export const FREE_SENSE = ["t", "battery", "integrity", "level"];
+export const CONSTANTS: Record<string, number> = { PI: Math.PI, FLOOR: 0, WATER: 1, PIT: 2, BELT: 3, STAIRS: 4, PAD: 5, LIFT: 6 };
 
 export interface Blueprint {
   chassis: string;

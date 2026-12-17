@@ -12,13 +12,14 @@ import { Workbench } from "./workbench";
 
 const ArenaView = dynamic(() => import("./voxel-scene").then((m) => m.ArenaView), { ssr: false });
 import { DT, runChallenge, stressTest, type RunResult, type StressSummary } from "@/game/robotics/sim";
-import { ARENA, ROBOT_R, beltDir, crusherRect, dronePos, floodWet, rollerPos, shutterRects, sweeperTip, windPush, DRONE_R } from "@/game/robotics/world";
+import { ARENA, ROBOT_R, PAD_R, floorOf, innerPad, beltDir, crusherRect, dronePos, floodWet, rollerPos, shutterRects, sweeperTip, windPush, DRONE_R } from "@/game/robotics/world";
 
 const DRAFT_KEY = "pg-draft-v1";
 
 function drawArena(ctx: CanvasRenderingContext2D, res: RunResult, fi: number, px: number) {
-  const w = res.world;
   const f = res.frames[Math.min(fi, res.frames.length - 1)];
+  const floor = Math.max(0, Math.round(f.lvl));
+  const w = floorOf(res.world, floor);
   const t = fi * DT;
   ctx.clearRect(0, 0, ARENA.w * px, ARENA.h * px);
   ctx.fillStyle = "#0d1514"; ctx.fillRect(0, 0, ARENA.w * px, ARENA.h * px);
@@ -51,8 +52,30 @@ function drawArena(ctx: CanvasRenderingContext2D, res: RunResult, fi: number, px
   for (const c of w.crushers) { const r = crusherRect(c, t); ctx.fillRect(r.x0 * px, r.y0 * px, (r.x1 - r.x0) * px, (r.y1 - r.y0) * px); ctx.strokeStyle = "rgba(208,118,60,0.35)"; ctx.strokeRect(c.x * px, (c.fromTop ? 0 : ARENA.h - c.len) * px, c.w * px, c.len * px); }
   for (const sw of w.sweepers) { const tip = sweeperTip(sw, t); ctx.strokeStyle = "#e08a4a"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(sw.px * px, sw.py * px); ctx.lineTo(tip.x * px, tip.y * px); ctx.stroke(); }
   for (const rl of w.rollers) { const p = rollerPos(rl, t); ctx.strokeStyle = "rgba(190,140,90,0.3)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(rl.ax * px, rl.ay * px); ctx.lineTo(rl.bx * px, rl.by * px); ctx.stroke(); ctx.fillStyle = "#a9794a"; ctx.beginPath(); ctx.arc(p.x * px, p.y * px, rl.r * px, 0, 7); ctx.fill(); }
-  ctx.strokeStyle = "#e0b84c"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(w.goal.x * px, w.goal.y * px, w.goal.r * px, 0, 7); ctx.stroke();
-  ctx.fillStyle = "rgba(224,184,76,0.2)"; ctx.fill();
+  const g = res.world.goal;
+  if (floor === res.world.goalLevel) {
+    ctx.strokeStyle = "#e0b84c"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(g.x * px, g.y * px, g.r * px, 0, 7); ctx.stroke();
+    ctx.fillStyle = "rgba(224,184,76,0.2)"; ctx.fill();
+  }
+  // Stairs, elevator and buttons on multi-floor maps.
+  for (const st of res.world.stairs) {
+    if (floor !== st.from && floor !== st.from + 1) continue;
+    ctx.fillStyle = "rgba(200,190,160,0.14)"; ctx.fillRect(st.x * px, st.y * px, st.w * px, st.h * px);
+    ctx.strokeStyle = "rgba(200,190,160,0.55)"; ctx.lineWidth = 1;
+    for (let i = 1; i < 8; i++) { const sx = (st.x + (st.w * i) / 8) * px; ctx.beginPath(); ctx.moveTo(sx, st.y * px); ctx.lineTo(sx, (st.y + st.h) * px); ctx.stroke(); }
+    ctx.fillStyle = "rgba(230,220,190,0.8)"; ctx.font = "11px sans-serif"; ctx.fillText(floor === st.from ? "UP ▶" : "◀ DOWN", (st.x + 0.4) * px, (st.y + st.h / 2) * px + 4);
+  }
+  const el = res.world.elevator;
+  if (el) {
+    const h = el.half, here = Math.abs(f.ep - floor) < 0.3;
+    ctx.fillStyle = here ? "rgba(140,170,200,0.22)" : "rgba(80,90,110,0.55)";
+    ctx.fillRect((el.x - h) * px, (el.y - h) * px, h * 2 * px, h * 2 * px);
+    ctx.strokeStyle = here && f.eo ? "#7fd18b" : "#8a93a6"; ctx.lineWidth = 2; ctx.strokeRect((el.x - h) * px, (el.y - h) * px, h * 2 * px, h * 2 * px);
+    const call = el.pads[floor];
+    if (call) { ctx.fillStyle = "rgba(255,200,80,0.35)"; ctx.beginPath(); ctx.arc(call.x * px, call.y * px, PAD_R * px, 0, 7); ctx.fill(); ctx.strokeStyle = "#ffc850"; ctx.lineWidth = 1.5; ctx.stroke(); }
+    if (here) { const ip = innerPad(el); ctx.fillStyle = "rgba(125,209,139,0.35)"; ctx.beginPath(); ctx.arc(ip.x * px, ip.y * px, PAD_R * px, 0, 7); ctx.fill(); ctx.strokeStyle = "#7fd18b"; ctx.stroke(); }
+  }
+  if (res.world.levels > 1) { ctx.fillStyle = "#e0b84c"; ctx.font = "bold 13px sans-serif"; ctx.fillText(`FLOOR ${floor + 1} of ${res.world.levels}`, 10, 18); }
   for (const d of w.drones) {
     ctx.strokeStyle = "rgba(220,90,90,0.3)"; ctx.beginPath(); ctx.moveTo(d.ax * px, d.ay * px); ctx.lineTo(d.bx * px, d.by * px); ctx.stroke();
     const p = dronePos(d, t);
@@ -225,7 +248,7 @@ export function ProvingGround() {
         <div className="space-y-6 lg:sticky lg:top-24 lg:self-start">
           <section className="arcane-card static p-4">
             {res ? (
-              view === "3d" ? (
+              view === "3d" && res.world.levels <= 1 ? (
                 <div className="aspect-[2/1] overflow-hidden rounded-lg">
                   <ArenaView res={res} bp={bp} frame={frame} follow={follow} onFail={() => setView("2d")} />
                 </div>
@@ -239,9 +262,10 @@ export function ProvingGround() {
             )}
             {res && (
               <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-                <button type="button" className={`rounded-full border px-3 py-1 ${view === "3d" ? "border-signal bg-signal/15 text-foreground" : "border-signal/25 text-muted"}`} onClick={() => setView("3d")}>3D</button>
+                {res.world.levels > 1 && <span className="text-xs text-muted">Multi-floor map: the 2D view follows the robot from floor to floor.</span>}
+                <button type="button" disabled={res.world.levels > 1} className={`rounded-full border px-3 py-1 disabled:opacity-40 ${view === "3d" ? "border-signal bg-signal/15 text-foreground" : "border-signal/25 text-muted"}`} onClick={() => setView("3d")}>3D</button>
                 <button type="button" className={`rounded-full border px-3 py-1 ${view === "2d" ? "border-signal bg-signal/15 text-foreground" : "border-signal/25 text-muted"}`} onClick={() => setView("2d")}>2D map</button>
-                {view === "3d" && <button type="button" aria-pressed={follow} className={`rounded-full border px-3 py-1 ${follow ? "border-signal bg-signal/15 text-foreground" : "border-signal/25 text-muted"}`} onClick={() => setFollow((f) => !f)}>Follow robot</button>}
+                {view === "3d" && res.world.levels <= 1 && <button type="button" aria-pressed={follow} className={`rounded-full border px-3 py-1 ${follow ? "border-signal bg-signal/15 text-foreground" : "border-signal/25 text-muted"}`} onClick={() => setFollow((f) => !f)}>Follow robot</button>}
               </div>
             )}
             <div className="mt-3 flex flex-wrap items-center gap-2">
