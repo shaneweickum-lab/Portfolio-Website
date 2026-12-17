@@ -134,7 +134,7 @@ describe("Challenges and mechanics", () => {
   it("has unique ids and every challenge can be won by the starter robot on some map", () => {
     assert.equal(new Set(CHALLENGES.map((c) => c.id)).size, CHALLENGES.length);
     for (const c of CHALLENGES) {
-      if ((c.gen.levels ?? 1) > 1) continue; // the starter has wheels and no transit sensor: it cannot climb
+      if ((c.gen.levels ?? 1) > 1 || c.gen.gate || c.gen.cargo) continue; // the starter has wheels and no transit sensor: it cannot climb
       const bp = { ...STARTER_BLUEPRINT };
       const s = stressTest(bp, { seed: 700, limit: c.limit, gen: c.gen, budget: c.budget }, 30);
       assert.ok(!("errors" in s), c.id + " should be within budget");

@@ -141,3 +141,18 @@ Not yet done from the Batch 1 list: PWA install prompt specific to the game rout
 - Test: 40 randomly placed boxes dropped onto a plane, 600 fixed steps at 60 Hz, state hashed (FNV over the raw float bits) every 30 steps. Same seed five times in Node: identical. Different seed: different. The same hashes came out of Node (V8) and headless Chromium 158 on the same machine. Speed: roughly 60 ms per 600-step, 40-body run.
 - **Not tested:** Firefox, Safari and mobile browsers (only Chromium is available in this environment), other CPU architectures (ARM), and joints, motors or wheels, which is what the game would really use. WASM floating point is specified to be deterministic apart from NaN payloads, and Rapier ships an enhanced-determinism build, but the claim cannot be made for Safari or ARM until it has run there.
 - **Recommendation:** adopt Rapier for Phase 3 behind the existing worker protocol, and add a cross-browser determinism check (hash of a fixed scenario) to a manual QA step on Safari, Firefox and an Android phone before relying on seeded replays being identical everywhere. Until then every replay stores its recorded frames, so a mismatch cannot corrupt a debrief. Ship the WASM only in the game route (it is lazy-loaded in the worker), keeping the rest of the site free of it.
+
+## Phase 3 delivery notes (machines and cargo)
+
+**Decision: Rapier is not adopted yet.** The Phase 2 spike showed Rapier is deterministic where it was tested, but swapping the engine would rewrite the 13 tuned challenges and weaken the guarantee that the same blueprint and seed replay identically on every browser. Phase 3 therefore adds machines to the existing deterministic engine. Rapier stays the plan for true rigid-body mechanics (joints, trailers, tipping) once it has been run on Safari, Firefox and a phone.
+
+**Built**
+- **Button-and-door machine** (`Gate`): a wall across the arena with one doorway. A floor button opens the door for 14 s (pressing again restarts the timer); the door never closes on a robot standing in the doorway. The world generator clears boulders and pits from the button and doorway, keeps the wall out of hazard columns, and keeps start and goal on opposite sides.
+- **Cargo**: a crate near the start. New **Grabber** extra, and RobotScript `grab()` and `release()` (no arguments; the last call in a tick wins). A grab works only with a grabber fitted and a crate within 2.2 units ahead; carrying adds 5 mass (slower acceleration and top speed); a crate put down in a pit is lost. On cargo maps the goal only counts with the crate inside the zone.
+- **Cargo and switch scanner** sensor: bearing and distance to the crate, the button and the door, whether you are carrying, and whether the door is open.
+- Two challenges: **Vault Run** (gate) and **Cargo Run** (cargo plus gate, one drone). Both render in 2D and 3D (door lowers when open, crate rides on the robot) and the Arena banner says "Deliver the crate".
+- Tests: generation invariants over 80 maps, determinism, a scripted bot that wins both challenges (and proves the shut door cannot be bypassed: every win presses the button first), no win without the crate, grab() without a grabber does nothing.
+
+**Not built (still in the plan)**
+- Joints, arms and articulated manipulators; trailers and couplers; doors or elevators wired from the workshop; wiring and mount points; cargo as physical bodies (the crate is a carried point, not a rigid body); stacking or multiple crates; a button held down by a crate.
+- The Modular workshop can place the grabber and scanner (they come from the registry) but centre of mass still does not affect the simulation.

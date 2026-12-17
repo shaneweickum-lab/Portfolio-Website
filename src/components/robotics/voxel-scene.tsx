@@ -12,7 +12,7 @@ import { PROPS, VOXEL, robotParts, type Slot, type Vox } from "@/game/robotics/v
 import type { Blueprint } from "@/game/robotics/parts";
 import { DT, type RunResult } from "@/game/robotics/sim";
 import {
-  ARENA, PAD_R, floorOf, beltDir, crusherRect, dronePos, floodWet, rollerPos, shutterRects, sweeperAngle, windPush,
+  ARENA, BUTTON_R, CRATE_R, PAD_R, gateRects, floorOf, beltDir, crusherRect, dronePos, floodWet, rollerPos, shutterRects, sweeperAngle, windPush,
 } from "@/game/robotics/world";
 
 function voxelMesh(voxels: Vox[], size: number, centre = false): THREE.InstancedMesh {
@@ -267,6 +267,24 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, (world.levels - 1) * FH + 3, 0.14), new THREE.MeshLambertMaterial({ color: 0x55607a })); post.position.set(el.x + sx * hh, ((world.levels - 1) * FH + 3) / 2 - 0.5, el.y + sz * hh); scene.add(post); }
       elevUpdate = (ep) => { cab.position.set(el.x, ep * FH, el.y); dirty = true; };
     }
+    // Button-and-door machine and cargo crate (ground floor).
+    let machineUpdate: (f: { go?: number; cx?: number; cy?: number; cc?: number }) => void = () => {};
+    {
+      const box3 = (w: number, h: number, d: number, color: number) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color }));
+      const gt = world.gate;
+      let door: THREE.Mesh | null = null, btn: THREE.Mesh | null = null;
+      if (gt) {
+        for (const r of gateRects(gt, true)) { const m = box3(r.x1 - r.x0, 2.6, r.y1 - r.y0, 0x8f98a6); m.position.set((r.x0 + r.x1) / 2, 1.3, (r.y0 + r.y1) / 2); scene.add(m); }
+        door = box3(gt.thick, 2.6, gt.half * 2, 0xc2603a); door.position.set(gt.wx + gt.thick / 2, 1.3, gt.y); scene.add(door);
+        btn = new THREE.Mesh(new THREE.CylinderGeometry(BUTTON_R, BUTTON_R, 0.1, 24), new THREE.MeshBasicMaterial({ color: 0xffc850 })); btn.position.set(gt.button.x, 0.06, gt.button.y); scene.add(btn);
+      }
+      const crateMesh = world.crate ? box3(CRATE_R * 2, CRATE_R * 2, CRATE_R * 2, 0xb8864a) : null;
+      if (crateMesh) scene.add(crateMesh);
+      machineUpdate = (f) => {
+        if (door && btn) { const open = !!f.go; door.position.y = open ? -1.5 : 1.3; (btn.material as THREE.MeshBasicMaterial).color.setHex(open ? 0x7fd18b : 0xffc850); }
+        if (crateMesh && f.cx !== undefined && f.cy !== undefined) crateMesh.position.set(f.cx, CRATE_R + (f.cc ? 0.5 : 0), f.cy);
+      };
+    }
     const { group: robot } = buildRobot(bp);
     const robotRoot = new THREE.Group(); robotRoot.add(robot); robot.position.set(0, 0, 0); scene.add(robotRoot);
     const trail = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x5eb8b2 }));
@@ -284,6 +302,7 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
       trail.geometry.setDrawRange(0, idx + 1);
       floorUpdates.forEach((u) => u(t));
       elevUpdate(f.ep);
+      machineUpdate(f);
       if (follow) {
         camTarget.set(f.x, f.lvl * FH + 0.4, f.y);
         const want = new THREE.Vector3(f.x - Math.cos(f.theta) * 5, f.lvl * FH + 3.2, f.y - Math.sin(f.theta) * 5);

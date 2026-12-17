@@ -65,6 +65,7 @@ export const SENSORS: Sensor[] = [
   { id: "slip", label: "Slip meter", cost: 5, mass: 1, draw: 0.1, reads: ["slip"], note: "How much you are being pushed or slowed by belts, wind or water (0 when nothing is acting on you)." },
   { id: "gps", label: "Positioning unit", cost: 15, mass: 1, draw: 0.5, reads: ["pos_x", "pos_y"], note: "Your x and y on the map (x runs east 0 to 48, y runs south 0 to 24), slightly noisy." },
   { id: "transit", label: "Transit scanner", cost: 10, mass: 1, draw: 0.4, reads: ["stair_bearing", "stair_dist", "lift_bearing", "lift_dist", "lift_state", "pad_bearing", "pad_dist"], note: "On multi-level maps: bearing and distance to the foot of the nearest staircase going up, the elevator door, and the button you need next (the call button, or the ride button inside the cab). lift_state: 0 away or closed, 1 open here, 2 moving. 99 and 0 if none on this level." },
+  { id: "machine", label: "Cargo and switch scanner", cost: 10, mass: 1, draw: 0.4, reads: ["crate_bearing", "crate_dist", "carrying", "button_bearing", "button_dist", "door_bearing", "door_dist", "door_open"], note: "Bearing and distance to a crate, a floor button and a door (99 when there is none), whether you are carrying cargo, and whether the door is open (1) or shut (0)." },
   { id: "wind", label: "Anemometer", cost: 6, mass: 1, draw: 0.1, reads: ["wind_x", "wind_y"], note: "The wind pushing on you right now (only the y part is ever non-zero: positive pushes south)." },
 ];
 export const EXTRAS: Part[] = [
@@ -73,6 +74,7 @@ export const EXTRAS: Part[] = [
   { id: "float", label: "Flotation skirts", cost: 8, mass: 3, note: "No damage or slowdown from flood water." },
   { id: "bumper", label: "Crash bumpers", cost: 6, mass: 3, note: "Halve damage from collisions and hits by rolling boulders, sweepers and crushers." },
   { id: "repair", label: "Repair nanites", cost: 14, mass: 3, note: "Slowly repair the hull (+1.5 integrity per second) for a little power." },
+  { id: "grabber", label: "Grabber", cost: 12, mass: 4, note: "A claw on the front. grab() picks up a crate within 2.2 units ahead; release() drops it. Carrying cargo adds weight." },
   { id: "ballast", label: "Ballast", cost: 3, mass: 6, note: "Dead weight. Resists wind and gives momentum, at the cost of speed and acceleration." },
 ];
 

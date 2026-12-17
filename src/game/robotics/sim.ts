@@ -3,7 +3,7 @@ import { makeRng } from "./rng";
 import { compile, runTick, type ScriptError } from "./script";
 import { DRIVE_PHYS, SENSORS as ALL_SENSORS, senseNamesFor, statsOf, type Blueprint } from "./parts";
 import {
-  ARENA, CRUSHER_DAMAGE, DRONE_R, ELEV_OPEN_TIME, ELEV_TRAVEL, GOAL_R, PAD_R, ROBOT_R, ROLLER_DAMAGE, SWEEPER_DAMAGE, beltDir,
+  ARENA, BUTTON_R, CRATE_MASS, CRATE_R, CRUSHER_DAMAGE, GATE_OPEN_TIME, GRAB_REACH, gateRects, DRONE_R, ELEV_OPEN_TIME, ELEV_TRAVEL, GOAL_R, PAD_R, ROBOT_R, ROLLER_DAMAGE, SWEEPER_DAMAGE, beltDir,
   crusherRect, dronePos, elevatorRects, floodWet, floorOf, generate, innerPad, liftDoor, rollerPos, shutterRects, stairsFor,
   sweeperTip, windPush,
   type GenConfig, type World,
@@ -12,9 +12,13 @@ import {
 export const DT = 0.05;
 
 /** One recorded tick. `lvl` is fractional while riding the elevator; `ep` is the elevator's height in levels; `eo` is 1 when its doors are open. */
-export interface Frame { x: number; y: number; theta: number; battery: number; integrity: number; l: number; r: number; lvl: number; ep: number; eo: number }
+export interface Frame { x: number; y: number; theta: number; battery: number; integrity: number; l: number; r: number; lvl: number; ep: number; eo: number;
+  /** Cargo crate position and whether it is being carried (only on cargo maps). */
+  cx?: number; cy?: number; cc?: number;
+  /** 1 when the gate's door is open (only on gate maps). */
+  go?: number }
 export interface RunEvent { t: number; text: string }
-export type Cause = "goal" | "pit" | "battery" | "destroyed" | "timeout";
+export type Cause = "goal" | "pit" | "battery" | "destroyed" | "timeout" | "cargo";
 
 export interface RunResult {
   ok: boolean;
@@ -66,6 +70,11 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
   const el = world.elevator;
   const E = { pos: el ? el.levels - 1 : 0, target: 0, dir: 0, moving: false, openT: 0 };
   let riding = false;
+  let gateWasOpen = false;
+  const gate = world.gate;
+  let gateT = 0;
+  const crate = world.crate ? { x: world.crate.x, y: world.crate.y, carried: false, lost: false } : null;
+  const grabber = bp.extras.includes("grabber");
   let rideArmed = true; // the ride button must be left before it can be pressed again
 
   let maxLevel = 0;
@@ -135,6 +144,7 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
   const solidRects = (time: number): Rect[] => [
     ...fl.shutters.flatMap((s) => shutterRects(s, time)),
     ...fl.crushers.map((c) => crusherRect(c, time)),
+    ...(gate && level === 0 ? gateRects(gate, gateT > 0) : []),
     ...(el ? elevatorRects(el, present(level), doorOpen(level)) : []),
     // Robots that cannot climb treat a staircase as a wall.
     ...(phys.stairs <= 0 ? stairsFor(world, level).map((s) => ({ x0: s.x, y0: s.y, x1: s.x + s.w, y1: s.y + s.h })) : []),
@@ -240,12 +250,37 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
         if (target) { sense.pad_bearing = bearingTo(target.x, target.y) + n(0.04); sense.pad_dist = distTo(target.x, target.y) + n(0.2); }
       }
     }
+    if (has("machine")) {
+      const bt = (px: number, py: number) => sub(Math.atan2(py - y, px - x), th);
+      const dt2 = (px: number, py: number) => Math.hypot(px - x, py - y);
+      sense.crate_bearing = 0; sense.crate_dist = 99; sense.carrying = crate?.carried ? 1 : 0;
+      if (crate && !crate.lost) { sense.crate_bearing = bt(crate.x, crate.y) + n(0.04); sense.crate_dist = dt2(crate.x, crate.y) + n(0.15); }
+      sense.button_bearing = 0; sense.button_dist = 99; sense.door_bearing = 0; sense.door_dist = 99; sense.door_open = 0;
+      if (gate) {
+        sense.button_bearing = bt(gate.button.x, gate.button.y) + n(0.04); sense.button_dist = dt2(gate.button.x, gate.button.y) + n(0.15);
+        sense.door_bearing = bt(gate.wx + gate.thick / 2, gate.y) + n(0.04); sense.door_dist = dt2(gate.wx + gate.thick / 2, gate.y) + n(0.2);
+        sense.door_open = gateT > 0 ? 1 : 0;
+      }
+    }
     bumped = 0;
 
     // ---- think ----
     const out = runTick(compiled.body, sense, mem, st.cycles);
     cyclesMax = Math.max(cyclesMax, out.cycles);
     if (out.truncated) { truncated++; note(t, "trunc", "Your program ran out of cycles in a tick and was cut off. A faster computer or a shorter program helps."); }
+
+    // ---- grabber ----
+    if (crate && out.grip !== 0) {
+      const fx = x + Math.cos(th) * 1.2, fy = y + Math.sin(th) * 1.2;
+      if (out.grip > 0 && !crate.carried && !crate.lost) {
+        if (!grabber) note(t, "nograb", "grab() was called but there is no grabber fitted.");
+        else if (Math.hypot(crate.x - fx, crate.y - fy) < GRAB_REACH) { crate.carried = true; events.push({ t, text: "Picked up the crate." }); }
+      } else if (out.grip < 0 && crate.carried) {
+        crate.carried = false; crate.x = fx; crate.y = fy;
+        events.push({ t, text: "Put the crate down." });
+        if (fl.pits.some((p) => Math.hypot(crate.x - p.x, crate.y - p.y) < p.r)) { crate.lost = true; events.push({ t, text: "The crate fell into a pit." }); }
+      }
+    }
 
     // ---- power ----
     const throttle = (Math.abs(out.left) + Math.abs(out.right)) / 2;
@@ -258,9 +293,10 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
     // ---- move ----
     const terr = terrainAt(x, y, t);
     const wet = terr === 1 && !floatProof;
-    const k = 1 - Math.exp(-st.accel * DT);
-    vl += ((powered ? out.left * st.topSpeed : 0) - vl) * k;
-    vr += ((powered ? out.right * st.topSpeed : 0) - vr) * k;
+    const carryK = crate?.carried ? st.mass / (st.mass + CRATE_MASS) : 1;
+    const k = 1 - Math.exp(-st.accel * carryK * DT);
+    vl += ((powered ? out.left * st.topSpeed * carryK : 0) - vl) * k;
+    vr += ((powered ? out.right * st.topSpeed * carryK : 0) - vr) * k;
     const slow = wet ? (bp.drive === "legs" ? 0.75 : 0.5) : 1;
     const climbing = phys.stairs > 0 && inStairs(x, y);
     if (riding) { vl = 0; vr = 0; hitCooldown = 1; crashCooldown = 1; }
@@ -344,6 +380,21 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
     x = Math.max(ROBOT_R, Math.min(ARENA.w - ROBOT_R, x));
     y = Math.max(ROBOT_R, Math.min(ARENA.h - ROBOT_R, y));
 
+    // ---- gate and cargo ----
+    if (gate && level === 0) {
+      const wasOpen = gateT > 0;
+      if (wasOpen) gateT = Math.max(0, gateT - DT);
+      if (Math.hypot(x - gate.button.x, y - gate.button.y) < BUTTON_R + ROBOT_R * 0.5) {
+        if (gateT <= 0) events.push({ t, text: "Pressed the floor button: the door is opening." });
+        gateT = GATE_OPEN_TIME;
+      }
+      // The door never closes on a robot standing in the doorway.
+      if (wasOpen && gateT < 0.5 && Math.abs(y - gate.y) < gate.half + 0.5 && x > gate.wx - 1 && x < gate.wx + gate.thick + 1) gateT = 0.5;
+      if (gateT === 0 && gateWasOpen) events.push({ t, text: "The door closed." });
+      gateWasOpen = gateT > 0;
+    }
+    if (crate?.carried) { crate.x = Math.max(CRATE_R, Math.min(ARENA.w - CRATE_R, x + Math.cos(th) * 1.3)); crate.y = Math.max(CRATE_R, Math.min(ARENA.h - CRATE_R, y + Math.sin(th) * 1.3)); }
+
     // ---- levels: stairs and elevator pads ----
     if (!riding) {
       for (const sf of stairsFor(world, level)) {
@@ -368,7 +419,7 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
       }
     }
 
-    frames.push({ x, y, theta: th, lvl: riding ? E.pos : level, ep: E.pos, eo: doorOpen(elevLevel()) ? 1 : 0, battery: Math.max(0, (energy / st.capacity) * 100), integrity: Math.max(0, (hp / st.hp) * 100), l: out.left, r: out.right });
+    frames.push({ x, y, theta: th, lvl: riding ? E.pos : level, ep: E.pos, eo: doorOpen(elevLevel()) ? 1 : 0, battery: Math.max(0, (energy / st.capacity) * 100), integrity: Math.max(0, (hp / st.hp) * 100), l: out.left, r: out.right , ...(crate ? { cx: crate.x, cy: crate.y, cc: crate.carried ? 1 : 0 } : {}), ...(gate ? { go: gateT > 0 ? 1 : 0 } : {})});
     const gd = Math.hypot(x - world.goal.x, y - world.goal.y);
     minGoal = Math.min(minGoal, gd);
     if (level === maxLevel) bestXY[maxLevel] = Math.min(bestXY[maxLevel] ?? Infinity, gd);
@@ -376,7 +427,10 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
     const overPit = fl.pits.some((p) => Math.hypot(x - p.x, y - p.y) < p.r * 0.9);
     if (overPit && !(phys.hoversPits && speed >= 1.2 && powered)) { cause = "pit"; events.push({ t, text: "Fell into a pit." }); break; }
     if (hp <= 0) { cause = "destroyed"; events.push({ t, text: "Robot destroyed." }); break; }
-    if (gd < GOAL_R && level === world.goalLevel) { cause = "goal"; events.push({ t, text: "Reached the goal!" }); break; }
+    if (crate?.lost) { cause = "cargo"; events.push({ t, text: "The cargo was lost." }); break; }
+    const delivered = !crate || Math.hypot(crate.x - world.goal.x, crate.y - world.goal.y) < GOAL_R + 0.8;
+    if (gd < GOAL_R && level === world.goalLevel && !delivered) note(t, "nocargo", "Reached the goal zone without the cargo.");
+    if (gd < GOAL_R && level === world.goalLevel && delivered) { cause = "goal"; events.push({ t, text: "Reached the goal!" }); break; }
     if (!powered && speed < 0.05) { cause = "battery"; events.push({ t, text: "Out of battery and stopped." }); break; }
     if (tick === maxTicks - 1) events.push({ t, text: "Time ran out." });
   }
@@ -391,7 +445,7 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
     ? Math.round(500 + 300 * (1 - time / opt.limit) + 2 * last.integrity + last.battery + 1.5 * budgetLeft)
     : Math.round(400 * progress);
   const summary = ok ? `Reached the goal in ${time.toFixed(1)}s.` : ({
-    pit: "Fell into a pit.", battery: "Ran out of battery.", destroyed: "Destroyed by damage.", timeout: "Ran out of time.", goal: "",
+    pit: "Fell into a pit.", cargo: "Lost the cargo.", battery: "Ran out of battery.", destroyed: "Destroyed by damage.", timeout: "Ran out of time.", goal: "",
   } as Record<Cause, string>)[cause];
   return {
     ok: true,

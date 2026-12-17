@@ -25,6 +25,10 @@ export interface Stairs { x: number; y: number; w: number; h: number; from: numb
 /** An elevator shaft (square, opening to the west) serving every level, with a call pad on each level. */
 export interface Elevator { x: number; y: number; half: number; levels: number; pads: { x: number; y: number }[] }
 
+/** A button-and-door machine: a wall across the arena with one doorway. Driving onto the button opens the door for a while. */
+export interface Gate { wx: number; thick: number; y: number; half: number; button: { x: number; y: number } }
+export interface Crate { x: number; y: number }
+
 export interface World {
   seed: number;
   start: { x: number; y: number; theta: number };
@@ -45,6 +49,9 @@ export interface World {
   upper: World[];
   stairs: Stairs[];
   elevator: Elevator | null;
+  gate: Gate | null;
+  /** Cargo to carry to the goal zone. When present, the goal only counts with the crate inside it. */
+  crate: Crate | null;
 }
 
 export type Range = [number, number];
@@ -63,6 +70,10 @@ export interface GenConfig {
   levels?: number;
   stairs?: boolean;
   elevator?: boolean;
+  /** A wall with a button-operated door across the arena. */
+  gate?: boolean;
+  /** A crate that must be carried to the goal. */
+  cargo?: boolean;
 }
 
 export const floorOf = (w: World, k: number): World => (k <= 0 ? w : w.upper[k - 1] ?? w);
@@ -87,10 +98,60 @@ export function generate(seed: number, cfg: GenConfig): World {
   for (let attempt = 0; attempt < 60; attempt++) {
     const sd = seed + attempt * 7919;
     const shrunk = attempt > 30 ? shrink(cfg) : cfg;
-    const w = multi ? buildMulti(sd, seed, shrunk) : build(makeRng(sd), seed, shrunk);
+    const rng = makeRng(sd);
+    const w = multi ? buildMulti(sd, seed, shrunk) : build(rng, seed, shrunk);
+    if (!multi && (cfg.gate || cfg.cargo) && !addMachines(w, makeRng(sd ^ 0x5bd1e995), cfg)) continue;
     if (multi ? multiValid(w) : routeExists(w)) return w;
   }
   return build(makeRng(seed), seed, { rocks: [0, 0], pits: [0, 0], floods: [0, 0], belts: [0, 0], shutters: [0, 0], drones: [0, 0] });
+}
+
+export const GATE_OPEN_TIME = 14;
+export const BUTTON_R = 1.1;
+export const CRATE_R = 0.7;
+export const CRATE_MASS = 5;
+export const GRAB_REACH = 2.2;
+
+/** The solid parts of a gate. The door is only solid while closed. */
+export function gateRects(g: Gate, open: boolean): { x0: number; y0: number; x1: number; y1: number }[] {
+  const x0 = g.wx, x1 = g.wx + g.thick;
+  const r = [{ x0, y0: 0, x1, y1: g.y - g.half }, { x0, y0: g.y + g.half, x1, y1: ARENA.h }];
+  if (!open) r.push({ x0, y0: g.y - g.half, x1, y1: g.y + g.half });
+  return r;
+}
+
+/** Adds a gate and/or crate to a single-floor map, clearing whatever would sit in the way. False if it will not fit. */
+function addMachines(w: World, rng: Rng, cfg: GenConfig): boolean {
+  const free = (x0: number, x1: number) => !spanOf(w).some(([a, b]) => x1 + 1.5 > a && x0 - 1.5 < b);
+  const keep: Circle[] = [];
+  if (cfg.gate) {
+    let wx = 0, ok = false;
+    for (let i = 0; i < 40 && !ok; i++) { wx = rng.range(17, 33); ok = free(wx, wx + 1); }
+    if (!ok) return false;
+    const half = 2.4, y = rng.range(5, 19);
+    const button = { x: rng.range(Math.max(9, wx - 9), wx - 4), y: rng.range(3, 21) };
+    w.gate = { wx, thick: 1, y, half, button };
+    keep.push({ x: button.x, y: button.y, r: 2.6 });
+    // A clear approach on both sides of the doorway.
+    keep.push({ x: wx + 0.5, y, r: 4.2 });
+  }
+  if (cfg.cargo) {
+    for (let i = 0; i < 40; i++) {
+      const x = rng.range(8, 15), y = rng.range(3, 21);
+      if (Math.hypot(x - w.start.x, y - w.start.y) < 4) continue;
+      if (w.gate && Math.abs(x - w.gate.button.x) < 3 && Math.abs(y - w.gate.button.y) < 3) continue;
+      w.crate = { x, y };
+      keep.push({ x, y, r: 2.4 });
+      break;
+    }
+    if (!w.crate) return false;
+  }
+  const hit = (c: Circle) => keep.some((k) => Math.hypot(c.x - k.x, c.y - k.y) < c.r + k.r);
+  w.rocks = w.rocks.filter((c) => !hit(c));
+  w.pits = w.pits.filter((c) => !hit(c));
+  // The gate must not trap the start or the goal on the wrong side of a wall they cannot pass.
+  if (w.gate && (w.start.x > w.gate.wx - 2 || w.goal.x < w.gate.wx + 3)) return false;
+  return true;
 }
 
 const spanOf = (w: World): [number, number][] => [
@@ -188,7 +249,7 @@ function build(rng: Rng, seed: number, cfg: GenConfig): World {
   const gy = rng.range(6, 18);
   const start = { x: 3, y: sy, theta: 0 };
   const goal = { x: 45, y: gy, r: GOAL_R };
-  const w: World = { seed, start, goal, rocks: [], pits: [], floods: [], belts: [], shutters: [], drones: [], rollers: [], crushers: [], sweepers: [], winds: [], levels: 1, goalLevel: 0, upper: [], stairs: [], elevator: null };
+  const w: World = { seed, start, goal, rocks: [], pits: [], floods: [], belts: [], shutters: [], drones: [], rollers: [], crushers: [], sweepers: [], winds: [], levels: 1, goalLevel: 0, upper: [], stairs: [], elevator: null, gate: null, crate: null };
 
   // Column features (flood channels, belts, shutters) are laid out left to right with gaps.
   type Col = "flood" | "belt" | "shutter" | "crusher" | "wind";

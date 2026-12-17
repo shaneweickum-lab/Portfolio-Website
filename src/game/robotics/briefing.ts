@@ -203,6 +203,41 @@ export const CHALLENGES: Challenge[] = [
       objects: ["1 patrol drone per floor, 25 damage a hit."],
     },
   },
+  {
+    id: "vault-run",
+    name: "Vault Run",
+    tagline: "A locked door and a button somewhere else.",
+    story: "A strongroom wall runs across the arena with a single doorway, shut tight. The opening button is on the floor on your side of the wall, not on the door.",
+    limit: 80,
+    budget: { cost: 120, mass: 45 },
+    gen: { rocks: [2, 3], pits: [1, 1], floods: [0, 0], belts: [0, 0], shutters: [0, 0], drones: [0, 0], gate: true },
+    intel: {
+      hazards: ["1 bottomless pit, position unknown", "2 to 3 boulders, layout unknown"],
+      terrain: [
+        "A solid wall across the whole arena, in the middle third, with one doorway about 4.8 units wide. The door is shut until something presses the button.",
+        "The button is a 2.2 unit pad on the floor on the start side of the wall, position unknown. Driving onto it opens the door for 14 seconds (stepping on it again restarts the timer). The door never closes on a robot in the doorway.",
+      ],
+      objects: [],
+    },
+  },
+  {
+    id: "cargo-run",
+    name: "Cargo Run",
+    tagline: "Fetch the crate. Open the door. Deliver.",
+    story: "A crate sits near the start. The goal zone only counts if the crate is inside it, and there is a locked door in the way.",
+    limit: 110,
+    budget: { cost: 140, mass: 50 },
+    gen: { rocks: [2, 3], pits: [1, 1], floods: [0, 0], belts: [0, 0], shutters: [0, 0], drones: [1, 1], gate: true, cargo: true },
+    intel: {
+      hazards: ["1 bottomless pit, position unknown (a crate dropped into it is lost)", "2 to 3 boulders, layout unknown"],
+      terrain: [
+        "One crate, 1.4 units across, on the start side of the arena. Fit a grabber, then grab() when it is within 2.2 units ahead and release() to put it down. Carrying it adds 5 mass.",
+        "A wall across the arena with one doorway about 4.8 units wide, shut until a floor button on the start side (2.2 unit pad) is driven onto. It then stays open 14 seconds.",
+        "The goal counts only when the crate is inside the goal zone with you.",
+      ],
+      objects: ["1 patrol drone on a 6 to 12 unit line, 2 to 3.8 units per second. A hit costs 25 damage."],
+    },
+  },
 ];
 
 export const getChallenge = (id: string) => CHALLENGES.find((c) => c.id === id);
