@@ -46,6 +46,23 @@ const MORE: Tab[] = [
   { href: "/client/settings", label: "Settings", icon: Settings },
 ];
 
+/** The School of Technology's own tab bar (only exists when the Workshop is switched on). */
+const TECH_TABS: Tab[] = [
+  { href: "/workshop", label: "Home", icon: Home },
+  { href: "/workshop/courses", label: "Courses", icon: GraduationCap },
+  { href: "/workshop/play", label: "Play", icon: Blocks },
+  { href: "/appointments?wing=tech", label: "Book", icon: CalendarDays, also: ["/appointments"] },
+];
+const TECH_MORE: Tab[] = [
+  { href: "/workshop/tutoring", label: "Tutoring", icon: Sparkles },
+  { href: "/workshop/glossary", label: "AI glossary", icon: BookMarked },
+  { href: "/workshop/patterns", label: "Pattern Library", icon: Blocks },
+  { href: "/workshop/articles", label: "Field notes", icon: ScrollText },
+  { href: "/home", label: "School of Magick", icon: Moon },
+  { href: "/client/dashboard", label: "Sanctuary", icon: Moon },
+];
+const isTechPath = (p: string) => WORKSHOP && (p === "/workshop" || p.startsWith("/workshop/"));
+
 /** Pages of the school that live under More rather than on the tab bar. */
 const EXPLORE: Tab[] = [
   { href: "/divination", label: "Divination", icon: Eye },
@@ -243,7 +260,8 @@ const noopSubscribe = () => () => {};
 /** Phone-only bottom tab bar plus the "More" sheet. Rendered into <body> so page transitions never move it. */
 export function AppTabBar({ context }: { context: ShellContext }) {
   const pathname = usePathname();
-  const tabs = context === "sanctuary" ? TABS : SITE_TABS;
+  const tech = context === "site" && isTechPath(pathname);
+  const tabs = context === "sanctuary" ? TABS : tech ? TECH_TABS : SITE_TABS;
   const waiting = useWaiting();
   const typing = useTyping();
   const reduce = useReducedMotion();
@@ -261,7 +279,7 @@ export function AppTabBar({ context }: { context: ShellContext }) {
   }, [hidden]);
 
   if (!mounted) return null;
-  const moreActive = (context === "sanctuary" ? MORE : [...EXPLORE, ...ABOUT, { href: "/privacy" }, { href: "/terms" }] as Tab[]).some((t) => matches(pathname, t));
+  const moreActive = (context === "sanctuary" ? MORE : tech ? TECH_MORE : [...EXPLORE, ...ABOUT, { href: "/privacy" }, { href: "/terms" }] as Tab[]).some((t) => matches(pathname, t));
 
   return createPortal(
     <>
@@ -412,7 +430,7 @@ function MoreSheet({ open, onClose, pathname, waiting, context }: { open: boolea
               <div className="mb-2 flex items-center justify-between px-1">
                 <div className="leading-tight">
                   <p className="font-display text-2xl font-semibold text-gilded">DreamWell</p>
-                  <p className="text-[0.6rem] uppercase tracking-[0.34em] text-muted">{context === "sanctuary" ? "Sanctuary" : "School of Magick"}</p>
+                  <p className="text-[0.6rem] uppercase tracking-[0.34em] text-muted">{context === "sanctuary" ? "Sanctuary" : isTechPath(pathname) ? "School of Technology" : "School of Magick"}</p>
                 </div>
                 <button type="button" onClick={onClose} onPointerDown={(e) => e.stopPropagation()} className="press flex min-h-11 min-w-11 items-center justify-center rounded-full text-muted" aria-label="Close">
                   <X size={20} aria-hidden />
@@ -434,6 +452,18 @@ function MoreSheet({ open, onClose, pathname, waiting, context }: { open: boolea
                     { href: "/dreamwell", label: "Courses", icon: GraduationCap },
                     ...ABOUT,
                   ]}
+                  pathname={pathname}
+                  waiting={0}
+                  onClose={onClose}
+                  extra={installRow}
+                />
+              </>
+            ) : isTechPath(pathname) ? (
+              <>
+                <SheetList items={TECH_MORE} pathname={pathname} waiting={0} onClose={onClose} />
+                <p className="eyebrow mb-2 mt-5 px-1">✦ About</p>
+                <SheetList
+                  items={[...ABOUT, { href: "/privacy", label: "Privacy", icon: ScrollText }, { href: "/terms", label: "Terms", icon: ScrollText }]}
                   pathname={pathname}
                   waiting={0}
                   onClose={onClose}
@@ -509,15 +539,13 @@ function SheetList({ items, pathname, waiting, onClose, extra }: { items: SheetI
 
 /**
  * The installed app's chrome for the whole site: on phones it replaces the website header and footer with
- * a top bar and a bottom tab bar. The Sanctuary always gets it on phones; the rest of the site gets it
- * when running as the installed app.
+ * a top bar and a bottom tab bar (the important pages as icons, the rest under More). It is on for every
+ * page on phones, in the browser as well as the installed app.
  */
 export function AppShell() {
   const pathname = usePathname();
-  const { ready, standalone } = useInstall();
   if (pathname === "/admin" || pathname.startsWith("/admin/")) return null;
   const portal = isPortalPath(pathname);
-  if (!portal && !(ready && standalone)) return null;
   const context: ShellContext = portal ? "sanctuary" : "site";
   return (
     <>

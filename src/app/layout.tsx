@@ -5,6 +5,7 @@ import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { MagicBackdrop } from "@/components/magic/magic-backdrop";
 import { SiteChrome } from "@/components/site-chrome";
+import { SiteFrame } from "@/components/site-frame";
 import { THRESHOLD_GATE_SCRIPT, Threshold } from "@/components/magic/threshold";
 import { WORKSHOP_ENABLED } from "@/lib/features";
 import { RegisterAppSw } from "@/components/pwa/register-app-sw";
@@ -90,7 +91,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {WORKSHOP_ENABLED ? <><Threshold wing="knowledge" /><Threshold wing="workshop" /></> : <Threshold wing="spiritual" />}
         <SiteChrome><SiteNav /></SiteChrome>
         <AppShell />
-        <main id="content" tabIndex={-1} className="relative z-10 flex-1 outline-none">{children}</main>
+        <main id="content" tabIndex={-1} className="relative z-10 flex-1 outline-none"><SiteFrame>{children}</SiteFrame></main>
         <SiteChrome><SiteFooter /></SiteChrome>
       </body>
     </html>
