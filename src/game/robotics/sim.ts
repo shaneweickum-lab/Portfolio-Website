@@ -66,6 +66,8 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
   const el = world.elevator;
   const E = { pos: el ? el.levels - 1 : 0, target: 0, dir: 0, moving: false, openT: 0 };
   let riding = false;
+  let rideArmed = true; // the ride button must be left before it can be pressed again
+
   let maxLevel = 0;
   const bestXY: number[] = [];
   const noise = makeRng(opt.seed ^ 0x9e3779b9);
@@ -356,7 +358,10 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
           else if (E.openT <= 0) { E.openT = ELEV_OPEN_TIME; events.push({ t, text: "Pressed the call button: the doors reopened." }); }
         }
         const ip = innerPad(el);
-        if (inCab() && Math.hypot(x - ip.x, y - ip.y) < PAD_R) {
+        const onRide = Math.hypot(x - ip.x, y - ip.y) < PAD_R;
+        if (!onRide) rideArmed = true;
+        if (inCab() && onRide && rideArmed) {
+          rideArmed = false;
           E.target = (elevLevel() + 1) % el.levels; E.dir = Math.sign(E.target - E.pos); E.moving = true; E.openT = 0; riding = true;
           events.push({ t, text: `Pressed the ride button. Going to level ${E.target + 1}.` });
         }
