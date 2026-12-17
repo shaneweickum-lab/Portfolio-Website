@@ -66,3 +66,9 @@ no new challenge is built. Titles and goals are drafts for the author to edit.
 - `src/data/course-seeds-first-words.ts`: ten short lessons (about 250 words each), each ending with a "Try it in the Proving Ground" section naming its challenge; a test checks titles match the outline and each lesson names the challenge it links to, and that no product names appear.
 - `scripts/seed-first-words.mjs` seeds the course UNPUBLISHED unless `PUBLISH=1`. It has NOT been run: the live database has no First Words course yet.
 - Draft quality: these are first drafts for the author to rewrite in their own voice. They have no quizzes (completion is "Mark lesson complete"); no learner has tried them. Lesson 1 introduces the whole loop early because its challenge needs it; lesson 4 then covers it in detail.
+
+## Course 2 (Clear Instructions): challenges and lesson drafts — BUILT, not seeded
+- 9 guided + 10 practice challenges in `curriculum/ladder.ts` (step 10 reuses Shifting Vault); draft lessons in `src/data/course-seeds-clear-instructions.ts`; unpublished seed script `scripts/seed-clear-instructions.mjs` (not run).
+- Measured design lever: in this simulator hazards barely separate designs, but the clock does. A winning run takes about 11 s, and motor size moves that by seconds, so Course 2 uses short clocks (12 to 22 s) and tight budgets. A test proves Pick a Winner (12 s) is lost by the smallest build and won by a large motor (>=80%). All 19 new challenges are won by a reference robot on >=60% of 20 maps.
+- Limits: reference robots are mine, not learners'. "Winnable" means a simple program can win, not that a beginner will. No lesson has been tried by a person.
+- Consequence for later courses: hazard-based difficulty needs the simulator's belts, shutters, crushers and drones to be genuinely threatening, or later courses will rely on time and budget alone. That should be examined before Course 5.

@@ -39,3 +39,9 @@ test("briefing intel lists kinds and counts only, never coordinates", () => {
     assert.ok(!/\bx\s*[=:]|\by\s*[=:]|\(\s*\d+\s*,\s*\d+\s*\)/i.test(text), `${c.id} leaks a position`);
   }
 });
+
+test("Pick a Winner really rewards a faster motor: the smallest build is too slow, a large motor wins", () => {
+  const c = LADDER.find((x) => x.id === "c2-pick-a-winner")!;
+  assert.ok(rate(REFERENCES.steerSmall, c) < 0.5, "smallest build should miss the short clock");
+  assert.ok(rate(REFERENCES.steerLarge, c) >= 0.8, "large motor should clear it");
+});

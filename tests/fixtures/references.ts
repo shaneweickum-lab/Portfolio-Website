@@ -13,5 +13,8 @@ export const REFERENCES: Record<string, Blueprint> = {
   straight: B({ sensors: [], program: "drive(1, 1);" }),
   steer: B({ program: STEER }),
   steerLight: B({ chassis: "light", program: STEER }),
+  steerLarge: B({ chassis: "light", motor: "large", program: STEER }),
+  steerSmall: B({ chassis: "light", battery: "small", motor: "small", program: STEER }),
+  pitL: B({ chassis: "light", sensors: ["ground", "beacon"], program: STEER.replace("drive(", "if (sense.ahead == PIT) { turn = 1; }\ndrive(") }),
   pitAware: B({ chassis: "light", cpu: "fast", sensors: ["ranger_front", "ground", "beacon"], extras: ["float"], program: STARTER_PROGRAM }),
 };
