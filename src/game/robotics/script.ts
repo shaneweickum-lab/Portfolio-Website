@@ -32,8 +32,8 @@ type Stmt =
 /** A function the player wrote. Parameters are local; there is no recursion. */
 export interface Fn { params: string[]; body: Stmt[]; line: number }
 /** Everything a compiled program needs to run besides its main body. */
-export interface Program { funcs: Record<string, Fn>; arrays: Record<string, number> }
-export interface CompileOptions { /** Which program this is. The scout cannot deploy or dock. */ role?: "main" | "scout"; /** False if there is no scout bay, so deploy, dock, send and recv are not available to the main robot. */ scoutBay?: boolean; /** Most memory cells (named mem values plus array cells) the computer allows. */ memLimit?: number; /** False if there is no grabber, so grab() and release() are not available. */ grabber?: boolean }
+export interface Program { funcs: Record<string, Fn>; arrays: Record<string, number>; /** Named actuator calls for other machines (for example a submersible). Name to number of arguments. */ act?: Record<string, number> }
+export interface CompileOptions { /** Which program this is. The scout cannot deploy or dock. */ role?: "main" | "scout"; /** False if there is no scout bay, so deploy, dock, send and recv are not available to the main robot. */ scoutBay?: boolean; /** Most memory cells (named mem values plus array cells) the computer allows. */ memLimit?: number; /** False if there is no grabber, so grab() and release() are not available. */ grabber?: boolean; /** Replaces drive/grab/scout calls with these named actuators (name to number of arguments, each clamped to -1..1 at run time). Used by other editions, such as Into the Abyss. */ actuators?: Record<string, number> }
 /** Message channels between the main robot and its scout. */
 export const CHANNELS = 4;
 export const MAX_FUNCS = 8, MAX_PARAMS = 4, MAX_LOOP = 16, MAX_ARRAY = 32, MAX_NEST = 2;
@@ -310,7 +310,16 @@ function check(body: Stmt[], prog: Program, allowedSense: Set<string>, allSense:
       case "un": ex(e.a); break;
       case "bin": ex(e.a); ex(e.b); break;
       case "call": {
-        if (e.name === "drive") {
+        if (opts.actuators) {
+          if (own(opts.actuators, e.name)) {
+            usedDrive = true;
+            if (e.args.length !== opts.actuators[e.name]) addErr(e.line, `${e.name}() takes ${opts.actuators[e.name]} argument(s).`);
+          } else if (own(prog.funcs, e.name)) {
+            if (e.args.length !== prog.funcs[e.name].params.length) addErr(e.line, `${e.name}() takes ${prog.funcs[e.name].params.length} argument(s).`);
+            if (current) calls.get(current)!.add(e.name);
+          } else if (!FUNCS[e.name]) addErr(e.line, `Unknown function "${e.name}".`);
+          else if (e.args.length !== FUNCS[e.name].arity) addErr(e.line, `${e.name}() takes ${FUNCS[e.name].arity} argument(s).`);
+        } else if (e.name === "drive") {
           usedDrive = true;
           if (e.args.length !== 2) addErr(e.line, "drive() takes two numbers: drive(left, right).");
         } else if (e.name === "grab" || e.name === "release") {
@@ -372,7 +381,7 @@ function check(body: Stmt[], prog: Program, allowedSense: Set<string>, allSense:
   for (const f of Object.keys(prog.funcs)) if (dfs(f)) { addErr(prog.funcs[f].line, `The function "${f}" calls itself (directly or through another function). Recursion is not allowed.`); break; }
   const cells = memNames.size + Object.values(prog.arrays).reduce((a, b) => a + b, 0);
   if (opts.memLimit !== undefined && cells > opts.memLimit) addErr(1, `This program uses ${cells} memory cells (named mem values plus array cells) but the computer holds only ${opts.memLimit}. A faster computer has more memory.`);
-  if (!usedDrive && errs.length === 0) errs.push({ line: 1, message: "The program never calls drive(left, right), so the robot will not move." });
+  if (!usedDrive && errs.length === 0) errs.push({ line: 1, message: opts.actuators ? `The program never calls ${Object.keys(opts.actuators).map((n) => `${n}()`).join(" or ")}, so the machine will not move.` : "The program never calls drive(left, right), so the robot will not move." });
   return errs;
 }
 
@@ -380,7 +389,8 @@ export function compile(src: string, allowedSense: string[], allSense: string[],
   try {
     const prog = parse(lex(src));
     const errors = check(prog.body, prog, new Set(allowedSense), new Set(allSense), opts);
-    return errors.length ? { ok: false, errors } : { ok: true, ...prog };
+    for (const name of Object.keys(opts.actuators ?? {})) if (own(prog.funcs, name)) errors.unshift({ line: prog.funcs[name].line, message: `"${name}" is already a built-in function.` });
+    return errors.length ? { ok: false, errors } : { ok: true, ...prog, ...(opts.actuators ? { act: opts.actuators } : {}) };
   } catch (e) {
     if (e instanceof Fail) return { ok: false, errors: [{ line: e.line, message: e.message }] };
     throw e;
@@ -390,7 +400,7 @@ export function compile(src: string, allowedSense: string[], allSense: string[],
 class OutOfCycles extends Error {}
 class Ret extends Error { constructor(public value: number) { super("return"); } }
 
-export interface TickResult { /** Scout commands and messages sent this tick. */ deploy?: boolean; dock?: boolean; outbox?: [number, number][]; left: number; right: number; /** 1 = grab, -1 = release, 0 = nothing asked this tick. */ grip: number; cycles: number; truncated: boolean }
+export interface TickResult { /** Scout commands and messages sent this tick. */ deploy?: boolean; dock?: boolean; outbox?: [number, number][]; left: number; right: number; /** 1 = grab, -1 = release, 0 = nothing asked this tick. */ grip: number; cycles: number; truncated: boolean; /** Named actuator values set this tick (last call wins), when the program uses actuators. */ act?: Record<string, number[]> }
 
 /** Run one tick. Each statement and each evaluated operation costs one cycle. */
 export function runTick(
@@ -409,6 +419,8 @@ export function runTick(
   let left = 0;
   let right = 0;
   let grip = 0;
+  const act: Record<string, number[]> = {};
+  const acts = prog.act;
   let locals: Record<string, number> = {};
   const tick = () => { if (++cycles > budget) throw new OutOfCycles(); };
   const num = (x: number) => (Number.isFinite(x) ? x : 0);
@@ -454,6 +466,7 @@ export function runTick(
           catch (err) { if (err instanceof Ret) return err.value; throw err; }
           finally { locals = saved; }
         }
+        if (acts && own(acts, e.name)) { act[e.name] = args.map((a) => Math.max(-1, Math.min(1, num(a)))); return 0; }
         if (e.name === "drive") {
           left = Math.max(-1, Math.min(1, num(args[0])));
           right = Math.max(-1, Math.min(1, num(args[1])));
@@ -489,9 +502,9 @@ export function runTick(
   };
   try {
     run(body);
-    return { left, right, grip, deploy, dock, outbox, cycles, truncated: false };
+    return { left, right, grip, deploy, dock, outbox, cycles, truncated: false, ...(acts ? { act } : {}) };
   } catch (e) {
-    if (e instanceof OutOfCycles) return { left, right, grip, deploy, dock, outbox, cycles: budget, truncated: true };
+    if (e instanceof OutOfCycles) return { left, right, grip, deploy, dock, outbox, cycles: budget, truncated: true, ...(acts ? { act } : {}) };
     throw e;
   }
 }
