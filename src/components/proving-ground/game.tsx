@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { SceneBoundary } from "./view-boundary";
+import { FullscreenGate, enterFullscreen, fullscreenSupported, useIsFullscreen } from "./fullscreen-gate";
 import { useCallback, useEffect, useState } from "react";
 import { ClipboardList, Cpu, Dices, FlaskConical, Home, Maximize2, Minimize2, Rocket, Settings, Target, Wrench, X, Box } from "lucide-react";
 import { simulate } from "@/game/proving-ground/sim-client";
@@ -43,22 +44,27 @@ export function ProvingGroundGame() {
   const st = getStore();
   const [busy, setBusy] = useState(false);
   const [settings, setSettings] = useState(false);
-  const [full, setFull] = useState(false);
+  const full = useIsFullscreen();
+  // The full-screen cover waits until the game knows whether the title screen will show (its key press enters full screen).
+  const [decided, setDecided] = useState(false);
   const [back, setBack] = useState<string | null>(null);
   const [intro, setIntro] = useState(false);
   const INTRO_KEY = "pg-intro-seen";
   const muted = useMuted();
-  const endIntro = useCallback(() => { sfx.start(); setIntro(false); try { sessionStorage.setItem(INTRO_KEY, "1"); } catch { /* storage blocked */ } }, []);
+  // Called inside the title screen's key press or tap, which is what lets the browser go full screen.
+  const endIntro = useCallback(() => { void enterFullscreen(); sfx.start(); setIntro(false); try { sessionStorage.setItem(INTRO_KEY, "1"); } catch { /* storage blocked */ } }, []);
 
   useEffect(() => {
     st.load();
     // Arriving from a lesson: open that lesson's challenge and remember the way back.
     const ctx = parseLessonContext(window.location.search);
-    if (ctx) { st.setChallenge(ctx.challenge); st.go("mission"); const id = setTimeout(() => setBack(ctx.back), 0); return () => clearTimeout(id); }
+    if (ctx) { st.setChallenge(ctx.challenge); st.go("mission"); const id = setTimeout(() => { setBack(ctx.back); setDecided(true); }, 0); return () => clearTimeout(id); }
     // The title screen, once per browser session, only when the game opens on its menu.
     let seen = true;
     try { seen = sessionStorage.getItem(INTRO_KEY) === "1"; } catch { /* storage blocked: skip the intro */ }
-    if (!seen && st.getState().scene === "menu") { const id = setTimeout(() => setIntro(true), 0); return () => clearTimeout(id); }
+    const showIntro = !seen && st.getState().scene === "menu";
+    const id = setTimeout(() => { if (showIntro) setIntro(true); setDecided(true); }, 0);
+    return () => clearTimeout(id);
   }, [st]);
   useEffect(() => {
     if (!settings) return;
@@ -70,15 +76,13 @@ export function ProvingGroundGame() {
     // The game owns the viewport: no page scrolling underneath it.
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const onFs = () => setFull(!!document.fullscreenElement);
-    document.addEventListener("fullscreenchange", onFs);
-    return () => { document.body.style.overflow = prev; document.removeEventListener("fullscreenchange", onFs); };
+    return () => { document.body.style.overflow = prev; };
   }, []);
 
   const toggleFull = async () => {
-    try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); } catch { /* not supported here */ }
+    try { if (document.fullscreenElement) await document.exitFullscreen(); else await enterFullscreen(); } catch { /* not supported here */ }
   };
-  const canFull = typeof document !== "undefined" && !!document.documentElement.requestFullscreen;
+  const canFull = typeof document !== "undefined" && fullscreenSupported();
 
   const launch = useCallback(async (seed?: number) => {
     const cur = st.getState();
@@ -162,7 +166,7 @@ export function ProvingGroundGame() {
           <p className="mt-2 text-[0.7rem] leading-snug text-faint">Changes only how the scene is drawn. Missions play out exactly the same at every setting.</p>
           <p className="eyebrow mb-2 mt-4">Sound</p>
           <button type="button" aria-pressed={!muted} onClick={() => setMuted(!muted)} className={`w-full rounded-lg border px-2 py-1.5 text-xs ${!muted ? "border-signal bg-signal/20 text-foreground" : "border-signal/25 text-muted"}`}>{muted ? "Off" : "On"}</button>
-          {canFull && <button type="button" onClick={toggleFull} className="btn-ghost btn-sm mt-3 w-full">{full ? <Minimize2 size={14} /> : <Maximize2 size={14} />} {full ? "Exit fullscreen" : "Fullscreen"}</button>}
+          {canFull && <button type="button" onClick={toggleFull} className="btn-ghost btn-sm mt-3 w-full">{full ? <Minimize2 size={14} /> : <Maximize2 size={14} />} {full ? "Exit full screen (pauses the game)" : "Full screen"}</button>}
         </div>
       )}
 
@@ -176,6 +180,7 @@ export function ProvingGroundGame() {
       <main className="relative min-h-0 flex-1">
         <SceneBoundary scene={s.scene} onBack={() => st.go("lab")}>
         {intro && <IntroScreen onDone={endIntro} />}
+        <FullscreenGate paused={!decided || intro} />
         {inMenu && !intro && <MenuScene onSettings={() => setSettings(true)} />}
         {s.scene === "mission" && <MissionScene />}
         {s.scene === "workshop" && (

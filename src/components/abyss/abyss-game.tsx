@@ -1,5 +1,6 @@
 "use client";
 
+import { FullscreenGate, enterFullscreen } from "@/components/proving-ground/fullscreen-gate";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Check, Copy, Dices, Pause, Play, Rocket, Volume2, VolumeX, Waves } from "lucide-react";
@@ -78,18 +79,19 @@ export function AbyssGame() {
   useEffect(() => { const id = setTimeout(() => setState(load()), 0); return () => clearTimeout(id); }, []);
   // Title card once per browser session, and the deep-water ambience while this screen is open.
   const [title, setTitle] = useState(false);
+  const [decided, setDecided] = useState(false);
   const muted = useMuted();
   useEffect(() => {
     let seen = true;
     try { seen = sessionStorage.getItem("abyss-intro-seen") === "1"; } catch { /* storage blocked: skip */ }
-    const id = setTimeout(() => setTitle(!seen), 0);
+    const id = setTimeout(() => { setTitle(!seen); setDecided(true); }, 0);
     playAmbience("deep");
     const wake = () => playAmbience("deep");
     window.addEventListener("pointerdown", wake, { once: true });
     window.addEventListener("keydown", wake, { once: true });
     return () => { clearTimeout(id); window.removeEventListener("pointerdown", wake); window.removeEventListener("keydown", wake); stopAmbience(); };
   }, []);
-  const endTitle = () => { sfx.start(true); setTitle(false); try { sessionStorage.setItem("abyss-intro-seen", "1"); } catch { /* storage blocked */ } };
+  const endTitle = () => { void enterFullscreen(); sfx.start(true); setTitle(false); try { sessionStorage.setItem("abyss-intro-seen", "1"); } catch { /* storage blocked */ } };
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* storage blocked */ } }, [state]);
 
   const c = ABYSS_CHALLENGES.find((x) => x.id === state.challenge) ?? ABYSS_CHALLENGES[0];
@@ -176,6 +178,7 @@ export function AbyssGame() {
   return (
     <div data-wing="workshop" className="fixed inset-0 z-[80] flex flex-col overflow-hidden bg-[#030a10] text-foreground" style={{ paddingTop: "env(safe-area-inset-top)" }}>
       {title && <AbyssTitle onDone={endTitle} />}
+      <FullscreenGate paused={!decided || title} title="Into the Abyss" />
       <header className="flex h-12 shrink-0 items-center gap-2 border-b border-signal/15 bg-black/40 px-2 sm:px-3">
         <Link href="/proving-ground" className="flex h-10 items-center gap-1 rounded-lg px-2 text-sm text-muted hover:text-foreground" aria-label="Back to the Proving Ground"><ArrowLeft size={16} /> <span className="hidden sm:inline">Proving Ground</span></Link>
         <Waves size={18} className="text-signal" aria-hidden />
