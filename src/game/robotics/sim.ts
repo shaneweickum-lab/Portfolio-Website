@@ -3,14 +3,16 @@ import { makeRng } from "./rng";
 import { compile, runTick, type ScriptError } from "./script";
 import { DRIVE_PHYS, SENSORS as ALL_SENSORS, senseNamesFor, statsOf, type Blueprint } from "./parts";
 import {
-  ARENA, CRUSHER_DAMAGE, DRONE_R, GOAL_R, ROBOT_R, ROLLER_DAMAGE, SWEEPER_DAMAGE, beltDir, crusherRect, dronePos,
-  floodWet, generate, rollerPos, shutterRects, sweeperTip, windPush,
+  ARENA, CRUSHER_DAMAGE, DRONE_R, ELEV_OPEN_TIME, ELEV_TRAVEL, GOAL_R, PAD_R, ROBOT_R, ROLLER_DAMAGE, SWEEPER_DAMAGE, beltDir,
+  crusherRect, dronePos, elevatorRects, floodWet, floorOf, generate, innerPad, liftDoor, rollerPos, shutterRects, stairsFor,
+  sweeperTip, windPush,
   type GenConfig, type World,
 } from "./world";
 
 export const DT = 0.05;
 
-export interface Frame { x: number; y: number; theta: number; battery: number; integrity: number; l: number; r: number }
+/** One recorded tick. `lvl` is fractional while riding the elevator; `ep` is the elevator's height in levels; `eo` is 1 when its doors are open. */
+export interface Frame { x: number; y: number; theta: number; battery: number; integrity: number; l: number; r: number; lvl: number; ep: number; eo: number }
 export interface RunEvent { t: number; text: string }
 export type Cause = "goal" | "pit" | "battery" | "destroyed" | "timeout";
 
@@ -53,12 +55,19 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
   const errors: string[] = [];
   if (st.cost > opt.budget.cost) errors.push(`Over the cost budget: ${st.cost} of ${opt.budget.cost}.`);
   if (st.mass > opt.budget.mass) errors.push(`Over the mass limit: ${st.mass} of ${opt.budget.mass}.`);
-  const allSense = ["t", "battery", "integrity", ...ALL_SENSORS.flatMap((s) => s.reads)];
+  const allSense = ["t", "battery", "integrity", "level", ...ALL_SENSORS.flatMap((s) => s.reads)];
   const compiled = compile(bp.program, senseNamesFor(bp), allSense);
   if (!compiled.ok) errors.push(...compiled.errors.map((e: ScriptError) => `Line ${e.line}: ${e.message}`));
   if (errors.length || !compiled.ok) return { ok: false, errors };
 
   const world = generate(opt.seed, opt.gen);
+  let level = 0;
+  let fl = floorOf(world, level);
+  const el = world.elevator;
+  const E = { pos: el ? el.levels - 1 : 0, target: 0, dir: 0, moving: false, openT: 0 };
+  let riding = false;
+  let maxLevel = 0;
+  const bestXY: number[] = [];
   const noise = makeRng(opt.seed ^ 0x9e3779b9);
   const has = (id: string) => bp.sensors.includes(id);
   const phys = DRIVE_PHYS[bp.drive] ?? DRIVE_PHYS.wheels;
@@ -101,29 +110,43 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
 
   const windAt = (px: number, time: number) => {
     let w = 0;
-    for (const wd of world.winds) if (px > wd.x0 && px < wd.x0 + wd.w) w += windPush(wd, time);
+    for (const wd of fl.winds) if (px > wd.x0 && px < wd.x0 + wd.w) w += windPush(wd, time);
     return w;
   };
+  const elevLevel = () => Math.round(E.pos);
+  const present = (lv: number) => !!el && !E.moving && elevLevel() === lv;
+  const doorOpen = (lv: number) => present(lv) && E.openT > 0;
+  const inCab = () => !!el && !riding && doorOpen(level) && Math.abs(x - el.x) < el.half - 0.4 && Math.abs(y - el.y) < el.half - 0.4;
+  const inStairs = (px: number, py: number) => stairsFor(world, level).some((s) => px > s.x && px < s.x + s.w && py > s.y && py < s.y + s.h);
   const terrainAt = (px: number, py: number, time: number): number => {
-    for (const p of world.pits) if (Math.hypot(px - p.x, py - p.y) < p.r) return 2;
-    for (const f of world.floods) if (px > f.x0 && px < f.x0 + f.w && floodWet(f, time)) return 1;
-    for (const b of world.belts) if (px > b.x0 && px < b.x0 + b.w && py > b.y0 && py < b.y0 + b.h) return 3;
+    for (const p of fl.pits) if (Math.hypot(px - p.x, py - p.y) < p.r) return 2;
+    for (const f of fl.floods) if (px > f.x0 && px < f.x0 + f.w && floodWet(f, time)) return 1;
+    for (const b of fl.belts) if (px > b.x0 && px < b.x0 + b.w && py > b.y0 && py < b.y0 + b.h) return 3;
+    if (inStairs(px, py)) return 4;
+    if (el) {
+      if (Math.hypot(px - el.pads[level]?.x, py - el.pads[level]?.y) < PAD_R) return 5;
+      if (doorOpen(level) && Math.hypot(px - innerPad(el).x, py - innerPad(el).y) < PAD_R) return 5;
+      if (doorOpen(level) && Math.abs(px - el.x) < el.half && Math.abs(py - el.y) < el.half) return 6;
+    }
     return 0;
   };
   const solidRects = (time: number): Rect[] => [
-    ...world.shutters.flatMap((s) => shutterRects(s, time)),
-    ...world.crushers.map((c) => crusherRect(c, time)),
+    ...fl.shutters.flatMap((s) => shutterRects(s, time)),
+    ...fl.crushers.map((c) => crusherRect(c, time)),
+    ...(el ? elevatorRects(el, present(level), doorOpen(level)) : []),
+    // Robots that cannot climb treat a staircase as a wall.
+    ...(phys.stairs <= 0 ? stairsFor(world, level).map((s) => ({ x0: s.x, y0: s.y, x1: s.x + s.w, y1: s.y + s.h })) : []),
   ];
   const ray = (ang: number, max = 12): number => {
     const dx = Math.cos(ang), dy = Math.sin(ang);
     const rects = solidRects(t);
-    const rolls = world.rollers.map((d) => ({ d, p: rollerPos(d, t) }));
+    const rolls = fl.rollers.map((d) => ({ d, p: rollerPos(d, t) }));
     for (let s = 0.4; s <= max; s += 0.25) {
       const px = x + dx * s, py = y + dy * s;
       if (px < 0 || py < 0 || px > ARENA.w || py > ARENA.h) return s;
-      if (world.rocks.some((c) => Math.hypot(px - c.x, py - c.y) < c.r)) return s;
+      if (fl.rocks.some((c) => Math.hypot(px - c.x, py - c.y) < c.r)) return s;
       if (rects.some((r) => px > r.x0 && px < r.x1 && py > r.y0 && py < r.y1)) return s;
-      if (world.drones.some((d) => { const p = dronePos(d, t); return Math.hypot(px - p.x, py - p.y) < DRONE_R; })) return s;
+      if (fl.drones.some((d) => { const p = dronePos(d, t); return Math.hypot(px - p.x, py - p.y) < DRONE_R; })) return s;
       if (rolls.some((q) => Math.hypot(px - q.p.x, py - q.p.y) < q.d.r)) return s;
     }
     return max;
@@ -134,8 +157,22 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
   for (let tick = 0; tick < maxTicks; tick++) {
     t = tick * DT;
     windNow = windAt(x, t);
+    // ---- elevator ----
+    if (el) {
+      if (E.moving) {
+        E.pos += (E.dir * DT) / ELEV_TRAVEL;
+        if ((E.dir > 0 && E.pos >= E.target) || (E.dir < 0 && E.pos <= E.target)) {
+          E.pos = E.target; E.moving = false; E.openT = ELEV_OPEN_TIME;
+          if (riding) { riding = false; level = E.target; fl = floorOf(world, level); maxLevel = Math.max(maxLevel, level); events.push({ t, text: `Elevator arrived: now on level ${level + 1}.` }); }
+          else events.push({ t, text: `The elevator arrived at level ${E.target + 1}.` });
+        }
+      } else if (E.openT > 0 && !inCab()) {
+        E.openT = Math.max(0, E.openT - DT);
+        if (E.openT === 0) events.push({ t, text: `The elevator doors closed on level ${elevLevel() + 1}.` });
+      }
+    }
     // ---- sense ----
-    const sense: Record<string, number> = { t, battery: (energy / st.capacity) * 100, integrity: (hp / st.hp) * 100 };
+    const sense: Record<string, number> = { t, battery: (energy / st.capacity) * 100, integrity: (hp / st.hp) * 100, level };
     if (has("ranger_front")) sense.front = Math.max(0, ray(th) + n(0.25));
     if (has("ranger_sides")) { sense.left = Math.max(0, ray(th - 0.7) + n(0.25)); sense.right = Math.max(0, ray(th + 0.7) + n(0.25)); }
     if (has("ground")) {
@@ -146,15 +183,16 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
       const gd = Math.hypot(world.goal.x - x, world.goal.y - y);
       sense.goal_bearing = sub(Math.atan2(world.goal.y - y, world.goal.x - x), th) + n(0.06);
       sense.goal_dist = gd + n(0.4);
+      sense.goal_level = world.goalLevel;
     }
     if (has("gyro")) sense.heading = Math.atan2(Math.sin(th), Math.cos(th)) + n(0.01);
     if (has("odometer")) { sense.speed = speed; sense.distance = travelled; }
     if (has("radar")) {
       let best = 99, bearing = 0;
       const movers = [
-        ...world.drones.map((d) => dronePos(d, t)),
-        ...world.rollers.map((d) => rollerPos(d, t)),
-        ...world.sweepers.map((s) => sweeperTip(s, t)),
+        ...fl.drones.map((d) => dronePos(d, t)),
+        ...fl.rollers.map((d) => rollerPos(d, t)),
+        ...fl.sweepers.map((s) => sweeperTip(s, t)),
       ];
       for (const p of movers) {
         const dd = Math.hypot(p.x - x, p.y - y);
@@ -185,6 +223,21 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
     if (has("slip")) sense.slip = slip;
     if (has("gps")) { sense.pos_x = x + n(0.1); sense.pos_y = y + n(0.1); }
     if (has("wind")) { sense.wind_x = 0; sense.wind_y = windNow + n(0.05); }
+    if (has("transit")) {
+      const bearingTo = (px: number, py: number) => sub(Math.atan2(py - y, px - x), th);
+      const distTo = (px: number, py: number) => Math.hypot(px - x, py - y);
+      let sb = 0, sd = 99;
+      for (const sf of world.stairs) if (sf.from === level) { const ex = sf.x - 0.8, ey = sf.y + sf.h / 2, d = distTo(ex, ey); if (d < sd) { sd = d; sb = bearingTo(ex, ey); } }
+      sense.stair_bearing = sd < 99 ? sb + n(0.04) : 0; sense.stair_dist = sd < 99 ? sd + n(0.2) : 99;
+      sense.lift_bearing = 0; sense.lift_dist = 99; sense.lift_state = 0; sense.pad_bearing = 0; sense.pad_dist = 99;
+      if (el) {
+        const door = liftDoor(el);
+        sense.lift_bearing = bearingTo(door.x, door.y) + n(0.04); sense.lift_dist = distTo(door.x, door.y) + n(0.2);
+        sense.lift_state = E.moving ? 2 : doorOpen(level) ? 1 : 0;
+        const target = doorOpen(level) ? innerPad(el) : el.pads[level];
+        if (target) { sense.pad_bearing = bearingTo(target.x, target.y) + n(0.04); sense.pad_dist = distTo(target.x, target.y) + n(0.2); }
+      }
+    }
     bumped = 0;
 
     // ---- think ----
@@ -207,13 +260,15 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
     vl += ((powered ? out.left * st.topSpeed : 0) - vl) * k;
     vr += ((powered ? out.right * st.topSpeed : 0) - vr) * k;
     const slow = wet ? (bp.drive === "legs" ? 0.75 : 0.5) : 1;
-    const fwd = ((vl + vr) / 2) * slow;
+    const climbing = phys.stairs > 0 && inStairs(x, y);
+    if (riding) { vl = 0; vr = 0; hitCooldown = 1; crashCooldown = 1; }
+    const fwd = ((vl + vr) / 2) * slow * (climbing ? phys.stairs : 1);
     th += ((vl - vr) / 1.4) * slow * DT;
     const vx0 = Math.cos(th) * fwd, vy0 = Math.sin(th) * fwd;
     const vx = vx0;
     let vy = vy0;
     let push = 0;
-    for (const b of world.belts) {
+    for (const b of fl.belts) {
       if (x > b.x0 && x < b.x0 + b.w && y > b.y0 && y < b.y0 + b.h) {
         const p = beltDir(b, t) * b.speed * phys.belt;
         vy += p; push += Math.abs(p);
@@ -227,7 +282,8 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
       note(t, "wind", "A gust of wind is shoving the robot sideways.");
     }
     slip = push + (wet ? Math.abs(fwd) * 0.5 : 0);
-    x += vx * DT; y += vy * DT;
+    if (riding) vy = 0;
+    x += (riding ? 0 : vx) * DT; y += vy * DT;
     speed = Math.hypot(vx, vy);
     topSeen = Math.max(topSeen, speed);
     travelled += speed * DT;
@@ -239,8 +295,8 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
     const crashDamage = () => 0.04 * st.mass * Math.max(0, speed * speed - 2.25);
     x = Math.max(ROBOT_R, Math.min(ARENA.w - ROBOT_R, x));
     y = Math.max(ROBOT_R, Math.min(ARENA.h - ROBOT_R, y));
-    for (const c of world.rocks) {
-      if (phys.stepsRocks && c.r <= 1.3) continue; // legs step over small boulders
+    for (const c of fl.rocks) {
+      if (phys.stepsRocks && c.r <= 2.0) continue; // legs step over small boulders
       const d = Math.hypot(x - c.x, y - c.y), min = c.r + ROBOT_R;
       if (d < min && d > 1e-6) {
         x = c.x + ((x - c.x) / d) * min; y = c.y + ((y - c.y) / d) * min; vl *= 0.5; vr *= 0.5; bumped = 1;
@@ -255,11 +311,11 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
         if (r.y1 - r.y0 > 0.5) { bumped = 1; hurt(crashDamage(), "Hit a wall", "crash"); }
       }
     }
-    for (const c of world.crushers) {
+    for (const c of fl.crushers) {
       const r = crusherRect(c, t);
       if (r.y1 - r.y0 > 0.5 && nearestOnRect({ x0: r.x0 - 0.25, y0: r.y0 - 0.25, x1: r.x1 + 0.25, y1: r.y1 + 0.25 }, x, y).d < ROBOT_R) hurt(CRUSHER_DAMAGE, "Struck by a crusher");
     }
-    for (const d of world.drones) {
+    for (const d of fl.drones) {
       const p = dronePos(d, t);
       const dd = Math.hypot(x - p.x, y - p.y);
       if (dd < ROBOT_R + DRONE_R) {
@@ -267,7 +323,7 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
         hurt(shield ? 12 : 25, "Hit by a patrol drone");
       }
     }
-    for (const d of world.rollers) {
+    for (const d of fl.rollers) {
       const p = rollerPos(d, t);
       const dd = Math.hypot(x - p.x, y - p.y), min = ROBOT_R + d.r;
       if (dd < min && dd > 1e-6) {
@@ -275,7 +331,7 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
         hurt(ROLLER_DAMAGE, "Struck by a rolling boulder");
       }
     }
-    for (const s of world.sweepers) {
+    for (const s of fl.sweepers) {
       const tip = sweeperTip(s, t);
       const { d, cx, cy } = distToSegment(x, y, s.px, s.py, tip.x, tip.y);
       if (d < ROBOT_R + 0.3) {
@@ -286,20 +342,43 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
     x = Math.max(ROBOT_R, Math.min(ARENA.w - ROBOT_R, x));
     y = Math.max(ROBOT_R, Math.min(ARENA.h - ROBOT_R, y));
 
-    frames.push({ x, y, theta: th, battery: Math.max(0, (energy / st.capacity) * 100), integrity: Math.max(0, (hp / st.hp) * 100), l: out.left, r: out.right });
+    // ---- levels: stairs and elevator pads ----
+    if (!riding) {
+      for (const sf of stairsFor(world, level)) {
+        if (phys.stairs <= 0) break;
+        if (level === sf.from && x > sf.x + sf.w - 0.35 && y > sf.y && y < sf.y + sf.h) { level++; fl = floorOf(world, level); maxLevel = Math.max(maxLevel, level); events.push({ t, text: `Climbed the stairs to level ${level + 1}.` }); break; }
+        if (level === sf.from + 1 && x < sf.x + 0.35 && y > sf.y && y < sf.y + sf.h) { level--; fl = floorOf(world, level); events.push({ t, text: `Went down the stairs to level ${level + 1}.` }); break; }
+      }
+      if (el && !E.moving) {
+        const call = el.pads[level];
+        if (call && Math.hypot(x - call.x, y - call.y) < PAD_R) {
+          if (elevLevel() !== level) { E.target = level; E.dir = Math.sign(level - E.pos); E.moving = true; E.openT = 0; events.push({ t, text: `Pressed the call button on level ${level + 1}. The elevator is coming.` }); }
+          else if (E.openT <= 0) { E.openT = ELEV_OPEN_TIME; events.push({ t, text: "Pressed the call button: the doors reopened." }); }
+        }
+        const ip = innerPad(el);
+        if (inCab() && Math.hypot(x - ip.x, y - ip.y) < PAD_R) {
+          E.target = (elevLevel() + 1) % el.levels; E.dir = Math.sign(E.target - E.pos); E.moving = true; E.openT = 0; riding = true;
+          events.push({ t, text: `Pressed the ride button. Going to level ${E.target + 1}.` });
+        }
+      }
+    }
+
+    frames.push({ x, y, theta: th, lvl: riding ? E.pos : level, ep: E.pos, eo: doorOpen(elevLevel()) ? 1 : 0, battery: Math.max(0, (energy / st.capacity) * 100), integrity: Math.max(0, (hp / st.hp) * 100), l: out.left, r: out.right });
     const gd = Math.hypot(x - world.goal.x, y - world.goal.y);
     minGoal = Math.min(minGoal, gd);
+    if (level === maxLevel) bestXY[maxLevel] = Math.min(bestXY[maxLevel] ?? Infinity, gd);
 
-    const overPit = world.pits.some((p) => Math.hypot(x - p.x, y - p.y) < p.r * 0.9);
+    const overPit = fl.pits.some((p) => Math.hypot(x - p.x, y - p.y) < p.r * 0.9);
     if (overPit && !(phys.hoversPits && speed >= 1.2 && powered)) { cause = "pit"; events.push({ t, text: "Fell into a pit." }); break; }
     if (hp <= 0) { cause = "destroyed"; events.push({ t, text: "Robot destroyed." }); break; }
-    if (gd < GOAL_R) { cause = "goal"; events.push({ t, text: "Reached the goal!" }); break; }
+    if (gd < GOAL_R && level === world.goalLevel) { cause = "goal"; events.push({ t, text: "Reached the goal!" }); break; }
     if (!powered && speed < 0.05) { cause = "battery"; events.push({ t, text: "Out of battery and stopped." }); break; }
     if (tick === maxTicks - 1) events.push({ t, text: "Time ran out." });
   }
 
   const ok = cause === "goal";
-  const progress = Math.max(0, Math.min(1, 1 - minGoal / startGoal));
+  const xyProg = Math.max(0, Math.min(1, 1 - (bestXY[maxLevel] ?? minGoal) / startGoal));
+  const progress = world.levels > 1 ? Math.min(1, (maxLevel + xyProg) / world.levels) : Math.max(0, Math.min(1, 1 - minGoal / startGoal));
   const time = frames.length * DT;
   const budgetLeft = Math.max(0, opt.budget.cost - st.cost);
   const last = frames[frames.length - 1];

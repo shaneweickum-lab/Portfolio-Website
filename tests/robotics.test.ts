@@ -134,6 +134,7 @@ describe("Challenges and mechanics", () => {
   it("has unique ids and every challenge can be won by the starter robot on some map", () => {
     assert.equal(new Set(CHALLENGES.map((c) => c.id)).size, CHALLENGES.length);
     for (const c of CHALLENGES) {
+      if ((c.gen.levels ?? 1) > 1) continue; // the starter has wheels and no transit sensor: it cannot climb
       const bp = { ...STARTER_BLUEPRINT };
       const s = stressTest(bp, { seed: 700, limit: c.limit, gen: c.gen, budget: c.budget }, 30);
       assert.ok(!("errors" in s), c.id + " should be within budget");
@@ -182,5 +183,48 @@ describe("Voxel models", () => {
       const parts = robotParts({ ...DEFAULT_BLUEPRINT, sensors: [], extras: [e.id] });
       assert.ok(parts.some((p) => p.slot === "extras" && p.voxels.length > 0), `extra ${e.id} has no model`);
     }
+  });
+});
+
+describe("Multi-floor maps", () => {
+  const prog = (body: string, drive: string, sensors = "bump, ground, beacon, transit"): Blueprint => {
+    const r = parseBlueprint(`chassis: light\ndrive: ${drive}\nmotor: medium\nbattery: large\ncpu: fast\nsensors: ${sensors}\nextras:\nprogram:\n${body}`);
+    assert.ok(r.ok, r.ok ? "" : r.errors.join());
+    return (r as { ok: true; blueprint: Blueprint }).blueprint;
+  };
+  const STAIRS = "let t = clamp(sense.goal_bearing * 1.5, -1, 1); if (sense.level < sense.goal_level) { if (sense.stair_dist > 1.8) { t = clamp(sense.stair_bearing * 1.5, -1, 1); } } if (mem.hold > 0) { mem.hold = mem.hold - 1; t = mem.dir; } else { if (sense.bump > 0 || sense.ahead == PIT) { if (sense.goal_bearing > 0) { mem.dir = 1; } else { mem.dir = -1; } mem.hold = 12; } } drive(clamp(0.9 + t * 0.5, -1, 1), clamp(0.9 - t * 0.5, -1, 1));";
+  const LIFT = "let t = clamp(sense.goal_bearing * 1.5, -1, 1); if (sense.level < sense.goal_level) { t = clamp(sense.pad_bearing * 1.5, -1, 1); } drive(clamp(0.8 + t * 0.5, -1, 1), clamp(0.8 - t * 0.5, -1, 1));";
+  const get = (id: string) => CHALLENGES.find((c) => c.id === id)!;
+
+  it("generates connected, valid floors for every seed", () => {
+    for (const id of ["stair-climb", "lift-lobby", "skyline-run"]) {
+      const gen = get(id).gen;
+      for (let s = 1; s <= 40; s++) {
+        const w = generate(s, gen);
+        assert.equal(w.levels, gen.levels, `${id} seed ${s} levels`);
+        assert.equal(w.upper.length, w.levels - 1);
+        if (gen.stairs) assert.ok(w.stairs.length > 0, `${id} seed ${s} stairs`);
+        if (gen.elevator) assert.ok(w.elevator && w.elevator.pads.length === w.levels, `${id} seed ${s} elevator`);
+      }
+    }
+  });
+  it("wheels cannot climb stairs; legs can", () => {
+    const c = get("stair-climb");
+    const wheels = stressTest(prog(STAIRS, "wheels"), { seed: 1300, limit: c.limit, gen: c.gen, budget: c.budget }, 30);
+    const legs = stressTest(prog(STAIRS, "legs"), { seed: 1300, limit: c.limit, gen: c.gen, budget: c.budget }, 30);
+    assert.ok(!("errors" in wheels) && !("errors" in legs));
+    if ("errors" in wheels || "errors" in legs) return;
+    assert.equal(wheels.wins, 0);
+    assert.ok(legs.wins > 0, "legs should be able to finish some stair maps");
+  });
+  it("the call button then the ride button carries the robot up", () => {
+    const c = get("lift-lobby");
+    let rode = 0;
+    for (let s = 1; s <= 12; s++) {
+      const o = runChallenge(prog(LIFT, "wheels"), { seed: 1300 + s, limit: c.limit, gen: c.gen, budget: c.budget });
+      assert.ok(o.ok);
+      if (o.ok && o.result.events.some((e) => /call button/.test(e.text)) && o.result.events.some((e) => /now on level 2/.test(e.text))) rode++;
+    }
+    assert.ok(rode >= 3, `only ${rode} of 12 runs rode the elevator`);
   });
 });

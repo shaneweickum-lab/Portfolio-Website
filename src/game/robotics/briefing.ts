@@ -153,6 +153,56 @@ export const CHALLENGES: Challenge[] = [
       ],
     },
   },
+  {
+    id: "stair-climb",
+    name: "Stair Climb",
+    tagline: "The goal is one floor up.",
+    story: "A two-storey depot. The recovery beacon is on the upper floor, and the only way up is a staircase somewhere on the ground floor. Wheels were not made for stairs.",
+    limit: 90,
+    budget: { cost: 125, mass: 48 },
+    gen: { rocks: [2, 3], pits: [0, 1], floods: [0, 0], belts: [0, 0], shutters: [0, 0], drones: [1, 1], levels: 2, stairs: true },
+    intel: {
+      hazards: ["Up to 1 bottomless pit per floor, positions unknown", "2 to 3 boulders per floor, layout unknown"],
+      terrain: ["2 floors. One staircase joins them: 5 units long and 4 wide, climbed by driving east through it, position unknown. Only treads and legs can climb stairs (at 60% and 75% of their speed). Wheels and hover pads treat it as a wall. The goal is on the upper floor."],
+      objects: ["1 patrol drone per floor on a 6 to 12 unit line, 2 to 3.8 units per second. A hit costs 25 damage."],
+    },
+  },
+  {
+    id: "lift-lobby",
+    name: "Lift Lobby",
+    tagline: "Press the button. Wait. Get in.",
+    story: "A two-storey tower with no stairs, only an elevator. Its doors only open when it has been called, and it will not move until a rider presses the button inside.",
+    limit: 100,
+    budget: { cost: 125, mass: 48 },
+    gen: { rocks: [2, 3], pits: [1, 1], floods: [0, 0], belts: [0, 0], shutters: [0, 0], drones: [1, 1], levels: 2, elevator: true },
+    intel: {
+      hazards: ["1 bottomless pit per floor, positions unknown", "2 to 3 boulders per floor, layout unknown"],
+      terrain: [
+        "2 floors joined only by an elevator. Its shaft is 4.4 units square with the door facing west, somewhere in the east half of each floor.",
+        "Each floor has one call button (a 1.8 unit pad on the floor, position unknown). Driving onto it calls the elevator, which takes 2.5 seconds per floor to arrive. Its doors stay open for 16 seconds, or as long as you are inside. It starts on the upper floor.",
+        "Inside the cab is a ride button (a pad on the floor at the back). Driving onto it sends the cab one floor up, or back to the ground floor from the top. The goal is on the upper floor.",
+      ],
+      objects: ["1 patrol drone per floor on a 6 to 12 unit line, 2 to 3.8 units per second. A hit costs 25 damage."],
+    },
+  },
+  {
+    id: "skyline-run",
+    name: "Skyline Run",
+    tagline: "Three floors, two ways up, one you need.",
+    story: "A three-storey tower. A staircase joins the ground floor to the first floor, but only the elevator reaches the top, where the goal is.",
+    limit: 130,
+    budget: { cost: 140, mass: 52 },
+    gen: { rocks: [2, 3], pits: [1, 1], floods: [0, 0], belts: [0, 1], shutters: [0, 0], drones: [1, 1], levels: 3, stairs: true, elevator: true },
+    intel: {
+      hazards: ["1 bottomless pit per floor, positions unknown", "2 to 3 boulders per floor, layout unknown"],
+      terrain: [
+        "3 floors. One staircase joins the ground floor to the first floor (5 by 4 units, driven east). Only treads and legs can climb it.",
+        "An elevator serves all three floors, with a call button on each floor and a ride button inside the cab. The ride button goes up one floor, and wraps from the top back to the ground. It starts on the top floor. The goal is on the top floor.",
+        "0 or 1 conveyor belt per floor.",
+      ],
+      objects: ["1 patrol drone per floor, 25 damage a hit."],
+    },
+  },
 ];
 
 export const getChallenge = (id: string) => CHALLENGES.find((c) => c.id === id);
@@ -172,7 +222,7 @@ GENERAL RULES OF THE GAME
 - The robot starts at the west edge of a 48 by 24 arena, facing east, and must get within 2 units of the goal circle on the east side before time runs out.
 - The map is procedurally generated on every run and the robot is never told where anything is. It must sense and react, and it will be tested on many different maps. Robustness beats luck.
 - A challenge has a cost budget and a mass limit (I will tell you them). Heavier robots are slower and accelerate worse. Sensors and the computer drain the battery.
-- Things a map can contain: boulders (solid; crashing into one at speed damages the hull, more for heavy robots); bottomless pits (falling in ends the run, unless hover pads are moving faster than 1.2 units/s); tide channels that fill with water and drain on a cycle (water slows a robot and damages it unless it has flotation skirts, a sealed hull or hover pads); conveyor belts that push a robot sideways and reverse direction (wheels slip badly, treads grip, legs barely slip, hover pads ignore them); sliding shutter walls with a moving gap; patrol drones (25 damage, 12 with shield plating); rolling boulders on fixed lanes (20 damage); crushers stamping from the top or bottom edge (35 damage); rotating sweeper arms on posts (30 damage); wind belts whose gusts push sideways harder on light robots and on hover pads. Crash bumpers halve all collision damage. Not every map has every kind.
+- Things a map can contain: boulders (solid; crashing into one at speed damages the hull, more for heavy robots); bottomless pits (falling in ends the run, unless hover pads are moving faster than 1.2 units/s); tide channels that fill with water and drain on a cycle (water slows a robot and damages it unless it has flotation skirts, a sealed hull or hover pads); conveyor belts that push a robot sideways and reverse direction (wheels slip badly, treads grip, legs barely slip, hover pads ignore them); sliding shutter walls with a moving gap; patrol drones (25 damage, 12 with shield plating); rolling boulders on fixed lanes (20 damage); crushers stamping from the top or bottom edge (35 damage); rotating sweeper arms on posts (30 damage); wind belts whose gusts push sideways harder on light robots and on hover pads. Crash bumpers halve all collision damage. Some maps have several floors: stairs join two floors and can be climbed only by treads (60% speed) and legs (75% speed), while wheels and hover pads treat them as walls; an elevator serves every floor, is called by driving onto the call button on your floor, takes 2.5 seconds per floor, keeps its doors open for 16 seconds (or while you are inside), and carries you up one floor when you drive onto the ride button inside it. The goal is on the top floor. Not every map has every kind.
 - A run also ends if the battery is empty and the robot stops, or its integrity reaches 0.
 
 PARTS (pick exactly one chassis, drive, motor, battery and cpu; any number of sensors and extras):
@@ -191,7 +241,7 @@ ${SENSORS.map((p) => row(p, ` (gives sense.${p.reads.join(", sense.")})`)).join(
 Every robot also gets free telemetry: sense.t (seconds), sense.battery (0-100), sense.integrity (0-100).
 Extras:
 ${EXTRAS.map((p) => row(p)).join("\n")}
-Top speed is about min(6, 4.5 x thrust / total mass) times the drive's speed (wheels 1.0, treads 0.75, legs 0.6, hover 0.9). Collision damage grows with mass and the square of speed.  Terrain codes from the ground scanner: FLOOR=0, WATER=1, PIT=2, BELT=3.
+Top speed is about min(6, 4.5 x thrust / total mass) times the drive's speed (wheels 1.0, treads 0.75, legs 0.6, hover 0.9). Collision damage grows with mass and the square of speed.  Terrain codes from the ground scanner: FLOOR=0, WATER=1, PIT=2, BELT=3, STAIRS=4, PAD=5 (a button), LIFT=6 (the floor of an open elevator).
 
 ${SCRIPT_REFERENCE}
 
