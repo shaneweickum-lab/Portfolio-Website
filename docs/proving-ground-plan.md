@@ -174,3 +174,19 @@ Not yet done from the Batch 1 list: PWA install prompt specific to the game rout
 - Mapping and SLAM-style primitives; perception beyond the existing sensors (no field-of-view or occlusion model yet).
 - Blind Mode as a separate mode with its own score or a harder generator; today it only hides the replay.
 - Memory limits are per computer type, not per chip in a modular build.
+
+## Phase 5 delivery notes (scout, comms and shared perception)
+
+**Built (a deliberately small multi-robot step)**
+- **Scout bay** extra (cost 18, mass 5). `deploy()` launches a small flying scout from the robot's position; `dock()` recovers and recharges it when it is within 2.5 units. The scout flies over everything (no terrain or hazard can hurt it), moves 4 units per second, and has 45 energy: it stops and is marked lost when that runs out, and can still be docked later.
+- **A second program.** The scout runs its own RoboScript (own memory of 8 cells, 40 cycles a tick) with `drive`, `send`, `recv`, and its own readings: `x`, `y`, `heading`, `goal_bearing`, `goal_dist`, `pit_*`, `rock_*` (nearest within 12 units), `home_bearing`, `home_dist`, `t`, `battery`. It appears as a "Scout program" box in the Laboratory, is compiled and checked separately (errors are labelled "Scout, line N"), and travels in the copy-and-paste blueprint text under a `scout program:` heading.
+- **Comms.** Four numeric channels each way via `send(channel, value)` and `recv(channel)`. Messages arrive one tick later and only while the scout is flying within 25 units; out of range, `recv` reads 0. Tests cover the latency and the range cutoff.
+- **Hardware-derived API:** `deploy`, `dock`, `send` and `recv` are compile errors without a scout bay; the scout cannot call `deploy` or `dock`.
+- **Shared perception, proven:** a robot with no beacon (GPS, gyro and a rangefinder only) follows its scout, which does have the goal bearing, and reaches the goal; the same robot with a silent scout does markedly worse. This is checked in a test.
+- Replays show the scout (2D marker and link line; a small quad-rotor in 3D). Robots without a bay produce identical runs and frames to before.
+- New challenge **Scout Ahead** (bigger budget, more pits) so a scout build fits the budget. Tidal Crossing's budget is too small for one.
+
+**Not built**
+- True nested blueprints (the scout is a fixed small flyer, not a design from the workshop), several scouts, ground sub-robots, docking as a physical coupling, a shared map or memory, signal strength, jamming, relays, and coordination between more than two robots.
+- Scout collisions, damage and weight (it is weightless once launched; its bay mass always counts).
+- Multi-robot scoring: the mission is still won only by the main robot reaching the goal.

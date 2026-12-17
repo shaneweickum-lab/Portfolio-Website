@@ -33,7 +33,9 @@ type Stmt =
 export interface Fn { params: string[]; body: Stmt[]; line: number }
 /** Everything a compiled program needs to run besides its main body. */
 export interface Program { funcs: Record<string, Fn>; arrays: Record<string, number> }
-export interface CompileOptions { /** Most memory cells (named mem values plus array cells) the computer allows. */ memLimit?: number; /** False if there is no grabber, so grab() and release() are not available. */ grabber?: boolean }
+export interface CompileOptions { /** Which program this is. The scout cannot deploy or dock. */ role?: "main" | "scout"; /** False if there is no scout bay, so deploy, dock, send and recv are not available to the main robot. */ scoutBay?: boolean; /** Most memory cells (named mem values plus array cells) the computer allows. */ memLimit?: number; /** False if there is no grabber, so grab() and release() are not available. */ grabber?: boolean }
+/** Message channels between the main robot and its scout. */
+export const CHANNELS = 4;
 export const MAX_FUNCS = 8, MAX_PARAMS = 4, MAX_LOOP = 16, MAX_ARRAY = 32, MAX_NEST = 2;
 /** Memory cells by computer. */
 export const MEM_LIMITS: Record<string, number> = { basic: 16, fast: 64 };
@@ -314,6 +316,14 @@ function check(body: Stmt[], prog: Program, allowedSense: Set<string>, allSense:
         } else if (e.name === "grab" || e.name === "release") {
           if (e.args.length !== 0) addErr(e.line, `${e.name}() takes no arguments.`);
           if (opts.grabber === false) addErr(e.line, `${e.name}() needs a grabber, and none is fitted.`);
+        } else if (e.name === "deploy" || e.name === "dock") {
+          if (e.args.length !== 0) addErr(e.line, `${e.name}() takes no arguments.`);
+          if (opts.role === "scout") addErr(e.line, `${e.name}() belongs to the main robot; the scout cannot use it.`);
+          else if (opts.scoutBay === false) addErr(e.line, `${e.name}() needs a scout bay, and none is fitted.`);
+        } else if (e.name === "send" || e.name === "recv") {
+          const want = e.name === "send" ? 2 : 1;
+          if (e.args.length !== want) addErr(e.line, `${e.name}() takes ${want} argument(s).`);
+          if (opts.role !== "scout" && opts.scoutBay === false) addErr(e.line, `${e.name}() needs a scout bay to talk to, and none is fitted.`);
         } else if (own(prog.funcs, e.name)) {
           if (e.args.length !== prog.funcs[e.name].params.length) addErr(e.line, `${e.name}() takes ${prog.funcs[e.name].params.length} argument(s).`);
           if (current) calls.get(current)!.add(e.name);
@@ -380,7 +390,7 @@ export function compile(src: string, allowedSense: string[], allSense: string[],
 class OutOfCycles extends Error {}
 class Ret extends Error { constructor(public value: number) { super("return"); } }
 
-export interface TickResult { left: number; right: number; /** 1 = grab, -1 = release, 0 = nothing asked this tick. */ grip: number; cycles: number; truncated: boolean }
+export interface TickResult { /** Scout commands and messages sent this tick. */ deploy?: boolean; dock?: boolean; outbox?: [number, number][]; left: number; right: number; /** 1 = grab, -1 = release, 0 = nothing asked this tick. */ grip: number; cycles: number; truncated: boolean }
 
 /** Run one tick. Each statement and each evaluated operation costs one cycle. */
 export function runTick(
@@ -389,7 +399,10 @@ export function runTick(
   mem: Record<string, number>,
   budget: number,
   prog: Partial<Program> = {},
+  inbox: number[] = [],
 ): TickResult {
+  let deploy = false, dock = false;
+  const outbox: [number, number][] = [];
   const funcs = prog.funcs ?? {};
   const arrays = prog.arrays ?? {};
   let cycles = 0;
@@ -446,6 +459,10 @@ export function runTick(
           right = Math.max(-1, Math.min(1, num(args[1])));
           return 0;
         }
+        if (e.name === "deploy") { deploy = true; return 0; }
+        if (e.name === "dock") { dock = true; return 0; }
+        if (e.name === "send") { outbox.push([Math.max(0, Math.min(CHANNELS - 1, Math.floor(args[0]))), num(args[1])]); return 0; }
+        if (e.name === "recv") return num(inbox[Math.max(0, Math.min(CHANNELS - 1, Math.floor(args[0])))] ?? 0);
         if (e.name === "grab") { grip = 1; return 0; }
         if (e.name === "release") { grip = -1; return 0; }
         return num(FUNCS[e.name].fn(...args));
@@ -472,9 +489,9 @@ export function runTick(
   };
   try {
     run(body);
-    return { left, right, grip, cycles, truncated: false };
+    return { left, right, grip, deploy, dock, outbox, cycles, truncated: false };
   } catch (e) {
-    if (e instanceof OutOfCycles) return { left, right, grip, cycles: budget, truncated: true };
+    if (e instanceof OutOfCycles) return { left, right, grip, deploy, dock, outbox, cycles: budget, truncated: true };
     throw e;
   }
 }
@@ -492,6 +509,7 @@ export const SCRIPT_REFERENCE = `RobotScript reference
 - Operators: + - * / %  < > <= >= == !=  && || !
 - Functions: min(a,b) max(a,b) abs(x) sin(x) cos(x) atan2(y,x) sqrt(x) floor(x) round(x) sign(x) clamp(x,lo,hi) wrap(angle)
 - grab(): close the grabber on a crate within reach in front of you. release(): let go. (Only available if a grabber is fitted; the last call in a tick wins.)
+- If you carry a scout bay: deploy() launches the scout from your position; dock() recovers it if it is within 2.5 units. send(channel, number) and recv(channel) pass numbers (channels 0 to 3) between you and the scout, delivered one tick later and only while it is flying within 25 units; otherwise recv gives 0. The scout runs its own separate program (same language, own memory of 8 cells, 40 cycles a tick) with drive(left, right), send and recv, and these readings: sense.x, sense.y, sense.heading, sense.goal_bearing, sense.goal_dist, sense.pit_bearing, sense.pit_dist, sense.rock_bearing, sense.rock_dist, sense.home_bearing, sense.home_dist, plus t and battery. The scout flies over everything, goes 4 units per second, and has 45 energy.
 - drive(left, right): each side from -1 to 1. Equal values go straight, different values turn.
 - Every statement and every operation costs one cycle. If a tick uses more cycles than your computer allows, the tick is cut off and drive() keeps whatever it last set.
 - Comments start with //`;

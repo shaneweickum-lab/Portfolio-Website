@@ -75,6 +75,7 @@ export const EXTRAS: Part[] = [
   { id: "bumper", label: "Crash bumpers", cost: 6, mass: 3, note: "Halve damage from collisions and hits by rolling boulders, sweepers and crushers." },
   { id: "repair", label: "Repair nanites", cost: 14, mass: 3, note: "Slowly repair the hull (+1.5 integrity per second) for a little power." },
   { id: "grabber", label: "Grabber", cost: 12, mass: 4, note: "A claw on the front. grab() picks up a crate within 2.2 units ahead; release() drops it. Carrying cargo adds weight." },
+  { id: "scout_bay", label: "Scout bay", cost: 18, mass: 5, note: "Carries a small flying scout with its own program. deploy() launches it, dock() recovers and recharges it, send()/recv() pass numbers between you. It flies over everything for about 45 energy." },
   { id: "ballast", label: "Ballast", cost: 3, mass: 6, note: "Dead weight. Resists wind and gives momentum, at the cost of speed and acceleration." },
 ];
 
@@ -91,6 +92,8 @@ export interface Blueprint {
   sensors: string[];
   extras: string[];
   program: string;
+  /** The scout's own program, if a scout bay is fitted. */
+  scoutProgram?: string;
   /** Extra parts added by a modular (graph) build: more beams, a second battery and so on. Absent for classic builds. */
   mods?: { cost: number; mass: number; hp: number; thrust: number; motorDraw: number; capacity: number };
 }
@@ -212,6 +215,7 @@ export function serialize(bp: Blueprint): string {
     `extras: ${bp.extras.join(", ")}`,
     `program:`,
     bp.program.trimEnd(),
+    ...(bp.scoutProgram?.trim() ? ["", "scout program:", bp.scoutProgram.trimEnd()] : []),
     "",
   ].join("\n");
 }
@@ -227,8 +231,10 @@ export function parseBlueprint(text: string): ParseResult {
   const errors: string[] = [];
   const lines = text.replace(/\r/g, "").split("\n").filter((l) => !/^\s*```/.test(l));
   const progAt = lines.findIndex((l) => /^\s*program\s*:?\s*$/i.test(l));
+  const scoutAt = lines.findIndex((l, i) => i > progAt && /^\s*scout\s+program\s*:?\s*$/i.test(l));
   const head = progAt === -1 ? lines : lines.slice(0, progAt);
-  const program = progAt === -1 ? "" : lines.slice(progAt + 1).join("\n").trimEnd();
+  const program = progAt === -1 ? "" : lines.slice(progAt + 1, scoutAt === -1 ? undefined : scoutAt).join("\n").trimEnd();
+  const scoutProgram = scoutAt === -1 ? "" : lines.slice(scoutAt + 1).join("\n").trimEnd();
   if (progAt === -1) errors.push('No "program:" line found. Put the code after a line that says program:');
   const kv: Record<string, string> = {};
   for (const raw of head) {
@@ -240,7 +246,7 @@ export function parseBlueprint(text: string): ParseResult {
     kv[key] = m[2].trim().toLowerCase();
   }
   if (kv.drive === "treads" || kv.drive === "tread") kv.drive = "tracks";
-  const bp: Blueprint = { ...DEFAULT_BLUEPRINT, sensors: [], extras: [], program };
+  const bp: Blueprint = { ...DEFAULT_BLUEPRINT, sensors: [], extras: [], program, ...(scoutProgram ? { scoutProgram } : {}) };
   for (const [key, list] of ONE) {
     const v = kv[key];
     if (!v) { errors.push(`Missing "${key}:". Choose one of: ${list.map((p) => p.id).join(", ")}.`); continue; }

@@ -268,7 +268,7 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
       elevUpdate = (ep) => { cab.position.set(el.x, ep * FH, el.y); dirty = true; };
     }
     // Button-and-door machine and cargo crate (ground floor).
-    let machineUpdate: (f: { go?: number; cx?: number; cy?: number; cc?: number }) => void = () => {};
+    let machineUpdate: (f: { go?: number; cx?: number; cy?: number; cc?: number; sx?: number; sy?: number; ss?: number }) => void = () => {};
     {
       const box3 = (w: number, h: number, d: number, color: number) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color }));
       const gt = world.gate;
@@ -278,10 +278,22 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
         door = box3(gt.thick, 2.6, gt.half * 2, 0xc2603a); door.position.set(gt.wx + gt.thick / 2, 1.3, gt.y); scene.add(door);
         btn = new THREE.Mesh(new THREE.CylinderGeometry(BUTTON_R, BUTTON_R, 0.1, 24), new THREE.MeshBasicMaterial({ color: 0xffc850 })); btn.position.set(gt.button.x, 0.06, gt.button.y); scene.add(btn);
       }
+      const scoutMesh = bp.extras.includes("scout_bay") ? new THREE.Group() : null;
+      if (scoutMesh) {
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.14, 0.5), new THREE.MeshLambertMaterial({ color: 0x7fd18b }));
+        scoutMesh.add(body);
+        for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.04, 0.34), new THREE.MeshLambertMaterial({ color: 0x2f353d })); r.position.set(dx * 0.34, 0.1, dz * 0.34); scoutMesh.add(r); }
+        scoutMesh.visible = false; scene.add(scoutMesh);
+      }
       const crateMesh = world.crate ? box3(CRATE_R * 2, CRATE_R * 2, CRATE_R * 2, 0xb8864a) : null;
       if (crateMesh) scene.add(crateMesh);
       machineUpdate = (f) => {
         if (door && btn) { const open = !!f.go; door.position.y = open ? -1.5 : 1.3; (btn.material as THREE.MeshBasicMaterial).color.setHex(open ? 0x7fd18b : 0xffc850); }
+        if (scoutMesh) {
+          const out = f.ss !== undefined && f.ss !== 0 && f.sx !== undefined && f.sy !== undefined;
+          scoutMesh.visible = out;
+          if (out) { scoutMesh.position.set(f.sx!, f.ss === 1 ? 2.2 : 0.2, f.sy!); }
+        }
         if (crateMesh && f.cx !== undefined && f.cy !== undefined) crateMesh.position.set(f.cx, CRATE_R + (f.cc ? 0.5 : 0), f.cy);
       };
     }

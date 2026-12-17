@@ -222,9 +222,9 @@ const SENS = (d: ComponentDef) => SENSORS.find((s) => s.id === d.legacy!.id)!.dr
  * Turns a valid graph into the classic blueprint the simulation understands. The first part of each kind fills the classic slot;
  * every additional part is added as a modifier, so extra batteries, motors and armour all count.
  */
-export function graphToBlueprint(g: RobotGraph, program: string): Blueprint | null {
+export function graphToBlueprint(g: RobotGraph, program: string, scoutProgram?: string): Blueprint | null {
   if (graphErrors(g).length) return null;
-  const bp: Blueprint = { ...DEFAULT_BLUEPRINT, sensors: [], extras: [], program };
+  const bp: Blueprint = { ...DEFAULT_BLUEPRINT, sensors: [], extras: [], program, ...(scoutProgram ? { scoutProgram } : {}) };
   const mods = { cost: 0, mass: 0, hp: 0, thrust: 0, motorDraw: 0, capacity: 0 };
   const taken = new Set<string>();
   // A stable order so the same graph always gives the same blueprint.

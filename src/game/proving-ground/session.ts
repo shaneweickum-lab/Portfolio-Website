@@ -74,7 +74,7 @@ export class SessionStore {
   setBlueprint(blueprint: Blueprint) { this.set({ blueprint, graph: null, started: true, run: null, stress: null, errors: [] }); }
   /** A modular build. The simulation's blueprint is derived from it; while it is not a valid robot the old blueprint stays and launching is blocked. */
   setGraph(graph: RobotGraph) {
-    const bp = graphToBlueprint(graph, this.state.blueprint.program);
+    const bp = graphToBlueprint(graph, this.state.blueprint.program, this.state.blueprint.scoutProgram);
     this.set({ graph, blueprint: bp ?? this.state.blueprint, started: true, run: null, stress: null, errors: [] });
   }
   /** Why the current build cannot launch, or an empty list. */
@@ -113,7 +113,7 @@ export class SessionStore {
         if (Array.isArray(j.library)) patch.library = j.library.filter((e) => e && typeof e.id === "string" && typeof e.text === "string" && typeof e.name === "string").slice(0, 40);
         if (j.started) patch.started = true;
         if (j.blind === true) patch.blind = true;
-        if (typeof j.graph === "string" && j.graph) { const g = parseGraph(j.graph); if (g.ok) { patch.graph = g.graph; const b = graphToBlueprint(g.graph, (patch.blueprint ?? this.state.blueprint).program); if (b) patch.blueprint = b; } }
+        if (typeof j.graph === "string" && j.graph) { const g = parseGraph(j.graph); if (g.ok) { patch.graph = g.graph; const b = graphToBlueprint(g.graph, (patch.blueprint ?? this.state.blueprint).program, (patch.blueprint ?? this.state.blueprint).scoutProgram); if (b) patch.blueprint = b; } }
       }
     } catch { /* corrupt data: ignore */ }
     this.state = { ...this.state, ...patch };

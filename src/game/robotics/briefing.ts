@@ -238,6 +238,20 @@ export const CHALLENGES: Challenge[] = [
       objects: ["1 patrol drone on a 6 to 12 unit line, 2 to 3.8 units per second. A hit costs 25 damage."],
     },
   },
+  {
+    id: "scout-ahead",
+    name: "Scout Ahead",
+    tagline: "Send something small to look first.",
+    story: "A long crossing with a bigger budget, built for a robot that carries a scout. The scout flies over everything and can tell you what it sees, if you teach the two of you to talk.",
+    limit: 90,
+    budget: { cost: 150, mass: 50 },
+    gen: { rocks: [4, 6], pits: [2, 3], floods: [1, 1], belts: [0, 0], shutters: [0, 0], drones: [1, 1] },
+    intel: {
+      hazards: ["2 to 3 bottomless pits, positions unknown", "4 to 6 boulders, layout unknown"],
+      terrain: ["1 flood channel that comes and goes, position unknown."],
+      objects: ["1 patrol drone on a 6 to 12 unit line, 2 to 3.8 units per second. A hit costs 25 damage.", "Your scout (if you fit a scout bay) flies over everything, so none of the above can hurt it, but it only has 45 energy."],
+    },
+  },
 ];
 
 export const getChallenge = (id: string) => CHALLENGES.find((c) => c.id === id);
