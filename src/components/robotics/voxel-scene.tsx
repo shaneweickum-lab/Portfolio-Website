@@ -93,7 +93,7 @@ export function buildRobot(bp: Blueprint, quality: Quality = "medium") {
     const { fixed, groups } = splitAnimated(part);
     if (fixed.shapes.length) { const mesh = make(fixed); group.add(mesh); bySlot.set(part.slot, mesh); }
     for (const g of groups) {
-      const pivot: [number, number, number] = g.anim.kind === "wheel" ? g.anim.pivot : [0, 0, 0];
+      const pivot: [number, number, number] = g.anim.kind === "wheel" || g.anim.kind === "leg" ? g.anim.pivot : [0, 0, 0];
       const mesh = make(g.part, pivot);
       const holder = new THREE.Group();
       holder.position.set(pivot[0] * VOXEL, pivot[1] * VOXEL, pivot[2] * VOXEL);
@@ -534,6 +534,12 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
       setDust(idx);
       for (const a of robotAnims) {
         if (a.anim.kind === "wheel") a.obj.rotation.z = -(a.anim.side === "l" ? wa.l[idx] : wa.r[idx]);
+        else if (a.anim.kind === "leg") {
+          // Trot: diagonal pairs swing together. The leg sweeps about its hip and lifts while it swings forward.
+          const ph = (a.anim.side === "l" ? wa.l[idx] : wa.r[idx]) * 0.5 + a.anim.phase * Math.PI;
+          a.obj.rotation.y = Math.sin(ph) * 0.32 * (a.anim.side === "l" ? 1 : -1);
+          a.obj.position.y = a.anim.pivot[1] * VOXEL + Math.max(0, Math.cos(ph)) * 0.09;
+        }
         else a.obj.position.z = (a.anim.dir * (f.cc ? 0.12 : 0)); // jaws close inward on held cargo
       }
       floorUpdates.forEach((u) => u(t));
