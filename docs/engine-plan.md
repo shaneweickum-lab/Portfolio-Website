@@ -1,6 +1,46 @@
-# A custom engine for the Proving Ground, and a path to Steam
+# A custom engineering-robotics engine, its editions, and a path to Steam
 
-Status: **plan only.** Nothing in this document has been built yet, except where marked "exists".
+Status: mostly a plan. What exists is marked "exists". The physics core in `src/engine/` was started on 2026-12-17.
+
+## The vision
+
+One engine, built around engineering robotics, that holds the game and every later edition:
+
+| Edition | Medium | What the player engineers | Real physics it needs |
+| --- | --- | --- | --- |
+| **The Proving Ground** (playable) | Ground | Robots: sensors, programs, budgets, hazard courses | Rigid-body motion, friction, collisions, power |
+| **Into the Abyss** (add-on) | Underwater | Submersibles, pressure hulls, ballast, thrusters, sonar, tethers | Hydrostatic pressure, buoyancy, drag, currents, light attenuation, sound in water, temperature |
+| **Beyond the Horizon** (edition) | Space and other worlds | Rockets, satellites, landers, rovers; and whole star systems to build challenges in | Rocket equation and staging, orbital mechanics (two-body and n-body), atmospheres and re-entry heating, surface gravity per body, communication delay, solar power by distance |
+
+Each edition is a **pack** on the shared engine: its own parts, hazards, world generators, sensors and physics models, with the same building, programming, testing and debrief loop. Packs can meet: Europa and Titan in the Solar System preset are marked as having oceans, so a Beyond the Horizon mission can end with an Into the Abyss dive.
+
+### Fidelity, honestly
+
+"Everything we experience in the real world" is the direction, not a promise. A game must run in real time on a laptop or phone, so each model is chosen to be **correct for what it teaches** and tested against known results:
+
+- Exact laws where they are cheap: gravity, the rocket equation, hydrostatic pressure, buoyancy, Kepler's laws.
+- Standard engineering models where the full physics is too costly: quadratic drag with a drag coefficient, an exponential atmosphere, Beer-Lambert light loss.
+- Simplified where the cost is prohibitive, and labelled as such in game: turbulence, real weather, structural finite-element analysis, combustion chemistry.
+
+Every model will be listed in-game with its assumptions, so students learn where the simplification is.
+
+## Built so far (`src/engine/`, tested in `tests/engine-physics.test.ts`)
+
+- `core/units.ts`: SI constants (standard gravity, atmosphere and AU are exact by definition; others are rounded reference values).
+- `core/loop.ts`: fixed-step clock, independent of frame rate, with protection against a slow machine spiralling.
+- `core/rng.ts`: the seeded generator, moved into the engine; the game re-exports it.
+- `math/vec3.ts`: vector helpers.
+- `physics/integrators.ts`: semi-implicit Euler, velocity Verlet (symplectic, for orbits) and RK4 (for drag).
+- `physics/fluid.ts`: pressure at depth, crush depth, buoyancy, net lift, quadratic drag, terminal speed, exponential atmosphere, light attenuation.
+- `physics/rocket.ts`: Tsiolkovsky delta-v, propellant needed, mass flow, thrust-to-weight, multi-stage stacks.
+- `space/orbit.ts`: circular and escape speed, period, vis-viva, orbital elements from a state vector, Hohmann transfers, Kepler's equation, n-body Verlet, system energy.
+- `space/system.ts`: a simplified Solar System preset (Sun, eight planets, Moon, Europa, Titan; coplanar Keplerian orbits; approximate public values) and a seeded **star-system generator** (star mass, frost line, rocky and giant worlds, moons, atmospheres, oceans).
+- `editions.ts`: the three editions and their status.
+
+Tests check these against textbook results: about 2 atm at 10 m of seawater, about 7.67 km/s at 400 km, 11.19 km/s escape speed, about 92 minutes per low orbit, 3.8 to 4.0 km/s for LEO to GEO by Hohmann transfer, one year at 1 AU, a 27.4-day Moon, Earth, Mars and Moon surface gravity, energy conservation over ten orbits and over a simulated year, RK4 reaching the analytic terminal speed, and deterministic, well-spaced generated systems.
+
+Not built: anything playable in the two new editions, a solar-system editor screen, re-entry heating, communication delay, sonar, currents, thermal models, rendering of space or water.
+
 
 ## Where we start
 
@@ -41,7 +81,7 @@ Rules: the sim never imports the renderer; everything the sim needs is plain dat
 
 **Recommendation: C.** Build the custom renderer and engine layers in TypeScript first (they are needed under every option), ship to Steam in a shell, and move the sim to native code only if measurements say so.
 
-## Phases
+## Phases (engine)
 
 1. **Engine boundary.** Move engine code into `src/engine/` with no React or Next.js imports; the game imports the engine, never the reverse. Add a headless runner (already effectively there for tests).
 2. **Custom renderer (WebGL2).** Our own scene graph, mesh upload, PBR-lite materials, one shadowed light, instancing for hazards, render-to-texture for previews. Replace three.js in `voxel-scene.tsx` and `assembly-view.tsx`. Keep a visual-diff test of the arena at fixed seeds.
@@ -58,3 +98,12 @@ Rules: the sim never imports the renderer; everything the sim needs is plain dat
 - Whether the Steam version is paid, and its relationship to the courses on the website.
 - A studio or publisher name for Steam, and who owns the Steamworks account (Valve charges an app fee per title).
 - Whether shared challenges on the website need accounts, moderation and a database (Steam Workshop handles this on Steam).
+
+## Phases (editions)
+
+1. **Physics core** (started): the formulas above, tested.
+2. **Pack interface.** Move the Proving Ground's parts, hazards and generator behind a pack interface, so editions plug in the same way.
+3. **Into the Abyss vertical slice.** A 2D side-view dive: a submersible with ballast, thrusters and a pressure-rated hull; depth, pressure, darkness and currents; sonar and a tether as sensors; procedurally generated trenches and wrecks; ten challenges.
+4. **Beyond the Horizon vertical slice.** A rocket builder (stages, engines, tanks, fairings), launch through an atmosphere to orbit, a Hohmann transfer to the Moon or Mars, and a rover landing on a body using the Proving Ground's ground robots with that body's gravity.
+5. **Star-system editor.** Like the Challenge Editor: pick or generate a star system, edit its bodies, and set mission goals (orbit, land, return, relay coverage). The generator above is the starting point.
+6. **Higher fidelity** where it teaches something: re-entry heating, communication delay and line of sight, solar power by distance, thermal limits, structural loads.
