@@ -23,7 +23,7 @@ export type ShapeSpec =
   | { type: "sphere"; radius: number; hemisphere?: boolean; axis?: Axis }
   | { type: "capsule"; radius: number; length: number; axis?: Axis }
   | { type: "torus"; radius: number; tube: number; axis?: Axis }
-  | { type: "wedge"; size: Vec3 };
+  | { type: "wedge"; size: Vec3; /** slope up toward +x instead of -x */ flip?: boolean };
 
 const empty = (): MeshData => ({ positions: [], normals: [], indices: [] });
 
@@ -145,11 +145,12 @@ function polyhedron(verts: Vec3[], faces: number[][]): MeshData {
   }
   return m;
 }
-function wedge(size: Vec3): MeshData {
+function wedge(size: Vec3, flip = false): MeshData {
   const [w, h, d] = size.map((s) => s / 2);
   // High at the back (-x), sloping to zero height at the front (+x).
   const v: Vec3[] = [[-w, -h, -d], [w, -h, -d], [w, -h, d], [-w, -h, d], [-w, h, -d], [-w, h, d]];
-  return polyhedron(v, [[0, 1, 2, 3], [0, 3, 5, 4], [1, 4, 5, 2].reverse(), [0, 4, 1], [3, 2, 5]]);
+  const vv: Vec3[] = flip ? v.map(([x, y, z]) => [-x, y, z] as Vec3) : v;
+  return polyhedron(vv, [[0, 1, 2, 3], [0, 3, 5, 4], [1, 4, 5, 2].reverse(), [0, 4, 1], [3, 2, 5]]);
 }
 
 /** Rotate y-up data so its axis points along the requested axis. */
@@ -168,7 +169,7 @@ export function buildShape(spec: ShapeSpec, d: Detail): MeshData {
     case "sphere": return reaxis(sphere(spec.radius, !!spec.hemisphere, d.radial), spec.axis ?? "y");
     case "capsule": return reaxis(capsule(spec.radius, spec.length, d.radial), spec.axis ?? "y");
     case "torus": return reaxis(torus(spec.radius, spec.tube, d.radial), spec.axis ?? "y");
-    case "wedge": return wedge(spec.size);
+    case "wedge": return wedge(spec.size, spec.flip);
   }
 }
 

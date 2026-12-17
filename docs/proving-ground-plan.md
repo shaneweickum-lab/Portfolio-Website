@@ -292,3 +292,10 @@ Security stance carried forward: controllers only ever run inside the existing w
 - Geometry budgets (measured, triangles for a fully loaded armoured wheeled robot): level 1 = 6.7k, level 2 = 15.7k, level 3 = 33.5k; a simple robot is 2.4k / 6k / 13k. Draw calls: 7 slot meshes + 4 wheels + 2 grabber jaws. A test enforces <=8k / 18k / 40k triangles and <=16 draw calls.
 - These are GEOMETRY counts on a desktop (software GL). They are not frame times and not measured on any phone or tablet. Real-device budgets (frame time, memory, battery) are still not established; do not read these numbers as proof of mobile performance.
 - NOT built: stairs/elevator-door/conveyor/belt redesign, trailers, warehouse/urban/marine/natural scene modules, vegetation, water surfaces, instancing of repeated props, adaptive resolution, offscreen suspension, occlusion culling.
+
+### Graphics Batch 4/6 (continued) — stairs, conveyors and a real submission measurement — BUILT
+- `props.ts`: staircase (rounded treads, side stringers via a new `flip` wedge, posts kept below the landing) and conveyor (rounded bed, rails, end rollers) replace the voxel stairs and flat belt slab. Tests check full rise, that the highest tread is toward +x, and that both stay within the sim's footprints.
+- Known pre-existing quirk, not changed: in some top-down views the upper floor slab hides the staircase beneath it.
+- `?perf` hook + `scripts/pg-perf.cjs`: reports what the arena actually submits to WebGL (draw calls, triangles) and the CPU time spent in `render()`. Measured on Lift Lobby in software GL (swiftshader, desktop Chromium): Low 32 draw calls / 34.9k triangles / 1.4 ms; Medium 31 / 40.0k / 1.6 ms; High 34 / 53.2k / 1.5 ms CPU per render. The arena renders on demand (only when something changes), so steady-state cost between frames is near zero.
+- These are NOT phone measurements. Software GL says nothing about real GPU frame time, memory or battery. Budgets for real devices remain unset until the script is run on actual phones/tablets (it works against any reachable URL with the flag on).
+- NOT built: elevator door panels, trailers, new scene families, adaptive resolution.

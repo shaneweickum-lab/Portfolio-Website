@@ -282,9 +282,7 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
 
     for (const st of world.stairs) {
       if (st.from !== k) continue;
-      const n = 10, steps: Vox[] = [];
-      for (let i = 0; i < n; i++) for (let yy = 0; yy <= Math.floor(((i + 1) * FH) / n); yy++) for (let zz = 0; zz < Math.round(st.h); zz++) steps.push({ x: i, y: yy - 1, z: zz, c: i % 2 ? 0x8a8070 : 0x9a9080 });
-      const m = voxelMesh(steps, 1); m.scale.set((st.w / n), FH / Math.max(1, Math.floor(FH)) , 1); m.position.set(st.x, 0, st.y); layer.add(m);
+      const sm = shapesMesh(props.stairShapes(st.w, st.h, FH, 10), quality); sm.position.set(st.x + st.w / 2, 0, st.y + st.h / 2); layer.add(sm);
     }
     const place = (voxels: Vox[], size: number, x: number, z: number, lift = 0) => {
       const m = voxelMesh(voxels, size, true); m.position.x += x; m.position.z += z; m.position.y = lift; layer.add(m); return m;
@@ -301,7 +299,7 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
     const flat = (w: number, h: number, d: number, color: number, opacity = 1) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color, transparent: opacity < 1, opacity }));
     const floods = fw.floods.map((f) => { const m = flat(f.w, 0.4, ARENA.h, 0x3d9bd1, 0.5); m.position.set(f.x0 + f.w / 2, 0.15, ARENA.h / 2); layer.add(m); return { f, m }; });
     const belts = fw.belts.map((b) => {
-      const base = flat(b.w, 0.14, b.h, 0x6d6130); base.position.set(b.x0 + b.w / 2, 0.07, b.y0 + b.h / 2); layer.add(base);
+      const base = shapesMesh(props.conveyorShapes(b.w, b.h), quality); base.position.set(b.x0 + b.w / 2, 0, b.y0 + b.h / 2); layer.add(base);
       const stripes = Array.from({ length: Math.ceil(b.h / 1.2) }, () => { const s = flat(b.w - 0.3, 0.05, 0.28, 0xd9b84a); layer.add(s); return s; });
       return { b, stripes };
     });
@@ -433,7 +431,20 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
     const { w, h } = resize(); camera.aspect = w / h; camera.updateProjectionMatrix();
     api.current.setMode(latest.current.eff);
     setFrame(latest.current.frame);
-    const loop = () => { if (stop) return; controls.update(); if (dirty) { renderer.render(scene, camera); dirty = false; } raf = requestAnimationFrame(loop); };
+    // Dev measurement hook (?perf in the URL): real draw calls and triangles submitted, and CPU time spent in render().
+    const perfOn = typeof location !== "undefined" && new URLSearchParams(location.search).has("perf");
+    const perf = { frames: 0, cpuMs: 0, calls: 0, triangles: 0 };
+    if (perfOn) (window as unknown as { __pgPerf?: typeof perf }).__pgPerf = perf;
+    const loop = () => {
+      if (stop) return;
+      controls.update();
+      if (dirty) {
+        const t0 = perfOn ? performance.now() : 0;
+        renderer.render(scene, camera); dirty = false;
+        if (perfOn) { perf.frames++; perf.cpuMs += performance.now() - t0; perf.calls = renderer.info.render.calls; perf.triangles = renderer.info.render.triangles; }
+      }
+      raf = requestAnimationFrame(loop);
+    };
     loop();
     return () => {
       stop = true; cancelAnimationFrame(raf); ro.disconnect(); controls.dispose();
