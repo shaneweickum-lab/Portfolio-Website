@@ -10,7 +10,7 @@ import {
   BookMarked, CalendarDays, ChevronLeft, ChevronRight, Compass, Download, Eye, GraduationCap, Hash, Home, LogOut,
   Blocks, Cpu, FlaskConical, Hammer, MoreHorizontal, Moon, NotebookPen, ScrollText, Scale, Settings, Sparkles, Users, WandSparkles, Wind, X,
 } from "lucide-react";
-import { isPortalPath } from "@/components/site-chrome";
+import { isGamePath, isPortalPath } from "@/components/site-chrome";
 import { useWaiting } from "./use-waiting";
 import { useInstall } from "@/components/pwa/install";
 import { forgetPushOnThisDevice } from "@/components/pwa/client-push";
@@ -558,7 +558,7 @@ function SheetList({ items, pathname, waiting, onClose, extra }: { items: SheetI
  */
 export function AppShell() {
   const pathname = usePathname();
-  if (pathname === "/admin" || pathname.startsWith("/admin/")) return null;
+  if (pathname === "/admin" || pathname.startsWith("/admin/") || isGamePath(pathname)) return null;
   const portal = isPortalPath(pathname);
   const context: ShellContext = portal ? "sanctuary" : "site";
   return (

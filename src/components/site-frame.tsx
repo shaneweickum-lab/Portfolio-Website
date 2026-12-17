@@ -6,7 +6,7 @@ import {
   BookMarked, Blocks, CalendarDays, Compass, Cpu, Eye, GraduationCap, Hash, Home, Moon, ScrollText, Scale, Sparkles, Wind,
   type LucideIcon,
 } from "lucide-react";
-import { isPortalPath } from "@/components/site-chrome";
+import { isGamePath, isPortalPath } from "@/components/site-chrome";
 import { HOME_PATH } from "@/lib/features";
 import { wingForPath } from "@/lib/wings";
 
@@ -120,7 +120,7 @@ function SiteSidebar() {
 export function SiteFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const bare =
-    pathname === "/admin" || pathname.startsWith("/admin/") || isPortalPath(pathname) || /^\/client\/(login|signup)(\/|$)/.test(pathname);
+    pathname === "/admin" || pathname.startsWith("/admin/") || isGamePath(pathname) || isPortalPath(pathname) || /^\/client\/(login|signup)(\/|$)/.test(pathname);
   if (bare) return <>{children}</>;
   return (
     <div className="mx-auto w-full max-w-[88rem] lg:grid lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:gap-6 lg:pl-10">

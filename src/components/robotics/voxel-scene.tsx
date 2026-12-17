@@ -7,6 +7,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { RENDER_SETTINGS, type Quality } from "@/game/proving-ground/quality";
 import { PROPS, VOXEL, robotParts, type Slot, type Vox } from "@/game/robotics/voxel";
 import type { Blueprint } from "@/game/robotics/parts";
 import { DT, type RunResult } from "@/game/robotics/sim";
@@ -47,9 +48,10 @@ function lights(scene: THREE.Scene) {
   scene.add(sun);
 }
 
-function makeRenderer(host: HTMLElement) {
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+function makeRenderer(host: HTMLElement, quality: Quality = "high") {
+  const q = RENDER_SETTINGS[quality];
+  const renderer = new THREE.WebGLRenderer({ antialias: q.antialias, alpha: false });
+  renderer.setPixelRatio(Math.min(q.pixelRatioCap, window.devicePixelRatio || 1));
   renderer.domElement.style.display = "block";
   renderer.domElement.style.width = "100%";
   renderer.domElement.style.height = "100%";
@@ -75,7 +77,7 @@ export function buildRobot(bp: Blueprint) {
 }
 
 /** The workbench: orbit the robot, click a part to choose its slot. */
-export function WorkbenchView({ bp, selected, onSelect, onFail }: { bp: Blueprint; selected: Slot; onSelect: (s: Slot) => void; onFail?: () => void }) {
+export function WorkbenchView({ bp, selected, onSelect, onFail, quality }: { bp: Blueprint; selected: Slot; onSelect: (s: Slot) => void; onFail?: () => void; quality?: Quality }) {
   const host = useRef<HTMLDivElement>(null);
   const live = useRef<{ highlight: (s: Slot) => void } | null>(null);
   const selRef = useRef(selected);
@@ -87,7 +89,7 @@ export function WorkbenchView({ bp, selected, onSelect, onFail }: { bp: Blueprin
     if (!el) return;
     let stop = false, raf = 0;
     let ctx: ReturnType<typeof makeRenderer>;
-    try { ctx = makeRenderer(el); } catch { cbs.current.onFail?.(); return; }
+    try { ctx = makeRenderer(el, quality); } catch { cbs.current.onFail?.(); return; }
     const { renderer, resize } = ctx;
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x0e1819);
@@ -137,25 +139,27 @@ export function WorkbenchView({ bp, selected, onSelect, onFail }: { bp: Blueprin
     };
     // Rebuild when the blueprint's parts change; the selection highlight is applied separately below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bp.chassis, bp.drive, bp.motor, bp.battery, bp.cpu, bp.sensors.join(","), bp.extras.join(",")]);
+  }, [bp.chassis, bp.drive, bp.motor, bp.battery, bp.cpu, bp.sensors.join(","), bp.extras.join(","), quality]);
 
   useEffect(() => { live.current?.highlight(selected); }, [selected]);
   return <div ref={host} className="h-full w-full touch-none" role="img" aria-label="3D view of your robot. Drag to rotate, click a part to choose it." />;
 }
 
 /** The arena replay in voxel 3D. Rebuilt for each run; the frame is applied cheaply as it changes. */
-export function ArenaView({ res, bp, frame, follow, onFail }: { res: RunResult; bp: Blueprint; frame: number; follow: boolean; onFail?: () => void }) {
+export type CamMode = "follow" | "orbit" | "top" | "iso";
+export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFail }: { res: RunResult; bp: Blueprint; frame: number; follow?: boolean; mode?: CamMode; quality?: Quality; onFail?: () => void }) {
   const host = useRef<HTMLDivElement>(null);
-  const api = useRef<{ setFrame: (i: number) => void; setFollow: (f: boolean) => void } | null>(null);
-  const latest = useRef({ frame, follow, onFail });
-  useEffect(() => { latest.current = { frame, follow, onFail }; });
+  const api = useRef<{ setFrame: (i: number) => void; setMode: (m: CamMode) => void } | null>(null);
+  const eff: CamMode = mode ?? (follow ? "follow" : "orbit");
+  const latest = useRef({ frame, eff, onFail });
+  useEffect(() => { latest.current = { frame, eff, onFail }; });
 
   useEffect(() => {
     const el = host.current;
     if (!el) return;
     let stop = false, raf = 0, dirty = true;
     let ctx: ReturnType<typeof makeRenderer>;
-    try { ctx = makeRenderer(el); } catch { latest.current.onFail?.(); return; }
+    try { ctx = makeRenderer(el, quality); } catch { latest.current.onFail?.(); return; }
     const { renderer, resize } = ctx;
     const world = res.world;
     const scene = new THREE.Scene();
@@ -271,7 +275,7 @@ export function ArenaView({ res, bp, frame, follow, onFail }: { res: RunResult; 
     trail.geometry.setAttribute("position", new THREE.BufferAttribute(pts, 3));
     trail.frustumCulled = false; scene.add(trail);
 
-    let follow = latest.current.follow;
+    let follow = latest.current.eff === "follow";
     const camTarget = new THREE.Vector3();
     const setFrame = (i: number) => {
       const idx = Math.max(0, Math.min(res.frames.length - 1, i));
@@ -289,15 +293,19 @@ export function ArenaView({ res, bp, frame, follow, onFail }: { res: RunResult; 
     };
     api.current = {
       setFrame,
-      setFollow: (v) => {
-        follow = v;
-        if (!v) { camera.position.set(ARENA.w / 2, 30 + top * 1.6, ARENA.h / 2 + 30 + top); controls.target.set(ARENA.w / 2, top, ARENA.h / 2); }
+      setMode: (m) => {
+        follow = m === "follow";
+        const cx = ARENA.w / 2, cz = ARENA.h / 2;
+        if (m === "orbit") { camera.position.set(cx, 30 + top * 1.6, cz + 30 + top); controls.target.set(cx, top, cz); }
+        if (m === "top") { camera.position.set(cx, 52 + top * 2, cz + 0.01); controls.target.set(cx, top, cz); }
+        if (m === "iso") { camera.position.set(cx + 30 + top, 28 + top * 1.4, cz + 30 + top); controls.target.set(cx, top, cz); }
         dirty = true;
       },
     };
     const ro = new ResizeObserver(() => { const { w, h } = resize(); camera.aspect = w / h; camera.updateProjectionMatrix(); dirty = true; });
     ro.observe(el);
     const { w, h } = resize(); camera.aspect = w / h; camera.updateProjectionMatrix();
+    api.current.setMode(latest.current.eff);
     setFrame(latest.current.frame);
     const loop = () => { if (stop) return; controls.update(); if (dirty) { renderer.render(scene, camera); dirty = false; } raf = requestAnimationFrame(loop); };
     loop();
@@ -305,8 +313,8 @@ export function ArenaView({ res, bp, frame, follow, onFail }: { res: RunResult; 
       stop = true; cancelAnimationFrame(raf); ro.disconnect(); controls.dispose();
       disposeTree(scene); renderer.dispose(); renderer.domElement.remove(); api.current = null;
     };
-  }, [res, bp]);
+  }, [res, bp, quality]);
 
-  useEffect(() => { api.current?.setFollow(follow); api.current?.setFrame(frame); }, [frame, follow]);
+  useEffect(() => { api.current?.setMode(eff); api.current?.setFrame(frame); }, [frame, eff]);
   return <div ref={host} className="h-full w-full touch-none" role="img" aria-label="3D replay of the run. Drag to rotate, scroll to zoom." />;
 }
