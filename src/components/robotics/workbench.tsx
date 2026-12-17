@@ -6,6 +6,8 @@ import { Check } from "lucide-react";
 import { BATTERIES, CHASSIS, CPUS, DRIVES, EXTRAS, MOTORS, SENSORS, statsOf, type Blueprint, type Part } from "@/game/robotics/parts";
 import type { Slot } from "@/game/robotics/voxel";
 import type { Quality } from "@/game/proving-ground/quality";
+import { NO_OVERLAYS, type OverlayFlags } from "@/game/geometry/overlays";
+import { OverlayChips } from "./overlay-chips";
 
 const WorkbenchView = dynamic(() => import("./voxel-scene").then((m) => m.WorkbenchView), {
   ssr: false,
@@ -27,6 +29,7 @@ const SLOTS: SlotDef[] = [
 export function Workbench({ bp, budget, onChange, layout = "stack", quality }: { bp: Blueprint; budget: { cost: number; mass: number }; onChange: (b: Blueprint) => void; layout?: "stack" | "split"; quality?: Quality }) {
   const [slot, setSlot] = useState<Slot>("chassis");
   const [fail, setFail] = useState(false);
+  const [ov, setOv] = useState<OverlayFlags>(NO_OVERLAYS);
   const st = statsOf(bp);
   const def = SLOTS.find((s) => s.id === slot) ?? SLOTS[0];
   const chosen = (id: string) => (def.multi ? (bp[def.key] as string[]).includes(id) : bp[def.key] === id);
@@ -47,8 +50,9 @@ export function Workbench({ bp, budget, onChange, layout = "stack", quality }: {
 
   const split = layout === "split";
   const view = !fail ? (
-    <div className={split ? "h-full w-full overflow-hidden" : "h-64 overflow-hidden rounded-xl border border-signal/15 sm:h-72"}>
-      <WorkbenchView bp={bp} selected={slot} onSelect={setSlot} onFail={() => setFail(true)} quality={quality} />
+    <div className={split ? "relative h-full w-full overflow-hidden" : "relative h-64 overflow-hidden rounded-xl border border-signal/15 sm:h-72"}>
+      <WorkbenchView bp={bp} selected={slot} onSelect={setSlot} onFail={() => setFail(true)} quality={quality} overlays={ov} />
+      <OverlayChips value={ov} onChange={setOv} className="pointer-events-auto absolute bottom-2 left-2" />
     </div>
   ) : null;
   const header = (

@@ -10,6 +10,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RENDER_SETTINGS, type Quality } from "@/game/proving-ground/quality";
 import { PROPS, VOXEL, type Slot, type Vox } from "@/game/robotics/voxel";
 import type { Blueprint } from "@/game/robotics/parts";
+import { overlayData, type OverlayFlags } from "@/game/geometry/overlays";
 import { rockMesh } from "@/game/geometry/terrain";
 import { wheelAngles } from "@/game/geometry/animate";
 import { mergePart, sculptRobot, splitAnimated, type Anim } from "@/game/geometry/sculpt";
@@ -106,13 +107,44 @@ export function buildRobot(bp: Blueprint, quality: Quality = "medium") {
   return { group, bySlot, meshes, anims };
 }
 
+/** Engineering overlays for a robot: centre-of-mass marker, footprint and sensor fields. Built once, toggled by visibility. */
+export function makeOverlays(bp: Blueprint, rangeCap = Infinity) {
+  const data = overlayData(bp);
+  const group = new THREE.Group();
+  const com = new THREE.Group(), foot = new THREE.Group(), sens = new THREE.Group();
+  const at = (v: [number, number, number]) => new THREE.Vector3(v[0] * VOXEL, v[1] * VOXEL, v[2] * VOXEL);
+  const marker = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 12), new THREE.MeshBasicMaterial({ color: 0xff5ca8, depthTest: false }));
+  marker.position.copy(at(data.com)); marker.renderOrder = 10;
+  const stem = new THREE.Line(new THREE.BufferGeometry().setFromPoints([at([data.com[0], 0, data.com[2]]), at(data.com)]), new THREE.LineBasicMaterial({ color: 0xff5ca8, depthTest: false }));
+  com.add(marker, stem);
+  const f = data.footprint, y = 0.02;
+  foot.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([at([f.x0, 0, f.z0]), at([f.x1, 0, f.z0]), at([f.x1, 0, f.z1]), at([f.x0, 0, f.z1])]).translate(0, y, 0), new THREE.LineBasicMaterial({ color: 0xe0b84c })));
+  for (const c of data.sensors) {
+    const range = Math.min(c.range, rangeCap), half = (Math.min(c.fov, 360) / 2) * (Math.PI / 180), h0 = (c.heading * Math.PI) / 180;
+    const n = Math.max(2, Math.ceil(c.fov / 12));
+    const pts: number[] = [];
+    for (let i = 0; i < n; i++) {
+      const a0 = h0 - half + (2 * half * i) / n, a1 = h0 - half + (2 * half * (i + 1)) / n;
+      pts.push(0, 0, 0, Math.cos(a0) * range, 0, Math.sin(a0) * range, Math.cos(a1) * range, 0, Math.sin(a1) * range);
+    }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(pts), 3));
+    const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x5eb8b2, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false }));
+    mesh.position.copy(at(c.origin)); mesh.position.y = 0.05; sens.add(mesh);
+  }
+  group.add(com, foot, sens);
+  const set = (o: OverlayFlags) => { com.visible = o.com; foot.visible = o.footprint; sens.visible = o.sensors; };
+  set({ com: false, footprint: false, sensors: false });
+  return { group, set, data };
+}
+
 /** The workbench: orbit the robot, click a part to choose its slot. */
-export function WorkbenchView({ bp, selected, onSelect, onFail, quality }: { bp: Blueprint; selected: Slot; onSelect: (s: Slot) => void; onFail?: () => void; quality?: Quality }) {
+export function WorkbenchView({ bp, selected, onSelect, onFail, quality, overlays }: { bp: Blueprint; selected: Slot; onSelect: (s: Slot) => void; onFail?: () => void; quality?: Quality; overlays?: OverlayFlags }) {
   const host = useRef<HTMLDivElement>(null);
-  const live = useRef<{ highlight: (s: Slot) => void } | null>(null);
+  const live = useRef<{ highlight: (s: Slot) => void; overlays: (o: OverlayFlags) => void } | null>(null);
+  const ovRef = useRef(overlays);
   const selRef = useRef(selected);
   const cbs = useRef({ onSelect, onFail });
-  useEffect(() => { selRef.current = selected; cbs.current = { onSelect, onFail }; });
+  useEffect(() => { selRef.current = selected; cbs.current = { onSelect, onFail }; ovRef.current = overlays; });
 
   useEffect(() => {
     const el = host.current;
@@ -141,7 +173,9 @@ export function WorkbenchView({ bp, selected, onSelect, onFail, quality }: { bp:
 
     const highlight = (s: Slot) => meshes.forEach((m) => { (m.material as THREE.MeshLambertMaterial).emissive.setHex(m.userData.slot === s ? 0x1f6f68 : 0x000000); });
     highlight(selRef.current);
-    live.current = { highlight };
+    const ov = makeOverlays(bp, 2.5); group.add(ov.group);
+    if (ovRef.current) ov.set(ovRef.current);
+    live.current = { highlight, overlays: ov.set };
 
     const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
     let down: { x: number; y: number } | null = null;
@@ -172,14 +206,16 @@ export function WorkbenchView({ bp, selected, onSelect, onFail, quality }: { bp:
   }, [bp.chassis, bp.drive, bp.motor, bp.battery, bp.cpu, bp.sensors.join(","), bp.extras.join(","), quality]);
 
   useEffect(() => { live.current?.highlight(selected); }, [selected]);
+  useEffect(() => { if (overlays) live.current?.overlays(overlays); }, [overlays]);
   return <div ref={host} className="h-full w-full touch-none" role="img" aria-label="3D view of your robot. Drag to rotate, click a part to choose it." />;
 }
 
 /** The arena replay in voxel 3D. Rebuilt for each run; the frame is applied cheaply as it changes. */
 export type CamMode = "follow" | "orbit" | "top" | "iso";
-export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFail }: { res: RunResult; bp: Blueprint; frame: number; follow?: boolean; mode?: CamMode; quality?: Quality; onFail?: () => void }) {
+export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFail, overlays }: { res: RunResult; bp: Blueprint; frame: number; follow?: boolean; mode?: CamMode; quality?: Quality; onFail?: () => void; overlays?: OverlayFlags }) {
   const host = useRef<HTMLDivElement>(null);
-  const api = useRef<{ setFrame: (i: number) => void; setMode: (m: CamMode) => void } | null>(null);
+  const api = useRef<{ setFrame: (i: number) => void; setMode: (m: CamMode) => void; setOverlays: (o: OverlayFlags) => void } | null>(null);
+  const ovLatest = useRef(overlays);
   const eff: CamMode = mode ?? (follow ? "follow" : "orbit");
   const latest = useRef({ frame, eff, onFail });
   useEffect(() => { latest.current = { frame, eff, onFail }; });
@@ -341,6 +377,7 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
     }
     const { group: robot, anims: robotAnims } = buildRobot(bp, quality);
     const wa = wheelAngles(res.frames);
+    const ov = makeOverlays(bp); robot.add(ov.group); if (ovLatest.current) ov.set(ovLatest.current);
     const robotRoot = new THREE.Group(); robotRoot.add(robot); robot.position.set(0, 0, 0); scene.add(robotRoot);
     const trail = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x5eb8b2 }));
     const pts = new Float32Array(res.frames.length * 3);
@@ -371,6 +408,7 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
     };
     api.current = {
       setFrame,
+      setOverlays: (o) => { ov.set(o); dirty = true; },
       setMode: (m) => {
         follow = m === "follow";
         const cx = ARENA.w / 2, cz = ARENA.h / 2;
@@ -393,6 +431,7 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
     };
   }, [res, bp, quality]);
 
+  useEffect(() => { ovLatest.current = overlays; if (overlays) api.current?.setOverlays(overlays); }, [overlays]);
   useEffect(() => { api.current?.setMode(eff); api.current?.setFrame(frame); }, [frame, eff]);
   return <div ref={host} className="h-full w-full touch-none" role="img" aria-label="3D replay of the run. Drag to rotate, scroll to zoom." />;
 }
