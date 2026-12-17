@@ -40,7 +40,17 @@ export interface Session {
   seekTime: number | null;
   /** Challenges made in the Challenge Editor, newest first. */
   customs: SavedChallenge[];
+  /** Fingerprint of the program last uploaded to the robot from the laboratory. Null until the first upload. */
+  uploaded: string | null;
 }
+
+/** What the robot's board holds is the program text. Changing it means the board is out of date until it is uploaded again. */
+export function programFingerprint(b: Blueprint): string {
+  return `${b.program}\u0000${b.scoutProgram ?? ""}`;
+}
+
+export const UPLOAD_MISSING = "Please upload the proper program to start the challenge. Open the laboratory and press Upload to robot.";
+export const UPLOAD_STALE = "The program was changed after the last upload, so the robot is still running the old one. Please upload the proper program to start the challenge.";
 
 /** Where the game's text lives on the device. The blueprint key is shared with the earlier Proving Ground page. */
 export const BLUEPRINT_KEY = "pg-draft-v1";
@@ -51,7 +61,7 @@ export interface Storage2 { getItem(k: string): string | null; setItem(k: string
 export function initialSession(): Session {
   return {
     scene: "menu", challengeId: CHALLENGES[0].id, blueprint: DEFAULT_BLUEPRINT, graph: null, run: null, stress: null, errors: [],
-    quality: "medium", camera: "follow", library: [], blind: false, certificates: [], started: false, seekTime: null, customs: [],
+    quality: "medium", camera: "follow", library: [], blind: false, certificates: [], started: false, seekTime: null, customs: [], uploaded: null,
   };
 }
 
@@ -88,8 +98,15 @@ export class SessionStore {
     const bp = bp0 && this.state.blueprint.cpp !== undefined ? { ...bp0, cpp: this.state.blueprint.cpp } : bp0;
     this.set({ graph, blueprint: bp ?? this.state.blueprint, started: true, run: null, stress: null, errors: [] });
   }
-  /** Why the current build cannot launch, or an empty list. */
-  buildProblems(): string[] { return this.state.graph ? graphErrors(this.state.graph) : []; }
+  /** Flashes the current program onto the robot, like uploading a sketch to a board. */
+  upload() { this.set((s) => ({ uploaded: programFingerprint(s.blueprint), started: true })); }
+  /** Why the current build cannot launch, or an empty list. A robot with no uploaded program does nothing, so that counts. */
+  buildProblems(): string[] {
+    const out = this.state.graph ? graphErrors(this.state.graph) : [];
+    if (this.state.uploaded === null) out.push(UPLOAD_MISSING);
+    else if (this.state.uploaded !== programFingerprint(this.state.blueprint)) out.push(UPLOAD_STALE);
+    return out;
+  }
   setChallenge(challengeId: string) { this.set((s) => ({ challengeId, run: null, stress: null, errors: [], started: true, blind: getChallenge(challengeId)?.blind ? true : s.blind })); }
 
   saveToLibrary(name: string) {
@@ -131,13 +148,14 @@ export class SessionStore {
     try {
       const raw = this.storage.getItem(SESSION_KEY);
       if (raw) {
-        const j = JSON.parse(raw) as Partial<{ challengeId: string; quality: string; camera: string; library: SavedBlueprint[]; started: boolean; graph: string; blind: boolean; certificates: Certificate[]; customs: SavedChallenge[] }>;
+        const j = JSON.parse(raw) as Partial<{ challengeId: string; quality: string; camera: string; library: SavedBlueprint[]; started: boolean; graph: string; blind: boolean; certificates: Certificate[]; customs: SavedChallenge[]; uploaded: string }>;
         if (typeof j.challengeId === "string" && getChallenge(j.challengeId)) patch.challengeId = j.challengeId;
         if (isQuality(j.quality)) patch.quality = j.quality;
         if (j.camera === "follow" || j.camera === "orbit" || j.camera === "top" || j.camera === "iso") patch.camera = j.camera;
         if (Array.isArray(j.library)) patch.library = j.library.filter((e) => e && typeof e.id === "string" && typeof e.text === "string" && typeof e.name === "string").slice(0, 40);
         if (j.started) patch.started = true;
         if (j.blind === true) patch.blind = true;
+        if (typeof j.uploaded === "string") patch.uploaded = j.uploaded;
         if (Array.isArray(j.customs)) patch.customs = j.customs.filter((c) => c && typeof c.id === "string" && typeof c.name === "string" && typeof c.savedAt === "number" && !!getChallenge(c.id)).slice(0, 40);
         if (Array.isArray(j.certificates)) patch.certificates = j.certificates.filter((c) => c && typeof c.trialId === "string" && typeof c.wins === "number" && typeof c.of === "number" && typeof c.at === "number" && typeof c.fingerprint === "string").slice(0, 20);
         if (typeof j.graph === "string" && j.graph) { const g = parseGraph(j.graph); if (g.ok) { patch.graph = g.graph; const cur = patch.blueprint ?? this.state.blueprint; const b = graphToBlueprint(g.graph, cur.program, cur.scoutProgram); if (b) patch.blueprint = cur.cpp !== undefined ? { ...b, cpp: cur.cpp } : b; } }
@@ -151,8 +169,8 @@ export class SessionStore {
     if (!this.storage) return;
     try {
       this.storage.setItem(BLUEPRINT_KEY, serializeEnvelope(this.state.blueprint));
-      const { challengeId, quality, camera, library, started, graph, blind, certificates, customs } = this.state;
-      this.storage.setItem(SESSION_KEY, JSON.stringify({ challengeId, quality, camera, library, started, blind, certificates, customs, graph: graph ? serializeGraph(graph) : "" }));
+      const { challengeId, quality, camera, library, started, graph, blind, certificates, customs, uploaded } = this.state;
+      this.storage.setItem(SESSION_KEY, JSON.stringify({ challengeId, quality, camera, library, started, blind, certificates, customs, uploaded, graph: graph ? serializeGraph(graph) : "" }));
     } catch { /* storage full or blocked */ }
   }
 }
