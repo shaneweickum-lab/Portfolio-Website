@@ -8,7 +8,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useDragControls, useReducedMotion } from "framer-motion";
 import {
   BookMarked, CalendarDays, ChevronLeft, ChevronRight, Compass, Download, Eye, GraduationCap, Hash, Home, LogOut,
-  Blocks, FlaskConical, Hammer, MoreHorizontal, Moon, NotebookPen, ScrollText, Scale, Settings, Sparkles, Users, WandSparkles, Wind, X,
+  Blocks, Cpu, FlaskConical, Hammer, MoreHorizontal, Moon, NotebookPen, ScrollText, Scale, Settings, Sparkles, Users, WandSparkles, Wind, X,
 } from "lucide-react";
 import { isPortalPath } from "@/components/site-chrome";
 import { useWaiting } from "./use-waiting";
@@ -58,9 +58,9 @@ const TECH_MORE: Tab[] = [
   { href: "/workshop/glossary", label: "AI glossary", icon: BookMarked },
   { href: "/workshop/patterns", label: "Pattern Library", icon: Blocks },
   { href: "/workshop/articles", label: "Field notes", icon: ScrollText },
-  { href: "/home", label: "School of Magick", icon: Moon },
   { href: "/client/dashboard", label: "Sanctuary", icon: Moon },
 ];
+const isAiPath = (p: string) => WORKSHOP && /^\/(workshop|client\/(lab|build-log|classroom\/technology))(\/|$)/.test(p);
 const isTechPath = (p: string) => WORKSHOP && (p === "/workshop" || p.startsWith("/workshop/"));
 
 /** Pages of the school that live under More rather than on the tab bar. */
@@ -439,6 +439,20 @@ function MoreSheet({ open, onClose, pathname, waiting, context }: { open: boolea
             </div>
 
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-3">
+
+            {WORKSHOP ? (
+              <div role="group" aria-label="Switch school" className="mb-4 grid grid-cols-2 gap-1 rounded-2xl border border-signal/20 bg-white/[0.03] p-1">
+                {[
+                  { href: "/home", label: "Magick", Icon: Moon, on: !isAiPath(pathname) },
+                  { href: "/workshop", label: "Technology", Icon: Cpu, on: isAiPath(pathname) },
+                ].map(({ href, label, Icon, on }) => (
+                  <Link key={href} href={href} onClick={onClose} aria-current={on ? "true" : undefined}
+                    className={`press flex min-h-11 items-center justify-center gap-2 rounded-xl text-sm ${on ? "bg-signal/20 text-bright" : "text-muted"}`}>
+                    <Icon size={16} aria-hidden /> {label}
+                  </Link>
+                ))}
+              </div>
+            ) : null}
 
             {context === "sanctuary" ? (
               <>
