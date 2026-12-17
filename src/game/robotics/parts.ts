@@ -95,6 +95,8 @@ export interface Blueprint {
   program: string;
   /** Arduino-style C++ source for the main controller, when the player writes in C++. `program` then holds its RoboScript translation, which is what runs. */
   cpp?: string;
+  /** A real Arduino sketch for an Uno R3 wired to the robot (see proving-ground/arduino). When present it runs instead of `program`. */
+  arduino?: string;
   /** The scout's own program, if a scout bay is fitted. */
   scoutProgram?: string;
   /** Extra parts added by a modular (graph) build: more beams, a second battery and so on. Absent for classic builds. */

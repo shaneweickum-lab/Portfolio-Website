@@ -23,8 +23,11 @@ import { parseBlueprint, serialize, type Blueprint, type ParseResult } from "../
 import { translateCpp, mapLine } from "../controller/cpp";
 
 export const ENVELOPE_VERSION = 2;
-/** "arduino-cpp" is the documented Arduino-style C++ subset (controller/cpp.ts), translated to RoboScript to run. */
-export const CONTROLLER_LANGUAGES = ["roboscript", "arduino-cpp"] as const;
+/**
+ * "arduino-cpp" is the documented Arduino-style C++ subset (controller/cpp.ts), translated to RoboScript to run.
+ * "arduino-uno" is a real Arduino sketch run on a simulated Uno R3 wired to the robot (proving-ground/arduino).
+ */
+export const CONTROLLER_LANGUAGES = ["roboscript", "arduino-cpp", "arduino-uno"] as const;
 export const PLANNED_LANGUAGES: readonly string[] = [];
 
 export interface EnvelopeMeta { version: number; name: string; target: string; migratedFrom?: 1 }
@@ -37,7 +40,8 @@ export function serializeEnvelope(bp: Blueprint, meta: Partial<EnvelopeMeta> = {
   const at = legacy.findIndex((l) => /^program:\s*$/.test(l));
   const build = legacy.slice(0, at).filter((l) => l.trim());
   const out = [`roboscript_version: ${ENVELOPE_VERSION}`, `name: ${(meta.name ?? "Unnamed robot").replace(/\n/g, " ")}`, `target: ${meta.target ?? "simulation"}`, "build:", ...build.map((l) => "  " + l)];
-  if (bp.cpp !== undefined) out.push("controller main:", "  language: arduino-cpp", "  source: |", indent(bp.cpp.trimEnd(), 4));
+  if (bp.arduino !== undefined) out.push("controller main:", "  language: arduino-uno", "  source: |", indent(bp.arduino.trimEnd(), 4));
+  else if (bp.cpp !== undefined) out.push("controller main:", "  language: arduino-cpp", "  source: |", indent(bp.cpp.trimEnd(), 4));
   else out.push("controller main:", "  language: roboscript", "  source: |", indent(bp.program.trimEnd(), 4));
   if (bp.scoutProgram?.trim()) out.push("controller scout:", "  language: roboscript", "  source: |", indent(bp.scoutProgram.trimEnd(), 4));
   return out.join("\n") + "\n";
@@ -111,6 +115,13 @@ function finish(text: string, build: string[], controllers: Map<string, { langua
   if (errors.length) return { ok: false, errors };
   const main = controllers.get("main")!, scout = controllers.get("scout");
   if (scout && scout.language !== "roboscript") return { ok: false, errors: ['The scout controller must use language: roboscript (C++ for the scout is not available yet).'] };
+  if (main.language === "arduino-uno") {
+    const base = parseBlueprint([...build, "program:", "drive(0, 0);"].join("\n"));
+    if (!base.ok) return base;
+    const bp: Blueprint = { ...base.blueprint, arduino: main.source.join("\n").replace(/\s+$/, "") + "\n" };
+    if (scout) { const sp = parseBlueprint(["chassis: light", "drive: wheels", "motor: small", "battery: small", "cpu: basic", "program:", ...scout.source].join("\n")); if (sp.ok) bp.scoutProgram = sp.blueprint.program; }
+    return { ok: true, blueprint: bp, meta, warnings };
+  }
   if (main.language === "arduino-cpp") {
     const base = parseBlueprint([...build, "program:", "drive(0, 0);"].join("\n"));
     if (!base.ok) return base;

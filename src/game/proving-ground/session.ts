@@ -44,9 +44,14 @@ export interface Session {
   uploaded: string | null;
 }
 
+/** A rebuilt blueprint keeps the controller source (C++ subset or Arduino sketch) the player was writing. */
+function keepController(b: Blueprint, from: Blueprint): Blueprint {
+  return { ...b, ...(from.cpp !== undefined ? { cpp: from.cpp } : {}), ...(from.arduino !== undefined ? { arduino: from.arduino } : {}) };
+}
+
 /** What the robot's board holds is the program text. Changing it means the board is out of date until it is uploaded again. */
 export function programFingerprint(b: Blueprint): string {
-  return `${b.program}\u0000${b.scoutProgram ?? ""}`;
+  return `${b.program}\u0000${b.scoutProgram ?? ""}\u0000${b.arduino ?? ""}`;
 }
 
 export const UPLOAD_MISSING = "Please upload the proper program to start the challenge. Open the laboratory and press Upload to robot.";
@@ -95,7 +100,7 @@ export class SessionStore {
   /** A modular build. The simulation's blueprint is derived from it; while it is not a valid robot the old blueprint stays and launching is blocked. */
   setGraph(graph: RobotGraph) {
     const bp0 = graphToBlueprint(graph, this.state.blueprint.program, this.state.blueprint.scoutProgram);
-    const bp = bp0 && this.state.blueprint.cpp !== undefined ? { ...bp0, cpp: this.state.blueprint.cpp } : bp0;
+    const bp = bp0 && keepController(bp0, this.state.blueprint);
     this.set({ graph, blueprint: bp ?? this.state.blueprint, started: true, run: null, stress: null, errors: [] });
   }
   /** Flashes the current program onto the robot, like uploading a sketch to a board. */
@@ -158,7 +163,7 @@ export class SessionStore {
         if (typeof j.uploaded === "string") patch.uploaded = j.uploaded;
         if (Array.isArray(j.customs)) patch.customs = j.customs.filter((c) => c && typeof c.id === "string" && typeof c.name === "string" && typeof c.savedAt === "number" && !!getChallenge(c.id)).slice(0, 40);
         if (Array.isArray(j.certificates)) patch.certificates = j.certificates.filter((c) => c && typeof c.trialId === "string" && typeof c.wins === "number" && typeof c.of === "number" && typeof c.at === "number" && typeof c.fingerprint === "string").slice(0, 20);
-        if (typeof j.graph === "string" && j.graph) { const g = parseGraph(j.graph); if (g.ok) { patch.graph = g.graph; const cur = patch.blueprint ?? this.state.blueprint; const b = graphToBlueprint(g.graph, cur.program, cur.scoutProgram); if (b) patch.blueprint = cur.cpp !== undefined ? { ...b, cpp: cur.cpp } : b; } }
+        if (typeof j.graph === "string" && j.graph) { const g = parseGraph(j.graph); if (g.ok) { patch.graph = g.graph; const cur = patch.blueprint ?? this.state.blueprint; const b = graphToBlueprint(g.graph, cur.program, cur.scoutProgram); if (b) patch.blueprint = keepController(b, cur); } }
       }
     } catch { /* corrupt data: ignore */ }
     this.state = { ...this.state, ...patch };
