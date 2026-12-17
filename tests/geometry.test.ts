@@ -157,3 +157,29 @@ test("overlays derive from the blueprint only and give sensible diagnostics", ()
   assert.ok(heavyBack.mass > overlayData({ ...STARTER, extras: [] }).mass);
   assert.ok(overlayData({ ...STARTER, extras: ["ballast"] }).com[0] !== overlayData({ ...STARTER, extras: [] }).com[0], "adding ballast shifts the estimated COM");
 });
+
+import * as props from "../src/game/geometry/props";
+import { CRATE_R, BUTTON_R } from "../src/game/robotics/world";
+test("props build valid meshes and stay within the footprints the simulation uses", () => {
+  const all: [string, ReturnType<typeof props.crateShapes>, number][] = [["crate", props.crateShapes(CRATE_R * 2), CRATE_R * 1.02], ["door", props.doorShapes(0.5, 2.6, 4), 2.1], ["wall", props.wallShapes(1, 2.6, 6), 3.1], ["post", props.postShapes(1.8), 1], ["scout", props.scoutShapes(), 0.6], ["cab", props.cabShapes(1.5), 1.6], ["button", [...props.buttonShapes(BUTTON_R).base, ...props.buttonShapes(BUTTON_R).cap], BUTTON_R * 1.01]];
+  for (const [name, shapes, reach] of all) {
+    assert.ok(shapes.length > 0, name);
+    const m = mergePart({ slot: "extras", id: name, shapes }, 2);
+    assert.ok(m.indices.every((i) => i < m.positions.length / 3), name);
+    if (name === "crate" || name === "button") { // footprint must not exceed the collision half-extent
+      let maxX = 0; for (const s of shapes) { const b = shapeBounds(s); maxX = Math.max(maxX, Math.abs(b.min[0]), Math.abs(b.max[0]), Math.abs(b.min[2]), Math.abs(b.max[2])); }
+      assert.ok(maxX <= reach + 1e-6, `${name} half-extent ${maxX} > ${reach}`);
+    }
+  }
+});
+
+test("geometry budgets: triangles per fully-loaded robot and draw calls", () => {
+  const BUDGET = { 1: 8000, 2: 18000, 3: 40000 } as const; // triangles; measured 6.7k / 15.7k / 33.5k at the time of writing
+  const full = BPS.find((b) => b.chassis === "armored" && b.drive === "wheels")!;
+  for (const l of [1, 2, 3] as const) {
+    let tris = 0, calls = 0;
+    for (const p of sculptRobot(full, l)) { const { fixed, groups } = splitAnimated(p); for (const q of [fixed, ...groups.map((g) => g.part)]) { if (!q.shapes.length) continue; tris += mergePart(q, l).indices.length / 3; calls++; } }
+    assert.ok(tris <= BUDGET[l], `level ${l}: ${tris} triangles over budget ${BUDGET[l]}`);
+    assert.ok(calls <= 16, `level ${l}: ${calls} draw calls`);
+  }
+});

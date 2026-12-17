@@ -10,6 +10,8 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RENDER_SETTINGS, type Quality } from "@/game/proving-ground/quality";
 import { PROPS, VOXEL, type Slot, type Vox } from "@/game/robotics/voxel";
 import type { Blueprint } from "@/game/robotics/parts";
+import * as props from "@/game/geometry/props";
+import type { Placed } from "@/game/geometry/sculpt";
 import { overlayData, type OverlayFlags } from "@/game/geometry/overlays";
 import { rockMesh } from "@/game/geometry/terrain";
 import { wheelAngles } from "@/game/geometry/animate";
@@ -105,6 +107,15 @@ export function buildRobot(bp: Blueprint, quality: Quality = "medium") {
     }
   }
   return { group, bySlot, meshes, anims };
+}
+
+/** One merged vertex-coloured mesh from sculpted shapes (world units). Tint it with material.color for state changes. */
+function shapesMesh(shapes: Placed[], quality: Quality = "medium"): THREE.Mesh {
+  const level = RENDER_SETTINGS[quality].detail;
+  const m = mergePart({ slot: "extras", id: "prop", shapes }, level);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(m.positions, 3)); geo.setAttribute("normal", new THREE.BufferAttribute(m.normals, 3)); geo.setAttribute("color", new THREE.BufferAttribute(m.colors, 3)); geo.setIndex(new THREE.BufferAttribute(m.indices, 1));
+  return new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true }));
 }
 
 /** Engineering overlays for a robot: centre-of-mass marker, footprint and sensor fields. Built once, toggled by visibility. */
@@ -331,8 +342,7 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
     if (world.elevator) {
       const el = world.elevator, hh = el.half;
       const cab = new THREE.Group(); scene.add(cab);
-      const deck = new THREE.Mesh(new THREE.BoxGeometry(hh * 2, 0.16, hh * 2), new THREE.MeshLambertMaterial({ color: 0x7d8ba0 })); deck.position.y = -0.05; cab.add(deck);
-      for (const sz of [-1, 1]) { const wall = new THREE.Mesh(new THREE.BoxGeometry(hh * 2, 2.6, 0.25), new THREE.MeshLambertMaterial({ color: 0x9aa6b8, transparent: true, opacity: 0.55 })); wall.position.set(0, 1.3, sz * hh); cab.add(wall); }
+      cab.add(shapesMesh(props.cabShapes(hh), quality));
       const ride = new THREE.Mesh(new THREE.CylinderGeometry(PAD_R, PAD_R, 0.08, 24), new THREE.MeshBasicMaterial({ color: 0x7fd18b })); ride.position.set(1.1, 0.05, 0); cab.add(ride);
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, (world.levels - 1) * FH + 3, 0.14), new THREE.MeshLambertMaterial({ color: 0x55607a })); post.position.set(el.x + sx * hh, ((world.levels - 1) * FH + 3) / 2 - 0.5, el.y + sz * hh); scene.add(post); }
       elevUpdate = (ep) => { cab.position.set(el.x, ep * FH, el.y); dirty = true; };
@@ -340,19 +350,18 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
     // Button-and-door machine and cargo crate (ground floor).
     let machineUpdate: (f: { cp?: number; go?: number; cx?: number; cy?: number; cc?: number; sx?: number; sy?: number; ss?: number }) => void = () => {};
     {
-      const box3 = (w: number, h: number, d: number, color: number) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color }));
       const gt = world.gate;
       let door: THREE.Mesh | null = null, btn: THREE.Mesh | null = null;
       if (gt) {
-        for (const r of gateRects(gt, true)) { const m = box3(r.x1 - r.x0, 2.6, r.y1 - r.y0, 0x8f98a6); m.position.set((r.x0 + r.x1) / 2, 1.3, (r.y0 + r.y1) / 2); scene.add(m); }
-        door = box3(gt.thick, 2.6, gt.half * 2, 0xc2603a); door.position.set(gt.wx + gt.thick / 2, 1.3, gt.y); scene.add(door);
-        btn = new THREE.Mesh(new THREE.CylinderGeometry(BUTTON_R, BUTTON_R, 0.1, 24), new THREE.MeshBasicMaterial({ color: 0xffc850 })); btn.position.set(gt.button.x, 0.06, gt.button.y); scene.add(btn);
+        for (const r of gateRects(gt, true)) { const m = shapesMesh(props.wallShapes(r.x1 - r.x0, 2.6, r.y1 - r.y0), quality); m.position.set((r.x0 + r.x1) / 2, 1.3, (r.y0 + r.y1) / 2); scene.add(m); }
+        door = shapesMesh(props.doorShapes(gt.thick, 2.6, gt.half * 2), quality); door.position.set(gt.wx + gt.thick / 2, 1.3, gt.y); scene.add(door);
+        const bs = props.buttonShapes(BUTTON_R);
+        const base = shapesMesh(bs.base, quality); base.position.set(gt.button.x, 0, gt.button.y); scene.add(base);
+        btn = shapesMesh(bs.cap, quality); (btn.material as THREE.MeshLambertMaterial).color.setHex(0xffc850); btn.position.set(gt.button.x, 0, gt.button.y); scene.add(btn);
       }
       const scoutMesh = bp.extras.includes("scout_bay") ? new THREE.Group() : null;
       if (scoutMesh) {
-        const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.14, 0.5), new THREE.MeshLambertMaterial({ color: 0x7fd18b }));
-        scoutMesh.add(body);
-        for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.04, 0.34), new THREE.MeshLambertMaterial({ color: 0x2f353d })); r.position.set(dx * 0.34, 0.1, dz * 0.34); scoutMesh.add(r); }
+        scoutMesh.add(shapesMesh(props.scoutShapes(), quality));
         scoutMesh.visible = false; scene.add(scoutMesh);
       }
       const rings = world.checkpoints.map((c, i) => {
@@ -360,13 +369,14 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
         const ring = new THREE.Mesh(new THREE.TorusGeometry(c.r, 0.07, 8, 40), new THREE.MeshBasicMaterial({ color: 0x6fd3e0 }));
         ring.rotation.x = Math.PI / 2; ring.position.y = 0.1; g.add(ring);
         const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.8 + i * 0.0, 0.12), new THREE.MeshBasicMaterial({ color: 0x6fd3e0 })); post.position.y = 0.9; g.add(post);
+        const flag = shapesMesh(props.postShapes(1.8).slice(1, 2), quality); flag.position.y = 0; (flag.material as THREE.MeshLambertMaterial).color.setHex(0x6fd3e0); g.add(flag);
         g.position.set(c.x, 0, c.y); scene.add(g); return g;
       });
-      const crateMesh = world.crate ? box3(CRATE_R * 2, CRATE_R * 2, CRATE_R * 2, 0xb8864a) : null;
+      const crateMesh = world.crate ? shapesMesh(props.crateShapes(CRATE_R * 2), quality) : null;
       if (crateMesh) scene.add(crateMesh);
       machineUpdate = (f) => {
         rings.forEach((g, i) => { const done = (f.cp ?? 0) > i; g.children.forEach((m) => (((m as THREE.Mesh).material) as THREE.MeshBasicMaterial).color.setHex(done ? 0x7fd18b : (f.cp ?? 0) === i ? 0x6fd3e0 : 0x3d7f88)); g.scale.y = done ? 0.4 : 1; });
-        if (door && btn) { const open = !!f.go; door.position.y = open ? -1.5 : 1.3; (btn.material as THREE.MeshBasicMaterial).color.setHex(open ? 0x7fd18b : 0xffc850); }
+        if (door && btn) { const open = !!f.go; door.position.y = open ? -1.5 : 1.3; (btn.material as THREE.MeshLambertMaterial).color.setHex(open ? 0x7fd18b : 0xffc850); }
         if (scoutMesh) {
           const out = f.ss !== undefined && f.ss !== 0 && f.sx !== undefined && f.sy !== undefined;
           scoutMesh.visible = out;
