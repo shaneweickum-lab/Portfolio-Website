@@ -183,3 +183,15 @@ test("geometry budgets: triangles per fully-loaded robot and draw calls", () => 
     assert.ok(calls <= 16, `level ${l}: ${calls} draw calls`);
   }
 });
+
+test("stairs rise to full height across their footprint, conveyors and flipped wedges are valid", () => {
+  assert.ok(signedVolume(buildShape({ type: "wedge", size: [2, 2, 2], flip: true }, DETAIL[2])) > 0);
+  const st = props.stairShapes(6, 4, 8, 10);
+  let top = 0, minX = 1e9, maxX = -1e9, maxZ = 0;
+  for (const s of st) { const b = shapeBounds(s); if (s.shape.type === "box") { top = Math.max(top, b.max[1]); } minX = Math.min(minX, b.min[0]); maxX = Math.max(maxX, b.max[0]); maxZ = Math.max(maxZ, Math.abs(b.min[2]), Math.abs(b.max[2])); }
+  assert.ok(Math.abs(top - 8) < 0.1, `top tread at ${top}`);
+  assert.ok(minX >= -3.05 && maxX <= 3.05 && maxZ <= 2.05, "within the sim's stair footprint");
+  const lastTread = st.filter((s) => s.shape.type === "box").at(-1)!; assert.ok(lastTread.at[0] > 0, "highest tread is toward +x");
+  const cv = props.conveyorShapes(3, 8); const m = mergePart({ slot: "extras", id: "c", shapes: cv }, 2); assert.ok(m.indices.length > 0);
+  for (const s of cv) { const b = shapeBounds(s); assert.ok(b.max[0] <= 1.55 && b.min[0] >= -1.55 && b.max[2] <= 4.05 && b.min[2] >= -4.05); }
+});

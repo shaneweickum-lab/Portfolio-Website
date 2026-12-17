@@ -64,3 +64,23 @@ export function cabShapes(hh: number): Placed[] {
   out.push(bx(0, 2.62, 0, hh * 2, 0.1, hh * 2, 0x6b7a90, "steel", 0.04));
   return out;
 }
+
+/** A staircase rising toward +x: `w` long, `d` wide, `rise` tall, n treads with rounded noses, side stringers and a post at each end (kept below the landing so nothing pokes through the upper floor). */
+export function stairShapes(w: number, d: number, rise: number, n = 10): Placed[] {
+  const out: Placed[] = [];
+  const tw = w / n;
+  for (let i = 0; i < n; i++) { const hgt = ((i + 1) * rise) / n; out.push(bx(-w / 2 + tw * (i + 0.5), hgt / 2 - 0.02, 0, tw * 0.98, hgt, d * 0.9, i % 2 ? 0x8a8070 : 0x9a9080, "concrete", Math.min(0.06, tw * 0.2))); }
+  for (const sz of [-1, 1]) {
+    out.push({ shape: { type: "wedge", size: [w, rise, 0.12], flip: true }, at: [0, rise / 2, sz * d * 0.47], color: 0x5f6672, material: "steel" });
+    out.push(cyl(w / 2 - 0.05, rise - 0.45, sz * d * 0.47, 0.04, 0.9, 0xb8c0c8, "aluminum"), cyl(-w / 2 + 0.05, 0.45, sz * d * 0.47, 0.04, 0.9, 0xb8c0c8, "aluminum"));
+  }
+  return out;
+}
+
+/** Conveyor bed: rounded bed, side rails and end rollers. The belt runs along z; `w` across x, `h` along z. */
+export function conveyorShapes(w: number, h: number): Placed[] {
+  const out: Placed[] = [bx(0, 0.06, 0, w, 0.12, h, 0x4a4630, "rubber", 0.03)];
+  for (const sx of [-1, 1]) out.push(bx(sx * (w / 2 - 0.06), 0.16, 0, 0.12, 0.2, h, 0x8a929c, "steel", 0.03));
+  for (const sz of [-1, 1]) out.push(cyl(0, 0.13, sz * (h / 2 - 0.12), 0.13, w - 0.24, 0x6b717b, "steel", "x"));
+  return out;
+}
