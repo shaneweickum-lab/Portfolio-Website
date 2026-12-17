@@ -12,35 +12,38 @@ export type ChallengeStatus = "planned" | "built" | "calibrated";
 
 /** One taught lesson and the guided challenge that practises exactly that lesson. */
 export interface Step { lesson: string; skill: string; challenge: string; status: ChallengeStatus; mission?: string }
+export interface Practice { name: string; status: ChallengeStatus; mission?: string }
 export interface CourseOutline {
   n: number; slug: string; title: string; tier: Tier;
   /** What the learner can do with an LLM after this course that they could not before. */
   outcome: string;
   steps: Step[];
   /** Ten challenges that are not taught anywhere in the lessons: they combine and stretch the course's skills. */
-  practice: string[];
+  practice: Practice[];
 }
 
 const s = (lesson: string, skill: string, challenge: string, mission?: string): Step =>
   ({ lesson, skill, challenge, status: mission ? "built" : "planned", mission });
+
+const pr = (name: string, mission?: string): Practice => ({ name, status: mission ? "built" : "planned", mission });
 
 export const COURSES: CourseOutline[] = [
   {
     n: 1, slug: "first-words", title: "First Words: Talking to an LLM", tier: "beginner",
     outcome: "Ask an LLM for something, read what comes back, and get a first robot driving.",
     steps: [
-      s("Meet the chat box", "Typing a request and reading a reply", "Hello, Robot"),
-      s("Say what you want", "One clear goal per message", "Straight Line"),
-      s("Ask it to explain itself", "'What does this do?' as a habit", "Turn Left"),
-      s("Copy, paste, run", "The loop: prompt, paste, launch", "Round the Rock"),
-      s("Read the result", "Finding what happened in the debrief", "Stop at the Line"),
-      s("Say what went wrong", "Describing a failure in plain words", "Pit Stop"),
-      s("Ask again, differently", "Rewording instead of repeating", "Narrow Gap"),
-      s("Keep it short", "Short messages beat long ones", "Mind the Edge"),
+      s("Meet the chat box", "Typing a request and reading a reply", "Hello, Robot", "c1-hello-robot"),
+      s("Say what you want", "One clear goal per message", "Straight Line", "c1-straight-line"),
+      s("Ask it to explain itself", "'What does this do?' as a habit", "Turn Left", "c1-turn-left"),
+      s("Copy, paste, run", "The loop: prompt, paste, launch", "Round the Rock", "c1-round-the-rock"),
+      s("Read the result", "Finding what happened in the debrief", "Wet Feet", "c1-wet-feet"),
+      s("Say what went wrong", "Describing a failure in plain words", "Pit Stop", "c1-pit-stop"),
+      s("Ask again, differently", "Rewording instead of repeating", "Narrow Gap", "c1-narrow-gap"),
+      s("Keep it short", "Short messages beat long ones", "Mind the Edge", "c1-mind-the-edge"),
       s("Save what worked", "Copying a good answer back for later", "Tidal Crossing", "tidal-crossing"),
-      s("Your first clear run", "Putting the whole loop together", "Beacon at Dusk"),
+      s("Your first clear run", "Putting the whole loop together", "Beacon at Dusk", "c1-beacon-at-dusk"),
     ],
-    practice: ["Wide Open", "Two Rocks", "Slow and Steady", "Puddle Hop", "Dead End", "Long Way Round", "Quiet Field", "Tight Start", "Edge Walker", "First Flood"],
+    practice: [pr("Wide Open", "c1p-wide-open"), pr("Two Rocks", "c1p-two-rocks"), pr("Slow and Steady", "c1p-slow-and-steady"), pr("Puddle Hop", "c1p-puddle-hop"), pr("Dead End", "c1p-dead-end"), pr("Long Way Round", "c1p-long-way-round"), pr("Quiet Field", "c1p-quiet-field"), pr("Tight Start", "c1p-tight-start"), pr("Edge Walker", "c1p-edge-walker"), pr("First Flood", "c1p-first-flood")],
   },
   {
     n: 2, slug: "clear-instructions", title: "Clear Instructions", tier: "beginner",
@@ -57,7 +60,7 @@ export const COURSES: CourseOutline[] = [
       s("Break big asks up", "One step per message", "Two-Step Crossing"),
       s("A prompt you can reuse", "Turning a good prompt into a template", "Shifting Vault", "shifting-vault"),
     ],
-    practice: ["Cheap Crossing", "Featherweight", "Brick Budget", "Hidden Tide", "Sloppy Spec", "Tight Gate", "One Shot", "Overstuffed Brief", "Minimal Words", "Spec Swap"],
+    practice: [pr("Cheap Crossing"), pr("Featherweight"), pr("Brick Budget"), pr("Hidden Tide"), pr("Sloppy Spec"), pr("Tight Gate"), pr("One Shot"), pr("Overstuffed Brief"), pr("Minimal Words"), pr("Spec Swap")],
   },
   {
     n: 3, slug: "reading-the-machine", title: "Reading the Machine", tier: "beginner",
@@ -74,7 +77,7 @@ export const COURSES: CourseOutline[] = [
       s("When to stop trusting", "Knowing when to check yourself", "Gauntlet", "gauntlet"),
       s("A checking habit", "A short checklist before every launch", "Pre-Flight"),
     ],
-    practice: ["Wrong Turn", "Quiet Bug", "Off by Ten", "Sensor Mix-up", "Sure but Wrong", "Dead Code", "Budget Lie", "Silent Failure", "Misread Brief", "Second Opinion"],
+    practice: [pr("Wrong Turn"), pr("Quiet Bug"), pr("Off by Ten"), pr("Sensor Mix-up"), pr("Sure but Wrong"), pr("Dead Code"), pr("Budget Lie"), pr("Silent Failure"), pr("Misread Brief"), pr("Second Opinion")],
   },
   {
     n: 4, slug: "the-iteration-loop", title: "The Iteration Loop", tier: "intermediate",
@@ -91,7 +94,7 @@ export const COURSES: CourseOutline[] = [
       s("Measure progress", "Score and time as signals", "Beat Your Best"),
       s("Finish the job", "Knowing when it is good enough", "Crusher Corridor", "crusher-corridor"),
     ],
-    practice: ["Slow Drift", "Wobble", "Stuck Robot", "Chasing Ghosts", "Plateau", "Regression", "Lucky Run", "Half Fixed", "Patchwork", "Clean Rebuild"],
+    practice: [pr("Slow Drift"), pr("Wobble"), pr("Stuck Robot"), pr("Chasing Ghosts"), pr("Plateau"), pr("Regression"), pr("Lucky Run"), pr("Half Fixed"), pr("Patchwork"), pr("Clean Rebuild")],
   },
   {
     n: 5, slug: "sensing-the-world", title: "Sensing the World", tier: "intermediate",
@@ -108,7 +111,7 @@ export const COURSES: CourseOutline[] = [
       s("Cycle budgets", "Cheap computers and short programs", "Tiny Brain"),
       s("Reactive and stable", "Avoiding twitchy control", "Steady Hands"),
     ],
-    practice: ["Fog Bank", "Mirror Maze", "Loose Wire", "Echo", "Narrow Sight", "Slow Reflex", "Lost and Found", "Wrong Sensor", "Dark Hall", "Sweeper Hall"],
+    practice: [pr("Fog Bank"), pr("Mirror Maze"), pr("Loose Wire"), pr("Echo"), pr("Narrow Sight"), pr("Slow Reflex"), pr("Lost and Found"), pr("Wrong Sensor"), pr("Dark Hall"), pr("Sweeper Hall")],
   },
   {
     n: 6, slug: "trade-offs", title: "Budgets and Trade-offs", tier: "intermediate",
@@ -125,7 +128,7 @@ export const COURSES: CourseOutline[] = [
       s("Optimise one number", "Tuning for score or for time", "Fast and Cheap"),
       s("When to pay more", "Cost of failure versus cost of parts", "Vault Run", "vault-run"),
     ],
-    practice: ["Shoestring", "Overbuilt", "Fuel Gauge", "Heavy Haul", "Balanced Act", "Cheap Seats", "Overkill", "Two Budgets", "Quick Win", "Value Run"],
+    practice: [pr("Shoestring"), pr("Overbuilt"), pr("Fuel Gauge"), pr("Heavy Haul"), pr("Balanced Act"), pr("Cheap Seats"), pr("Overkill"), pr("Two Budgets"), pr("Quick Win"), pr("Value Run")],
   },
   {
     n: 7, slug: "robust-design", title: "Designs That Survive", tier: "advanced",
@@ -142,7 +145,7 @@ export const COURSES: CourseOutline[] = [
       s("Certify", "Passing a certification trial", "Field Certificate"),
       s("Transfer", "A design that carries between missions", "Proving Finals", "proving-finals"),
     ],
-    practice: ["Odd Seeds", "Bad Luck", "Moving Floor", "Double Trouble", "Crush Zone", "Sudden Tide", "Tight Squeeze", "Long Haul", "Relentless", "Survivor"],
+    practice: [pr("Odd Seeds"), pr("Bad Luck"), pr("Moving Floor"), pr("Double Trouble"), pr("Crush Zone"), pr("Sudden Tide"), pr("Tight Squeeze"), pr("Long Haul"), pr("Relentless"), pr("Survivor")],
   },
   {
     n: 8, slug: "teams-of-machines", title: "Teams of Machines", tier: "advanced",
@@ -159,7 +162,7 @@ export const COURSES: CourseOutline[] = [
       s("Debugging a team", "Which machine failed?", "Whose Fault"),
       s("Mission design", "Writing the plan before the code", "Staged Mission"),
     ],
-    practice: ["Relay", "Decoy", "Two Gates", "Slow Scout", "Overlap", "Hand-off", "Blind Partner", "Dead Radio", "Heavy Lift", "Convoy"],
+    practice: [pr("Relay"), pr("Decoy"), pr("Two Gates"), pr("Slow Scout"), pr("Overlap"), pr("Hand-off"), pr("Blind Partner"), pr("Dead Radio"), pr("Heavy Lift"), pr("Convoy")],
   },
   {
     n: 9, slug: "from-code-to-hardware", title: "From Code to Hardware", tier: "expert",
@@ -176,7 +179,7 @@ export const COURSES: CourseOutline[] = [
       s("Bring up a real robot", "Bench tests before floor tests", "Bench Test"),
       s("Report honestly", "What was and was not verified", "Honest Report"),
     ],
-    practice: ["Cycle Crunch", "Wrong Units", "Runaway", "Brownout", "Sensor Swap", "Loose Pin", "Watchdog Bite", "Cheap Board", "Overheat", "Field Fix"],
+    practice: [pr("Cycle Crunch"), pr("Wrong Units"), pr("Runaway"), pr("Brownout"), pr("Sensor Swap"), pr("Loose Pin"), pr("Watchdog Bite"), pr("Cheap Board"), pr("Overheat"), pr("Field Fix")],
   },
   {
     n: 10, slug: "engineers-judgement", title: "Thinking Like an Engineer With Your LLM", tier: "expert",
@@ -193,7 +196,7 @@ export const COURSES: CourseOutline[] = [
       s("When not to use the LLM", "Limits and responsibility", "Your Call"),
       s("Capstone", "Spec, design, test, report", "Capstone Mission"),
     ],
-    practice: ["Impossible Brief", "Conflicting Goals", "Moving Target", "Incomplete Data", "Sabotage", "Budget Cut", "Zero Info", "Audit", "Hand-over", "Final Exam"],
+    practice: [pr("Impossible Brief"), pr("Conflicting Goals"), pr("Moving Target"), pr("Incomplete Data"), pr("Sabotage"), pr("Budget Cut"), pr("Zero Info"), pr("Audit"), pr("Hand-over"), pr("Final Exam")],
   },
 ];
 

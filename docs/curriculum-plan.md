@@ -52,3 +52,12 @@ no new challenge is built. Titles and goals are drafts for the author to edit.
 - The simulator is a 2D point-mass model; lessons about hardware teach concepts, not proven physical results.
 - Difficulty ordering is a design intent until measured by the calibration step above.
 - The LLM learning outcomes are claims about habits, not measured learning gains.
+
+## Phase A delivery notes (Course 1 challenges and lesson links) — BUILT, lesson text NOT written
+- `GenConfig.align`: start and goal share a height (gentlest lessons). Existing missions unchanged (same random draws).
+- `curriculum/ladder.ts`: 9 guided + 10 practice challenges for Course 1 (step 9 reuses Tidal Crossing). Same simulator, rules and Blind Mode as every mission; briefings are generated from the settings and list kinds and counts only. Found by id via `getChallenge`, not listed as free-play missions.
+- Reference solutions live in `tests/fixtures/references.ts`, not `src/`, so they never reach the browser.
+- Tests: every Course 1 challenge is won by a reference robot on >=60% of 20 maps within its budget; a straight-driving robot wins <=50% of the non-aligned ones; no briefing leaks a position.
+- Honest finding: the simulator is forgiving. Pits are the only hazard that stops a simple "steer at the goal" robot, and even then it wins ~70-80%. Course 1 is therefore easy by design; later courses will need the harder hazards (belts, shutters, crushers, drones) and tighter budgets to separate good prompting from lucky runs. Difficulty ordering inside Course 1 is intent plus these win rates, not a learner study.
+- Lesson link: `curriculum/links.ts` maps a lesson position to its built challenge. With the Workshop flag on, the lesson page shows a "Practise this lesson" card; the Proving Ground opens that challenge from `?challenge=&course=&lesson=` (known ids and slug-shaped strings only) and shows a "Back to the lesson" button. Checked in a browser for the Proving Ground side; the lesson-page card itself was not exercised (needs a signed-in enrolled account and seeded course).
+- NOT built: Course 1 lesson text, seeding the course into Supabase, server-verified completion, practice-unlock rule, Courses 2 to 10 challenges.

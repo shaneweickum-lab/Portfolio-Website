@@ -78,6 +78,8 @@ export interface GenConfig {
   cargo?: boolean;
   /** Number of checkpoints to visit in order before the goal (single floor). */
   checkpoints?: number;
+  /** Start and goal share a height, so driving straight east reaches the goal. For the gentlest lessons. */
+  align?: boolean;
 }
 
 export const floorOf = (w: World, k: number): World => (k <= 0 ? w : w.upper[k - 1] ?? w);
@@ -270,7 +272,8 @@ function shrink(c: GenConfig): GenConfig {
 
 function build(rng: Rng, seed: number, cfg: GenConfig): World {
   const sy = rng.range(7, 17);
-  const gy = rng.range(6, 18);
+  const gy0 = rng.range(6, 18);
+  const gy = cfg.align ? sy : gy0;
   const start = { x: 3, y: sy, theta: 0 };
   const goal = { x: 45, y: gy, r: GOAL_R };
   const w: World = { seed, start, goal, rocks: [], pits: [], floods: [], belts: [], shutters: [], drones: [], rollers: [], crushers: [], sweepers: [], winds: [], levels: 1, goalLevel: 0, upper: [], stairs: [], elevator: null, gate: null, crate: null, checkpoints: [] };
