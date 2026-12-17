@@ -263,21 +263,21 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
     // Surroundings: a dark apron around the arena, a raised kerb with a glowing edge, and floodlight masts.
     {
       const apron = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), new THREE.MeshLambertMaterial({ color: 0x0b1614 }));
-      apron.rotation.x = -Math.PI / 2; apron.position.set(ARENA.w / 2, -1.01, ARENA.h / 2); apron.userData.noCast = true; scene.add(apron);
-      const grid = new THREE.GridHelper(240, 60, 0x1c3b37, 0x13272a); grid.position.set(ARENA.w / 2, -0.99, ARENA.h / 2); scene.add(grid);
+      apron.rotation.x = -Math.PI / 2; apron.position.set(ARENA.w / 2, -3.41, ARENA.h / 2); apron.userData.noCast = true; scene.add(apron);
+      const grid = new THREE.GridHelper(240, 60, 0x1c3b37, 0x13272a); grid.position.set(ARENA.w / 2, -3.39, ARENA.h / 2); scene.add(grid);
       const kerbMat = new THREE.MeshLambertMaterial({ color: 0x24302f });
       const glowMat = new THREE.MeshBasicMaterial({ color: 0x5eb8b2 });
       const T = 0.5, H = 0.35;
       for (const [x, z, w, d] of [[ARENA.w / 2, -T / 2, ARENA.w + 2 * T, T], [ARENA.w / 2, ARENA.h + T / 2, ARENA.w + 2 * T, T], [-T / 2, ARENA.h / 2, T, ARENA.h], [ARENA.w + T / 2, ARENA.h / 2, T, ARENA.h]] as const) {
-        const kerb = new THREE.Mesh(new THREE.BoxGeometry(w, H + 1, d), kerbMat); kerb.position.set(x, (H + 1) / 2 - 1, z); scene.add(kerb);
+        const kerb = new THREE.Mesh(new THREE.BoxGeometry(w, H + 3.4, d), kerbMat); kerb.position.set(x, (H + 3.4) / 2 - 3.4, z); scene.add(kerb);
         const strip = new THREE.Mesh(new THREE.BoxGeometry(w > d ? w : w * 0.25, 0.04, w > d ? d * 0.25 : d), glowMat); strip.position.set(x, H + 0.02, z); scene.add(strip);
       }
       const mastMat = new THREE.MeshLambertMaterial({ color: 0x3a4646 });
       const lampMat = new THREE.MeshBasicMaterial({ color: 0xfff1c8 });
-      const mastH = 9 + (world.levels - 1) * 8;
+      const mastH = 11.4 + (world.levels - 1) * 8;
       for (const [x, z] of [[-3, -3], [ARENA.w + 3, -3], [-3, ARENA.h + 3], [ARENA.w + 3, ARENA.h + 3]] as const) {
-        const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, mastH, 8), mastMat); mast.position.set(x, mastH / 2 - 1, z); scene.add(mast);
-        const lamp = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.35, 0.6), lampMat); lamp.position.set(x, mastH - 1, z); lamp.lookAt(ARENA.w / 2, 0, ARENA.h / 2); scene.add(lamp);
+        const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, mastH, 8), mastMat); mast.position.set(x, mastH / 2 - 3.4, z); scene.add(mast);
+        const lamp = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.35, 0.6), lampMat); lamp.position.set(x, mastH - 3.4, z); lamp.lookAt(ARENA.w / 2, 0, ARENA.h / 2); scene.add(lamp);
       }
     }
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
@@ -296,16 +296,64 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
     const tiles: Vox[] = [];
     for (let i = 0; i < ARENA.w; i++) for (let j = 0; j < ARENA.h; j++) {
       const cx = i + 0.5, cy = j + 0.5;
-      if (fw.pits.some((p) => Math.hypot(cx - p.x, cy - p.y) < p.r)) continue;
+      // Leave out every tile that overlaps a pit; the collar below covers the stepped edge this leaves.
+      if (fw.pits.some((p) => Math.hypot(cx - p.x, cy - p.y) < p.r + 0.71)) continue;
       tiles.push({ x: i, y: -1, z: j, c: (i + j) % 2 === 0 ? 0x1d3a38 : 0x1a3432 });
     }
     const tileMesh = voxelMesh(tiles, 1); tileMesh.userData.noCast = true; layer.add(tileMesh);
+    // Drop the triangles of a flat ring (laid on the floor around pit p) that fall inside another pit's opening.
+    const outsideOthers = (geo: THREE.BufferGeometry, p: { x: number; y: number; r: number }) => {
+      const flat = geo.index ? geo.toNonIndexed() : geo;
+      const pos = flat.attributes.position, col = flat.attributes.color as THREE.BufferAttribute | undefined;
+      const keepP: number[] = [], keepC: number[] = [];
+      for (let tri = 0; tri < pos.count / 3; tri++) {
+        let cx = 0, cy = 0;
+        for (let v = 0; v < 3; v++) { cx += pos.getX(tri * 3 + v) / 3; cy += pos.getY(tri * 3 + v) / 3; }
+        const wx = p.x + cx, wz = p.y - cy; // the ring is laid flat with rotation.x = -PI/2
+        if (fw.pits.some((o) => o !== p && Math.hypot(wx - o.x, wz - o.y) < o.r)) continue;
+        for (let v = 0; v < 3; v++) {
+          keepP.push(pos.getX(tri * 3 + v), pos.getY(tri * 3 + v), pos.getZ(tri * 3 + v));
+          if (col) keepC.push(col.getX(tri * 3 + v), col.getY(tri * 3 + v), col.getZ(tri * 3 + v));
+        }
+      }
+      const out = new THREE.BufferGeometry();
+      out.setAttribute("position", new THREE.Float32BufferAttribute(keepP, 3));
+      if (col) out.setAttribute("color", new THREE.Float32BufferAttribute(keepC, 3));
+      out.computeVertexNormals();
+      return out;
+    };
     for (const p of fw.pits) {
-      const hole = new THREE.Mesh(new THREE.CylinderGeometry(p.r, p.r * 0.9, 1.2, 24), new THREE.MeshBasicMaterial({ color: 0x020304 }));
-      hole.position.set(p.x, -0.6, p.y);
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(p.r, 0.08, 6, 32), new THREE.MeshBasicMaterial({ color: 0xc0504d }));
+      // A shaft that fades to black, a floor-coloured collar, a hazard-striped lip and a red rim at the true edge.
+      const DEPTH = 3.2;
+      const wallGeo = new THREE.CylinderGeometry(p.r, p.r * 0.97, DEPTH, 40, 6, true);
+      const wc = new Float32Array(wallGeo.attributes.position.count * 3);
+      for (let i = 0; i < wallGeo.attributes.position.count; i++) {
+        const f = Math.pow((wallGeo.attributes.position.getY(i) + DEPTH / 2) / DEPTH, 1.8); // 1 at the top, 0 at the bottom
+        wc[i * 3] = 0.2 * f; wc[i * 3 + 1] = 0.24 * f; wc[i * 3 + 2] = 0.23 * f;
+      }
+      wallGeo.setAttribute("color", new THREE.BufferAttribute(wc, 3));
+      const wall = new THREE.Mesh(wallGeo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide }));
+      wall.position.set(p.x, -DEPTH / 2, p.y);
+      const bottom = new THREE.Mesh(new THREE.CircleGeometry(p.r, 32), new THREE.MeshBasicMaterial({ color: 0x000000 }));
+      bottom.rotation.x = -Math.PI / 2; bottom.position.set(p.x, -DEPTH + 0.01, p.y);
+      const collar = new THREE.Mesh(outsideOthers(new THREE.RingGeometry(p.r + 0.28, p.r + 1.45, 96, 4), p), new THREE.MeshLambertMaterial({ color: 0x1b3735 }));
+      collar.rotation.x = -Math.PI / 2; collar.position.set(p.x, 0.004, p.y); collar.userData.noCast = true;
+      // Hazard stripes: one ring, every other sector painted black.
+      const lipGeo = new THREE.RingGeometry(p.r, p.r + 0.28, 48, 1).toNonIndexed();
+      const lc = new Float32Array(lipGeo.attributes.position.count * 3), pos = lipGeo.attributes.position;
+      for (let tri = 0; tri < pos.count / 3; tri++) {
+        let ax = 0, ay = 0;
+        for (let v = 0; v < 3; v++) { ax += pos.getX(tri * 3 + v); ay += pos.getY(tri * 3 + v); }
+        const sector = Math.floor(((Math.atan2(ay, ax) + Math.PI) / (Math.PI * 2)) * 24) % 2;
+        const [r, g, b] = sector ? [0.85, 0.66, 0.18] : [0.06, 0.06, 0.06];
+        for (let v = 0; v < 3; v++) { lc[(tri * 3 + v) * 3] = r; lc[(tri * 3 + v) * 3 + 1] = g; lc[(tri * 3 + v) * 3 + 2] = b; }
+      }
+      lipGeo.setAttribute("color", new THREE.BufferAttribute(lc, 3));
+      const lip = new THREE.Mesh(outsideOthers(lipGeo, p), new THREE.MeshLambertMaterial({ vertexColors: true }));
+      lip.rotation.x = -Math.PI / 2; lip.position.set(p.x, 0.006, p.y); lip.userData.noCast = true;
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(p.r, 0.05, 6, 48), new THREE.MeshBasicMaterial({ color: 0xc0504d }));
       rim.rotation.x = Math.PI / 2; rim.position.set(p.x, 0.02, p.y);
-      layer.add(hole, rim);
+      layer.add(wall, bottom, collar, lip, rim);
     }
     const goal = new THREE.Group();
     const ring = new THREE.Mesh(new THREE.TorusGeometry(res.world.goal.r, 0.12, 8, 40), new THREE.MeshBasicMaterial({ color: 0xe0b84c }));

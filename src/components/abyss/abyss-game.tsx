@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Check, Copy, Dices, Pause, Play, Rocket, Waves } from "lucide-react";
+import { ArrowLeft, Check, Copy, Dices, Pause, Play, Rocket, Volume2, VolumeX, Waves } from "lucide-react";
+import { playAmbience, setMuted, sfx, stopAmbience, useMuted } from "@/components/proving-ground/sound";
+import { AbyssTitle } from "./abyss-title";
 import { ATM, G0, RHO_SEAWATER } from "@/engine/core/units";
 import { stress } from "@/engine/pack";
 import { ABYSS_CHALLENGES } from "@/game/abyss/challenges";
@@ -72,6 +74,20 @@ export function AbyssGame() {
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => { const id = setTimeout(() => setState(load()), 0); return () => clearTimeout(id); }, []);
+  // Title card once per browser session, and the deep-water ambience while this screen is open.
+  const [title, setTitle] = useState(false);
+  const muted = useMuted();
+  useEffect(() => {
+    let seen = true;
+    try { seen = sessionStorage.getItem("abyss-intro-seen") === "1"; } catch { /* storage blocked: skip */ }
+    const id = setTimeout(() => setTitle(!seen), 0);
+    playAmbience("deep");
+    const wake = () => playAmbience("deep");
+    window.addEventListener("pointerdown", wake, { once: true });
+    window.addEventListener("keydown", wake, { once: true });
+    return () => { clearTimeout(id); window.removeEventListener("pointerdown", wake); window.removeEventListener("keydown", wake); stopAmbience(); };
+  }, []);
+  const endTitle = () => { sfx.start(true); setTitle(false); try { sessionStorage.setItem("abyss-intro-seen", "1"); } catch { /* storage blocked */ } };
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* storage blocked */ } }, [state]);
 
   const c = ABYSS_CHALLENGES.find((x) => x.id === state.challenge) ?? ABYSS_CHALLENGES[0];
@@ -86,6 +102,7 @@ export function AbyssGame() {
   const crush = st ? ((st.hull.ratingAtm - 1) * ATM) / (RHO_SEAWATER * G0) : 0;
 
   const launch = () => {
+    sfx.select();
     setBusy(true); setErrors([]); setStressText(null);
     setTimeout(() => {
       const out = ABYSS_PACK.run(d, { seed: 1 + Math.floor(Math.random() * 999999), challenge: c });
@@ -145,12 +162,14 @@ export function AbyssGame() {
 
   return (
     <div data-wing="workshop" className="fixed inset-0 z-[80] flex flex-col overflow-hidden bg-[#030a10] text-foreground" style={{ paddingTop: "env(safe-area-inset-top)" }}>
+      {title && <AbyssTitle onDone={endTitle} />}
       <header className="flex h-12 shrink-0 items-center gap-2 border-b border-signal/15 bg-black/40 px-2 sm:px-3">
         <Link href="/proving-ground" className="flex h-10 items-center gap-1 rounded-lg px-2 text-sm text-muted hover:text-foreground" aria-label="Back to the Proving Ground"><ArrowLeft size={16} /> <span className="hidden sm:inline">Proving Ground</span></Link>
         <Waves size={18} className="text-signal" aria-hidden />
         <span className="whitespace-nowrap font-display text-base sm:text-lg">Into the Abyss</span>
         <span className="hidden rounded-full border border-amber-400/40 px-2 py-0.5 text-[0.6rem] uppercase tracking-[0.15em] text-amber-200 sm:inline">Preview</span>
         <span className="flex-1" />
+        <button type="button" onClick={() => setMuted(!muted)} aria-pressed={!muted} aria-label={muted ? "Turn sound on" : "Turn sound off"} className="flex h-10 w-10 items-center justify-center rounded-lg text-muted hover:bg-white/[0.05] hover:text-foreground">{muted ? <VolumeX size={16} /> : <Volume2 size={16} />}</button>
         <button type="button" className="btn-ghost btn-sm" disabled={busy} onClick={runStress}><Dices size={14} /> <span className="hidden sm:inline">Stress ×10</span></button>
         <button type="button" className="btn-gold btn-sm" disabled={busy} onClick={launch}><Rocket size={14} /> {busy ? "Diving…" : "Dive"}</button>
       </header>

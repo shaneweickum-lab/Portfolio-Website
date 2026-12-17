@@ -22,6 +22,7 @@ import { TrialsScene } from "./trials-scene";
 import { EditorScene } from "./editor-scene";
 import { IntroScreen } from "./intro-screen";
 import { TitleBackdrop } from "./title-backdrop";
+import { setMuted, sfx, useMuted } from "./sound";
 import { parseLessonContext } from "@/game/proving-ground/curriculum/links";
 
 const STEPS: { id: Scene; label: string; Icon: typeof Home }[] = [
@@ -45,7 +46,8 @@ export function ProvingGroundGame() {
   const [back, setBack] = useState<string | null>(null);
   const [intro, setIntro] = useState(false);
   const INTRO_KEY = "pg-intro-seen";
-  const endIntro = useCallback(() => { setIntro(false); try { sessionStorage.setItem(INTRO_KEY, "1"); } catch { /* storage blocked */ } }, []);
+  const muted = useMuted();
+  const endIntro = useCallback(() => { sfx.start(); setIntro(false); try { sessionStorage.setItem(INTRO_KEY, "1"); } catch { /* storage blocked */ } }, []);
 
   useEffect(() => {
     st.load();
@@ -157,6 +159,8 @@ export function ProvingGroundGame() {
             ))}
           </div>
           <p className="mt-2 text-[0.7rem] leading-snug text-faint">Changes only how the scene is drawn. Missions play out exactly the same at every setting.</p>
+          <p className="eyebrow mb-2 mt-4">Sound</p>
+          <button type="button" aria-pressed={!muted} onClick={() => setMuted(!muted)} className={`w-full rounded-lg border px-2 py-1.5 text-xs ${!muted ? "border-signal bg-signal/20 text-foreground" : "border-signal/25 text-muted"}`}>{muted ? "Off" : "On"}</button>
           {canFull && <button type="button" onClick={toggleFull} className="btn-ghost btn-sm mt-3 w-full">{full ? <Minimize2 size={14} /> : <Maximize2 size={14} />} {full ? "Exit fullscreen" : "Fullscreen"}</button>}
         </div>
       )}

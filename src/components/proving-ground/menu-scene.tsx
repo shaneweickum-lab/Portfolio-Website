@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Boxes, ChevronRight, FlaskConical, Library, LogOut, Play, Rocket, Settings, ShieldCheck, Waves, Wrench } from "lucide-react";
+import { Boxes, ChevronRight, FlaskConical, Library, LogOut, Play, Rocket, Settings, ShieldCheck, Volume2, VolumeX, Waves, Wrench } from "lucide-react";
+import { playAmbience, setMuted, sfx, stopAmbience, useMuted } from "./sound";
 import { CHALLENGES, getChallenge } from "@/game/robotics/briefing";
 import { getStore, useSession } from "./use-session";
 
@@ -24,10 +25,20 @@ export function MenuScene({ onSettings }: { onSettings: () => void }) {
     { id: "trials", label: "Certification Trials", icon: <ShieldCheck size={18} />, blurb: `Prove a design on fixed maps (${s.certificates.length} earned).`, detail: "Trials run your design on a fixed set of maps, so results can be compared. Pass to earn a certificate on this device.", act: () => st.go("trials") },
     { id: "library", label: "Blueprint Library", icon: <Library size={18} />, blurb: `Saved robots on this device (${s.library.length}).`, detail: "Save robots you are proud of and load them into any mission.", act: () => st.go("library") },
     { id: "abyss", label: "Into the Abyss", icon: <Waves size={18} />, badge: "Preview", blurb: "Underwater robots: ten dives.", detail: "An expansion in progress. Build a submersible, trim its ballast and dive against real pressure, buoyancy and drag, from a first dive to the hadal zone.", href: "/proving-ground/abyss" },
-    { id: "settings", label: "Settings", icon: <Settings size={18} />, blurb: "Graphics quality and fullscreen.", detail: "Graphics settings change only how scenes are drawn. Missions play out exactly the same at every setting.", act: onSettings },
+    { id: "settings", label: "Settings", icon: <Settings size={18} />, blurb: "Graphics, sound and fullscreen.", detail: "Graphics settings change only how scenes are drawn. Missions play out exactly the same at every setting.", act: onSettings },
     { id: "leave", label: "Leave", icon: <LogOut size={18} />, blurb: "Back to the School of Technology.", detail: "Your session is saved on this device.", href: "/workshop/play" },
   ];
-  const [focus, setFocus] = useState(0);
+  const [focus, setFocusRaw] = useState(0);
+  const muted = useMuted();
+  const setFocus = (i: number) => { if (i !== focus) sfx.hover(); setFocusRaw(i); };
+  useEffect(() => {
+    // The hum plays while the menu is open. Browsers hold sound until the first click or key press, so try again then.
+    playAmbience("pad");
+    const wake = () => playAmbience("pad");
+    window.addEventListener("pointerdown", wake, { once: true });
+    window.addEventListener("keydown", wake, { once: true });
+    return () => { window.removeEventListener("pointerdown", wake); window.removeEventListener("keydown", wake); stopAmbience(); };
+  }, []);
   const refs = useRef<(HTMLElement | null)[]>([]);
   const cur = items[Math.min(focus, items.length - 1)];
 
@@ -58,7 +69,7 @@ export function MenuScene({ onSettings }: { onSettings: () => void }) {
     const common = { ref: (n: HTMLElement | null) => { refs.current[i] = n; }, onMouseEnter: () => setFocus(i), onFocus: () => setFocus(i), className: cls, "aria-describedby": "menu-detail" };
     return (
       <motion.li key={it.id} initial={{ opacity: 0, x: reduce ? 0 : -24 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: reduce ? 0 : 0.15 + i * 0.05, duration: reduce ? 0 : 0.45 }}>
-        {it.href ? <Link href={it.href} {...common}>{inner}</Link> : <button type="button" onClick={it.act} {...common}>{inner}</button>}
+        {it.href ? <Link href={it.href} onClick={() => sfx.select()} {...common}>{inner}</Link> : <button type="button" onClick={() => { sfx.select(); it.act?.(); }} {...common}>{inner}</button>}
       </motion.li>
     );
   };
@@ -68,6 +79,10 @@ export function MenuScene({ onSettings }: { onSettings: () => void }) {
       {/* Shade the left side so the menu reads over the 3D scene. */}
       <div className="pointer-events-none fixed inset-0 bg-black/60 lg:bg-transparent lg:bg-gradient-to-r lg:from-black/85 lg:via-black/30 lg:to-transparent" aria-hidden />
       <div className="relative mx-auto flex min-h-full max-w-6xl flex-col px-5 py-6 sm:px-10 sm:py-10">
+        <button type="button" onClick={() => setMuted(!muted)} aria-pressed={!muted} aria-label={muted ? "Turn sound on" : "Turn sound off"}
+          className="absolute right-5 top-6 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-signal/25 bg-black/40 text-muted backdrop-blur hover:text-foreground sm:right-10 sm:top-10">
+          {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
+        </button>
         <motion.header initial={{ opacity: 0, y: reduce ? 0 : -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduce ? 0 : 0.6 }}>
           <p className="text-[0.6rem] uppercase tracking-[0.4em] text-signal/80">DreamWell School of Technology</p>
           <h1 className="mt-2 font-display text-4xl uppercase tracking-[0.05em] text-foreground sm:text-5xl">The Proving Ground</h1>
