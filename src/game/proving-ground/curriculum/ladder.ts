@@ -32,10 +32,11 @@ interface Def {
   given?: { note: string; blueprint: Blueprint };
   target?: number;
   blind?: boolean;
+  requires?: string[];
 }
 const make = (d: Def): Challenge => {
   const gen: GenConfig = { ...base, ...d.gen };
-  return { id: d.id, name: d.name, tagline: d.tagline, story: d.story, limit: d.limit, budget: d.budget, gen, intel: intelFor(gen), ...(d.given ? { given: d.given } : {}), ...(d.target ? { target: d.target } : {}), ...(d.blind ? { blind: true } : {}) };
+  return { id: d.id, name: d.name, tagline: d.tagline, story: d.story, limit: d.limit, budget: d.budget, gen, intel: intelFor(gen), ...(d.given ? { given: d.given } : {}), ...(d.target ? { target: d.target } : {}), ...(d.blind ? { blind: true } : {}), ...(d.requires ? { requires: d.requires } : {}) };
 };
 
 /** Course 1, First Words: the ten guided challenges that go with the ten lessons (step 9 is the existing Tidal Crossing). */
@@ -274,4 +275,67 @@ export const COURSE7_PRACTICE: Challenge[] = [
   make({ id: "c7p-survivor", name: "Survivor", tagline: "Crusher, water, pit.", story: "A crusher, a tide channel and a pit.", limit: 40, budget: { cost: 90, mass: 40 }, gen: { crushers: [1, 1], floods: [1, 1], pits: [1, 1] }, target: 8, given: ver("Version 1.", {}) }),
 ];
 
-export const LADDER: Challenge[] = [...COURSE1_GUIDED, ...COURSE1_PRACTICE, ...COURSE2_GUIDED, ...COURSE2_PRACTICE, ...COURSE3_GUIDED, ...COURSE3_PRACTICE, ...COURSE4_GUIDED, ...COURSE4_PRACTICE, ...COURSE5_GUIDED, ...COURSE5_PRACTICE, ...COURSE6_GUIDED, ...COURSE6_PRACTICE, ...COURSE7_GUIDED, ...COURSE7_PRACTICE];
+/**
+ * Course 8, Teams of Machines. Scout missions require a scout bay (the mission will not start without one). The main robot carries no goal
+ * beacon in the reference designs: the scout knows where the goal is and reports its position, and the main robot follows it, sensing only
+ * the ground for itself. Gate, checkpoint and cargo missions use the machines already in the game. Lift Lobby, Cargo Run and Scout Ahead
+ * are the existing missions.
+ */
+const MAIN_FOLLOW = (ch: [number, number], fallbackSpeed: string) => `deploy();
+let turn = 0;
+let speed = ${fallbackSpeed};
+if (recv(${ch[0]}) > 0) {
+  let want = wrap(atan2(recv(${ch[1]}) - sense.pos_y, recv(${ch[0]}) - sense.pos_x) - sense.heading);
+  turn = clamp(want * 1.5, -1, 1);
+  speed = 1;
+}
+if (mem.h > 0) {
+  mem.h = mem.h - 1;
+  drive(-0.5, 0.5);
+} else {
+  if (sense.ahead == PIT) {
+    mem.h = 8;
+    drive(-0.5, 0.5);
+  } else {
+    drive(clamp(speed + turn * 0.5, -1, 1), clamp(speed - turn * 0.5, -1, 1));
+  }
+}`;
+const SCOUT_LEAD = (sign: string, wait: boolean) => `send(0, sense.x);
+send(1, sense.y);
+let b = sense.goal_bearing;
+let go = 1;
+${wait ? "if (sense.home_dist > 12) { go = 0; }\n" : ""}drive(go * clamp(0.9 ${sign} b, -1, 1), go * clamp(0.9 ${sign === "+" ? "-" : "+"} b, -1, 1));`;
+const SCOUT_SILENT = `if (sense.t < 4) {\n  send(0, sense.x);\n  send(1, sense.y);\n}\nlet b = sense.goal_bearing;\ndrive(clamp(0.9 + b, -1, 1), clamp(0.9 - b, -1, 1));`;
+const team = (o: Partial<Blueprint>): Blueprint => ({ ...DEFAULT_BLUEPRINT, chassis: "light", cpu: "fast", sensors: ["ground", "gps", "gyro"], extras: ["scout_bay"], program: MAIN_FOLLOW([0, 1], "0.4"), scoutProgram: SCOUT_LEAD("+", true), ...o });
+const crew = (note: string, o: Partial<Blueprint>) => ({ note, blueprint: team(o) });
+const SCOUT = ["scout_bay"];
+
+export const COURSE8_GUIDED: Challenge[] = [
+  make({ id: "c8-eyes-up", name: "Eyes Up", tagline: "Let the scout do the looking.", story: "Pits ahead. Your robot carries no goal beacon: only the scout knows where the goal is. Teach it to say so.", limit: 60, budget: { cost: 105, mass: 34 }, gen: { pits: [2, 3] }, requires: SCOUT }),
+  make({ id: "c8-signal-check", name: "Signal Check", tagline: "Agree on the channels.", story: "The scout and the robot must use the same channels for the same thing. Here they do not.", limit: 60, budget: { cost: 105, mass: 34 }, gen: { pits: [2, 3] }, target: 7, requires: SCOUT,
+    given: crew("The robot listens on channels 2 and 3. The scout sends on 0 and 1.", { program: MAIN_FOLLOW([2, 3], "0.4") }) }),
+  make({ id: "c8-chain-of-command", name: "Chain of Command", tagline: "Who decides what.", story: "A door that only opens from a floor button. The robot has to find the button, press it, then go through. Decide who does which job.", limit: 80, budget: { cost: 95, mass: 32 }, gen: { gate: true, rocks: [2, 3], pits: [1, 1] } }),
+  make({ id: "c8-radio-silence", name: "Radio Silence", tagline: "Design for silence.", story: "The scout stops reporting after a few seconds: a flat battery, or a dead link. A robot that waits for news waits forever. Give it something of its own to fall back on.", limit: 60, budget: { cost: 115, mass: 36 }, gen: { pits: [3, 3] }, target: 7, requires: SCOUT,
+    given: crew("The robot only moves when it hears the scout. The scout goes quiet after a few seconds.", { program: MAIN_FOLLOW([0, 1], "0"), scoutProgram: SCOUT_SILENT }) }),
+  make({ id: "c8-stage-by-stage", name: "Stage by Stage", tagline: "Three stops in order.", story: "Three checkpoints, a pit or two and a patrol drone. The beacon always points at the next stage.", limit: 100, budget: { cost: 85, mass: 30 }, gen: { checkpoints: 3, pits: [1, 2], drones: [1, 1], rocks: [2, 3] } }),
+  make({ id: "c8-whose-fault", name: "Whose Fault", tagline: "Which machine failed?", story: "The robot follows the scout faithfully, and the pair still fails. Look at what each one does separately.", limit: 60, budget: { cost: 105, mass: 34 }, gen: { pits: [2, 3] }, target: 7, requires: SCOUT,
+    given: crew("The robot is doing what it was told.", { scoutProgram: SCOUT_LEAD("-", true) }) }),
+  make({ id: "c8-staged-mission", name: "Staged Mission", tagline: "Plan the whole mission first.", story: "Three stages with a scout leading the way. Write the plan, who does what at each stage, before you write any code.", limit: 100, budget: { cost: 105, mass: 34 }, gen: { checkpoints: 3, pits: [1, 1] }, requires: SCOUT }),
+];
+
+export const COURSE8_PRACTICE: Challenge[] = [
+  make({ id: "c8p-relay", name: "Relay", tagline: "Scout and three pits.", story: "Three pits, a scout.", limit: 60, budget: { cost: 105, mass: 34 }, gen: { pits: [3, 3] }, requires: SCOUT }),
+  make({ id: "c8p-decoy", name: "Decoy", tagline: "Door, boulders, a pit.", story: "A door and a crowd of boulders.", limit: 80, budget: { cost: 95, mass: 32 }, gen: { gate: true, rocks: [3, 4], pits: [1, 1] } }),
+  make({ id: "c8p-two-gates", name: "Two Gates", tagline: "Door and water.", story: "A door and a tide channel.", limit: 80, budget: { cost: 95, mass: 32 }, gen: { gate: true, floods: [1, 1] } }),
+  make({ id: "c8p-slow-scout", name: "Slow Scout", tagline: "Boulders and pits.", story: "A scout, a field of boulders and two pits.", limit: 60, budget: { cost: 105, mass: 34 }, gen: { rocks: [3, 4], pits: [2, 2] }, requires: SCOUT }),
+  make({ id: "c8p-overlap", name: "Overlap", tagline: "Stages, pits, water.", story: "Three checkpoints, two pits and a tide channel.", limit: 100, budget: { cost: 90, mass: 32 }, gen: { checkpoints: 3, pits: [2, 2], floods: [1, 1] } }),
+  make({ id: "c8p-hand-off", name: "Hand-off", tagline: "Channels, again.", story: "A different pair of channels, the same trouble.", limit: 60, budget: { cost: 105, mass: 34 }, gen: { pits: [2, 3] }, target: 7, requires: SCOUT,
+    given: crew("The robot reads x on channel 1 and y on channel 0.", { program: MAIN_FOLLOW([1, 0], "0.4") }) }),
+  make({ id: "c8p-blind-partner", name: "Blind Partner", tagline: "Blind Mode, with a scout.", story: "Blind Mode is on. You cannot see the scout either.", limit: 60, budget: { cost: 105, mass: 34 }, gen: { pits: [2, 3] }, blind: true, requires: SCOUT }),
+  make({ id: "c8p-dead-radio", name: "Dead Radio", tagline: "Four pits, silent scout.", story: "Four pits and a radio that goes quiet.", limit: 60, budget: { cost: 115, mass: 36 }, gen: { pits: [4, 4] }, target: 7, requires: SCOUT,
+    given: crew("It stops when the radio does.", { program: MAIN_FOLLOW([0, 1], "0"), scoutProgram: SCOUT_SILENT }) }),
+  make({ id: "c8p-heavy-lift", name: "Heavy Lift", tagline: "Carry the crate.", story: "A crate to carry to the goal, with a pit in the way.", limit: 90, budget: { cost: 110, mass: 38 }, gen: { cargo: true, pits: [1, 1] } }),
+  make({ id: "c8p-convoy", name: "Convoy", tagline: "Stages and a scout.", story: "Three stages, a drone and boulders, led by a scout.", limit: 100, budget: { cost: 105, mass: 34 }, gen: { checkpoints: 3, drones: [1, 1], rocks: [2, 3] }, requires: SCOUT }),
+];
+
+export const LADDER: Challenge[] = [...COURSE1_GUIDED, ...COURSE1_PRACTICE, ...COURSE2_GUIDED, ...COURSE2_PRACTICE, ...COURSE3_GUIDED, ...COURSE3_PRACTICE, ...COURSE4_GUIDED, ...COURSE4_PRACTICE, ...COURSE5_GUIDED, ...COURSE5_PRACTICE, ...COURSE6_GUIDED, ...COURSE6_PRACTICE, ...COURSE7_GUIDED, ...COURSE7_PRACTICE, ...COURSE8_GUIDED, ...COURSE8_PRACTICE];
