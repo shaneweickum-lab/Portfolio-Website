@@ -39,7 +39,17 @@ Every model will be listed in-game with its assumptions, so students learn where
 
 Tests check these against textbook results: about 2 atm at 10 m of seawater, about 7.67 km/s at 400 km, 11.19 km/s escape speed, about 92 minutes per low orbit, 3.8 to 4.0 km/s for LEO to GEO by Hohmann transfer, one year at 1 AU, a 27.4-day Moon, Earth, Mars and Moon surface gravity, energy conservation over ten orbits and over a simulated year, RK4 reaching the analytic terminal speed, and deterministic, well-spaced generated systems.
 
-Not built: anything playable in the two new editions, a solar-system editor screen, re-entry heating, communication delay, sonar, currents, thermal models, rendering of space or water.
+### Packs and Into the Abyss (preview)
+
+- `src/engine/pack.ts`: the `EditionPack` interface (slots, challenges, generate, briefing, run, script reference) and a `stress()` helper. `src/game/packs/` holds the Proving Ground adapter and the Into the Abyss pack.
+- RoboScript now takes a per-pack set of actuators (`thrust(h, v)`, `ballast(f)`, `drop()` for submersibles) instead of a fixed `drive()`.
+- `src/game/abyss/`: parts (four hulls rated 21 to 1,201 atm, thrusters, batteries, ballast tanks, five sensors, foam, tether, drop weight), a seeded seabed generator (shelves, trenches up to 10.8 km, outcrops, current bands), a 2D side-view dive simulation, and ten dives from a first dive to the hadal zone.
+- The dive models weight against buoyancy, flooding the ballast tank for free and paying for pumping against outside pressure, quadratic drag relative to moving water, added mass, implosion above the hull rating, impact damage above 1.5 m/s, a tether limit and a drop weight. `tests/abyss.test.ts` checks terminal sinking speed against the formula, implosion depth against the rating, the cost of pumping at depth, the tether, determinism, that briefings never reveal positions, and that reference designs win (and naive ones lose) across ten fresh seabeds per dive.
+- Play it at `/proving-ground/abyss` (behind the Workshop flag): briefing, build, program, dive with a replay you can scrub, and a ten-seabed stress test. Designs are saved in the browser only.
+
+Simplified on purpose: the sub is a point with a radius in 2D; water density, temperature and salinity are constant; sonar is a single forward range; no light model or sound propagation yet; no wrecks; no progress saving or lessons tied to it.
+
+Not built: anything playable in Beyond the Horizon, a solar-system editor screen, re-entry heating, communication delay, thermal models, rendering of space.
 
 
 ## Where we start
@@ -101,9 +111,9 @@ Rules: the sim never imports the renderer; everything the sim needs is plain dat
 
 ## Phases (editions)
 
-1. **Physics core** (started): the formulas above, tested.
-2. **Pack interface.** Move the Proving Ground's parts, hazards and generator behind a pack interface, so editions plug in the same way.
-3. **Into the Abyss vertical slice.** A 2D side-view dive: a submersible with ballast, thrusters and a pressure-rated hull; depth, pressure, darkness and currents; sonar and a tether as sensors; procedurally generated trenches and wrecks; ten challenges.
+1. **Physics core** (done): the formulas above, tested.
+2. **Pack interface** (done). Move the Proving Ground's parts, hazards and generator behind a pack interface, so editions plug in the same way.
+3. **Into the Abyss vertical slice** (preview playable; wrecks, light and sound still to come). A 2D side-view dive: a submersible with ballast, thrusters and a pressure-rated hull; depth, pressure, darkness and currents; sonar and a tether as sensors; procedurally generated trenches and wrecks; ten challenges.
 4. **Beyond the Horizon vertical slice.** A rocket builder (stages, engines, tanks, fairings), launch through an atmosphere to orbit, a Hohmann transfer to the Moon or Mars, and a rover landing on a body using the Proving Ground's ground robots with that body's gravity.
 5. **Star-system editor.** Like the Challenge Editor: pick or generate a star system, edit its bodies, and set mission goals (orbit, land, return, relay coverage). The generator above is the starting point.
 6. **Higher fidelity** where it teaches something: re-entry heating, communication delay and line of sight, solar power by distance, thermal limits, structural loads.
