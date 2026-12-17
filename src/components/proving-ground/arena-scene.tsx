@@ -109,7 +109,7 @@ function Playback({ res, challengeId }: { res: RunResult; challengeId: string })
         )
         : flat
         ? <div className="flex h-full items-center justify-center p-2"><canvas ref={canvas} width={960} height={480} className="max-h-full max-w-full rounded-lg" aria-label="2D replay of the run" /></div>
-        : <ViewBoundary onFail={(m) => { remember2d(); setViewError(m); setFlat(true); }}><ArenaView res={res} bp={s.blueprint} frame={frame} mode={s.camera} quality={s.quality} overlays={ov} onFail={() => setFlat(true)} /></ViewBoundary>}
+        : <ViewBoundary onFail={(m) => { remember2d(); setViewError(m); setFlat(true); }}><ArenaView res={res} bp={s.blueprint} frame={frame} mode={s.camera} quality={s.quality} overlays={ov} onFail={(m) => { remember2d(); if (m) { setViewError(m); fetch("/api/log-error", { method: "POST", headers: { "content-type": "application/json" }, keepalive: true, body: JSON.stringify({ message: `Arena 3D view: ${m}`.slice(0, 500), path: location.pathname }) }).catch(() => {}); } setFlat(true); }} /></ViewBoundary>}
       {viewError && (
         <p role="alert" className="absolute left-1/2 top-3 z-20 max-w-md -translate-x-1/2 rounded-lg border border-amber-300/30 bg-black/80 px-3 py-2 text-center text-xs text-amber-100">
           The 3D view hit a problem, so this replay is shown in 2D. Your run is intact. If you tell Shane, include this: <span className="font-mono">{viewError}</span>

@@ -240,7 +240,7 @@ export function WorkbenchView({ bp, selected, onSelect, onFail, quality, overlay
 
 /** The arena replay in voxel 3D. Rebuilt for each run; the frame is applied cheaply as it changes. */
 export type CamMode = "follow" | "orbit" | "top" | "iso";
-export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFail, overlays }: { res: RunResult; bp: Blueprint; frame: number; follow?: boolean; mode?: CamMode; quality?: Quality; onFail?: () => void; overlays?: OverlayFlags }) {
+export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFail, overlays }: { res: RunResult; bp: Blueprint; frame: number; follow?: boolean; mode?: CamMode; quality?: Quality; onFail?: (message?: string) => void; overlays?: OverlayFlags }) {
   const host = useRef<HTMLDivElement>(null);
   const api = useRef<{ setFrame: (i: number) => void; setMode: (m: CamMode) => void; setOverlays: (o: OverlayFlags) => void } | null>(null);
   const ovLatest = useRef(overlays);
@@ -255,6 +255,15 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
     let ctx: ReturnType<typeof makeRenderer>;
     try { ctx = makeRenderer(el, quality); } catch { latest.current.onFail?.(); return; }
     const { renderer, resize } = ctx;
+    // Anything that fails while building or drawing the level hands over to the 2D replay with the error text,
+    // instead of taking the page down (some graphics drivers fail where others do not).
+    const fail = (e: unknown) => {
+      stop = true; cancelAnimationFrame(raf);
+      try { renderer.dispose(); renderer.domElement.remove(); } catch { /* already gone */ }
+      api.current = null;
+      latest.current.onFail?.(e instanceof Error ? `${e.name}: ${e.message}` : String(e));
+    };
+    try {
     const world = res.world;
     const scene = new THREE.Scene();
     const q = quality ?? "medium";
@@ -585,7 +594,8 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
       controls.update();
       if (dirty) {
         const t0 = perfOn ? performance.now() : 0;
-        renderer.render(scene, camera); dirty = false;
+        try { renderer.render(scene, camera); } catch (e) { fail(e); return; }
+        dirty = false;
         if (perfOn) { perf.frames++; perf.cpuMs += performance.now() - t0; perf.calls = renderer.info.render.calls; perf.triangles = renderer.info.render.triangles; }
       }
       raf = requestAnimationFrame(loop);
@@ -595,9 +605,13 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
       stop = true; cancelAnimationFrame(raf); ro.disconnect(); controls.dispose();
       disposeTree(scene); look.dispose(); renderer.dispose(); renderer.domElement.remove(); api.current = null;
     };
+    } catch (e) { fail(e); return; }
   }, [res, bp, quality]);
 
   useEffect(() => { ovLatest.current = overlays; if (overlays) api.current?.setOverlays(overlays); }, [overlays]);
-  useEffect(() => { api.current?.setMode(eff); api.current?.setFrame(frame); }, [frame, eff]);
+  useEffect(() => {
+    try { api.current?.setMode(eff); api.current?.setFrame(frame); }
+    catch (e) { api.current = null; latest.current.onFail?.(e instanceof Error ? `${e.name}: ${e.message}` : String(e)); }
+  }, [frame, eff]);
   return <div ref={host} className="h-full w-full touch-none" role="img" aria-label="3D replay of the run. Drag to rotate, scroll to zoom." />;
 }
