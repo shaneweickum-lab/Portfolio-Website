@@ -30,6 +30,7 @@ export function Workbench({ bp, budget, onChange, layout = "stack", quality }: {
   const [slot, setSlot] = useState<Slot>("chassis");
   const [fail, setFail] = useState(false);
   const [ov, setOv] = useState<OverlayFlags>(NO_OVERLAYS);
+  const [wv, setWv] = useState({ exploded: false, xray: false });
   const st = statsOf(bp);
   const def = SLOTS.find((s) => s.id === slot) ?? SLOTS[0];
   const chosen = (id: string) => (def.multi ? (bp[def.key] as string[]).includes(id) : bp[def.key] === id);
@@ -51,8 +52,13 @@ export function Workbench({ bp, budget, onChange, layout = "stack", quality }: {
   const split = layout === "split";
   const view = !fail ? (
     <div className={split ? "relative h-full w-full overflow-hidden" : "relative h-64 overflow-hidden rounded-xl border border-signal/15 sm:h-72"}>
-      <WorkbenchView bp={bp} selected={slot} onSelect={setSlot} onFail={() => setFail(true)} quality={quality} overlays={ov} />
-      <OverlayChips value={ov} onChange={setOv} className="pointer-events-auto absolute bottom-2 left-2" />
+      <WorkbenchView bp={bp} selected={slot} onSelect={setSlot} onFail={() => setFail(true)} quality={quality} overlays={ov} view={wv} />
+      <div className="pointer-events-auto absolute bottom-2 left-2 flex flex-wrap gap-1.5">
+        <OverlayChips value={ov} onChange={setOv} />
+        {([["exploded", "Exploded"], ["xray", "X-ray"]] as const).map(([k, label]) => (
+          <button key={k} type="button" aria-pressed={wv[k]} onClick={() => setWv({ ...wv, [k]: !wv[k] })} className={`rounded-full border px-2.5 py-0.5 text-[0.7rem] backdrop-blur-sm ${wv[k] ? "border-signal bg-signal/25 text-foreground" : "border-signal/25 bg-black/40 text-muted"}`}>{label}</button>
+        ))}
+      </div>
     </div>
   ) : null;
   const header = (

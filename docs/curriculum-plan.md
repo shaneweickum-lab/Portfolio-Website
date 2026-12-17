@@ -1,0 +1,54 @@
+# Proving Ground curriculum: 10 courses, 100 lessons, 200 challenges
+
+Status: PLAN plus a data outline (`src/game/proving-ground/curriculum/outline.ts`). No lesson prose is written and almost
+no new challenge is built. Titles and goals are drafts for the author to edit.
+
+## Shape
+- 10 courses, beginner to expert. Each has 10 taught lessons; each lesson has one **guided challenge** that practises exactly
+  that lesson (100 total), and each course has 10 **practice challenges** that are never taught (100 total).
+- Thread: the learner works with an LLM by copy-and-paste (the site has no built-in model). Course 1 = how to talk to it at
+  all; course 10 = specifying, testing, reviewing and owning decisions like an engineer.
+- Outline: 1 First Words · 2 Clear Instructions · 3 Reading the Machine · 4 The Iteration Loop · 5 Sensing the World ·
+  6 Budgets and Trade-offs · 7 Designs That Survive · 8 Teams of Machines · 9 From Code to Hardware · 10 Thinking Like an Engineer.
+
+## What exists today
+- 15 missions (`robotics/briefing.ts`); 13 are reused as guided challenges in the outline. 187 challenges are still to be built.
+- Courses live in Supabase (`courses`, `lessons`, quizzes, progress), seeded from `src/data/course-seeds-*.ts`; the lesson
+  page renders markdown. Nothing links a lesson to a mission. The 15 missions are hard from the start (pits, floods, drones),
+  so there is no gentle on-ramp for course 1.
+
+## Architecture (proposed)
+1. **Challenge ladder**: add `curriculum/ladder.ts` that derives challenges from a difficulty number (hazard counts, limit,
+   budget, sensors allowed, Blind Mode) plus a short hand-written story. Easier tiers need a new gentle generator setting
+   (open field, few rocks, no hazards) because today's minimum is already hazardous.
+2. **Solvability gate**: every challenge needs a reference blueprint that wins it under budget, enforced by a test. This is
+   the real quality bar; without it a "challenge" can be impossible. Difficulty is then measured (win rate of reference
+   designs and of deliberately naive ones across seeds), not guessed.
+3. **Lesson link**: each lesson gets a "Try it in the Proving Ground" card that deep-links to its challenge with a lesson
+   context (`?challenge=..&course=..&lesson=..`); the Proving Ground shows a "Back to the lesson" chip.
+4. **Progress**: phase A keeps results local (as certificates are today). Phase B re-runs the deterministic simulator on the
+   server from a submitted blueprint, so a lesson's challenge can be marked complete without trusting the browser.
+   This needs a table (`challenge_runs`) and a rate limit; it is a migration for you to approve.
+5. **Courses in the database**: seed each course through the existing seed scripts (idempotent by slug), wing `tech`, with
+   the existing quiz mechanism for lesson checks. Practice challenges unlock after the course's lessons are finished.
+6. **Tests**: structure test (done), solvability test per built challenge, and a Blind Mode test that no briefing leaks maps.
+
+## Phases
+- A (next): gentle generator tier, ladder file, reference solutions and solvability tests for Course 1; lesson-link card;
+  write Course 1's ten lessons and publish it behind the Workshop flag.
+- B: courses 2-4 content and challenges; server-verified completion.
+- C: courses 5-8 (uses sensors, Blind Mode, scout, cargo, multi-stage already built).
+- D: courses 9-10 (Arduino C++ and export exist; hardware lessons must say plainly nothing was physically verified unless it was).
+- Each course ships only when all 20 of its challenges pass the solvability gate.
+
+## Decisions needed from the author
+1. Lesson prose: should I draft all lessons for your edit (large; one course per batch), or outline only?
+2. Server-verified completion (migration + rate limit) versus local-only progress at first?
+3. Pricing: are these free, or paid (the Stripe flow exists, still OFF)?
+4. Should the existing AI Foundations course stay as a separate primer, or be folded in as a prerequisite to Course 1?
+5. Names: the 100 challenge names in the outline are placeholders.
+
+## Honest limits
+- The simulator is a 2D point-mass model; lessons about hardware teach concepts, not proven physical results.
+- Difficulty ordering is a design intent until measured by the calibration step above.
+- The LLM learning outcomes are claims about habits, not measured learning gains.
