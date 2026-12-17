@@ -113,6 +113,7 @@ export function robotParts(bp: Blueprint): RobotPart[] {
     slip: [...box(hx0 + 1, yb - 1, -2, 3, 1, 4, 0xd0a0ff), ...box(hx0 + 2, yb - 1, -1, 1, 1, 2, 0x7a4fb5)],
     gps: [...box(front - 7, top, hz0 + wid - 3, 3, 1, 3, 0xffd54a), ...box(front - 6, top + 1, hz0 + wid - 2, 1, 3, 1, 0xffd54a)],
     transit: [...box(hx0 + 3, top, hz0 + 1, 2, 1, 2, 0xffa94d), ...box(hx0 + 3, top + 1, hz0 + 1, 1, 3, 1, 0xffa94d), ...box(hx0 + 3, top + 3, hz0 + 1, 3, 1, 1, 0xffa94d)],
+    machine: [...box(hx0 + 2, top, hz0 + 1, 2, 2, 2, 0x4fd1c5), ...box(hx0 + 2, top + 2, hz0 + 1, 1, 2, 1, 0x4fd1c5), ...box(hx0 + 1, top + 4, hz0, 3, 1, 3, 0x2c9c92)],
     wind: [...box(hx0 + len - 7, top, hz0, 1, 3, 1, 0x80dfff), ...box(hx0 + len - 9, top + 3, hz0, 4, 1, 1, 0x80dfff)],
   };
   const sv = bp.sensors.flatMap((id) => sensor[id] ?? []);
@@ -124,6 +125,7 @@ export function robotParts(bp: Blueprint): RobotPart[] {
     float: [...box(hx0 - 1, yb - 1, hz0 - 1, len + 2, 1, 1, 0xffa040), ...box(hx0 - 1, yb - 1, hz0 + wid, len + 2, 1, 1, 0xffa040), ...box(hx0 - 1, yb - 1, hz0, 1, 1, wid, 0xffa040), ...box(front, yb - 1, hz0, 1, 1, wid, 0xffa040)],
     bumper: [...box(front + 2, yb, hz0 - 1, 1, 2, wid + 2, 0xb03030), ...box(hx0 - 2, yb, hz0 - 1, 1, 2, wid + 2, 0xb03030)],
     repair: [...box(hx0 + len - 8, top, 3, 3, 1, 1, 0x66ff99), ...box(hx0 + len - 7, top, 2, 1, 1, 3, 0x66ff99)],
+    grabber: [...box(front + 1, yb + 1, hz0 + 1, 2, 1, 1, 0xc0c4cc), ...box(front + 1, yb + 1, hz0 + wid - 2, 2, 1, 1, 0xc0c4cc), ...box(front, yb + 1, hz0 + 1, 1, 2, wid - 2, 0x8a8f99)],
     ballast: box(hx0 + len - 6, top, 3, 4, 3, 4, 0x555a63),
   };
   const ev = bp.extras.flatMap((id) => extra[id] ?? []);

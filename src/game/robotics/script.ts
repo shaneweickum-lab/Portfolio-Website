@@ -222,6 +222,8 @@ function check(body: Stmt[], allowedSense: Set<string>, allSense: Set<string>): 
         if (e.name === "drive") {
           usedDrive = true;
           if (e.args.length !== 2) addErr(e.line, "drive() takes two numbers: drive(left, right).");
+        } else if (e.name === "grab" || e.name === "release") {
+          if (e.args.length !== 0) addErr(e.line, `${e.name}() takes no arguments.`);
         } else if (!FUNCS[e.name]) addErr(e.line, `Unknown function "${e.name}".`);
         else if (e.args.length !== FUNCS[e.name].arity) addErr(e.line, `${e.name}() takes ${FUNCS[e.name].arity} argument(s).`);
         e.args.forEach(ex);
@@ -259,7 +261,7 @@ export function compile(src: string, allowedSense: string[], allSense: string[])
 
 class OutOfCycles extends Error {}
 
-export interface TickResult { left: number; right: number; cycles: number; truncated: boolean }
+export interface TickResult { left: number; right: number; /** 1 = grab, -1 = release, 0 = nothing asked this tick. */ grip: number; cycles: number; truncated: boolean }
 
 /** Run one tick. Each statement and each evaluated operation costs one cycle. */
 export function runTick(
@@ -271,6 +273,7 @@ export function runTick(
   let cycles = 0;
   let left = 0;
   let right = 0;
+  let grip = 0;
   const locals: Record<string, number> = {};
   const tick = () => { if (++cycles > budget) throw new OutOfCycles(); };
   const num = (x: number) => (Number.isFinite(x) ? x : 0);
@@ -307,6 +310,8 @@ export function runTick(
           right = Math.max(-1, Math.min(1, num(args[1])));
           return 0;
         }
+        if (e.name === "grab") { grip = 1; return 0; }
+        if (e.name === "release") { grip = -1; return 0; }
         return num(FUNCS[e.name].fn(...args));
       }
     }
@@ -324,9 +329,9 @@ export function runTick(
   };
   try {
     run(body);
-    return { left, right, cycles, truncated: false };
+    return { left, right, grip, cycles, truncated: false };
   } catch (e) {
-    if (e instanceof OutOfCycles) return { left, right, cycles: budget, truncated: true };
+    if (e instanceof OutOfCycles) return { left, right, grip, cycles: budget, truncated: true };
     throw e;
   }
 }
@@ -339,6 +344,7 @@ export const SCRIPT_REFERENCE = `RobotScript reference
 - Operators: + - * / %  < > <= >= == !=  && || !
 - Functions: min(a,b) max(a,b) abs(x) sin(x) cos(x) atan2(y,x) sqrt(x) floor(x) round(x) sign(x) clamp(x,lo,hi) wrap(angle)
 - Constants: PI FLOOR WATER PIT BELT
+- grab(): close the grabber on a crate within reach in front of you. release(): let go. (Needs a grabber fitted; the last call in a tick wins.)
 - drive(left, right): each side from -1 to 1. Equal values go straight, different values turn.
 - Every statement and every operation costs one cycle. If a tick uses more cycles than your computer allows, the tick is cut off and drive() keeps whatever it last set.
 - Comments start with //`;

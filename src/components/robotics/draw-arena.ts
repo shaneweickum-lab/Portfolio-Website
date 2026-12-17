@@ -1,5 +1,5 @@
 import { DT, type RunResult } from "@/game/robotics/sim";
-import { ARENA, ROBOT_R, PAD_R, floorOf, innerPad, beltDir, crusherRect, dronePos, floodWet, rollerPos, shutterRects, sweeperTip, windPush, DRONE_R } from "@/game/robotics/world";
+import { ARENA, BUTTON_R, CRATE_R, gateRects, ROBOT_R, PAD_R, floorOf, innerPad, beltDir, crusherRect, dronePos, floodWet, rollerPos, shutterRects, sweeperTip, windPush, DRONE_R } from "@/game/robotics/world";
 
 /** Draws one frame of a run as a flat 2D map (used as the fallback when WebGL is unavailable, and by the 2D view). */
 export function drawArena(ctx: CanvasRenderingContext2D, res: RunResult, fi: number, px: number) {
@@ -66,6 +66,20 @@ export function drawArena(ctx: CanvasRenderingContext2D, res: RunResult, fi: num
     ctx.strokeStyle = "rgba(220,90,90,0.3)"; ctx.beginPath(); ctx.moveTo(d.ax * px, d.ay * px); ctx.lineTo(d.bx * px, d.by * px); ctx.stroke();
     const p = dronePos(d, t);
     ctx.fillStyle = "#e05a5a"; ctx.beginPath(); ctx.arc(p.x * px, p.y * px, DRONE_R * px, 0, 7); ctx.fill();
+  }
+  const gt = res.world.gate;
+  if (gt && floor === 0) {
+    ctx.fillStyle = "#8f98a6";
+    for (const r of gateRects(gt, true)) ctx.fillRect(r.x0 * px, r.y0 * px, (r.x1 - r.x0) * px, (r.y1 - r.y0) * px);
+    if (!f.go) { ctx.fillStyle = "#c2603a"; ctx.fillRect(gt.wx * px, (gt.y - gt.half) * px, gt.thick * px, gt.half * 2 * px); }
+    else { ctx.strokeStyle = "rgba(127,209,139,0.7)"; ctx.setLineDash([4, 4]); ctx.strokeRect(gt.wx * px, (gt.y - gt.half) * px, gt.thick * px, gt.half * 2 * px); ctx.setLineDash([]); }
+    ctx.fillStyle = f.go ? "rgba(127,209,139,0.4)" : "rgba(255,200,80,0.35)"; ctx.beginPath(); ctx.arc(gt.button.x * px, gt.button.y * px, BUTTON_R * px, 0, 7); ctx.fill();
+    ctx.strokeStyle = f.go ? "#7fd18b" : "#ffc850"; ctx.lineWidth = 1.5; ctx.stroke();
+  }
+  if (res.world.crate && f.cx !== undefined && f.cy !== undefined) {
+    ctx.fillStyle = f.cc ? "#e0a050" : "#b8864a"; ctx.strokeStyle = "#5a3d1e"; ctx.lineWidth = 1.5;
+    ctx.fillRect((f.cx - CRATE_R) * px, (f.cy - CRATE_R) * px, CRATE_R * 2 * px, CRATE_R * 2 * px);
+    ctx.strokeRect((f.cx - CRATE_R) * px, (f.cy - CRATE_R) * px, CRATE_R * 2 * px, CRATE_R * 2 * px);
   }
   // trail
   ctx.strokeStyle = "rgba(94,184,178,0.5)"; ctx.lineWidth = 1.5; ctx.beginPath();
