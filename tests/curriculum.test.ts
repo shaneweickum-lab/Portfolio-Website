@@ -33,7 +33,8 @@ test("lesson links resolve built challenges only and parse safely", () => {
   assert.equal(l?.id, "c1-hello-robot");
   assert.ok(l!.href.startsWith("/proving-ground?challenge=c1-hello-robot"));
   assert.equal(challengeForLesson("first-words", 99, "x"), null);
-  assert.equal(challengeForLesson("from-code-to-hardware", 2, "x"), null); // planned, not built
+  assert.equal(challengeForLesson("from-code-to-hardware", 2, "x")?.id, "c9-setup-and-loop");
+  assert.equal(challengeForLesson("no-such-course", 2, "x"), null);
   assert.equal(parseLessonContext("?challenge=nope"), null);
   assert.equal(parseLessonContext("?challenge=c1-hello-robot&course=first-words&lesson=a")?.back, "/client/learning/first-words/lesson/a");
   assert.equal(parseLessonContext("?challenge=c1-hello-robot&course=../x&lesson=a")?.back, null);
@@ -47,7 +48,9 @@ import { SENSING_LESSONS, SENSING_COURSE } from "../src/data/course-seeds-sensin
 import { TRADEOFF_LESSONS, TRADEOFF_COURSE } from "../src/data/course-seeds-trade-offs";
 import { ROBUST_LESSONS, ROBUST_COURSE } from "../src/data/course-seeds-robust";
 import { TEAMS_LESSONS, TEAMS_COURSE } from "../src/data/course-seeds-teams";
-for (const [idx, course, lessons] of [[0, FIRST_WORDS_COURSE, FIRST_WORDS_LESSONS], [1, CLEAR_COURSE, CLEAR_LESSONS], [2, READING_COURSE, READING_LESSONS], [3, ITERATION_COURSE, ITERATION_LESSONS], [4, SENSING_COURSE, SENSING_LESSONS], [5, TRADEOFF_COURSE, TRADEOFF_LESSONS], [6, ROBUST_COURSE, ROBUST_LESSONS], [7, TEAMS_COURSE, TEAMS_LESSONS]] as const) {
+import { HARDWARE_LESSONS, HARDWARE_COURSE } from "../src/data/course-seeds-hardware";
+import { ENGINEER_LESSONS, ENGINEER_COURSE } from "../src/data/course-seeds-engineer";
+for (const [idx, course, lessons] of [[0, FIRST_WORDS_COURSE, FIRST_WORDS_LESSONS], [1, CLEAR_COURSE, CLEAR_LESSONS], [2, READING_COURSE, READING_LESSONS], [3, ITERATION_COURSE, ITERATION_LESSONS], [4, SENSING_COURSE, SENSING_LESSONS], [5, TRADEOFF_COURSE, TRADEOFF_LESSONS], [6, ROBUST_COURSE, ROBUST_LESSONS], [7, TEAMS_COURSE, TEAMS_LESSONS], [8, HARDWARE_COURSE, HARDWARE_LESSONS], [9, ENGINEER_COURSE, ENGINEER_LESSONS]] as const) {
   test(`${course.slug} lessons match the outline and the challenge each one links to`, () => {
     const c = COURSES[idx];
     assert.equal(course.slug, c.slug);
