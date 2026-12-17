@@ -1,12 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Bot, Rocket } from "lucide-react";
+import { Bot, Check, Rocket, Upload } from "lucide-react";
 import { STARTER_PROGRAM, FREE_SENSE, SENSORS, parseBlueprint, senseNamesFor, statsOf } from "@/game/robotics/parts";
 import { STARTER_CPP, translateCpp, mapLine } from "@/game/proving-ground/controller/cpp";
 import { MEM_LIMITS, SCRIPT_REFERENCE, compile } from "@/game/robotics/script";
 import { SCOUT_MEM, SCOUT_SENSE } from "@/game/robotics/sim";
+import { programFingerprint } from "@/game/proving-ground/session";
 import { getStore, useSession } from "./use-session";
+import { sfx } from "./sound";
 
 /** The Intelligence Laboratory: write the controller and see, live, whether it compiles with the hardware you installed. */
 export function LabScene({ onLaunch }: { onLaunch: () => void }) {
@@ -19,6 +21,7 @@ export function LabScene({ onLaunch }: { onLaunch: () => void }) {
   const bay = bp.extras.includes("scout_bay");
   const scoutCheck = useMemo(() => (bay && bp.scoutProgram?.trim() ? compile(bp.scoutProgram, SCOUT_SENSE, SCOUT_SENSE, { role: "scout", memLimit: SCOUT_MEM }) : null), [bay, bp.scoutProgram]);
   const [note, setNote] = useState<string | null>(null);
+  const [flashing, setFlashing] = useState(false);
   const isCpp = bp.cpp !== undefined;
   const tr = useMemo(() => (bp.cpp !== undefined ? translateCpp(bp.cpp, bp) : null), [bp]);
   const cppErrors = !tr ? [] : !tr.ok ? tr.errors : check.ok ? [] : check.errors.map((e) => ({ line: mapLine(tr.lineMap, e.line), message: e.message }));
@@ -41,6 +44,14 @@ export function LabScene({ onLaunch }: { onLaunch: () => void }) {
     setNote(null);
     st.set({ blueprint: { ...bp, program: v }, started: true, run: null, stress: null });
   };
+  const onBoard = s.uploaded !== null && s.uploaded === programFingerprint(bp);
+  const blocked = (isCpp ? cppErrors.length > 0 : !check.ok) || (scoutCheck !== null && !scoutCheck.ok);
+  const upload = () => {
+    if (flashing) return;
+    if (blocked) { setNote("Fix the errors first. The robot will not accept a program that does not compile."); return; }
+    setNote(null); setFlashing(true); sfx.select();
+    setTimeout(() => { st.upload(); setFlashing(false); sfx.start(); }, 900);
+  };
   const names = senseNamesFor(bp).filter((n) => !FREE_SENSE.includes(n));
 
   return (
@@ -55,9 +66,15 @@ export function LabScene({ onLaunch }: { onLaunch: () => void }) {
           </div>
           <div className="flex gap-2">
             <button type="button" className="btn-ghost btn-sm" onClick={() => st.set({ blueprint: { ...bp, program: STARTER_PROGRAM }, started: true })}><Bot size={14} /> Starter program</button>
-            <button type="button" className="btn-gold btn-sm" onClick={onLaunch}><Rocket size={14} /> Launch</button>
+            <button type="button" className={onBoard ? "btn-ghost btn-sm" : "btn-gold btn-sm"} disabled={flashing} onClick={upload}>
+              {onBoard ? <Check size={14} /> : <Upload size={14} />} {flashing ? "Uploading…" : onBoard ? "Uploaded" : "Upload to robot"}
+            </button>
+            <button type="button" className={onBoard ? "btn-gold btn-sm" : "btn-ghost btn-sm"} onClick={onLaunch}><Rocket size={14} /> Launch</button>
           </div>
         </div>
+        <p role="status" className={`mb-2 text-xs ${onBoard ? "text-signal" : "text-amber-200/90"}`}>
+          {flashing ? "Writing the program to the robot…" : onBoard ? "The robot holds this program." : s.uploaded === null ? "No program on the robot yet. It will not move until you upload one." : "You changed the program. The robot still holds the previous upload."}
+        </p>
         {isCpp ? (
           <>
             <textarea className="field min-h-0 w-full flex-1 resize-none font-mono text-xs leading-relaxed sm:text-sm" spellCheck={false} autoCapitalize="off" autoCorrect="off" value={bp.cpp} onChange={(e) => onCpp(e.target.value)} aria-label="Arduino C++ controller" />

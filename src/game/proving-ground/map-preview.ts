@@ -15,6 +15,7 @@ export function placedCounts(w: World): PlacedCounts {
 }
 
 const C = {
+  charger: "#7cf0a0",
   ground: "#0d1a1b", grid: "rgba(120,220,210,0.06)", rock: "#6f7a7c", pit: "#000000", pitEdge: "#3b1f1f", flood: "rgba(40,120,200,0.35)",
   belt: "rgba(200,160,60,0.35)", shutter: "#8a6d3b", drone: "#e05a4f", roller: "#a98f6a", crusher: "rgba(220,90,60,0.55)", sweeper: "#e08a3c",
   wind: "rgba(180,220,255,0.12)", goal: "#5fe0c8", start: "#f0d070", gate: "#9aa4a6", button: "#ff8f3f", crate: "#c58b4a", stairs: "#7fb0ff", lift: "#b48cff", cp: "#5fe0c8",
@@ -59,6 +60,7 @@ export function drawMap(ctx: CanvasRenderingContext2D, world: World, width: numb
   for (const st of world.stairs.filter((x) => x.from === level || x.from + 1 === level)) rect(st.x, st.y, st.x + st.w, st.y + st.h, C.stairs);
   if (world.elevator) { const e = world.elevator; rect(e.x - e.half, e.y - e.half, e.x + e.half, e.y + e.half, C.lift); const pad = e.pads[level]; if (pad) circle(pad.x, pad.y, 0.9, C.button); }
   w.checkpoints.forEach((cp, i) => { circle(cp.x, cp.y, cp.r, "rgba(95,224,200,0.15)", C.cp); ctx.fillStyle = C.cp; ctx.font = `${Math.max(9, s * 1.4)}px sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(String(i + 1), X(cp.x), Y(cp.y)); });
+  if (level === 0) for (const c of world.chargers) circle(c.x, c.y, c.r, "rgba(124,240,160,0.2)", C.charger);
   if (level === world.goalLevel) circle(world.goal.x, world.goal.y, GOAL_R, "rgba(95,224,200,0.25)", C.goal);
   if (level === 0) { circle(world.start.x, world.start.y, 0.9, C.start); line(world.start.x, world.start.y, world.start.x + Math.cos(world.start.theta) * 2, world.start.y + Math.sin(world.start.theta) * 2, C.start, 2); }
 }
@@ -66,5 +68,5 @@ export function drawMap(ctx: CanvasRenderingContext2D, world: World, width: numb
 export const MAP_LEGEND: [string, string][] = [
   ["Start", C.start], ["Goal", C.goal], ["Boulder", C.rock], ["Pit", C.pitEdge], ["Water", "#2878c8"], ["Belt", "#c8a03c"], ["Shutter", C.shutter],
   ["Drone path", C.drone], ["Rolling boulder", C.roller], ["Crusher", "#dc5a3c"], ["Sweeper", C.sweeper], ["Wind", "#b4dcff"], ["Door", C.gate], ["Button", C.button],
-  ["Crate", C.crate], ["Stairs", C.stairs], ["Elevator", C.lift],
+  ["Crate", C.crate], ["Charger", C.charger], ["Stairs", C.stairs], ["Elevator", C.lift],
 ];

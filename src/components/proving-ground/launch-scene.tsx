@@ -35,8 +35,8 @@ export function LaunchScene() {
           <p className="mb-1 text-xs uppercase tracking-[0.2em] text-red-400">Cannot launch yet</p>
           <ul className="space-y-1 text-sm text-red-300">{s.errors.map((e) => <li key={e}>{e}</li>)}</ul>
           <div className="mt-4 flex gap-2">
-            <button type="button" className="btn-gold btn-sm" onClick={() => st.set({ scene: "workshop", errors: [] })}>Back to the workshop</button>
-            <button type="button" className="btn-ghost btn-sm" onClick={() => st.set({ scene: "lab", errors: [] })}>Open the laboratory</button>
+            <button type="button" className="btn-gold btn-sm" onClick={() => st.set({ scene: "lab", errors: [] })}>Open the laboratory</button>
+            <button type="button" className="btn-ghost btn-sm" onClick={() => st.set({ scene: "workshop", errors: [] })}>Back to the workshop</button>
           </div>
         </div>
       )}

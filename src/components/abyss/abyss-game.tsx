@@ -16,9 +16,11 @@ import { drawDive } from "./abyss-view";
 
 const KEY = "abyss-v1";
 type Tab = "briefing" | "build" | "program" | "dive";
-const load = (): { design: SubDesign; challenge: string } => {
-  try { const j = JSON.parse(localStorage.getItem(KEY) ?? "null"); if (j && j.design && typeof j.design.program === "string" && subStats(j.design)) return { design: j.design, challenge: typeof j.challenge === "string" ? j.challenge : ABYSS_CHALLENGES[0].id }; } catch { /* no storage */ }
-  return { design: DEFAULT_SUB, challenge: ABYSS_CHALLENGES[0].id };
+const UPLOAD_MISSING = "Please upload the proper program to start the challenge. Open the Program tab and press Upload to submersible.";
+const UPLOAD_STALE = "The program was changed after the last upload, so the submersible still holds the old one. Please upload the proper program to start the challenge.";
+const load = (): { design: SubDesign; challenge: string; uploaded: string | null } => {
+  try { const j = JSON.parse(localStorage.getItem(KEY) ?? "null"); if (j && j.design && typeof j.design.program === "string" && subStats(j.design)) return { design: j.design, challenge: typeof j.challenge === "string" ? j.challenge : ABYSS_CHALLENGES[0].id, uploaded: typeof j.uploaded === "string" ? j.uploaded : null }; } catch { /* no storage */ }
+  return { design: DEFAULT_SUB, challenge: ABYSS_CHALLENGES[0].id, uploaded: null };
 };
 const fmtTime = (s: number) => (s >= 60 ? `${Math.floor(s / 60)} min ${Math.round(s % 60)} s` : `${s.toFixed(0)} s`);
 
@@ -60,7 +62,7 @@ function Many<T extends { id: string; label: string; cost: number; mass: number;
 
 /** Into the Abyss (preview): pick a dive, build a submersible, program it, dive, and watch the replay. */
 export function AbyssGame() {
-  const [state, setState] = useState(() => ({ design: DEFAULT_SUB, challenge: ABYSS_CHALLENGES[0].id }));
+  const [state, setState] = useState<{ design: SubDesign; challenge: string; uploaded: string | null }>(() => ({ design: DEFAULT_SUB, challenge: ABYSS_CHALLENGES[0].id, uploaded: null }));
   const [tab, setTab] = useState<Tab>("briefing");
   const [busy, setBusy] = useState(false);
   const [run, setRun] = useState<AbyssResult | null>(null);
@@ -101,7 +103,17 @@ export function AbyssGame() {
   const lift = st ? RHO_SEAWATER * st.volume - st.mass : 0;
   const crush = st ? ((st.hull.ratingAtm - 1) * ATM) / (RHO_SEAWATER * G0) : 0;
 
+  const onBoard = state.uploaded !== null && state.uploaded === d.program;
+  const uploadProblem = state.uploaded === null ? UPLOAD_MISSING : onBoard ? null : UPLOAD_STALE;
+  const [flashing, setFlashing] = useState(false);
+  const upload = () => {
+    if (flashing) return;
+    if (!compiled.ok) { setErrors(["Fix the errors first. The submersible will not accept a program that does not compile."]); return; }
+    setErrors([]); setFlashing(true); sfx.select();
+    setTimeout(() => { setState((s) => ({ ...s, uploaded: s.design.program })); setFlashing(false); sfx.start(true); }, 900);
+  };
   const launch = () => {
+    if (uploadProblem) { setErrors([uploadProblem]); setRun(null); setTab("dive"); return; }
     sfx.select();
     setBusy(true); setErrors([]); setStressText(null);
     setTimeout(() => {
@@ -112,6 +124,7 @@ export function AbyssGame() {
     }, 30);
   };
   const runStress = () => {
+    if (uploadProblem) { setErrors([uploadProblem]); setTab("dive"); return; }
     setBusy(true); setStressText(null);
     setTimeout(() => {
       const r = stress(ABYSS_PACK, d, c, 1 + Math.floor(Math.random() * 999999), 10);
@@ -233,7 +246,9 @@ export function AbyssGame() {
                 <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
                   <div>
                     <textarea className="field min-h-[22rem] w-full font-mono text-xs leading-relaxed sm:text-sm" spellCheck={false} autoCapitalize="off" autoCorrect="off" value={d.program} onChange={(e) => setDesign({ program: e.target.value })} aria-label="Submersible program" />
+                    <p role="status" className={`mb-2 text-xs ${onBoard ? "text-signal" : "text-amber-200/90"}`}>{flashing ? "Writing the program to the submersible…" : onBoard ? "The submersible holds this program." : state.uploaded === null ? "No program on the submersible yet. It will not move until you upload one." : "You changed the program. The submersible still holds the previous upload."}</p>
                     {compiled.ok ? <p className="mt-2 text-xs text-signal">Compiles.</p> : <ul className="mt-2 space-y-1 text-xs text-red-300">{compiled.errors.map((e, i) => <li key={i}>Line {e.line}: {e.message}</li>)}</ul>}
+                    <button type="button" className={`${onBoard ? "btn-ghost" : "btn-gold"} btn-sm mt-2 mr-2`} disabled={flashing} onClick={upload}>{flashing ? "Uploading…" : onBoard ? "Uploaded" : "Upload to submersible"}</button>
                     <button type="button" className="btn-ghost btn-sm mt-2" onClick={() => setDesign({ program: DEFAULT_SUB.program })}>Reset to the starter program</button>
                   </div>
                   <pre className="whitespace-pre-wrap rounded-xl border border-signal/20 p-3 text-[0.7rem] leading-relaxed text-muted">{ABYSS_REFERENCE}</pre>
@@ -241,7 +256,7 @@ export function AbyssGame() {
               )}
               {tab === "dive" && (
                 <div>
-                  {errors.length > 0 && <ul className="mb-3 space-y-1 rounded-xl border border-red-400/40 p-3 text-sm text-red-200">{errors.map((e) => <li key={e}>{e}</li>)}</ul>}
+                  {errors.length > 0 && <ul className="mb-3 space-y-1 rounded-xl border border-red-400/40 p-3 text-sm text-red-200">{errors.map((e) => <li key={e}>{e}</li>)}{errors.some((e) => e.startsWith("Please upload")) && <li><button type="button" className="btn-gold btn-sm mt-1" onClick={() => setTab("program")}>Open the Program tab</button></li>}</ul>}
                   {!run && errors.length === 0 && <p className="text-sm text-muted">Press <b>Dive</b> to launch on a freshly generated seabed.</p>}
                   {run && f && (
                     <>

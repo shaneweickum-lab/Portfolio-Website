@@ -31,6 +31,7 @@ export function intelFor(g: GenConfig): Intel {
   if (g.gate) terrain.push("A wall across the arena with one doorway, shut until something drives onto a floor button on the start side, position unknown. It stays open for 14 seconds.");
   if (g.cargo) terrain.push("A crate on the start side. Fit a grabber, grab() it and carry it: the goal only counts with the crate inside the goal zone.");
   if (g.checkpoints) terrain.push(`${g.checkpoints} checkpoint zones, spread west to east in the order you must visit them. The goal only counts after all of them.`);
+  if (g.chargers) terrain.push(`${g.chargers} charging ${g.chargers === 1 ? "station" : "stations"}, positions unknown. Park on one, nearly still, and it refills your battery at about 12 energy a second. A dock finder points to the nearest.`);
   if (g.align) terrain.push("The beacon is straight ahead of you, due east.");
   if (!hazards.length && !terrain.length && !objects.length) hazards.push("Nothing in the way: open ground.");
   return { hazards, terrain, objects };

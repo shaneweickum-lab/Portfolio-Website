@@ -10,8 +10,11 @@ import { shade, type Livery, type MaterialId } from "./materials";
 
 export interface Placed { shape: ShapeSpec; at: Vec3; color: number; material: MaterialId; /** cosmetic paint slot: the player's livery may recolour this shape */ paint?: "primary" | "accent";
   /** Driven by simulation state (never the other way round): a wheel turns with its side's drive output, a gripper closes when it holds cargo. */
-  anim?: Anim }
-export type Anim = { kind: "wheel"; side: "l" | "r"; pivot: Vec3 } | { kind: "grip"; dir: 1 | -1 }
+  anim?: Anim;
+  /** Point the shape's +y axis along this direction (for angled limbs). Omitted: axis-aligned as built. */
+  dir?: Vec3 }
+/** A leg steps with its side's drive output; legs with the same `phase` move together (a diagonal trot pairs them). */
+export type Anim = { kind: "wheel"; side: "l" | "r"; pivot: Vec3 } | { kind: "grip"; dir: 1 | -1 } | { kind: "leg"; side: "l" | "r"; pivot: Vec3; phase: 0 | 1; front: boolean }
 export interface SculptPart { slot: Slot; id: string; shapes: Placed[] }
 export type DetailLevel = 1 | 2 | 3;
 
@@ -78,9 +81,25 @@ export function sculptRobot(bp: Blueprint, level: DetailLevel = 2): SculptPart[]
       if (deco >= 1) for (let i = 0; i < 4; i++) drive.push(cy([hx0 + 2 + i * 3.2, 1.6, z + 1.5], 0.9, 3.2, "z", 0x8a8f99, "steel"));
     }
   } else if (bp.drive === "legs") {
-    for (const [x, z] of [[cx1, hz0 - 1], [cx1, hz0 + wid], [cx2, hz0 - 1], [cx2, hz0 + wid]]) {
-      drive.push({ shape: { type: "capsule", radius: 0.55, length: 4 }, at: [x + 0.5, 2.2, z + 0.5], color: 0x8a8f99, material: "aluminum" }, bx(x - 1, 0, z - 1, 3, 0.9, 3, 0x6b707a, "rubber", 0.4));
-      if (deco >= 1) drive.push({ shape: { type: "sphere", radius: 0.8 }, at: [x + 0.5, yb, z + 0.5], color: 0xc0c4cc, material: "steel" });
+    // Four spider legs, one at each corner, splayed diagonally: a hip servo, a femur rising to the knee servo, and a
+    // tibia reaching down and out to a rubber foot. Front-left pairs with rear-right (and front-right with rear-left) in a trot.
+    for (const { H, u, fore, zs } of legHips(hx0, len, hz0, wid, yb)) {
+      const { K, F } = legJoints(H, u);
+      const seg = (a: Vec3, b: Vec3, radius: number, color: number, material: MaterialId): Placed => {
+        const d: Vec3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+        const length = Math.hypot(d[0], d[1], d[2]);
+        return { shape: { type: "capsule", radius, length: length + radius }, at: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], color, material, dir: d };
+      };
+      const an: Anim = { kind: "leg", side: zs < 0 ? "l" : "r", pivot: H, phase: (fore === zs < 0) ? 0 : 1, front: fore };
+      const leg: Placed[] = [
+        cy(H, 0.95, 1.6, "y", 0x2b2f36, "plastic"),
+        seg(H, K, 0.55, 0x9aa3ad, "aluminum"),
+        { shape: { type: "sphere", radius: 0.75 }, at: K, color: 0x2b2f36, material: "plastic" },
+        seg(K, F, 0.42, 0x8a929c, "aluminum"),
+        { shape: { type: "sphere", radius: 0.6 }, at: F, color: 0x22262c, material: "rubber" },
+      ];
+      if (deco >= 1) leg.push(cy([K[0], K[1] + 0.8, K[2]], 0.25, 0.6, "y", 0xd9822b, "painted"), cy([H[0], H[1] + 1, H[2]], 0.3, 0.5, "y", 0xd9822b, "painted"));
+      drive.push(...leg.map((p) => ({ ...p, anim: an })));
     }
   } else {
     for (const [x, z] of [[cx1, hz0 + 1], [cx1, hz0 + wid - 2], [cx2, hz0 + 1], [cx2, hz0 + wid - 2]]) {
@@ -163,6 +182,31 @@ export function shapeBounds(p: Placed): { min: Vec3; max: Vec3 } {
 
 export interface MergedPart { slot: Slot; id: string; positions: Float32Array; normals: Float32Array; colors: Float32Array; indices: Uint32Array }
 /** Merge a part's shapes into one buffer set (one draw call). The shared per-shape meshes are not modified. */
+/** Knee and foot of a spider leg from its hip and outward direction. Shared with the voxel model so both occupy the same space. */
+export function legJoints(H: Vec3, u: Vec3): { K: Vec3; F: Vec3 } {
+  return { K: [H[0] + u[0] * 3.4, H[1] + 3, H[2] + u[2] * 3.4], F: [H[0] + u[0] * 6, 0.45, H[2] + u[2] * 6] };
+}
+/** Hip positions and outward directions of the four spider legs for a hull. */
+export function legHips(hx0: number, len: number, hz0: number, wid: number, yb: number): { H: Vec3; u: Vec3; fore: boolean; zs: number }[] {
+  const front = hx0 + len;
+  return ([[front - 2.5, -1, true], [front - 2.5, 1, true], [hx0 + 2.5, -1, false], [hx0 + 2.5, 1, false]] as [number, number, boolean][]).map(([x, zs, fore]) => {
+    const phi = zs * (Math.PI / 2 - (fore ? 0.75 : -0.75));
+    return { H: [x, yb + 1.2, zs < 0 ? hz0 - 0.2 : hz0 + wid + 0.2] as Vec3, u: [Math.cos(phi), 0, Math.sin(phi)] as Vec3, fore, zs };
+  });
+}
+
+/** Row-major rotation taking +y onto the unit direction of `d` (Rodrigues). */
+function alignY(d: Vec3): number[] {
+  const l = Math.hypot(d[0], d[1], d[2]) || 1;
+  const [x, y, z] = [d[0] / l, d[1] / l, d[2] / l];
+  if (y > 0.99999) return [1, 0, 0, 0, 1, 0, 0, 0, 1];
+  if (y < -0.99999) return [1, 0, 0, 0, -1, 0, 0, 0, -1];
+  // axis = y × d = (z, 0, -x), angle = acos(y)
+  const ax = z, az = -x, s = Math.hypot(ax, az), c = y;
+  const kx = ax / s, kz = az / s, t = 1 - c;
+  return [t * kx * kx + c, -kz * s, t * kx * kz, kz * s, c, -kx * s, t * kx * kz, kx * s, t * kz * kz + c];
+}
+
 export function mergePart(part: SculptPart, level: DetailLevel, livery?: Livery): MergedPart {
   let nv = 0, ni = 0;
   const metas = part.shapes.map((p) => { const m: MeshData = cachedShape(p.shape, level); nv += m.positions.length / 3; ni += m.indices.length; return m; });
@@ -172,9 +216,16 @@ export function mergePart(part: SculptPart, level: DetailLevel, livery?: Livery)
     const m = metas[k];
     const hex = (p.paint === "primary" ? livery?.primary : p.paint === "accent" ? livery?.accent : undefined) ?? p.color;
     const [r, g, b] = shade(hex, p.material);
+    const R = p.dir ? alignY(p.dir) : null;
     for (let i = 0; i < m.positions.length; i += 3) {
-      positions[(vo * 3) + i] = m.positions[i] + p.at[0]; positions[(vo * 3) + i + 1] = m.positions[i + 1] + p.at[1]; positions[(vo * 3) + i + 2] = m.positions[i + 2] + p.at[2];
-      normals[(vo * 3) + i] = m.normals[i]; normals[(vo * 3) + i + 1] = m.normals[i + 1]; normals[(vo * 3) + i + 2] = m.normals[i + 2];
+      let x = m.positions[i], y = m.positions[i + 1], z = m.positions[i + 2];
+      let nx = m.normals[i], ny = m.normals[i + 1], nz = m.normals[i + 2];
+      if (R) {
+        [x, y, z] = [R[0] * x + R[1] * y + R[2] * z, R[3] * x + R[4] * y + R[5] * z, R[6] * x + R[7] * y + R[8] * z];
+        [nx, ny, nz] = [R[0] * nx + R[1] * ny + R[2] * nz, R[3] * nx + R[4] * ny + R[5] * nz, R[6] * nx + R[7] * ny + R[8] * nz];
+      }
+      positions[(vo * 3) + i] = x + p.at[0]; positions[(vo * 3) + i + 1] = y + p.at[1]; positions[(vo * 3) + i + 2] = z + p.at[2];
+      normals[(vo * 3) + i] = nx; normals[(vo * 3) + i + 1] = ny; normals[(vo * 3) + i + 2] = nz;
       colors[(vo * 3) + i] = r; colors[(vo * 3) + i + 1] = g; colors[(vo * 3) + i + 2] = b;
     }
     for (let i = 0; i < m.indices.length; i++) indices[io + i] = m.indices[i] + vo;
@@ -188,7 +239,7 @@ export function splitAnimated(part: SculptPart): { fixed: SculptPart; groups: { 
   const fixed: Placed[] = [], map = new Map<string, { anim: Anim; shapes: Placed[] }>();
   for (const p of part.shapes) {
     if (!p.anim) { fixed.push(p); continue; }
-    const key = p.anim.kind === "wheel" ? `w${p.anim.pivot.join(",")}` : `g${p.anim.dir}`;
+    const key = p.anim.kind === "wheel" ? `w${p.anim.pivot.join(",")}` : p.anim.kind === "leg" ? `l${p.anim.pivot.join(",")}` : `g${p.anim.dir}`;
     const g = map.get(key) ?? { anim: p.anim, shapes: [] };
     g.shapes.push(p); map.set(key, g);
   }

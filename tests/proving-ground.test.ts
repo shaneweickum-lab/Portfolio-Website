@@ -120,3 +120,18 @@ describe("Debrief metrics", () => {
     assert.ok(m.timeSeconds > 0);
   });
 });
+
+import { programFingerprint, UPLOAD_MISSING, UPLOAD_STALE } from "../src/game/proving-ground/session";
+import { test } from "node:test";
+test("a robot with no uploaded program cannot launch; editing the program makes the upload stale", () => {
+  const s = new SessionStore(null);
+  assert.deepEqual(s.buildProblems(), [UPLOAD_MISSING]);
+  s.upload();
+  assert.deepEqual(s.buildProblems(), []);
+  const bp = s.getState().blueprint;
+  s.set({ blueprint: { ...bp, program: bp.program + "\n// edit" } });
+  assert.deepEqual(s.buildProblems(), [UPLOAD_STALE]);
+  s.upload();
+  assert.equal(s.getState().uploaded, programFingerprint(s.getState().blueprint));
+  assert.deepEqual(s.buildProblems(), []);
+});

@@ -43,6 +43,8 @@ export interface CustomSpec {
   gate: boolean;
   cargo: boolean;
   checkpoints: number;
+  /** Charging stations (single-floor maps). */
+  chargers: number;
   limit: number;
   budget: { cost: number; mass: number };
   /** Extras the robot must carry. */
@@ -54,10 +56,10 @@ export interface CustomSpec {
 
 export const DEFAULT_SPEC: CustomSpec = {
   v: 1, name: "My challenge", story: "", hazards: { rocks: [2, 3], pits: [1, 1] }, levels: 1, stairs: false, elevator: false,
-  gate: false, cargo: false, checkpoints: 0, limit: 60, budget: { cost: 100, mass: 40 }, requires: [], allow: {}, blind: false,
+  gate: false, cargo: false, checkpoints: 0, chargers: 0, limit: 60, budget: { cost: 100, mass: 40 }, requires: [], allow: {}, blind: false,
 };
 
-export const LIMITS = { limit: [10, 300], cost: [30, 400], mass: [10, 150], checkpoints: [0, 4] } as const;
+export const LIMITS = { limit: [10, 300], cost: [30, 400], mass: [10, 150], checkpoints: [0, 4], chargers: [0, 3] } as const;
 
 const int = (v: unknown, lo: number, hi: number, d: number) => {
   const n = typeof v === "number" && Number.isFinite(v) ? Math.round(v) : d;
@@ -109,6 +111,7 @@ export function normalizeSpec(raw: unknown): CustomSpec {
     gate: !multi && r.gate === true,
     cargo: !multi && r.cargo === true,
     checkpoints: multi ? 0 : int(r.checkpoints, LIMITS.checkpoints[0], LIMITS.checkpoints[1], 0),
+    chargers: multi ? 0 : int(r.chargers, LIMITS.chargers[0], LIMITS.chargers[1], 0),
     limit: int(r.limit, LIMITS.limit[0], LIMITS.limit[1], DEFAULT_SPEC.limit),
     budget: { cost: int(b.cost, LIMITS.cost[0], LIMITS.cost[1], DEFAULT_SPEC.budget.cost), mass: int(b.mass, LIMITS.mass[0], LIMITS.mass[1], DEFAULT_SPEC.budget.mass) },
     requires, allow,
@@ -124,6 +127,7 @@ export function genOf(s: CustomSpec): GenConfig {
     rollers: h("rollers"), crushers: h("crushers"), sweepers: h("sweepers"), winds: h("winds"),
     ...(s.levels > 1 ? { levels: s.levels, stairs: s.stairs, elevator: s.elevator } : {}),
     ...(s.gate ? { gate: true } : {}), ...(s.cargo ? { cargo: true } : {}), ...(s.checkpoints ? { checkpoints: s.checkpoints } : {}),
+    ...(s.chargers ? { chargers: s.chargers } : {}),
   };
 }
 
@@ -147,6 +151,7 @@ export function encodeSpec(spec: CustomSpec): string {
   if (s.gate) slim.gate = true;
   if (s.cargo) slim.cargo = true;
   if (s.checkpoints) slim.checkpoints = s.checkpoints;
+  if (s.chargers) slim.chargers = s.chargers;
   if (s.requires.length) slim.requires = s.requires;
   if (Object.keys(s.allow).length) slim.allow = s.allow;
   if (s.blind) slim.blind = true;

@@ -4,6 +4,7 @@
  *
  * Robot space: x is forward, y is up, z is sideways; one voxel is VOXEL world units (0.1).
  */
+import { legHips, legJoints } from "../geometry/sculpt";
 import type { Blueprint } from "./parts";
 
 export const VOXEL = 0.1;
@@ -82,8 +83,12 @@ export function robotParts(bp: Blueprint): RobotPart[] {
     };
     add("drive", "tracks", [...tread(hz0 - 3), ...tread(hz0 + wid)]);
   } else if (bp.drive === "legs") {
-    const leg = (x: number, z: number) => [...box(x, 1, z, 1, 3, 1, 0x8a8f99), ...box(x - 1, 0, z - 1, 3, 1, 3, 0x6b707a)];
-    add("drive", "legs", [[cx1, hz0 - 1], [cx1, hz0 + wid], [cx2, hz0 - 1], [cx2, hz0 + wid]].flatMap(([x, z]) => leg(x, z)));
+    // Four spider legs: the same hip, knee and foot points as the sculpted model, drawn as voxel lines.
+    const line = (a: number[], b: number[], c: number): Vox[] => {
+      const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) * 2);
+      return Array.from({ length: n + 1 }, (_, i) => ({ x: Math.floor(a[0] + ((b[0] - a[0]) * i) / n), y: Math.floor(a[1] + ((b[1] - a[1]) * i) / n), z: Math.floor(a[2] + ((b[2] - a[2]) * i) / n), c }));
+    };
+    add("drive", "legs", legHips(hx0, len, hz0, wid, yb).flatMap(({ H, u }) => { const { K, F } = legJoints(H, u); return [...line(H, K, 0x9aa3ad), ...line(K, F, 0x8a929c), { x: Math.floor(F[0]), y: 0, z: Math.floor(F[2]), c: 0x22262c }]; }));
   } else {
     const pad = (x: number, z: number) => [...box(x - 2, 0, z - 2, 5, 1, 5, 0x58e0ff), ...box(x, 1, z, 1, 1, 1, 0x8a8f99)];
     add("drive", "hover", [[cx1, hz0 + 1], [cx1, hz0 + wid - 2], [cx2, hz0 + 1], [cx2, hz0 + wid - 2]].flatMap(([x, z]) => pad(x, z)));
@@ -114,6 +119,7 @@ export function robotParts(bp: Blueprint): RobotPart[] {
     gps: [...box(front - 7, top, hz0 + wid - 3, 3, 1, 3, 0xffd54a), ...box(front - 6, top + 1, hz0 + wid - 2, 1, 3, 1, 0xffd54a)],
     transit: [...box(hx0 + 3, top, hz0 + 1, 2, 1, 2, 0xffa94d), ...box(hx0 + 3, top + 1, hz0 + 1, 1, 3, 1, 0xffa94d), ...box(hx0 + 3, top + 3, hz0 + 1, 3, 1, 1, 0xffa94d)],
     machine: [...box(hx0 + 2, top, hz0 + 1, 2, 2, 2, 0x4fd1c5), ...box(hx0 + 2, top + 2, hz0 + 1, 1, 2, 1, 0x4fd1c5), ...box(hx0 + 1, top + 4, hz0, 3, 1, 3, 0x2c9c92)],
+    dock: [...box(front, top - 2, hz0 + wid - 2, 1, 2, 1, 0x2a3b38), ...box(front + 1, top - 1, hz0 + wid - 2, 1, 1, 1, 0x7cf0a0)],
     wind: [...box(hx0 + len - 7, top, hz0, 1, 3, 1, 0x80dfff), ...box(hx0 + len - 9, top + 3, hz0, 4, 1, 1, 0x80dfff)],
   };
   const sv = bp.sensors.flatMap((id) => sensor[id] ?? []);

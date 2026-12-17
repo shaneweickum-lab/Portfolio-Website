@@ -54,6 +54,8 @@ export interface World {
   crate: Crate | null;
   /** Stages: zones to visit in order before the goal counts. The beacon points at the current one. */
   checkpoints: Circle[];
+  /** Charging stations: park on one, nearly still, and the battery refills. */
+  chargers: Circle[];
 }
 
 export type Range = [number, number];
@@ -78,6 +80,8 @@ export interface GenConfig {
   cargo?: boolean;
   /** Number of checkpoints to visit in order before the goal (single floor). */
   checkpoints?: number;
+  /** Charging stations on the floor (single-floor maps). */
+  chargers?: number;
   /** Start and goal share a height, so driving straight east reaches the goal. For the gentlest lessons. */
   align?: boolean;
 }
@@ -107,12 +111,45 @@ export function generate(seed: number, cfg: GenConfig): World {
     const rng = makeRng(sd);
     const w = multi ? buildMulti(sd, seed, shrunk) : build(rng, seed, shrunk);
     if (!multi && (cfg.gate || cfg.cargo || cfg.checkpoints) && !addMachines(w, makeRng(sd ^ 0x5bd1e995), cfg)) continue;
+    // Chargers use their own random stream, so maps without them are exactly as before.
+    if (!multi && cfg.chargers && !addChargers(w, makeRng(sd ^ 0x27d4eb2f), cfg.chargers)) continue;
     if (multi ? multiValid(w) : routeExists(w)) return w;
   }
   return build(makeRng(seed), seed, { rocks: [0, 0], pits: [0, 0], floods: [0, 0], belts: [0, 0], shutters: [0, 0], drones: [0, 0] });
 }
 
 export const CHECKPOINT_R = 2;
+export const CHARGER_R = 1.4;
+/** Energy units per second a station puts back while the robot sits on it, nearly still. */
+export const CHARGE_RATE = 12;
+export const CHARGE_MAX_SPEED = 0.4;
+
+/** Places charging stations spread across the middle of the map, each reachable from the start and with a route on to the goal. */
+function addChargers(w: World, rng: Rng, count: number): boolean {
+  const n = Math.max(1, Math.min(3, count));
+  const keep: Circle[] = [];
+  const lo = 9, hi = 39, step = (hi - lo) / n;
+  for (let i = 0; i < n; i++) {
+    let placed = false;
+    for (let k = 0; k < 40 && !placed; k++) {
+      const x = lo + step * (i + rng.range(0.15, 0.85)), y = rng.range(3, 21);
+      const c = { x, y, r: CHARGER_R };
+      if (Math.hypot(x - w.goal.x, y - w.goal.y) < 6 || Math.hypot(x - w.start.x, y - w.start.y) < 5) continue;
+      if ([...w.checkpoints, ...keep].some((q) => Math.hypot(x - q.x, y - q.y) < q.r + CHARGER_R + 2)) continue;
+      if (spanOf(w).some(([a, b]) => x + CHARGER_R > a - 0.6 && x - CHARGER_R < b + 0.6)) continue;
+      if (w.gate && Math.abs(x - (w.gate.wx + 0.5)) < 3) continue;
+      if (w.crate && Math.hypot(x - w.crate.x, y - w.crate.y) < 3) continue;
+      if (w.gate && Math.hypot(x - w.gate.button.x, y - w.gate.button.y) < 3) continue;
+      keep.push(c); placed = true;
+    }
+    if (!placed) return false;
+  }
+  const hit = (c: Circle) => keep.some((k) => Math.hypot(c.x - k.x, c.y - k.y) < c.r + k.r + 1.2);
+  w.rocks = w.rocks.filter((c) => !hit(c));
+  w.pits = w.pits.filter((c) => !hit(c));
+  w.chargers = keep;
+  return keep.every((c) => routeBetween(w, w.start, c, 1.6) && routeBetween(w, c, w.goal, 1.6));
+}
 export const GATE_OPEN_TIME = 14;
 export const BUTTON_R = 1.1;
 export const CRATE_R = 0.7;
@@ -276,7 +313,7 @@ function build(rng: Rng, seed: number, cfg: GenConfig): World {
   const gy = cfg.align ? sy : gy0;
   const start = { x: 3, y: sy, theta: 0 };
   const goal = { x: 45, y: gy, r: GOAL_R };
-  const w: World = { seed, start, goal, rocks: [], pits: [], floods: [], belts: [], shutters: [], drones: [], rollers: [], crushers: [], sweepers: [], winds: [], levels: 1, goalLevel: 0, upper: [], stairs: [], elevator: null, gate: null, crate: null, checkpoints: [] };
+  const w: World = { seed, start, goal, rocks: [], pits: [], floods: [], belts: [], shutters: [], drones: [], rollers: [], crushers: [], sweepers: [], winds: [], levels: 1, goalLevel: 0, upper: [], stairs: [], elevator: null, gate: null, crate: null, checkpoints: [], chargers: [] };
 
   // Column features (flood channels, belts, shutters) are laid out left to right with gaps.
   type Col = "flood" | "belt" | "shutter" | "crusher" | "wind";
