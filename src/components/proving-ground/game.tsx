@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SceneBoundary } from "./view-boundary";
 import { useCallback, useEffect, useState } from "react";
 import { ClipboardList, Cpu, Dices, FlaskConical, Home, Maximize2, Minimize2, Rocket, Settings, Target, Wrench, X, Box } from "lucide-react";
 import { simulate } from "@/game/proving-ground/sim-client";
@@ -173,6 +174,7 @@ export function ProvingGroundGame() {
       )}
 
       <main className="relative min-h-0 flex-1">
+        <SceneBoundary scene={s.scene} onBack={() => st.go("lab")}>
         {intro && <IntroScreen onDone={endIntro} />}
         {inMenu && !intro && <MenuScene onSettings={() => setSettings(true)} />}
         {s.scene === "mission" && <MissionScene />}
@@ -195,6 +197,7 @@ export function ProvingGroundGame() {
         {s.scene === "trials" && <TrialsScene />}
         {s.scene === "editor" && <EditorScene />}
         {s.scene === "debrief" && <DebriefScene busy={busy} onRun={(seed) => launch(seed)} />}
+        </SceneBoundary>
       </main>
 
       {!inMenu && stepper("grid shrink-0 grid-cols-5 border-t border-signal/15 bg-black/50 pb-[env(safe-area-inset-bottom)] md:hidden", (a, off) => `flex min-h-14 flex-col items-center justify-center gap-0.5 text-[0.65rem] ${a ? "text-signal" : "text-muted"} ${off ? "opacity-30" : ""}`)}

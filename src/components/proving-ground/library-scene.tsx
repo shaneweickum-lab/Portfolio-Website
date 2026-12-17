@@ -57,7 +57,7 @@ export function LibraryScene() {
         <section>
           <p className="eyebrow mb-2">Copy and paste</p>
           <button type="button" className="btn-ghost btn-sm mb-3" onClick={copy}>{copied ? <Check size={14} /> : <Copy size={14} />} Copy my blueprint</button>
-          <textarea className="field h-48 w-full font-mono text-xs" spellCheck={false} placeholder="Paste a blueprint here (from your AI or a friend), then press Load." value={paste} onChange={(e) => setPaste(e.target.value)} aria-label="Paste a blueprint" />
+          <textarea className="field h-48 w-full font-mono text-xs" spellCheck={false} data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" placeholder="Paste a blueprint here (from your AI or a friend), then press Load." value={paste} onChange={(e) => setPaste(e.target.value)} aria-label="Paste a blueprint" />
           <button type="button" className="btn-gold btn-sm mt-2" disabled={!paste.trim()} onClick={load}><Upload size={14} /> Load pasted blueprint</button>
           <div className="mt-6 rounded-xl border border-signal/20 p-3">
             <p className="eyebrow mb-1">Bring it to life</p>

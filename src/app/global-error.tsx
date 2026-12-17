@@ -2,9 +2,11 @@
 
 /** Last resort if the root layout itself fails. Kept dependency-free, with its own html and body. */
 import { useEffect } from "react";
+import { isStaleBuildError, reloadForNewBuild } from "@/lib/stale-build";
 
 export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
+    if (isStaleBuildError(error) && reloadForNewBuild()) return;
     fetch("/api/log-error", { method: "POST", headers: { "content-type": "application/json" }, keepalive: true,
       body: JSON.stringify({ message: error.message, digest: error.digest, path: window.location.pathname }) }).catch(() => {});
   }, [error]);

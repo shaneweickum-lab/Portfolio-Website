@@ -88,13 +88,13 @@ export function LabScene({ onLaunch }: { onLaunch: () => void }) {
         </p>
         {isUno ? (
           <>
-            <textarea className="field min-h-0 w-full flex-1 resize-none font-mono text-xs leading-relaxed sm:text-sm" spellCheck={false} autoCapitalize="off" autoCorrect="off" value={bp.arduino} onChange={(e) => st.set({ blueprint: { ...bp, arduino: e.target.value }, started: true, run: null, stress: null })} aria-label="Arduino sketch" />
+            <textarea className="field min-h-0 w-full flex-1 resize-none font-mono text-xs leading-relaxed sm:text-sm" spellCheck={false} data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" autoCapitalize="off" autoCorrect="off" value={bp.arduino} onChange={(e) => st.set({ blueprint: { ...bp, arduino: e.target.value }, started: true, run: null, stress: null })} aria-label="Arduino sketch" />
             {report && <SketchStatus report={report} />}
             {note && <p className="mt-1 text-xs text-muted">{note}</p>}
           </>
         ) : isCpp ? (
           <>
-            <textarea className="field min-h-0 w-full flex-1 resize-none font-mono text-xs leading-relaxed sm:text-sm" spellCheck={false} autoCapitalize="off" autoCorrect="off" value={bp.cpp} onChange={(e) => onCpp(e.target.value)} aria-label="Arduino C++ controller" />
+            <textarea className="field min-h-0 w-full flex-1 resize-none font-mono text-xs leading-relaxed sm:text-sm" spellCheck={false} data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" autoCapitalize="off" autoCorrect="off" value={bp.cpp} onChange={(e) => onCpp(e.target.value)} aria-label="Arduino C++ controller" />
             <div className="mt-2 text-xs" role="status">
               {cppErrors.length === 0 ? <span className="text-signal">Translates and compiles ({stats.cycles} cycles per tick available). This is a documented subset of Arduino C++, not full C++.</span>
                 : <ul className="space-y-0.5 text-red-300">{cppErrors.slice(0, 4).map((e, i) => <li key={i}>Line {e.line}: {e.message}</li>)}</ul>}
@@ -103,7 +103,7 @@ export function LabScene({ onLaunch }: { onLaunch: () => void }) {
           </>
         ) : (
           <>
-            <textarea className="field min-h-0 w-full flex-1 resize-none font-mono text-xs leading-relaxed sm:text-sm" spellCheck={false} autoCapitalize="off" autoCorrect="off" value={bp.program} onChange={(e) => onText(e.target.value)} aria-label="RoboScript program" />
+            <textarea className="field min-h-0 w-full flex-1 resize-none font-mono text-xs leading-relaxed sm:text-sm" spellCheck={false} data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" autoCapitalize="off" autoCorrect="off" value={bp.program} onChange={(e) => onText(e.target.value)} aria-label="RoboScript program" />
             <div className="mt-2 text-xs" role="status">
               {check.ok ? <span className="text-signal">Compiles. Program fits the budget as far as it can be told before a run ({stats.cycles} cycles per tick available).</span>
                 : <ul className="space-y-0.5 text-red-300">{check.errors.slice(0, 4).map((e, i) => <li key={i}>Line {e.line}: {e.message}</li>)}</ul>}
@@ -114,7 +114,7 @@ export function LabScene({ onLaunch }: { onLaunch: () => void }) {
         {bay && (
           <div className="mt-3">
             <p className="eyebrow mb-1">Scout program</p>
-            <textarea className="field h-32 w-full resize-none font-mono text-xs leading-relaxed" spellCheck={false} autoCapitalize="off" autoCorrect="off" aria-label="Scout program" placeholder="The scout runs this once per tick after you deploy() it. Readings: sense.x, y, heading, goal_bearing, goal_dist, pit_*, rock_*, home_*. Use drive(), send(), recv()."
+            <textarea className="field h-32 w-full resize-none font-mono text-xs leading-relaxed" spellCheck={false} data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" autoCapitalize="off" autoCorrect="off" aria-label="Scout program" placeholder="The scout runs this once per tick after you deploy() it. Readings: sense.x, y, heading, goal_bearing, goal_dist, pit_*, rock_*, home_*. Use drive(), send(), recv()."
               value={bp.scoutProgram ?? ""} onChange={(e) => st.set({ blueprint: { ...bp, scoutProgram: e.target.value }, started: true, run: null, stress: null })} />
             <div className="mt-1 text-xs" role="status">
               {scoutCheck === null ? <span className="text-muted">No scout program: the scout will sit where it is deployed.</span>
