@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { Bot, Check, Rocket, Upload } from "lucide-react";
-import { STARTER_PROGRAM, FREE_SENSE, SENSORS, parseBlueprint, senseNamesFor, statsOf } from "@/game/robotics/parts";
+import { STARTER_PROGRAM, FREE_SENSE, SENSORS, senseNamesFor, statsOf } from "@/game/robotics/parts";
+import { parseEnvelope } from "@/game/proving-ground/blueprint/envelope";
 import { STARTER_CPP, translateCpp, mapLine } from "@/game/proving-ground/controller/cpp";
 import { MEM_LIMITS, SCRIPT_REFERENCE, compile } from "@/game/robotics/script";
 import { SCOUT_MEM, SCOUT_SENSE } from "@/game/robotics/sim";
@@ -24,6 +25,7 @@ export function LabScene({ onLaunch }: { onLaunch: () => void }) {
   const scoutCheck = useMemo(() => (bay && bp.scoutProgram?.trim() ? compile(bp.scoutProgram, SCOUT_SENSE, SCOUT_SENSE, { role: "scout", memLimit: SCOUT_MEM }) : null), [bay, bp.scoutProgram]);
   const [note, setNote] = useState<string | null>(null);
   const [flashing, setFlashing] = useState(false);
+  const [tab, setTab] = useState<"code" | "ref">("code");
   const isUno = bp.arduino !== undefined;
   const isCpp = !isUno && bp.cpp !== undefined;
   const report = useMemo(() => (bp.arduino !== undefined ? sketchReport(bp.arduino, bp) : null), [bp]);
@@ -47,8 +49,8 @@ export function LabScene({ onLaunch }: { onLaunch: () => void }) {
 
   const onText = (v: string) => {
     // A whole blueprint pasted into the program box loads as a blueprint rather than failing on line 1.
-    if (/^\s*(```\w*\s*)?chassis\s*:/im.test(v)) {
-      const p = parseBlueprint(v);
+    if (/^\s*(```\w*\s*)?(chassis|roboscript_version)\s*:/im.test(v)) {
+      const p = parseEnvelope(v);
       if (p.ok) { st.setBlueprint(p.blueprint); setNote("Loaded the pasted blueprint."); return; }
       setNote(p.errors.join(" ")); return;
     }
@@ -66,35 +68,41 @@ export function LabScene({ onLaunch }: { onLaunch: () => void }) {
   const names = senseNamesFor(bp).filter((n) => !FREE_SENSE.includes(n));
 
   return (
-    <div className="flex h-full min-h-0 flex-col lg:flex-row">
-      <div className="flex min-h-0 flex-1 flex-col p-3 sm:p-4">
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+    <div className="flex h-full min-h-0 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
+      <div className="flex flex-col p-3 sm:p-4 lg:min-h-0 lg:flex-1">
+        <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <div className="flex items-center gap-2">
-            <p className="eyebrow">Controller</p>
-            <select className="field !w-auto !py-1 text-xs" value={isUno ? "uno" : isCpp ? "cpp" : "rs"} onChange={(e) => setMode(e.target.value)} aria-label="Controller language">
+            <p className="eyebrow hidden sm:block">Controller</p>
+            <select className="field !py-1.5 text-sm sm:!w-auto sm:text-xs" value={isUno ? "uno" : isCpp ? "cpp" : "rs"} onChange={(e) => setMode(e.target.value)} aria-label="Controller language">
               <option value="rs">RoboScript</option><option value="cpp">Arduino C++ (simplified)</option><option value="uno">Arduino Uno (real hardware)</option>
             </select>
           </div>
-          <div className="flex gap-2">
-            <button type="button" className="btn-ghost btn-sm" onClick={() => st.set({ blueprint: isUno ? { ...bp, arduino: starterSketchFor(bp) } : { ...bp, program: STARTER_PROGRAM }, started: true })}><Bot size={14} /> {isUno ? "Starter sketch" : "Starter program"}</button>
-            <button type="button" className={onBoard ? "btn-ghost btn-sm" : "btn-gold btn-sm"} disabled={flashing} onClick={upload}>
-              {onBoard ? <Check size={14} /> : <Upload size={14} />} {flashing ? "Uploading…" : onBoard ? "Uploaded" : "Upload to robot"}
+          <div className="grid grid-cols-2 gap-2 sm:flex">
+            <button type="button" className="btn-ghost btn-sm justify-center" onClick={() => st.set({ blueprint: isUno ? { ...bp, arduino: starterSketchFor(bp) } : { ...bp, program: STARTER_PROGRAM }, started: true })}><Bot size={14} className="shrink-0" /> <span className="sm:hidden">Starter</span><span className="hidden sm:inline">{isUno ? "Starter sketch" : "Starter program"}</span></button>
+            <button type="button" className={`${onBoard ? "btn-ghost" : "btn-gold"} btn-sm justify-center`} disabled={flashing} onClick={upload}>
+              {onBoard ? <Check size={14} className="shrink-0" /> : <Upload size={14} className="shrink-0" />} {flashing ? "Uploading…" : onBoard ? "Uploaded" : <><span className="sm:hidden">Upload</span><span className="hidden sm:inline">Upload to robot</span></>}
             </button>
-            <button type="button" className={onBoard ? "btn-gold btn-sm" : "btn-ghost btn-sm"} onClick={onLaunch}><Rocket size={14} /> Launch</button>
+            <button type="button" className={`${onBoard ? "btn-gold" : "btn-ghost"} btn-sm justify-center max-sm:hidden!`} onClick={onLaunch}><Rocket size={14} className="shrink-0" /> Launch</button>
           </div>
         </div>
+        <div className="mb-2 flex rounded-lg border border-white/10 p-0.5 text-xs lg:hidden" role="tablist" aria-label="Laboratory view">
+          {(["code", "ref"] as const).map((k) => (
+            <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`flex-1 rounded-md py-1.5 ${tab === k ? "bg-signal/20 text-signal" : "text-muted"}`}>{k === "code" ? "Code" : isUno ? "Wiring & reference" : "Readings & reference"}</button>
+          ))}
+        </div>
+        <div className={tab === "code" ? "contents" : "hidden lg:contents"}>
         <p role="status" className={`mb-2 text-xs ${onBoard ? "text-signal" : "text-amber-200/90"}`}>
           {flashing ? "Writing the program to the robot…" : onBoard ? "The robot holds this program." : s.uploaded === null ? "No program on the robot yet. It will not move until you upload one." : "You changed the program. The robot still holds the previous upload."}
         </p>
         {isUno ? (
           <>
-            <textarea className="field min-h-0 w-full flex-1 resize-none font-mono text-xs leading-relaxed sm:text-sm" spellCheck={false} data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" autoCapitalize="off" autoCorrect="off" value={bp.arduino} onChange={(e) => st.set({ blueprint: { ...bp, arduino: e.target.value }, started: true, run: null, stress: null })} aria-label="Arduino sketch" />
+            <textarea className="field h-[58dvh] min-h-[16rem] w-full resize-none font-mono text-[13px] leading-relaxed sm:text-sm lg:h-auto lg:min-h-0 lg:flex-1" spellCheck={false} data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" autoCapitalize="off" autoCorrect="off" value={bp.arduino} onChange={(e) => st.set({ blueprint: { ...bp, arduino: e.target.value }, started: true, run: null, stress: null })} aria-label="Arduino sketch" />
             {report && <SketchStatus report={report} />}
             {note && <p className="mt-1 text-xs text-muted">{note}</p>}
           </>
         ) : isCpp ? (
           <>
-            <textarea className="field min-h-0 w-full flex-1 resize-none font-mono text-xs leading-relaxed sm:text-sm" spellCheck={false} data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" autoCapitalize="off" autoCorrect="off" value={bp.cpp} onChange={(e) => onCpp(e.target.value)} aria-label="Arduino C++ controller" />
+            <textarea className="field h-[58dvh] min-h-[16rem] w-full resize-none font-mono text-[13px] leading-relaxed sm:text-sm lg:h-auto lg:min-h-0 lg:flex-1" spellCheck={false} data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" autoCapitalize="off" autoCorrect="off" value={bp.cpp} onChange={(e) => onCpp(e.target.value)} aria-label="Arduino C++ controller" />
             <div className="mt-2 text-xs" role="status">
               {cppErrors.length === 0 ? <span className="text-signal">Translates and compiles ({stats.cycles} cycles per tick available). This is a documented subset of Arduino C++, not full C++.</span>
                 : <ul className="space-y-0.5 text-red-300">{cppErrors.slice(0, 4).map((e, i) => <li key={i}>Line {e.line}: {e.message}</li>)}</ul>}
@@ -103,7 +111,7 @@ export function LabScene({ onLaunch }: { onLaunch: () => void }) {
           </>
         ) : (
           <>
-            <textarea className="field min-h-0 w-full flex-1 resize-none font-mono text-xs leading-relaxed sm:text-sm" spellCheck={false} data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" autoCapitalize="off" autoCorrect="off" value={bp.program} onChange={(e) => onText(e.target.value)} aria-label="RoboScript program" />
+            <textarea className="field h-[58dvh] min-h-[16rem] w-full resize-none font-mono text-[13px] leading-relaxed sm:text-sm lg:h-auto lg:min-h-0 lg:flex-1" spellCheck={false} data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" autoCapitalize="off" autoCorrect="off" value={bp.program} onChange={(e) => onText(e.target.value)} aria-label="RoboScript program" />
             <div className="mt-2 text-xs" role="status">
               {check.ok ? <span className="text-signal">Compiles. Program fits the budget as far as it can be told before a run ({stats.cycles} cycles per tick available).</span>
                 : <ul className="space-y-0.5 text-red-300">{check.errors.slice(0, 4).map((e, i) => <li key={i}>Line {e.line}: {e.message}</li>)}</ul>}
@@ -123,8 +131,9 @@ export function LabScene({ onLaunch }: { onLaunch: () => void }) {
             </div>
           </div>
         )}
+        </div>
       </div>
-      <aside className="min-h-0 shrink-0 overflow-y-auto border-t border-signal/15 bg-black/25 p-4 lg:w-96 lg:border-l lg:border-t-0">
+      <aside className={`${tab === "ref" ? "block" : "hidden"} border-signal/15 bg-black/25 p-4 lg:block lg:min-h-0 lg:w-96 lg:shrink-0 lg:overflow-y-auto lg:border-l`}>
         {isUno ? <ArduinoAside bp={bp} report={report} /> : <>
         <p className="eyebrow mb-2">Readings your hardware gives you</p>
         <p className="mb-2 text-xs text-muted">Free: {FREE_SENSE.join(", ")}.</p>
