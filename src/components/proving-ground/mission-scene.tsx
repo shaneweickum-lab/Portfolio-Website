@@ -45,6 +45,10 @@ export function MissionScene() {
             ))}
           </div>
           <p className="mt-6 text-xs text-faint">You are never shown the map in advance. A new one is generated every launch, so design for any layout. The AI copy holds only the rules and the RoboScript structure: describe this mission to your AI in your own words.</p>
+          <label className="mt-6 flex items-start gap-3 rounded-xl border border-signal/20 p-3 text-xs text-muted">
+            <input type="checkbox" className="mt-0.5" checked={s.blind} onChange={(e) => st.set({ blind: e.target.checked })} />
+            <span><span className="text-foreground">Blind Mode.</span> The map stays hidden while the robot runs. You see only its instruments and event log, as if the robot were out of sight, and can reveal the map afterwards. Good practice for programs that must not rely on being watched.</span>
+          </label>
           <div className="mt-6 flex flex-wrap gap-3">
             <button type="button" className="btn-gold" onClick={() => st.go("workshop")}><Wrench size={16} /> Enter the workshop</button>
             <button type="button" className="btn-ghost" onClick={copy}>{copied ? <Check size={16} /> : <Copy size={16} />} Copy the rules for my AI</button>

@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Bot, Rocket } from "lucide-react";
 import { STARTER_PROGRAM, FREE_SENSE, SENSORS, parseBlueprint, senseNamesFor, statsOf } from "@/game/robotics/parts";
-import { SCRIPT_REFERENCE, compile } from "@/game/robotics/script";
+import { MEM_LIMITS, SCRIPT_REFERENCE, compile } from "@/game/robotics/script";
 import { getStore, useSession } from "./use-session";
 
 /** The Intelligence Laboratory: write the controller and see, live, whether it compiles with the hardware you installed. */
@@ -13,7 +13,7 @@ export function LabScene({ onLaunch }: { onLaunch: () => void }) {
   const bp = s.blueprint;
   const stats = useMemo(() => statsOf(bp), [bp]);
   const allSense = useMemo(() => ["t", "battery", "integrity", "level", ...SENSORS.flatMap((x) => x.reads)], []);
-  const check = useMemo(() => compile(bp.program, senseNamesFor(bp), allSense), [bp, allSense]);
+  const check = useMemo(() => compile(bp.program, senseNamesFor(bp), allSense, { memLimit: MEM_LIMITS[bp.cpu] ?? MEM_LIMITS.basic, grabber: bp.extras.includes("grabber") }), [bp, allSense]);
   const [note, setNote] = useState<string | null>(null);
 
   const onText = (v: string) => {

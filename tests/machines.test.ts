@@ -86,8 +86,11 @@ describe("machines: gate and cargo", () => {
     assert.ok(n >= 3, `won ${n}/30`);
   });
 
-  it("grab() with no grabber fitted does nothing", () => {
-    assert.equal(wins("cargo-run", bot(CARGO_BOT, [])), 0);
+  it("grab() with no grabber fitted is a compile error (the API follows the hardware)", () => {
+    const c = getChallenge("cargo-run")!;
+    const o = runChallenge(bot(CARGO_BOT, []), { seed: 1, limit: c.limit, gen: c.gen, budget: c.budget });
+    assert.equal(o.ok, false);
+    if (!o.ok) assert.ok(o.errors.some((e) => e.includes("needs a grabber")));
   });
 
   it("the scripts reject extra arguments", () => {

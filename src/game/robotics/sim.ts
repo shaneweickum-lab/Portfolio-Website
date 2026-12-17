@@ -1,6 +1,6 @@
 /** Deterministic simulation. Same blueprint + same seed = exactly the same run, every time. */
 import { makeRng } from "./rng";
-import { compile, runTick, type ScriptError } from "./script";
+import { MEM_LIMITS, compile, runTick, type ScriptError } from "./script";
 import { DRIVE_PHYS, SENSORS as ALL_SENSORS, senseNamesFor, statsOf, type Blueprint } from "./parts";
 import {
   ARENA, BUTTON_R, CRATE_MASS, CRATE_R, CRUSHER_DAMAGE, GATE_OPEN_TIME, GRAB_REACH, gateRects, DRONE_R, ELEV_OPEN_TIME, ELEV_TRAVEL, GOAL_R, PAD_R, ROBOT_R, ROLLER_DAMAGE, SWEEPER_DAMAGE, beltDir,
@@ -60,7 +60,7 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
   if (st.cost > opt.budget.cost) errors.push(`Over the cost budget: ${st.cost} of ${opt.budget.cost}.`);
   if (st.mass > opt.budget.mass) errors.push(`Over the mass limit: ${st.mass} of ${opt.budget.mass}.`);
   const allSense = ["t", "battery", "integrity", "level", ...ALL_SENSORS.flatMap((s) => s.reads)];
-  const compiled = compile(bp.program, senseNamesFor(bp), allSense);
+  const compiled = compile(bp.program, senseNamesFor(bp), allSense, { memLimit: MEM_LIMITS[bp.cpu] ?? MEM_LIMITS.basic, grabber: bp.extras.includes("grabber") });
   if (!compiled.ok) errors.push(...compiled.errors.map((e: ScriptError) => `Line ${e.line}: ${e.message}`));
   if (errors.length || !compiled.ok) return { ok: false, errors };
 
@@ -265,7 +265,7 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
     bumped = 0;
 
     // ---- think ----
-    const out = runTick(compiled.body, sense, mem, st.cycles);
+    const out = runTick(compiled.body, sense, mem, st.cycles, compiled);
     cyclesMax = Math.max(cyclesMax, out.cycles);
     if (out.truncated) { truncated++; note(t, "trunc", "Your program ran out of cycles in a tick and was cut off. A faster computer or a shorter program helps."); }
 
