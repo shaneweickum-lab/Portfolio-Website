@@ -8,8 +8,9 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RENDER_SETTINGS, type Quality } from "@/game/proving-ground/quality";
-import { PROPS, VOXEL, robotParts, type Slot, type Vox } from "@/game/robotics/voxel";
+import { PROPS, VOXEL, type Slot, type Vox } from "@/game/robotics/voxel";
 import type { Blueprint } from "@/game/robotics/parts";
+import { mergePart, sculptRobot } from "@/game/geometry/sculpt";
 import { DT, type RunResult } from "@/game/robotics/sim";
 import {
   ARENA, BUTTON_R, CRATE_R, PAD_R, gateRects, floorOf, beltDir, crusherRect, dronePos, floodWet, rollerPos, shutterRects, sweeperAngle, windPush,
@@ -64,15 +65,27 @@ function makeRenderer(host: HTMLElement, quality: Quality = "high") {
   return { renderer, resize };
 }
 
-export function buildRobot(bp: Blueprint) {
+/** The robot as sculpted parts: one merged mesh per slot, shared by the workshop and the arena. */
+export function buildRobot(bp: Blueprint, quality: Quality = "medium") {
   const group = new THREE.Group();
-  const bySlot = new Map<Slot, THREE.InstancedMesh>();
-  for (const part of robotParts(bp)) {
-    const mesh = voxelMesh(part.voxels, VOXEL);
+  const bySlot = new Map<Slot, THREE.Mesh>();
+  const level = RENDER_SETTINGS[quality].detail;
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  for (const part of sculptRobot(bp, level)) {
+    const m = mergePart(part, level);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(m.positions, 3));
+    geo.setAttribute("normal", new THREE.BufferAttribute(m.normals, 3));
+    geo.setAttribute("color", new THREE.BufferAttribute(m.colors, 3));
+    geo.setIndex(new THREE.BufferAttribute(m.indices, 1));
+    geo.scale(VOXEL, VOXEL, VOXEL);
+    // Each slot owns a material so a highlight on one part leaves the others alone.
+    const mesh = new THREE.Mesh(geo, mat.clone());
     mesh.userData.slot = part.slot;
     group.add(mesh);
     bySlot.set(part.slot, mesh);
   }
+  mat.dispose();
   return { group, bySlot };
 }
 
@@ -105,7 +118,7 @@ export function WorkbenchView({ bp, selected, onSelect, onFail, quality }: { bp:
     const pad = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.7, 0.08, 32), new THREE.MeshLambertMaterial({ color: 0x1b2d30 }));
     pad.position.y = -0.04;
     scene.add(pad, new THREE.GridHelper(3.4, 17, 0x2f6a68, 0x1f3a3b));
-    const { group, bySlot } = buildRobot(bp);
+    const { group, bySlot } = buildRobot(bp, quality);
     group.position.set(0, 0, 0);
     scene.add(group);
 
@@ -305,7 +318,7 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
         if (crateMesh && f.cx !== undefined && f.cy !== undefined) crateMesh.position.set(f.cx, CRATE_R + (f.cc ? 0.5 : 0), f.cy);
       };
     }
-    const { group: robot } = buildRobot(bp);
+    const { group: robot } = buildRobot(bp, quality);
     const robotRoot = new THREE.Group(); robotRoot.add(robot); robot.position.set(0, 0, 0); scene.add(robotRoot);
     const trail = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x5eb8b2 }));
     const pts = new Float32Array(res.frames.length * 3);

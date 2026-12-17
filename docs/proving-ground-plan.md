@@ -202,3 +202,53 @@ Not yet done from the Batch 1 list: PWA install prompt specific to the game rout
 **Honest limits**
 - The trial maps are fixed and public (they are in the source), so a trial proves a design is robust across those layouts, not that it survived a hidden test. Certificates are stored locally and are not tamper-proof or verifiable by anyone else.
 - Not built: aerial and marine vehicle classes, hybrid missions that combine machines and stages (checkpoints are single-floor and not combined with gates or cargo), campaigns with progression and unlocks, a "hidden seed" transfer test that needs a server, and a cross-device certificate record.
+
+---
+
+## Directives 30–52 (visual evolution) and RoboScript/Arduino migration: approved, phased
+
+The owner approved both directives and continuous work through every phase. Standing rule: every batch is committed, tested and honestly marked built / not built.
+
+### Audit findings (from the repo, not assumptions)
+- **Rendering**: robots were hand-listed coloured boxes (`voxel.ts` → instanced cubes in `voxel-scene.tsx`). One instanced mesh per slot, picked by slot. Environment (tiles, rocks, drones, rollers) also instanced voxels. No LOD other than pixel ratio / antialias / fog.
+- **Physics/collision**: the 2D point-mass sim (`sim.ts`, `world.ts`) is fully separate from rendering. Visual geometry cannot affect outcomes, which is the property directive 47 requires. It stays that way: nothing in `src/game/geometry/` is imported by the sim.
+- **Registry**: one component registry already exists (`blueprint/registry.ts`). The geometry layer reuses slots and ids; it does not add a second registry.
+- **Control language**: RoboScript v2 is a custom interpreter (`script.ts`), not C++. See the RoboScript section below for what that means for the Arduino migration.
+
+### Graphics Batch 1+2 (this commit) — BUILT
+- `src/game/geometry/mesh.ts`: pure, data-driven mesh generator (no three.js). Shapes: rounded/chamfered box (arc segments 1 = chamfer), cylinder / cone / truncated cone / hollow tube, sphere, hemisphere, capsule, torus, wedge. Per-spec cache, three detail levels (`DETAIL`). Verified in tests: valid indices, unit normals, outward winding (signed volume), volumes match parameters. (The tests caught a duplicated-face bug in the first box generator.)
+- `materials.ts`: stylised visual materials (look only; carries no mass, friction or strength; a test asserts that). Livery (primary/accent) recolours only shapes tagged `paint`; a test asserts stats are unchanged.
+- `sculpt.ts`: sculpted models for all 5 hulls, 4 drives, 3 motors, 3 batteries, 2 computers, 14 sensors and 8 extras, in the same coordinate space as the voxel models. Details gated by detail level: bolts, vents, rails, wheel treads, motor fins, heat-sink fins, indicator lights. One merged mesh per slot = same draw-call count as before.
+- `voxel-scene.tsx`: workshop and arena both render the sculpted robot (same model in both, directive 44). `quality.ts` gains `detail` 1/2/3.
+- Consistency: a test asserts sculpted and voxel robots have the same pickable parts and bounds within 2.5 voxel units (0.25 m) per side for all 20 hull/drive combinations. The sim never reads either.
+- Tests: `tests/geometry.test.ts` (10).
+
+### NOT built yet (visual directive)
+- Measured performance budgets on real phones (only desktop swiftshader checked); adaptive resolution; occlusion culling; offscreen suspension.
+- Mechanical animation driven by sim state (wheel spin, gripper, track motion): batch 3.
+- Environment geometry still voxel cubes (rocks, terrain, buildings): batch 4. Organic terrain, trailers, elevators.
+- Engineering overlays (COM, FOV, etc.), workshop environment/exploded views, day/night and soft shadows: batch 5.
+- Livery UI, decals, names: only the data path exists.
+- Export geometry (STL/3MF/URDF), Asset Studio: only the unit conventions and data-driven schema are in place.
+
+### RoboScript / Arduino migration — phase status
+- Phase 1 audit: see below. Phases 2+ follow after the visual batches, in order, each approved as listed in directive 26.
+
+### RoboScript → Arduino-compatible C++: Phase 1 audit and the recommended path (decision recorded, owner approved all plans)
+
+**What exists.** A declarative build text (`chassis:…`, `program:`) parsed by `parts.ts` into one authoritative `Blueprint`; the workshop (quick and modular) edits that same Blueprint; RoboScript v2 (`script.ts`) is a custom interpreter with a tick budget and cycle metering by CPU tier. It is not C++ and does not claim to be.
+
+**Phase 2 (BUILT here): blueprint separation.** `blueprint/envelope.ts` adds the `roboscript_version: 2` envelope: `name`, `target`, a declarative `build:` section and named `controller main:` / `controller scout:` sections each with a `language`. Version 1 text still imports (flagged "migrated", source carried through unchanged). Library import accepts either version; Copy exports v2. Diagnostics are explicit: unknown part, missing main controller, duplicate controller, unsupported version, unknown or planned language, unavailable target. `language: arduino-cpp` is *recognised and refused* with a clear message; it is not executable. Tests: `tests/envelope.test.ts`.
+
+**Compiler / runtime options (summary).**
+| Option | Genuine C++? | Mobile/offline | Cost | Verdict |
+|---|---|---|---|---|
+| Clang→WASM in the browser | yes | tens of MB download, slow on phones, works offline once cached | free to host | possible later as an opt-in "full toolchain" |
+| Server-side compile (Arduino CLI) | yes | needs network | per-compile infrastructure and a sandbox | rejected as the default (cost, abuse surface) |
+| Arduino-C++ subset compiled to the existing sandboxed VM by our own TypeScript front end | a documented *subset*, same syntax as Arduino sketches | tiny, offline, deterministic, metered | free | **recommended first target** |
+| Real Arduino CLI compile in CI / in the export package | yes | n/a | free in CI | used to *verify* that the exported sketch compiles, which is what "Firmware compilation verified" means |
+
+Honest consequence: the browser will run a *subset* of Arduino C++ (setup/loop, functions, arrays, structs, enums, `float`/`int`, `millis()`/`delay()` against simulated time, RoboScript.h component classes). It will not be arbitrary C++ and will say so in its diagnostics. Exact-cycle claims stay "estimated".
+
+**Remaining phases (not built).** 3 portable controller runtime (C++ subset front end, `setup/loop`, simulated time, `Motor`/`DistanceSensor`); 4 simulation binding and processor/memory limits; 5 Arduino hardware backend and export package (needs real hardware choices and Arduino CLI in CI); 6 the physical demonstration (requires a physical robot and measured tests; no physical claim is made until that evidence exists); 7 expanded profiles/BOM/wiring; 8 HIL, digital twin, MCP, neural controllers.
+Security stance carried forward: controllers only ever run inside the existing worker VM with budgets; no native binaries; the sim exposes only installed-sensor reads.
