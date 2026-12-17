@@ -32,10 +32,11 @@ interface Def {
   given?: { note: string; blueprint: Blueprint };
   target?: number;
   blind?: boolean;
+  requires?: string[];
 }
 const make = (d: Def): Challenge => {
   const gen: GenConfig = { ...base, ...d.gen };
-  return { id: d.id, name: d.name, tagline: d.tagline, story: d.story, limit: d.limit, budget: d.budget, gen, intel: intelFor(gen), ...(d.given ? { given: d.given } : {}), ...(d.target ? { target: d.target } : {}), ...(d.blind ? { blind: true } : {}) };
+  return { id: d.id, name: d.name, tagline: d.tagline, story: d.story, limit: d.limit, budget: d.budget, gen, intel: intelFor(gen), ...(d.given ? { given: d.given } : {}), ...(d.target ? { target: d.target } : {}), ...(d.blind ? { blind: true } : {}), ...(d.requires ? { requires: d.requires } : {}) };
 };
 
 /** Course 1, First Words: the ten guided challenges that go with the ten lessons (step 9 is the existing Tidal Crossing). */
@@ -274,4 +275,121 @@ export const COURSE7_PRACTICE: Challenge[] = [
   make({ id: "c7p-survivor", name: "Survivor", tagline: "Crusher, water, pit.", story: "A crusher, a tide channel and a pit.", limit: 40, budget: { cost: 90, mass: 40 }, gen: { crushers: [1, 1], floods: [1, 1], pits: [1, 1] }, target: 8, given: ver("Version 1.", {}) }),
 ];
 
-export const LADDER: Challenge[] = [...COURSE1_GUIDED, ...COURSE1_PRACTICE, ...COURSE2_GUIDED, ...COURSE2_PRACTICE, ...COURSE3_GUIDED, ...COURSE3_PRACTICE, ...COURSE4_GUIDED, ...COURSE4_PRACTICE, ...COURSE5_GUIDED, ...COURSE5_PRACTICE, ...COURSE6_GUIDED, ...COURSE6_PRACTICE, ...COURSE7_GUIDED, ...COURSE7_PRACTICE];
+/**
+ * Course 8, Teams of Machines. Scout missions require a scout bay (the mission will not start without one). The main robot carries no goal
+ * beacon in the reference designs: the scout knows where the goal is and reports its position, and the main robot follows it, sensing only
+ * the ground for itself. Gate, checkpoint and cargo missions use the machines already in the game. Lift Lobby, Cargo Run and Scout Ahead
+ * are the existing missions.
+ */
+const MAIN_FOLLOW = (ch: [number, number], fallbackSpeed: string) => `deploy();
+let turn = 0;
+let speed = ${fallbackSpeed};
+if (recv(${ch[0]}) > 0) {
+  let want = wrap(atan2(recv(${ch[1]}) - sense.pos_y, recv(${ch[0]}) - sense.pos_x) - sense.heading);
+  turn = clamp(want * 1.5, -1, 1);
+  speed = 1;
+}
+if (mem.h > 0) {
+  mem.h = mem.h - 1;
+  drive(-0.5, 0.5);
+} else {
+  if (sense.ahead == PIT) {
+    mem.h = 8;
+    drive(-0.5, 0.5);
+  } else {
+    drive(clamp(speed + turn * 0.5, -1, 1), clamp(speed - turn * 0.5, -1, 1));
+  }
+}`;
+const SCOUT_LEAD = (sign: string, wait: boolean) => `send(0, sense.x);
+send(1, sense.y);
+let b = sense.goal_bearing;
+let go = 1;
+${wait ? "if (sense.home_dist > 12) { go = 0; }\n" : ""}drive(go * clamp(0.9 ${sign} b, -1, 1), go * clamp(0.9 ${sign === "+" ? "-" : "+"} b, -1, 1));`;
+const SCOUT_SILENT = `if (sense.t < 4) {\n  send(0, sense.x);\n  send(1, sense.y);\n}\nlet b = sense.goal_bearing;\ndrive(clamp(0.9 + b, -1, 1), clamp(0.9 - b, -1, 1));`;
+const team = (o: Partial<Blueprint>): Blueprint => ({ ...DEFAULT_BLUEPRINT, chassis: "light", cpu: "fast", sensors: ["ground", "gps", "gyro"], extras: ["scout_bay"], program: MAIN_FOLLOW([0, 1], "0.4"), scoutProgram: SCOUT_LEAD("+", true), ...o });
+const crew = (note: string, o: Partial<Blueprint>) => ({ note, blueprint: team(o) });
+const SCOUT = ["scout_bay"];
+
+export const COURSE8_GUIDED: Challenge[] = [
+  make({ id: "c8-eyes-up", name: "Eyes Up", tagline: "Let the scout do the looking.", story: "Pits ahead. Your robot carries no goal beacon: only the scout knows where the goal is. Teach it to say so.", limit: 60, budget: { cost: 105, mass: 34 }, gen: { pits: [2, 3] }, requires: SCOUT }),
+  make({ id: "c8-signal-check", name: "Signal Check", tagline: "Agree on the channels.", story: "The scout and the robot must use the same channels for the same thing. Here they do not.", limit: 60, budget: { cost: 105, mass: 34 }, gen: { pits: [2, 3] }, target: 7, requires: SCOUT,
+    given: crew("The robot listens on channels 2 and 3. The scout sends on 0 and 1.", { program: MAIN_FOLLOW([2, 3], "0.4") }) }),
+  make({ id: "c8-chain-of-command", name: "Chain of Command", tagline: "Who decides what.", story: "A door that only opens from a floor button. The robot has to find the button, press it, then go through. Decide who does which job.", limit: 80, budget: { cost: 95, mass: 32 }, gen: { gate: true, rocks: [2, 3], pits: [1, 1] } }),
+  make({ id: "c8-radio-silence", name: "Radio Silence", tagline: "Design for silence.", story: "The scout stops reporting after a few seconds: a flat battery, or a dead link. A robot that waits for news waits forever. Give it something of its own to fall back on.", limit: 60, budget: { cost: 115, mass: 36 }, gen: { pits: [3, 3] }, target: 7, requires: SCOUT,
+    given: crew("The robot only moves when it hears the scout. The scout goes quiet after a few seconds.", { program: MAIN_FOLLOW([0, 1], "0"), scoutProgram: SCOUT_SILENT }) }),
+  make({ id: "c8-stage-by-stage", name: "Stage by Stage", tagline: "Three stops in order.", story: "Three checkpoints, a pit or two and a patrol drone. The beacon always points at the next stage.", limit: 100, budget: { cost: 85, mass: 30 }, gen: { checkpoints: 3, pits: [1, 2], drones: [1, 1], rocks: [2, 3] } }),
+  make({ id: "c8-whose-fault", name: "Whose Fault", tagline: "Which machine failed?", story: "The robot follows the scout faithfully, and the pair still fails. Look at what each one does separately.", limit: 60, budget: { cost: 105, mass: 34 }, gen: { pits: [2, 3] }, target: 7, requires: SCOUT,
+    given: crew("The robot is doing what it was told.", { scoutProgram: SCOUT_LEAD("-", true) }) }),
+  make({ id: "c8-staged-mission", name: "Staged Mission", tagline: "Plan the whole mission first.", story: "Three stages with a scout leading the way. Write the plan, who does what at each stage, before you write any code.", limit: 100, budget: { cost: 105, mass: 34 }, gen: { checkpoints: 3, pits: [1, 1] }, requires: SCOUT }),
+];
+
+export const COURSE8_PRACTICE: Challenge[] = [
+  make({ id: "c8p-relay", name: "Relay", tagline: "Scout and three pits.", story: "Three pits, a scout.", limit: 60, budget: { cost: 105, mass: 34 }, gen: { pits: [3, 3] }, requires: SCOUT }),
+  make({ id: "c8p-decoy", name: "Decoy", tagline: "Door, boulders, a pit.", story: "A door and a crowd of boulders.", limit: 80, budget: { cost: 95, mass: 32 }, gen: { gate: true, rocks: [3, 4], pits: [1, 1] } }),
+  make({ id: "c8p-two-gates", name: "Two Gates", tagline: "Door and water.", story: "A door and a tide channel.", limit: 80, budget: { cost: 95, mass: 32 }, gen: { gate: true, floods: [1, 1] } }),
+  make({ id: "c8p-slow-scout", name: "Slow Scout", tagline: "Boulders and pits.", story: "A scout, a field of boulders and two pits.", limit: 60, budget: { cost: 105, mass: 34 }, gen: { rocks: [3, 4], pits: [2, 2] }, requires: SCOUT }),
+  make({ id: "c8p-overlap", name: "Overlap", tagline: "Stages, pits, water.", story: "Three checkpoints, two pits and a tide channel.", limit: 100, budget: { cost: 90, mass: 32 }, gen: { checkpoints: 3, pits: [2, 2], floods: [1, 1] } }),
+  make({ id: "c8p-hand-off", name: "Hand-off", tagline: "Channels, again.", story: "A different pair of channels, the same trouble.", limit: 60, budget: { cost: 105, mass: 34 }, gen: { pits: [2, 3] }, target: 7, requires: SCOUT,
+    given: crew("The robot reads x on channel 1 and y on channel 0.", { program: MAIN_FOLLOW([1, 0], "0.4") }) }),
+  make({ id: "c8p-blind-partner", name: "Blind Partner", tagline: "Blind Mode, with a scout.", story: "Blind Mode is on. You cannot see the scout either.", limit: 60, budget: { cost: 105, mass: 34 }, gen: { pits: [2, 3] }, blind: true, requires: SCOUT }),
+  make({ id: "c8p-dead-radio", name: "Dead Radio", tagline: "Four pits, silent scout.", story: "Four pits and a radio that goes quiet.", limit: 60, budget: { cost: 115, mass: 36 }, gen: { pits: [4, 4] }, target: 7, requires: SCOUT,
+    given: crew("It stops when the radio does.", { program: MAIN_FOLLOW([0, 1], "0"), scoutProgram: SCOUT_SILENT }) }),
+  make({ id: "c8p-heavy-lift", name: "Heavy Lift", tagline: "Carry the crate.", story: "A crate to carry to the goal, with a pit in the way.", limit: 90, budget: { cost: 110, mass: 38 }, gen: { cargo: true, pits: [1, 1] } }),
+  make({ id: "c8p-convoy", name: "Convoy", tagline: "Stages and a scout.", story: "Three stages, a drone and boulders, led by a scout.", limit: 100, budget: { cost: 105, mass: 34 }, gen: { checkpoints: 3, drones: [1, 1], rocks: [2, 3] }, requires: SCOUT }),
+];
+
+/** Course 9, From Code to Hardware. Same design-space scenarios as Course 7 with new stories: each supplies a Version 1 that fails across maps. Nothing here touches a real board. */
+export const COURSE9_GUIDED: Challenge[] = [
+  make({ id: "c9-reality-gap", name: "Reality Gap", tagline: "A simulator is not a floor.", story: "Two or three pits. Version 1 wins in the simulator and is the sort of design that breaks the moment the world is a little different. Test it before you believe it.", limit: 40, budget: { cost: 65, mass: 26 }, gen: { pits: [2, 2] }, target: 8, given: ver("Version 1. It won once.", {}) }),
+  make({ id: "c9-setup-and-loop", name: "Setup and Loop", tagline: "Read it like an Arduino sketch.", story: "Two sweepers. Read how Version 1 starts up and what it repeats every tick, then decide what is missing.", limit: 40, budget: { cost: 80, mass: 36 }, gen: { sweepers: [2, 2] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c9-pin-it-down", name: "Pin It Down", tagline: "Every part needs a name and a place.", story: "A crusher. A design is only as good as the parts it names. List every part Version 1 has, and what it is for.", limit: 40, budget: { cost: 70, mass: 32 }, gen: { crushers: [1, 1] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c9-scale-it", name: "Scale It", tagline: "Sim units are not real units.", story: "Three tide channels on a small budget. Think about what changes when distances, speeds and sizes are real instead of simulated.", limit: 40, budget: { cost: 65, mass: 26 }, gen: { pits: [2, 3] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c9-fail-safe", name: "Fail Safe", tagline: "Plan for it to go wrong.", story: "Two crushers. A machine should stop safely when something breaks. Choose what protects it and what you give up for that.", limit: 40, budget: { cost: 90, mass: 40 }, gen: { crushers: [1, 1], floods: [1, 1], pits: [1, 1] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c9-readiness-check", name: "Readiness Check", tagline: "Is it ready to build?", story: "Water and a crusher. Before anything is built, list what must be true. Version 1 does not meet that list yet.", limit: 40, budget: { cost: 80, mass: 36 }, gen: { crushers: [2, 2] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c9-shopping-list", name: "Shopping List", tagline: "Parts, costs and substitutes.", story: "A sweeper and two pits. Cost and mass are both limited. Find a design that fits the list and still wins.", limit: 40, budget: { cost: 85, mass: 38 }, gen: { sweepers: [2, 2], floods: [1, 1] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c9-code-review", name: "Code Review", tagline: "Read code you did not write.", story: "A crusher and two pits. Version 1 was written by someone else. Read it, find what it cannot handle, and fix only that.", limit: 40, budget: { cost: 85, mass: 38 }, gen: { floods: [2, 2], crushers: [1, 1] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c9-bench-test", name: "Bench Test", tagline: "Test on the bench before the floor.", story: "Two sweepers and water. Test one thing at a time, in order, and write down what each test proves.", limit: 40, budget: { cost: 65, mass: 26 }, gen: { pits: [2, 3] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c9-honest-report", name: "Honest Report", tagline: "Say what was and was not proved.", story: "A crusher, a tide channel and a pit. When you are done, report what was tested here, and what has not been tested at all.", limit: 40, budget: { cost: 80, mass: 36 }, gen: { sweepers: [2, 2] }, target: 8, given: ver("Version 1.", {}) }),
+];
+
+export const COURSE9_PRACTICE: Challenge[] = [
+  make({ id: "c9p-cycle-crunch", name: "Cycle Crunch", tagline: "Practice.", story: "Version 1 is fine on a long clock and fails on a hard one.", limit: 40, budget: { cost: 70, mass: 28 }, gen: { sweepers: [1, 1], pits: [2, 2] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c9p-wrong-units", name: "Wrong Units", tagline: "Practice.", story: "Pits and a long field.", limit: 40, budget: { cost: 85, mass: 40 }, gen: { crushers: [1, 1], pits: [2, 2] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c9p-runaway", name: "Runaway", tagline: "Practice.", story: "Crushers; the design must hold.", limit: 40, budget: { cost: 80, mass: 36 }, gen: { crushers: [2, 2] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c9p-brownout", name: "Brownout", tagline: "Practice.", story: "Water, three channels.", limit: 40, budget: { cost: 62, mass: 24 }, gen: { floods: [3, 3] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c9p-sensor-swap", name: "Sensor Swap", tagline: "Practice.", story: "Pits, again, different luck.", limit: 40, budget: { cost: 66, mass: 30 }, gen: { crushers: [1, 1] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c9p-loose-pin", name: "Loose Pin", tagline: "Practice.", story: "Sweepers and pits.", limit: 40, budget: { cost: 65, mass: 26 }, gen: { pits: [4, 5] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c9p-watchdog-bite", name: "Watchdog Bite", tagline: "Practice.", story: "A sweeper pair.", limit: 40, budget: { cost: 85, mass: 38 }, gen: { sweepers: [2, 2], floods: [1, 1] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c9p-cheap-board", name: "Cheap Board", tagline: "Practice.", story: "Cost is tight.", limit: 40, budget: { cost: 90, mass: 40 }, gen: { crushers: [1, 1], floods: [1, 1], pits: [1, 1] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c9p-overheat", name: "Overheat", tagline: "Practice.", story: "A crusher and pits.", limit: 40, budget: { cost: 65, mass: 26 }, gen: { pits: [2, 2] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c9p-field-fix", name: "Field Fix", tagline: "Practice.", story: "A crusher, water and a pit.", limit: 40, budget: { cost: 80, mass: 36 }, gen: { sweepers: [2, 2] }, target: 8, given: ver("Version 1.", {}) }),
+];
+
+/** Course 10, Thinking Like an Engineer With Your LLM. Same measured scenarios, framed as specification, review and judgement. */
+export const COURSE10_GUIDED: Challenge[] = [
+  make({ id: "c10-problem-first", name: "Problem First", tagline: "Say what you need before how.", story: "Several pits. Before choosing any parts, write down what the robot has to do and how you will know it did.", limit: 40, budget: { cost: 65, mass: 26 }, gen: { pits: [2, 3] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c10-write-the-spec", name: "Write the Spec", tagline: "Measurable requirements.", story: "Three tide channels, little money. Turn the goal into numbers: how many of ten maps, how much cost, how much mass.", limit: 40, budget: { cost: 90, mass: 40 }, gen: { crushers: [1, 1], floods: [1, 1], pits: [1, 1] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c10-three-designs", name: "Three Designs", tagline: "Compare alternatives.", story: "A crusher. Ask for three different designs, say what each gives up, then pick one.", limit: 40, budget: { cost: 80, mass: 36 }, gen: { crushers: [2, 2] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c10-red-team", name: "Red Team", tagline: "Attack your own plan.", story: "Two crushers. Ask your assistant to find how Version 1 and its own proposal could fail, and decide which attacks are real.", limit: 40, budget: { cost: 85, mass: 38 }, gen: { sweepers: [2, 2], floods: [1, 1] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c10-verify-first", name: "Verify First", tagline: "Test plan before the build.", story: "Water and a crusher. Write what you will test and what you expect before you run anything.", limit: 40, budget: { cost: 85, mass: 38 }, gen: { floods: [2, 2], crushers: [1, 1] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c10-known-unknowns", name: "Known Unknowns", tagline: "What you do not know.", story: "A sweeper and two pits. List what you cannot tell from the briefing, and how you could find out.", limit: 40, budget: { cost: 65, mass: 26 }, gen: { pits: [2, 3] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c10-peer-review", name: "Peer Review", tagline: "Review as a colleague would.", story: "A crusher and two pits. Check Version 1 against the spec line by line.", limit: 40, budget: { cost: 80, mass: 36 }, gen: { sweepers: [2, 2] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c10-design-record", name: "Design Record", tagline: "A short engineering record.", story: "Two sweepers and water. Write down the choice, the reasons, the alternatives and what would make you change it.", limit: 40, budget: { cost: 70, mass: 28 }, gen: { sweepers: [1, 1], pits: [2, 2] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c10-your-call", name: "Your Call", tagline: "You decide, not the assistant.", story: "A crusher, a tide channel and a pit. The assistant can advise. The decision, and the responsibility, are yours.", limit: 40, budget: { cost: 85, mass: 40 }, gen: { crushers: [1, 1], pits: [2, 2] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c10-capstone-mission", name: "Capstone Mission", tagline: "Spec, design, test, report.", story: "Pits, again, with a bigger field. Do the whole job: spec, design, test and report.", limit: 40, budget: { cost: 80, mass: 36 }, gen: { crushers: [2, 2] }, target: 8, given: ver("Version 1.", {}) }),
+];
+
+export const COURSE10_PRACTICE: Challenge[] = [
+  make({ id: "c10p-impossible-brief", name: "Impossible Brief", tagline: "Practice.", story: "Several pits.", limit: 40, budget: { cost: 80, mass: 36 }, gen: { sweepers: [2, 2] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c10p-conflicting-goals", name: "Conflicting Goals", tagline: "Practice.", story: "Water on a small budget.", limit: 40, budget: { cost: 70, mass: 32 }, gen: { crushers: [1, 1] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c10p-moving-target", name: "Moving Target", tagline: "Practice.", story: "Two sweepers.", limit: 40, budget: { cost: 65, mass: 26 }, gen: { pits: [2, 3] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c10p-incomplete-data", name: "Incomplete Data", tagline: "Practice.", story: "A crusher and pits.", limit: 40, budget: { cost: 90, mass: 40 }, gen: { crushers: [1, 1], floods: [1, 1], pits: [1, 1] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c10p-sabotage", name: "Sabotage", tagline: "Practice.", story: "Two crushers.", limit: 40, budget: { cost: 80, mass: 36 }, gen: { crushers: [2, 2] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c10p-budget-cut", name: "Budget Cut", tagline: "Practice.", story: "Sweepers and water.", limit: 40, budget: { cost: 85, mass: 38 }, gen: { sweepers: [2, 2], floods: [1, 1] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c10p-zero-info", name: "Zero Info", tagline: "Practice.", story: "A crusher, water, a pit.", limit: 40, budget: { cost: 85, mass: 38 }, gen: { floods: [2, 2], crushers: [1, 1] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c10p-audit", name: "Audit", tagline: "Practice.", story: "Many pits.", limit: 40, budget: { cost: 65, mass: 26 }, gen: { pits: [2, 3] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c10p-hand-over", name: "Hand-over", tagline: "Practice.", story: "Water and a crusher.", limit: 40, budget: { cost: 80, mass: 36 }, gen: { sweepers: [2, 2] }, target: 8, given: ver("Version 1.", {}) }),
+  make({ id: "c10p-final-exam", name: "Final Exam", tagline: "Practice.", story: "Everything at once.", limit: 40, budget: { cost: 70, mass: 28 }, gen: { sweepers: [1, 1], pits: [2, 2] }, target: 8, given: ver("Version 1.", {}) }),
+];
+
+export const LADDER: Challenge[] = [...COURSE1_GUIDED, ...COURSE1_PRACTICE, ...COURSE2_GUIDED, ...COURSE2_PRACTICE, ...COURSE3_GUIDED, ...COURSE3_PRACTICE, ...COURSE4_GUIDED, ...COURSE4_PRACTICE, ...COURSE5_GUIDED, ...COURSE5_PRACTICE, ...COURSE6_GUIDED, ...COURSE6_PRACTICE, ...COURSE7_GUIDED, ...COURSE7_PRACTICE, ...COURSE8_GUIDED, ...COURSE8_PRACTICE, ...COURSE9_GUIDED, ...COURSE9_PRACTICE, ...COURSE10_GUIDED, ...COURSE10_PRACTICE];

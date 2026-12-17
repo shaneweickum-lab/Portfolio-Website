@@ -95,3 +95,19 @@ no new challenge is built. Titles and goals are drafts for the author to edit.
 - Course 6: 8 new guided (Skyline Run and Vault Run existing), 10 practice, no supplied robot. Tests: at least one design (usually two different ones) listed in fixtures fits and wins >=60%, "buy everything" (armoured, large motor, scanner, flotation) never fits the budget, and a straight-driving robot loses.
 - Course 7: 7 new guided + Field Certificate (the existing Trials scene, no mission) + Proving Finals (existing), 10 practice. Each supplies a "version 1" that wins <=60% and a robust repair that wins 80 to 100% within budget; target 8 of 10. The repair's win rate covers the target; the three weakest repairs (95%) were replaced after the first calibration.
 - Limits: designs are drawn from a fixed menu (my sweep), so cleverer programs or part mixes may do better or break the budgets; budgets were calibrated with 12 maps and verified with 20, not on any learner. Skyline Run, Vault Run, Proving Finals and the certificates were not re-calibrated. The statement that a heavy hull with a large motor is a strong all-rounder is for these hazards and these budgets only.
+
+## Course 8: Teams of Machines (built, DRAFT)
+
+**Built:** 7 new guided challenges plus Scout Ahead, Cargo Run and Lift Lobby (existing), 10 practice challenges, 10 lesson drafts (`src/data/course-seeds-teams.ts`, unpublished; `scripts/seed-teams.mjs` not run). New `Challenge.requires` (extras that must be fitted, enforced in the simulator, with a "Required equipment" box on the mission screen) and a world `align` option.
+
+**Calibration (this simulator only):** reference teams win 14–20 of 20 maps within budget. Given robots (wrong channels, waits-for-news, scout steering the wrong way, wrong hand-off channels, dead radio) win 0–2 of 20; their listed repairs win 16–18, above the target of 7 of 10.
+
+**Finding:** channel reads return the last value sent, so a silent scout leaves an old position. The repair needs a time limit on what the robot trusts as well as a fallback. This is taught in "Lost contact".
+
+**Not built / limits:** reference solutions live only in `tests/fixtures/`. Browser checks of the Course 8 screens, the lesson-page cards and the flag-off build have not been re-run. No phone performance measured. Nothing is seeded or published.
+
+## Courses 9 (From Code to Hardware) and 10 (Thinking Like an Engineer With Your LLM): built, DRAFT
+
+**Built:** 10 guided and 10 practice challenges each, and 20 lesson drafts (`course-seeds-hardware.ts`, `course-seeds-engineer.ts`).
+
+**Honest limits:** the challenges are simulator challenges. They reuse the Course 7 scenarios (the hazard and budget combinations measured to separate designs) with new stories; each supplies a "Version 1" that fails across maps, with a repair proved by tests. The hardware teaching (pins, units, safety, readiness, bench tests, honest reporting) is in the lessons, not the simulator; no new simulator mechanic was added. No board, Arduino toolchain or robot has been used, and the lessons say so. Course 10's capstone is a self-checked write-up the app does not grade.

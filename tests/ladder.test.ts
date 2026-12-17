@@ -10,7 +10,7 @@ const rate = (bp: Parameters<typeof runChallenge>[0], c: (typeof LADDER)[number]
   const st = statsOf(bp);
   if (st.cost > c.budget.cost || st.mass > c.budget.mass) return -1;
   let w = 0;
-  for (let s = 1; s <= SEEDS; s++) { const o = runChallenge(bp, { seed: s * 131 + 7, limit: c.limit, gen: c.gen, budget: c.budget }); if (o.ok && o.result.ok) w++; }
+  for (let s = 1; s <= SEEDS; s++) { const o = runChallenge(bp, { seed: s * 131 + 7, limit: c.limit, gen: c.gen, budget: c.budget, ...(c.requires ? { require: c.requires } : {}) }); if (o.ok && o.result.ok) w++; }
   return w / SEEDS;
 };
 
@@ -49,12 +49,12 @@ test("Pick a Winner really rewards a faster motor: the smallest build is too slo
 
 test("every given-robot challenge: the supplied robot fails (or will not start) and its minimal repair wins", () => {
   const given = LADDER.filter((c) => c.given);
-  assert.ok(given.length >= 55);
+  assert.ok(given.length >= 60);
   for (const c of given) {
     const bp = c.given!.blueprint;
     const asGiven = rate(bp, c); // -1 means over budget, which counts as failing
     let starts = true;
-    if (asGiven >= 0) { const o = runChallenge(bp, { seed: 1, limit: c.limit, gen: c.gen, budget: c.budget }); starts = o.ok; }
+    if (asGiven >= 0) { const o = runChallenge(bp, { seed: 1, limit: c.limit, gen: c.gen, budget: c.budget, ...(c.requires ? { require: c.requires } : {}) }); starts = o.ok; }
     if (starts && asGiven >= 0) assert.ok(asGiven <= (c.id.startsWith("c3") ? 0.4 : 0.6), `${c.id}: the flawed robot wins ${Math.round(asGiven * 100)}% as given`);
     const fix = FIXES[c.id];
     assert.ok(fix, `${c.id} has no repair in fixtures`);

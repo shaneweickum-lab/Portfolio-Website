@@ -48,6 +48,8 @@ export interface RunOptions {
   limit: number;
   gen: GenConfig;
   budget: { cost: number; mass: number };
+  /** Curriculum: extras the robot must carry for this mission (for example a scout bay). */
+  require?: string[];
 }
 
 const sub = (a: number, b: number) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
@@ -65,6 +67,7 @@ const distToSegment = (px: number, py: number, ax: number, ay: number, bx: numbe
 export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
   const st = statsOf(bp);
   const errors: string[] = [];
+  for (const need of opt.require ?? []) if (!bp.extras.includes(need)) errors.push(`This mission needs a ${need.replace(/_/g, " ")} fitted.`);
   if (st.cost > opt.budget.cost) errors.push(`Over the cost budget: ${st.cost} of ${opt.budget.cost}.`);
   if (st.mass > opt.budget.mass) errors.push(`Over the mass limit: ${st.mass} of ${opt.budget.mass}.`);
   const allSense = ["t", "battery", "integrity", "level", ...ALL_SENSORS.flatMap((s) => s.reads)];

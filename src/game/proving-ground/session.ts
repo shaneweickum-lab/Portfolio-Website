@@ -53,7 +53,7 @@ export function initialSession(): Session {
 /** The one thing the simulation is told about a mission: the blueprint plus the challenge's contract. Nothing graphical. */
 export function runRequestOf(s: Session, seed: number): { blueprint: Blueprint; options: RunOptions } {
   const c = getChallenge(s.challengeId) ?? CHALLENGES[0];
-  return { blueprint: s.blueprint, options: { seed, limit: c.limit, gen: c.gen, budget: c.budget } };
+  return { blueprint: s.blueprint, options: { seed, limit: c.limit, gen: c.gen, budget: c.budget, ...(c.requires ? { require: c.requires } : {}) } };
 }
 
 type Listener = () => void;

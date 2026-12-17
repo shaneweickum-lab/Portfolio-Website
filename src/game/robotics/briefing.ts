@@ -22,6 +22,8 @@ export interface Challenge {
   target?: number;
   /** Curriculum: Blind Mode is switched on when this mission is chosen (the learner may switch it off). */
   blind?: boolean;
+  /** Curriculum: extras the robot must carry (the mission cannot start without them). */
+  requires?: string[];
 }
 
 export const CHALLENGES: Challenge[] = [
