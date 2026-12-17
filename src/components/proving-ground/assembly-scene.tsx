@@ -201,7 +201,7 @@ export function AssemblyScene() {
             <button type="button" className="btn-ghost btn-sm" onClick={() => { commit(blueprintToGraph(STARTER_BLUEPRINT)); setSel([]); }}>Starter robot</button>
             <button type="button" className="btn-ghost btn-sm" onClick={() => { commit(emptyGraph()); setSel([]); }}>Clear</button>
           </div>
-          <textarea className="field mt-2 h-24 w-full font-mono text-[11px]" spellCheck={false} placeholder="Paste a modular build here (it starts with modular-v1)" value={text} onChange={(e) => setText(e.target.value)} />
+          <textarea className="field mt-2 h-24 w-full font-mono text-[11px]" spellCheck={false} data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" placeholder="Paste a modular build here (it starts with modular-v1)" value={text} onChange={(e) => setText(e.target.value)} />
         </details>
       </div>
     </div>

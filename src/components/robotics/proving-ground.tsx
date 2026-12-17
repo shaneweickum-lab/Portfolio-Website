@@ -153,7 +153,7 @@ export function ProvingGround() {
             <Workbench bp={bp} budget={challenge.budget} onChange={setBp} />
             <label className="block">
               <span className="eyebrow mb-1 block">Program (RobotScript)</span>
-              <textarea className="field h-56 w-full font-mono text-xs" spellCheck={false} value={bp.program} onChange={(e) => onProgramText(e.target.value)} />
+              <textarea className="field h-56 w-full font-mono text-xs" spellCheck={false} data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" value={bp.program} onChange={(e) => onProgramText(e.target.value)} />
             </label>
           </section>
 
@@ -165,7 +165,7 @@ export function ProvingGround() {
               <button type="button" className="btn-ghost btn-sm" onClick={() => { setBp(DEFAULT_BLUEPRINT); setResetNote(null); }}><RotateCcw size={14} /> Reset</button>
             </div>
             {resetNote && <p className="mb-3 text-xs text-muted">{resetNote} It clears most Tidal Crossing maps but not all, so try Run challenge and Stress test, then improve it.</p>}
-            <textarea className="field h-32 w-full font-mono text-xs" spellCheck={false} placeholder="Paste a blueprint here (from your AI or a friend), then press Load." value={importText} onChange={(e) => setImportText(e.target.value)} />
+            <textarea className="field h-32 w-full font-mono text-xs" spellCheck={false} data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" placeholder="Paste a blueprint here (from your AI or a friend), then press Load." value={importText} onChange={(e) => setImportText(e.target.value)} />
             <button type="button" className="btn-gold btn-sm mt-2" disabled={!importText.trim()} onClick={doImport}>Load pasted blueprint</button>
             {importErrors.length > 0 && <ul role="alert" className="mt-3 space-y-1 text-xs text-red-400">{importErrors.map((e) => <li key={e}>{e}</li>)}</ul>}
           </section>

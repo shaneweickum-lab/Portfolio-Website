@@ -245,7 +245,7 @@ export function AbyssGame() {
               {tab === "program" && (
                 <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
                   <div>
-                    <textarea className="field min-h-[22rem] w-full font-mono text-xs leading-relaxed sm:text-sm" spellCheck={false} autoCapitalize="off" autoCorrect="off" value={d.program} onChange={(e) => setDesign({ program: e.target.value })} aria-label="Submersible program" />
+                    <textarea className="field min-h-[22rem] w-full font-mono text-xs leading-relaxed sm:text-sm" spellCheck={false} data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" autoCapitalize="off" autoCorrect="off" value={d.program} onChange={(e) => setDesign({ program: e.target.value })} aria-label="Submersible program" />
                     <p role="status" className={`mb-2 text-xs ${onBoard ? "text-signal" : "text-amber-200/90"}`}>{flashing ? "Writing the program to the submersible…" : onBoard ? "The submersible holds this program." : state.uploaded === null ? "No program on the submersible yet. It will not move until you upload one." : "You changed the program. The submersible still holds the previous upload."}</p>
                     {compiled.ok ? <p className="mt-2 text-xs text-signal">Compiles.</p> : <ul className="mt-2 space-y-1 text-xs text-red-300">{compiled.errors.map((e, i) => <li key={i}>Line {e.line}: {e.message}</li>)}</ul>}
                     <button type="button" className={`${onBoard ? "btn-ghost" : "btn-gold"} btn-sm mt-2 mr-2`} disabled={flashing} onClick={upload}>{flashing ? "Uploading…" : onBoard ? "Uploaded" : "Upload to submersible"}</button>

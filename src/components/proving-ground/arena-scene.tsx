@@ -12,6 +12,8 @@ import { drawArena } from "@/components/robotics/draw-arena";
 import type { CameraMode } from "@/game/proving-ground/session";
 import { getStore, useSession } from "./use-session";
 
+import { ViewBoundary, prefers2d, remember2d } from "./view-boundary";
+
 const ArenaView = dynamic(() => import("@/components/robotics/voxel-scene").then((m) => m.ArenaView), { ssr: false });
 
 const MODES: { id: CameraMode; label: string }[] = [
@@ -55,7 +57,8 @@ function Playback({ res, challengeId }: { res: RunResult; challengeId: string })
   const [playing, setPlaying] = useState(s.seekTime == null);
   const [speed, setSpeed] = useState(2);
   const [panel, setPanel] = useState(() => typeof window === "undefined" || window.innerWidth >= 640);
-  const [flat, setFlat] = useState(false);
+  const [flat, setFlat] = useState(prefers2d);
+  const [viewError, setViewError] = useState<string | null>(null);
   const [ov, setOv] = useState<OverlayFlags>(NO_OVERLAYS);
   const [revealed, setRevealed] = useState(false);
   const hidden = s.blind && !revealed;
@@ -106,7 +109,12 @@ function Playback({ res, challengeId }: { res: RunResult; challengeId: string })
         )
         : flat
         ? <div className="flex h-full items-center justify-center p-2"><canvas ref={canvas} width={960} height={480} className="max-h-full max-w-full rounded-lg" aria-label="2D replay of the run" /></div>
-        : <ArenaView res={res} bp={s.blueprint} frame={frame} mode={s.camera} quality={s.quality} overlays={ov} onFail={() => setFlat(true)} />}
+        : <ViewBoundary onFail={(m) => { remember2d(); setViewError(m); setFlat(true); }}><ArenaView res={res} bp={s.blueprint} frame={frame} mode={s.camera} quality={s.quality} overlays={ov} onFail={() => setFlat(true)} /></ViewBoundary>}
+      {viewError && (
+        <p role="alert" className="absolute left-1/2 top-3 z-20 max-w-md -translate-x-1/2 rounded-lg border border-amber-300/30 bg-black/80 px-3 py-2 text-center text-xs text-amber-100">
+          The 3D view hit a problem, so this replay is shown in 2D. Your run is intact. If you tell Shane, include this: <span className="font-mono">{viewError}</span>
+        </p>
+      )}
 
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-3">
         <div className="pointer-events-auto rounded-xl bg-black/50 px-3 py-2 backdrop-blur-md">
