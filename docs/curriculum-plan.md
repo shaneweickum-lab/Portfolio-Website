@@ -105,3 +105,9 @@ no new challenge is built. Titles and goals are drafts for the author to edit.
 **Finding:** channel reads return the last value sent, so a silent scout leaves an old position. The repair needs a time limit on what the robot trusts as well as a fallback. This is taught in "Lost contact".
 
 **Not built / limits:** reference solutions live only in `tests/fixtures/`. Browser checks of the Course 8 screens, the lesson-page cards and the flag-off build have not been re-run. No phone performance measured. Nothing is seeded or published.
+
+## Courses 9 (From Code to Hardware) and 10 (Thinking Like an Engineer With Your LLM): built, DRAFT
+
+**Built:** 10 guided and 10 practice challenges each, and 20 lesson drafts (`course-seeds-hardware.ts`, `course-seeds-engineer.ts`).
+
+**Honest limits:** the challenges are simulator challenges. They reuse the Course 7 scenarios (the hazard and budget combinations measured to separate designs) with new stories; each supplies a "Version 1" that fails across maps, with a repair proved by tests. The hardware teaching (pins, units, safety, readiness, bench tests, honest reporting) is in the lessons, not the simulator; no new simulator mechanic was added. No board, Arduino toolchain or robot has been used, and the lessons say so. Course 10's capstone is a self-checked write-up the app does not grade.
