@@ -83,14 +83,8 @@ export function sculptRobot(bp: Blueprint, level: DetailLevel = 2): SculptPart[]
   } else if (bp.drive === "legs") {
     // Four spider legs, one at each corner, splayed diagonally: a hip servo, a femur rising to the knee servo, and a
     // tibia reaching down and out to a rubber foot. Front-left pairs with rear-right (and front-right with rear-left) in a trot.
-    const hipY = yb + 1.2;
-    for (const [hxp, zs, fore] of [[front - 2.5, -1, true], [front - 2.5, 1, true], [hx0 + 2.5, -1, false], [hx0 + 2.5, 1, false]] as [number, number, boolean][]) {
-      const hz = zs < 0 ? hz0 - 0.2 : hz0 + wid + 0.2;
-      const phi = zs * (Math.PI / 2 - (fore ? 0.75 : -0.75)); // outward, swept toward its own end of the body
-      const u: Vec3 = [Math.cos(phi), 0, Math.sin(phi)];
-      const H: Vec3 = [hxp, hipY, hz];
-      const K: Vec3 = [H[0] + u[0] * 4.2, H[1] + 3.2, H[2] + u[2] * 4.2];
-      const F: Vec3 = [H[0] + u[0] * 8, 0.45, H[2] + u[2] * 8];
+    for (const { H, u, fore, zs } of legHips(hx0, len, hz0, wid, yb)) {
+      const { K, F } = legJoints(H, u);
       const seg = (a: Vec3, b: Vec3, radius: number, color: number, material: MaterialId): Placed => {
         const d: Vec3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
         const length = Math.hypot(d[0], d[1], d[2]);
@@ -188,6 +182,19 @@ export function shapeBounds(p: Placed): { min: Vec3; max: Vec3 } {
 
 export interface MergedPart { slot: Slot; id: string; positions: Float32Array; normals: Float32Array; colors: Float32Array; indices: Uint32Array }
 /** Merge a part's shapes into one buffer set (one draw call). The shared per-shape meshes are not modified. */
+/** Knee and foot of a spider leg from its hip and outward direction. Shared with the voxel model so both occupy the same space. */
+export function legJoints(H: Vec3, u: Vec3): { K: Vec3; F: Vec3 } {
+  return { K: [H[0] + u[0] * 3.4, H[1] + 3, H[2] + u[2] * 3.4], F: [H[0] + u[0] * 6, 0.45, H[2] + u[2] * 6] };
+}
+/** Hip positions and outward directions of the four spider legs for a hull. */
+export function legHips(hx0: number, len: number, hz0: number, wid: number, yb: number): { H: Vec3; u: Vec3; fore: boolean; zs: number }[] {
+  const front = hx0 + len;
+  return ([[front - 2.5, -1, true], [front - 2.5, 1, true], [hx0 + 2.5, -1, false], [hx0 + 2.5, 1, false]] as [number, number, boolean][]).map(([x, zs, fore]) => {
+    const phi = zs * (Math.PI / 2 - (fore ? 0.75 : -0.75));
+    return { H: [x, yb + 1.2, zs < 0 ? hz0 - 0.2 : hz0 + wid + 0.2] as Vec3, u: [Math.cos(phi), 0, Math.sin(phi)] as Vec3, fore, zs };
+  });
+}
+
 /** Row-major rotation taking +y onto the unit direction of `d` (Rodrigues). */
 function alignY(d: Vec3): number[] {
   const l = Math.hypot(d[0], d[1], d[2]) || 1;
