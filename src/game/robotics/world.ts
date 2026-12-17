@@ -11,6 +11,15 @@ export interface Belt { x0: number; y0: number; w: number; h: number; period: nu
 export interface Shutter { x: number; w: number; c: number; amp: number; gap: number; period: number; phase: number }
 export interface Drone { ax: number; ay: number; bx: number; by: number; speed: number; phase: number }
 
+/** A boulder that rolls back and forth along a lane. Solid, and it hurts. */
+export interface Roller { ax: number; ay: number; bx: number; by: number; r: number; speed: number; phase: number }
+/** A stamping piston that drops from the top or rises from the bottom of the arena on a cycle. */
+export interface Crusher { x: number; w: number; len: number; fromTop: boolean; period: number; phase: number }
+/** A rotating beam on a fixed post. */
+export interface Sweeper { px: number; py: number; len: number; omega: number; phase: number }
+/** A column of gusting wind that pushes things sideways (up or down the map). */
+export interface Wind { x0: number; w: number; strength: number; period: number; phase: number }
+
 export interface World {
   seed: number;
   start: { x: number; y: number; theta: number };
@@ -21,6 +30,10 @@ export interface World {
   belts: Belt[];
   shutters: Shutter[];
   drones: Drone[];
+  rollers: Roller[];
+  crushers: Crusher[];
+  sweepers: Sweeper[];
+  winds: Wind[];
 }
 
 export type Range = [number, number];
@@ -31,6 +44,10 @@ export interface GenConfig {
   belts: Range;
   shutters: Range;
   drones: Range;
+  rollers?: Range;
+  crushers?: Range;
+  sweepers?: Range;
+  winds?: Range;
 }
 
 export function generate(seed: number, cfg: GenConfig): World {
@@ -43,7 +60,7 @@ export function generate(seed: number, cfg: GenConfig): World {
 
 function shrink(c: GenConfig): GenConfig {
   const half = (r: Range): Range => [0, Math.max(0, Math.floor(r[1] / 2))];
-  return { rocks: half(c.rocks), pits: half(c.pits), floods: c.floods, belts: c.belts, shutters: c.shutters, drones: c.drones };
+  return { ...c, rocks: half(c.rocks), pits: half(c.pits) };
 }
 
 function build(rng: Rng, seed: number, cfg: GenConfig): World {
@@ -51,39 +68,56 @@ function build(rng: Rng, seed: number, cfg: GenConfig): World {
   const gy = rng.range(6, 18);
   const start = { x: 3, y: sy, theta: 0 };
   const goal = { x: 45, y: gy, r: GOAL_R };
-  const w: World = { seed, start, goal, rocks: [], pits: [], floods: [], belts: [], shutters: [], drones: [] };
+  const w: World = { seed, start, goal, rocks: [], pits: [], floods: [], belts: [], shutters: [], drones: [], rollers: [], crushers: [], sweepers: [], winds: [] };
 
   // Column features (flood channels, belts, shutters) are laid out left to right with gaps.
-  type Col = "flood" | "belt" | "shutter";
+  type Col = "flood" | "belt" | "shutter" | "crusher" | "wind";
   const cols: Col[] = [];
   const n = (r: Range) => rng.int(r[0], r[1]);
   for (let i = n(cfg.floods); i > 0; i--) cols.push("flood");
   for (let i = n(cfg.belts); i > 0; i--) cols.push("belt");
   for (let i = n(cfg.shutters); i > 0; i--) cols.push("shutter");
+  const nOpt = (r?: Range) => (r ? n(r) : 0);
+  for (let i = nOpt(cfg.crushers); i > 0; i--) cols.push("crusher");
+  for (let i = nOpt(cfg.winds); i > 0; i--) cols.push("wind");
   for (let i = cols.length - 1; i > 0; i--) { const j = rng.int(0, i); [cols[i], cols[j]] = [cols[j], cols[i]]; }
-  let cx = 9;
+  let cx = 8;
+  const tight = cols.length >= 4;
+  const gap = (a: number, b: number) => (tight ? rng.range(1.4, 2.2) : rng.range(a, b));
   const spans: [number, number][] = [];
+  const solidSpans: [number, number][] = []; // crushers and shutters: nothing else may sit in their column
   for (const c of cols) {
     if (c === "flood") {
       const fw = rng.range(3.5, 6);
-      if (cx + fw > 39) continue;
+      if (cx + fw > 42) continue;
       w.floods.push({ x0: cx, w: fw, period: rng.range(8, 16), phase: rng.range(0, 16), wetFrac: 0.55 });
-      spans.push([cx, cx + fw]); cx += fw + rng.range(2, 4.5);
+      spans.push([cx, cx + fw]); cx += fw + gap(2, 4.5);
     } else if (c === "belt") {
       const bw = rng.range(5, 8);
-      if (cx + bw > 39) continue;
+      if (cx + bw > 42) continue;
       const bh = rng.range(9, 15);
       w.belts.push({ x0: cx, y0: rng.range(0, ARENA.h - bh), w: bw, h: bh, period: rng.range(5, 11), phase: rng.range(0, 11), speed: rng.range(2, 3) });
-      spans.push([cx, cx + bw]); cx += bw + rng.range(2, 4.5);
+      spans.push([cx, cx + bw]); cx += bw + gap(2, 4.5);
+    } else if (c === "crusher") {
+      const cw = 2.2;
+      if (cx + cw > 42) continue;
+      w.crushers.push({ x: cx, w: cw, len: rng.range(14, 19), fromTop: rng.chance(0.5), period: rng.range(4.5, 8), phase: rng.range(0, 8) });
+      spans.push([cx, cx + cw]); solidSpans.push([cx, cx + cw]); cx += cw + gap(2.5, 5);
+    } else if (c === "wind") {
+      const ww = tight ? rng.range(5, 6.5) : rng.range(6, 9);
+      if (cx + ww > 42) continue;
+      w.winds.push({ x0: cx, w: ww, strength: rng.range(3, 5), period: rng.range(5, 10), phase: rng.range(0, 10) });
+      spans.push([cx, cx + ww]); cx += ww + gap(1.5, 3.5);
     } else {
       const sw = 0.9;
-      if (cx + sw > 39) continue;
+      if (cx + sw > 42) continue;
       w.shutters.push({ x: cx, w: sw, c: 12, amp: rng.range(5, 8), gap: rng.range(5, 6.5), period: rng.range(5, 9), phase: rng.range(0, 9) });
-      spans.push([cx, cx + sw]); cx += sw + rng.range(2.5, 5);
+      spans.push([cx, cx + sw]); solidSpans.push([cx, cx + sw]); cx += sw + gap(2.5, 5);
     }
   }
 
   const inSpan = (x: number, r: number) => spans.some(([a, b]) => x + r > a - 0.5 && x - r < b + 0.5);
+  const inSolid = (x: number, r: number) => solidSpans.some(([a, b]) => x + r > a - 0.5 && x - r < b + 0.5);
   const clear = (x: number, y: number, r: number) =>
     Math.hypot(x - start.x, y - start.y) > r + 4 && Math.hypot(x - goal.x, y - goal.y) > r + 3.5;
 
@@ -104,6 +138,19 @@ function build(rng: Rng, seed: number, cfg: GenConfig): World {
     const bx = horizontal ? Math.min(42, ax + len) : ax;
     const by = horizontal ? ay : Math.min(21, ay + len);
     w.drones.push({ ax, ay, bx, by, speed: rng.range(2, 3.8), phase: rng.range(0, 20) });
+  }
+  for (let i = nOpt(cfg.rollers), guard = 0; i > 0 && guard < 400; guard++) {
+    const r = rng.range(1, 1.6), ax = rng.range(10, 40), ay = rng.range(3, 21);
+    if (!clear(ax, ay, r + 2) || inSolid(ax, r)) continue;
+    const horizontal = rng.chance(0.5), len = rng.range(7, 13);
+    const bx = horizontal ? Math.min(42, ax + len) : ax, by = horizontal ? ay : Math.min(21, ay + len);
+    w.rollers.push({ ax, ay, bx, by, r, speed: rng.range(2.5, 4.5), phase: rng.range(0, 20) }); i--;
+  }
+  for (let i = nOpt(cfg.sweepers), guard = 0; i > 0 && guard < 400; guard++) {
+    const len = rng.range(4.5, 6.5), px = rng.range(10, 40), py = rng.range(6.5, 17.5);
+    if (!clear(px, py, len + 1) || inSolid(px, 1.4)) continue;
+    w.sweepers.push({ px, py, len, omega: rng.range(0.6, 1.2) * (rng.chance(0.5) ? 1 : -1), phase: rng.range(0, 6.28) });
+    w.rocks.push({ x: px, y: py, r: 1.4 }); i--; // the post
   }
   return w;
 }
@@ -158,4 +205,34 @@ export function shutterRects(s: Shutter, t: number): { x0: number; y0: number; x
     { x0: s.x, y0: 0, x1: s.x + s.w, y1: Math.max(0, c - s.gap / 2) },
     { x0: s.x, y0: Math.min(ARENA.h, c + s.gap / 2), x1: s.x + s.w, y1: ARENA.h },
   ];
+}
+
+export const ROLLER_DAMAGE = 20;
+export const SWEEPER_DAMAGE = 30;
+export const CRUSHER_DAMAGE = 35;
+export function rollerPos(d: Roller, t: number): { x: number; y: number } {
+  return dronePos({ ax: d.ax, ay: d.ay, bx: d.bx, by: d.by, speed: d.speed, phase: d.phase }, t);
+}
+export const sweeperAngle = (s: Sweeper, t: number) => s.phase + s.omega * t;
+export function sweeperTip(s: Sweeper, t: number): { x: number; y: number } {
+  const a = sweeperAngle(s, t);
+  return { x: s.px + Math.cos(a) * s.len, y: s.py + Math.sin(a) * s.len };
+}
+/** Fraction extended 0..1: dwell retracted, push out, dwell extended, pull back. */
+export function crusherExt(c: Crusher, t: number): number {
+  const u = (((t + c.phase) % c.period) + c.period) % c.period / c.period;
+  if (u < 0.35) return 0;
+  if (u < 0.5) return (u - 0.35) / 0.15;
+  if (u < 0.8) return 1;
+  return 1 - (u - 0.8) / 0.2;
+}
+export function crusherRect(c: Crusher, t: number): { x0: number; y0: number; x1: number; y1: number } {
+  const e = crusherExt(c, t) * c.len;
+  return c.fromTop ? { x0: c.x, y0: 0, x1: c.x + c.w, y1: e } : { x0: c.x, y0: ARENA.h - e, x1: c.x + c.w, y1: ARENA.h };
+}
+/** Wind push (map units/sec of drift before mass scaling): signed along y, pulsing. */
+export function windPush(wd: Wind, t: number): number {
+  const ph = ((t + wd.phase) % wd.period) / wd.period;
+  const dir = Math.floor((t + wd.phase) / wd.period) % 2 === 0 ? 1 : -1;
+  return dir * wd.strength * Math.sin(Math.PI * ph);
 }

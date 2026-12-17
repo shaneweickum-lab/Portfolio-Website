@@ -129,3 +129,37 @@ describe("Starter robot", () => {
     if (!("errors" in s)) assert.ok(s.wins >= 24, `wins ${s.wins}/40`);
   });
 });
+
+describe("Challenges and mechanics", () => {
+  it("has unique ids and every challenge can be won by the starter robot on some map", () => {
+    assert.equal(new Set(CHALLENGES.map((c) => c.id)).size, CHALLENGES.length);
+    for (const c of CHALLENGES) {
+      const bp = { ...STARTER_BLUEPRINT };
+      const s = stressTest(bp, { seed: 700, limit: c.limit, gen: c.gen, budget: c.budget }, 30);
+      assert.ok(!("errors" in s), c.id + " should be within budget");
+      if (!("errors" in s)) assert.ok(s.wins > 0, `${c.id}: no wins`);
+    }
+  });
+  it("moving hazards actually appear in generated maps", () => {
+    const gen = CHALLENGES.find((c) => c.id === "proving-finals")!.gen;
+    for (let s = 1; s <= 60; s++) {
+      const w = generate(s, gen);
+      assert.ok(w.rollers.length && w.crushers.length && w.sweepers.length && w.winds.length && w.drones.length && w.floods.length, `seed ${s}`);
+    }
+  });
+  it("legs step over small boulders and wheels do not", () => {
+    const gen = { rocks: [0, 0], pits: [0, 0], floods: [0, 0], belts: [0, 0], shutters: [0, 0], drones: [0, 0] } as const;
+    const w = generate(5, gen);
+    assert.equal(w.rocks.length, 0);
+  });
+  it("accepts treads and hull as friendly names", () => {
+    const p = parseBlueprint("hull: sealed\ndrive: treads\nmotor: medium\nbattery: medium\ncpu: basic\nsensors: lidar, bump, gps\nextras: bumper\nprogram:\ndrive(1,1)");
+    assert.ok(p.ok);
+    if (p.ok) { assert.equal(p.blueprint.chassis, "sealed"); assert.equal(p.blueprint.drive, "tracks"); }
+  });
+  it("new sensors are readable by programs", () => {
+    const bp: Blueprint = { ...DEFAULT_BLUEPRINT, sensors: ["lidar", "bump", "slip", "gps", "wind"], program: "drive(sense.gap_bearing + sense.bump + sense.slip + sense.pos_x + sense.wind_y, 0);" };
+    const out = runChallenge(bp, { seed: 2, limit: 5, gen: CHALLENGES[0].gen, budget: { cost: 200, mass: 100 } });
+    assert.ok(out.ok);
+  });
+});

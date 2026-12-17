@@ -8,7 +8,7 @@ import {
 } from "@/game/robotics/parts";
 import { CHALLENGES, aiPrompt, getChallenge } from "@/game/robotics/briefing";
 import { DT, runChallenge, stressTest, type RunResult, type StressSummary } from "@/game/robotics/sim";
-import { ARENA, ROBOT_R, beltDir, dronePos, floodWet, shutterRects, DRONE_R } from "@/game/robotics/world";
+import { ARENA, ROBOT_R, beltDir, crusherRect, dronePos, floodWet, rollerPos, shutterRects, sweeperTip, windPush, DRONE_R } from "@/game/robotics/world";
 
 const DRAFT_KEY = "pg-draft-v1";
 
@@ -61,10 +61,21 @@ function drawArena(ctx: CanvasRenderingContext2D, res: RunResult, fi: number, px
       ctx.beginPath(); ctx.moveTo(cx, cy - d * 8); ctx.lineTo(cx, cy + d * 8); ctx.lineTo(cx - 4, cy + d * 3); ctx.moveTo(cx, cy + d * 8); ctx.lineTo(cx + 4, cy + d * 3); ctx.stroke();
     }
   }
+  for (const wd of w.winds) {
+    const push = windPush(wd, t);
+    ctx.fillStyle = "rgba(180,200,230,0.07)"; ctx.fillRect(wd.x0 * px, 0, wd.w * px, ARENA.h * px);
+    ctx.strokeStyle = `rgba(190,210,240,${0.15 + Math.min(0.6, Math.abs(push) / 5)})`; ctx.lineWidth = 1.5;
+    const dir = Math.sign(push) || 1;
+    for (let i = 1; i < 6; i++) { const cx = (wd.x0 + (wd.w * i) / 6) * px; for (let j = 1; j < 4; j++) { const cy = ((ARENA.h * j) / 4) * px; ctx.beginPath(); ctx.moveTo(cx, cy - dir * 6); ctx.lineTo(cx, cy + dir * 6); ctx.stroke(); } }
+  }
   for (const p of w.pits) { ctx.fillStyle = "#000"; ctx.beginPath(); ctx.arc(p.x * px, p.y * px, p.r * px, 0, 7); ctx.fill(); ctx.strokeStyle = "#c0504d"; ctx.stroke(); }
   for (const r of w.rocks) { ctx.fillStyle = "#4a4f52"; ctx.beginPath(); ctx.arc(r.x * px, r.y * px, r.r * px, 0, 7); ctx.fill(); }
   ctx.fillStyle = "#b9bcc0";
   for (const s of w.shutters) for (const r of shutterRects(s, t)) ctx.fillRect(r.x0 * px, r.y0 * px, (r.x1 - r.x0) * px, (r.y1 - r.y0) * px);
+  ctx.fillStyle = "#d0763c";
+  for (const c of w.crushers) { const r = crusherRect(c, t); ctx.fillRect(r.x0 * px, r.y0 * px, (r.x1 - r.x0) * px, (r.y1 - r.y0) * px); ctx.strokeStyle = "rgba(208,118,60,0.35)"; ctx.strokeRect(c.x * px, (c.fromTop ? 0 : ARENA.h - c.len) * px, c.w * px, c.len * px); }
+  for (const sw of w.sweepers) { const tip = sweeperTip(sw, t); ctx.strokeStyle = "#e08a4a"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(sw.px * px, sw.py * px); ctx.lineTo(tip.x * px, tip.y * px); ctx.stroke(); }
+  for (const rl of w.rollers) { const p = rollerPos(rl, t); ctx.strokeStyle = "rgba(190,140,90,0.3)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(rl.ax * px, rl.ay * px); ctx.lineTo(rl.bx * px, rl.by * px); ctx.stroke(); ctx.fillStyle = "#a9794a"; ctx.beginPath(); ctx.arc(p.x * px, p.y * px, rl.r * px, 0, 7); ctx.fill(); }
   ctx.strokeStyle = "#e0b84c"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(w.goal.x * px, w.goal.y * px, w.goal.r * px, 0, 7); ctx.stroke();
   ctx.fillStyle = "rgba(224,184,76,0.2)"; ctx.fill();
   for (const d of w.drones) {

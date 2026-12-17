@@ -13,14 +13,26 @@ export interface Battery extends Part { capacity: number }
 export interface Cpu extends Part { cycles: number; draw: number }
 
 export const CHASSIS: Chassis[] = [
-  { id: "light", label: "Light", cost: 8, mass: 6, hp: 70, note: "Cheap and nimble, breaks easily." },
-  { id: "standard", label: "Standard", cost: 14, mass: 10, hp: 100, note: "A sensible middle." },
-  { id: "heavy", label: "Heavy", cost: 24, mass: 16, hp: 150, note: "Tough, but every kilogram slows you." },
+  { id: "light", label: "Light hull", cost: 8, mass: 6, hp: 70, note: "Cheap and nimble, breaks easily. Pushed around by wind." },
+  { id: "standard", label: "Standard hull", cost: 14, mass: 10, hp: 100, note: "A sensible middle." },
+  { id: "heavy", label: "Heavy hull", cost: 24, mass: 16, hp: 150, note: "Tough, but every kilogram slows you and makes crashes hurt more." },
+  { id: "sealed", label: "Sealed hull", cost: 18, mass: 11, hp: 100, note: "Waterproof: immune to flood damage and slowdown (no flotation skirts needed)." },
+  { id: "armored", label: "Armored hull", cost: 30, mass: 22, hp: 240, note: "Very tough and very heavy. Needs a strong motor." },
 ];
 export const DRIVES: Part[] = [
   { id: "wheels", label: "Wheels", cost: 6, mass: 2, note: "Fast and light. Slip badly on moving belts." },
-  { id: "tracks", label: "Tracks", cost: 12, mass: 5, note: "About 25% slower, but grip moving belts." },
+  { id: "tracks", label: "Treads", cost: 12, mass: 5, note: "About 25% slower, but grip moving belts (40% of the slip)." },
+  { id: "legs", label: "Legs", cost: 16, mass: 7, note: "40% slower and power hungry, but step over small boulders (radius 1.3 or less), barely slip on belts and resist wind." },
+  { id: "hover", label: "Hover pads", cost: 22, mass: 6, note: "Ignore belts and flood water and cross a pit if moving faster than 1.2 units/s. Burn extra power and are shoved hard by wind." },
 ];
+/** How each drive behaves. Speed and draw multipliers, belt slip, wind sensitivity, and special abilities. */
+export const DRIVE_PHYS: Record<string, { speed: number; draw: number; belt: number; wind: number; baseDraw: number; stepsRocks: boolean; waterproof: boolean; hoversPits: boolean }> = {
+  wheels: { speed: 1, draw: 1, belt: 1, wind: 1, baseDraw: 0, stepsRocks: false, waterproof: false, hoversPits: false },
+  tracks: { speed: 0.75, draw: 1, belt: 0.4, wind: 0.8, baseDraw: 0, stepsRocks: false, waterproof: false, hoversPits: false },
+  legs: { speed: 0.6, draw: 1.4, belt: 0.15, wind: 0.5, baseDraw: 0, stepsRocks: true, waterproof: false, hoversPits: false },
+  hover: { speed: 0.9, draw: 1.6, belt: 0, wind: 2.5, baseDraw: 1.2, stepsRocks: false, waterproof: true, hoversPits: true },
+};
+
 export const MOTORS: Motor[] = [
   { id: "small", label: "Small motor", cost: 8, mass: 3, thrust: 14, draw: 1.2, note: "Frugal with power." },
   { id: "medium", label: "Medium motor", cost: 14, mass: 5, thrust: 22, draw: 2.1, note: "Balanced." },
@@ -47,12 +59,20 @@ export const SENSORS: Sensor[] = [
   { id: "beacon", label: "Goal beacon", cost: 8, mass: 1, draw: 0.3, reads: ["goal_bearing", "goal_dist"], note: "Noisy bearing in radians (positive means the goal is to your right, negative to your left) and distance to the goal." },
   { id: "gyro", label: "Gyroscope", cost: 4, mass: 1, draw: 0.1, reads: ["heading"], note: "Your heading in radians (0 = east, turns clockwise on the map)." },
   { id: "odometer", label: "Odometer", cost: 3, mass: 1, draw: 0.1, reads: ["speed", "distance"], note: "Current speed and total distance travelled." },
-  { id: "radar", label: "Motion radar", cost: 10, mass: 2, draw: 0.6, reads: ["drone_dist", "drone_bearing"], note: "Nearest moving drone within 14 units (99 and 0 if none)." },
+  { id: "radar", label: "Motion radar", cost: 10, mass: 2, draw: 0.6, reads: ["drone_dist", "drone_bearing"], note: "Nearest moving drone, rolling boulder or sweeper tip within 14 units (99 and 0 if none)." },
+  { id: "lidar", label: "Lidar scanner", cost: 14, mass: 2, draw: 0.9, reads: ["gap_bearing", "gap_dist"], note: "Scans 180 degrees ahead and reports the bearing of the widest open direction and how far it stays clear (max 12)." },
+  { id: "bump", label: "Bump sensor", cost: 2, mass: 1, draw: 0.05, reads: ["bump"], note: "1 if you hit something solid last tick, else 0." },
+  { id: "slip", label: "Slip meter", cost: 5, mass: 1, draw: 0.1, reads: ["slip"], note: "How much you are being pushed or slowed by belts, wind or water (0 when nothing is acting on you)." },
+  { id: "gps", label: "Positioning unit", cost: 15, mass: 1, draw: 0.5, reads: ["pos_x", "pos_y"], note: "Your x and y on the map (x runs east 0 to 48, y runs south 0 to 24), slightly noisy." },
+  { id: "wind", label: "Anemometer", cost: 6, mass: 1, draw: 0.1, reads: ["wind_x", "wind_y"], note: "The wind pushing on you right now (only the y part is ever non-zero: positive pushes south)." },
 ];
 export const EXTRAS: Part[] = [
   { id: "solar", label: "Solar panel", cost: 10, mass: 3, note: "Trickle-charges the battery (+0.8 per second)." },
   { id: "shield", label: "Shield plating", cost: 10, mass: 4, note: "Halves drone collision damage." },
   { id: "float", label: "Flotation skirts", cost: 8, mass: 3, note: "No damage or slowdown from flood water." },
+  { id: "bumper", label: "Crash bumpers", cost: 6, mass: 3, note: "Halve damage from collisions and hits by rolling boulders, sweepers and crushers." },
+  { id: "repair", label: "Repair nanites", cost: 14, mass: 3, note: "Slowly repair the hull (+1.5 integrity per second) for a little power." },
+  { id: "ballast", label: "Ballast", cost: 3, mass: 6, note: "Dead weight. Resists wind and gives momentum, at the cost of speed and acceleration." },
 ];
 
 /** Telemetry every robot gets for free. */
@@ -146,11 +166,11 @@ export function statsOf(bp: Blueprint): Stats {
   const all: Part[] = [ch, dr, mo, ba, cp, ...sens, ...ext];
   const cost = all.reduce((a, p) => a + p.cost, 0);
   const mass = all.reduce((a, p) => a + p.mass, 0);
-  const drive = bp.drive === "tracks" ? 0.75 : 1;
+  const drive = (DRIVE_PHYS[bp.drive] ?? DRIVE_PHYS.wheels).speed;
   const topSpeed = Math.min(6, (4.5 * mo.thrust) / mass) * drive;
   return {
-    cost, mass, hp: ch.hp, thrust: mo.thrust, motorDraw: mo.draw, capacity: ba.capacity,
-    cycles: cp.cycles, cpuDraw: cp.draw, sensorDraw: sens.reduce((a, s) => a + s.draw, 0),
+    cost, mass, hp: ch.hp, thrust: mo.thrust, motorDraw: mo.draw * (DRIVE_PHYS[bp.drive] ?? DRIVE_PHYS.wheels).draw, capacity: ba.capacity,
+    cycles: cp.cycles, cpuDraw: cp.draw, sensorDraw: sens.reduce((a, s) => a + s.draw, 0) + (bp.extras.includes("repair") ? 0.4 : 0) + (DRIVE_PHYS[bp.drive] ?? DRIVE_PHYS.wheels).baseDraw,
     topSpeed, accel: Math.max(0.6, Math.min(6, (mo.thrust / mass) * 1.6)),
   };
 }
@@ -207,8 +227,10 @@ export function parseBlueprint(text: string): ParseResult {
     if (!line || line.startsWith("//") || line.startsWith("#")) continue;
     const m = /^([a-z_]+)\s*:\s*(.*)$/i.exec(line);
     if (!m) { errors.push(`Could not read the line: "${line}"`); continue; }
-    kv[m[1].toLowerCase()] = m[2].trim().toLowerCase();
+    const key = m[1].toLowerCase() === "hull" ? "chassis" : m[1].toLowerCase();
+    kv[key] = m[2].trim().toLowerCase();
   }
+  if (kv.drive === "treads" || kv.drive === "tread") kv.drive = "tracks";
   const bp: Blueprint = { ...DEFAULT_BLUEPRINT, sensors: [], extras: [], program };
   for (const [key, list] of ONE) {
     const v = kv[key];
