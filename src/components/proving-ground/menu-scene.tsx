@@ -36,7 +36,7 @@ export function MenuScene({ onSettings }: { onSettings: () => void }) {
           <Tile icon={<FlaskConical size={20} />} title="Intelligence Laboratory" note="Write and check your robot's program." onClick={() => st.go("lab")} />
           <Tile icon={<Library size={20} />} title="Blueprint Library" note={`Saved robots on this device (${s.library.length}).`} onClick={() => st.go("library")} />
           <Tile icon={<BookOpen size={20} />} title="RoboScript Library" note="The language reference and starter programs." onClick={() => st.go("lab")} />
-          <Tile locked icon={<Boxes size={20} />} title="Sandbox" note="" />
+          <Tile icon={<Boxes size={20} />} title="Challenge Editor" note={`Choose the hazards and parts; the world builds itself (${s.customs.length} saved).`} onClick={() => st.go("editor")} />
           <Tile locked icon={<GraduationCap size={20} />} title="Engineering Academy" note="" />
           <Tile icon={<ShieldCheck size={20} />} title="Certification Trials" note={`Prove your design on fixed maps (${s.certificates.length} earned).`} onClick={() => st.go("trials")} />
           <Tile locked icon={<Telescope size={20} />} title="Research Laboratory" note="" />

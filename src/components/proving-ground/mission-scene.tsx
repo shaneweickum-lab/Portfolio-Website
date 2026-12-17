@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, PackageOpen, Wrench } from "lucide-react";
+import { Check, Copy, PackageOpen, PencilRuler, Plus, Wrench } from "lucide-react";
+import { isCustomId, SLOT_PARTS } from "@/game/robotics/custom";
 import { serialize } from "@/game/robotics/parts";
 import { CHALLENGES, aiPrompt, getChallenge } from "@/game/robotics/briefing";
 import { getStore, useSession } from "./use-session";
@@ -27,6 +28,14 @@ export function MissionScene() {
             {x.name}
           </button>
         ))}
+        <p className="hidden pt-3 text-[0.65rem] uppercase tracking-[0.2em] text-faint md:block">My challenges</p>
+        {s.customs.map((x) => (
+          <button key={x.id} type="button" onClick={() => st.setChallenge(x.id)} aria-current={x.id === c.id ? "true" : undefined}
+            className={`shrink-0 truncate rounded-xl border px-3 py-2 text-left text-sm transition md:w-full ${x.id === c.id ? "border-signal bg-signal/15 text-foreground" : "border-signal/20 text-muted hover:text-foreground"}`}>
+            {x.name}
+          </button>
+        ))}
+        <button type="button" onClick={() => st.go("editor")} className="flex shrink-0 items-center gap-1.5 rounded-xl border border-dashed border-signal/30 px-3 py-2 text-left text-sm text-muted hover:text-foreground md:w-full"><Plus size={14} /> Make a challenge</button>
       </nav>
       <div className="min-h-0 flex-1 overflow-y-auto p-5 sm:p-8">
         <div className="mx-auto max-w-3xl">
@@ -50,6 +59,13 @@ export function MissionScene() {
           <p className="mt-6 text-xs text-faint">You are never shown the map in advance. A new one is generated every launch, so design for any layout. The AI copy holds only the rules and the RoboScript structure: describe this mission to your AI in your own words.</p>
           {c.target && <p className="mt-6 rounded-xl border border-signal/30 p-3 text-xs leading-relaxed text-muted"><span className="text-foreground">Your target:</span> clear at least {c.target} of 10 maps with <b>Stress ×10</b>. One lucky run does not count. Improve the design a step at a time until the result holds up.</p>}
           {c.requires && <p className="mt-6 rounded-xl border border-signal/30 p-3 text-xs leading-relaxed text-muted"><span className="text-foreground">Required equipment:</span> {c.requires.map((r) => r.replace(/_/g, " ")).join(", ")}. The mission will not start without it.</p>}
+          {c.allow && (
+            <div className="mt-6 rounded-xl border border-signal/30 p-3 text-xs leading-relaxed text-muted">
+              <p className="mb-1 text-foreground">Parts allowed in this challenge</p>
+              <ul className="space-y-0.5">{(Object.entries(c.allow) as [keyof typeof SLOT_PARTS, string[]][]).map(([slot, ids]) => <li key={slot}><span className="capitalize text-faint">{slot === "cpu" ? "computer" : slot}:</span> {ids.length ? ids.map((id) => SLOT_PARTS[slot].find((p) => p.id === id)?.label ?? id).join(", ") : "none"}</li>)}</ul>
+            </div>
+          )}
+          {isCustomId(c.id) && <button type="button" className="btn-ghost btn-sm mt-4" onClick={() => st.go("editor")}><PencilRuler size={14} /> Edit in the Challenge Editor</button>}
           {c.given && (
             <div className="mt-6 rounded-xl border border-signal/30 bg-signal/[0.06] p-4 text-sm">
               <p className="eyebrow mb-1">A robot has been prepared for you</p>

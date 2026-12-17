@@ -50,6 +50,25 @@ export interface RunOptions {
   budget: { cost: number; mass: number };
   /** Curriculum: extras the robot must carry for this mission (for example a scout bay). */
   require?: string[];
+  /** Player-made challenges: the only parts allowed in each slot. A slot that is absent allows every part. */
+  allow?: Partial<Record<PartSlot, string[]>>;
+}
+
+export type PartSlot = "chassis" | "drive" | "motor" | "battery" | "cpu" | "sensors" | "extras";
+const label = (id: string) => id.replace(/_/g, " ");
+/** Reasons a blueprint breaks a challenge's allowed-parts list, or an empty list. */
+export function disallowedParts(bp: Blueprint, allow: RunOptions["allow"]): string[] {
+  if (!allow) return [];
+  const out: string[] = [];
+  for (const slot of ["chassis", "drive", "motor", "battery", "cpu"] as const) {
+    const ok = allow[slot];
+    if (ok && !ok.includes(bp[slot])) out.push(`This challenge does not allow the ${label(bp[slot])} ${slot === "cpu" ? "computer" : slot}.`);
+  }
+  for (const slot of ["sensors", "extras"] as const) {
+    const ok = allow[slot];
+    if (ok) for (const id of bp[slot]) if (!ok.includes(id)) out.push(`This challenge does not allow the ${label(id)} ${slot === "sensors" ? "sensor" : "extra"}.`);
+  }
+  return out;
 }
 
 const sub = (a: number, b: number) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
@@ -68,6 +87,7 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
   const st = statsOf(bp);
   const errors: string[] = [];
   for (const need of opt.require ?? []) if (!bp.extras.includes(need)) errors.push(`This mission needs a ${need.replace(/_/g, " ")} fitted.`);
+  errors.push(...disallowedParts(bp, opt.allow));
   if (st.cost > opt.budget.cost) errors.push(`Over the cost budget: ${st.cost} of ${opt.budget.cost}.`);
   if (st.mass > opt.budget.mass) errors.push(`Over the mass limit: ${st.mass} of ${opt.budget.mass}.`);
   const allSense = ["t", "battery", "integrity", "level", ...ALL_SENSORS.flatMap((s) => s.reads)];
