@@ -114,6 +114,7 @@ export function robotParts(bp: Blueprint): RobotPart[] {
     gps: [...box(front - 7, top, hz0 + wid - 3, 3, 1, 3, 0xffd54a), ...box(front - 6, top + 1, hz0 + wid - 2, 1, 3, 1, 0xffd54a)],
     transit: [...box(hx0 + 3, top, hz0 + 1, 2, 1, 2, 0xffa94d), ...box(hx0 + 3, top + 1, hz0 + 1, 1, 3, 1, 0xffa94d), ...box(hx0 + 3, top + 3, hz0 + 1, 3, 1, 1, 0xffa94d)],
     machine: [...box(hx0 + 2, top, hz0 + 1, 2, 2, 2, 0x4fd1c5), ...box(hx0 + 2, top + 2, hz0 + 1, 1, 2, 1, 0x4fd1c5), ...box(hx0 + 1, top + 4, hz0, 3, 1, 3, 0x2c9c92)],
+    dock: [...box(front, top - 2, hz0 + wid - 2, 1, 2, 1, 0x2a3b38), ...box(front + 1, top - 1, hz0 + wid - 2, 1, 1, 1, 0x7cf0a0)],
     wind: [...box(hx0 + len - 7, top, hz0, 1, 3, 1, 0x80dfff), ...box(hx0 + len - 9, top + 3, hz0, 4, 1, 1, 0x80dfff)],
   };
   const sv = bp.sensors.flatMap((id) => sensor[id] ?? []);

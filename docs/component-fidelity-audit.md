@@ -1,6 +1,6 @@
 # Component fidelity audit and migration plan (Batch 1)
 
-Date: 2026-12-17. Status: **proposal awaiting the author's approval.** Nothing below has been implemented except where marked "exists".
+Date: 2026-12-17. Status: **approved 2026-12-17: the author accepted every recommendation in section 9 (D1 version the model, D2 option (b), D3 1 unit = 0.1 m, D4 the proposed starting set, D5 keep mission instruments, labelled).** Nothing below has been implemented except where marked "exists".
 
 This answers sections 2 and 35 (Batch 1) of the *Real-World Component Dynamics, Sensor Fidelity and Simulation-to-Reality Architecture* directive. It describes what the code actually does today, judged against the directive, and proposes how to get from here to there without breaking the 100 lessons, 20 challenges and the certification trials that were calibrated against today's simulation.
 
@@ -141,3 +141,7 @@ Classic challenges stay on sim-v1 and are untouched. The first sim-v2 challenge 
 ## What this document does not claim
 
 No part has been validated against hardware. No firmware has been compiled for a real board. The C++ path is a translated subset that runs in the simulator only.
+
+## Added since approval
+
+- **Charging stations** (classic model, additive): `GenConfig.chargers` places 1 to 3 pads with their own random stream, so maps without them are unchanged (tested). A robot parked on a pad below 0.4 units/s gains 12 energy/s. The **Dock finder** is a labelled mission instrument (`dock_bearing`, `dock_dist`, `charging`). New free-play mission **Pit Stop** (small battery only, 4 checkpoints, 1 wind belt, 2 stations), calibrated in `tests/charging.test.ts`: a reference robot that charges clears most maps; the same robot without charging usually runs flat. Stations are also available in the Challenge Editor.

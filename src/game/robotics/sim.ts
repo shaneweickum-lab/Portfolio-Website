@@ -3,7 +3,7 @@ import { makeRng } from "./rng";
 import { CHANNELS, MEM_LIMITS, compile, runTick, type ScriptError } from "./script";
 import { DRIVE_PHYS, SENSORS as ALL_SENSORS, senseNamesFor, statsOf, type Blueprint } from "./parts";
 import {
-  ARENA, BUTTON_R, CHECKPOINT_R, CRATE_MASS, CRATE_R, CRUSHER_DAMAGE, GATE_OPEN_TIME, GRAB_REACH, gateRects, DRONE_R, ELEV_OPEN_TIME, ELEV_TRAVEL, GOAL_R, PAD_R, ROBOT_R, ROLLER_DAMAGE, SWEEPER_DAMAGE, beltDir,
+  ARENA, BUTTON_R, CHARGE_MAX_SPEED, CHARGE_RATE, CHECKPOINT_R, CRATE_MASS, CRATE_R, CRUSHER_DAMAGE, GATE_OPEN_TIME, GRAB_REACH, gateRects, DRONE_R, ELEV_OPEN_TIME, ELEV_TRAVEL, GOAL_R, PAD_R, ROBOT_R, ROLLER_DAMAGE, SWEEPER_DAMAGE, beltDir,
   crusherRect, dronePos, elevatorRects, floodWet, floorOf, generate, innerPad, liftDoor, rollerPos, shutterRects, stairsFor,
   sweeperTip, windPush,
   type GenConfig, type World,
@@ -24,7 +24,9 @@ export interface Frame { x: number; y: number; theta: number; battery: number; i
   /** Checkpoints reached so far (only on staged missions). */
   cp?: number;
   /** Scout position and state: 0 docked, 1 flying, 2 out of power (only with a scout bay). */
-  sx?: number; sy?: number; ss?: number }
+  sx?: number; sy?: number; ss?: number;
+  /** 1 while charging at a station (only on maps with chargers). */
+  ch?: number }
 export interface RunEvent { t: number; text: string }
 export type Cause = "goal" | "pit" | "battery" | "destroyed" | "timeout" | "cargo";
 
@@ -39,7 +41,7 @@ export interface RunResult {
   world: World;
   frames: Frame[];
   events: RunEvent[];
-  stats: { cyclesMax: number; truncatedTicks: number; energyUsed: number; integrityLeft: number; batteryLeft: number; topSpeedSeen: number; hits: number };
+  stats: { cyclesMax: number; truncatedTicks: number; energyUsed: number; integrityLeft: number; batteryLeft: number; topSpeedSeen: number; hits: number; charged: number };
 }
 export type RunOutcome = { ok: true; result: RunResult } | { ok: false; errors: string[] };
 
@@ -150,6 +152,7 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
   const logOnce = new Set<string>();
   const note = (t: number, key: string, text: string) => { if (!logOnce.has(key)) { logOnce.add(key); events.push({ t, text }); } };
   let cyclesMax = 0, truncated = 0, used = 0;
+  let charging = false, charged = 0;
   let cause: Cause = "timeout";
   let t = 0;
 
@@ -240,6 +243,17 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
       sense.goal_bearing = sub(Math.atan2(ob.y - y, ob.x - x), th) + n(0.06);
       sense.goal_dist = gd + n(0.4);
       sense.goal_level = world.goalLevel;
+    }
+    if (has("dock")) {
+      let best = 99, bearing = 0;
+      for (const c of world.chargers) {
+        if (level !== 0) break;
+        const d = Math.hypot(c.x - x, c.y - y);
+        if (d < best) { best = d; bearing = sub(Math.atan2(c.y - y, c.x - x), th); }
+      }
+      sense.dock_dist = best < 99 ? best + n(0.15) : 99;
+      sense.dock_bearing = best < 99 ? bearing + n(0.04) : 0;
+      sense.charging = charging ? 1 : 0;
     }
     if (has("gyro")) sense.heading = Math.atan2(Math.sin(th), Math.cos(th)) + n(0.01);
     if (has("odometer")) { sense.speed = speed; sense.distance = travelled; }
@@ -377,6 +391,13 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
     const drain = throttle * st.motorDraw + st.sensorDraw + st.cpuDraw - (solar ? 0.8 : 0);
     energy = Math.min(st.capacity, energy - drain * DT);
     if (drain > 0) used += drain * DT;
+    // A charging station refills the battery while the robot sits on it, nearly still.
+    const onPad = level === 0 && world.chargers.some((c) => Math.hypot(c.x - x, c.y - y) < c.r);
+    const wasCharging = charging;
+    charging = onPad && speed < CHARGE_MAX_SPEED && energy < st.capacity;
+    if (charging) { const add = Math.min(st.capacity - energy, CHARGE_RATE * DT); energy += add; charged += add; }
+    if (charging && !wasCharging) events.push({ t, text: `Charging at a station (battery ${Math.round((energy / st.capacity) * 100)}%).` });
+    if (!charging && wasCharging) events.push({ t, text: `Stopped charging at ${Math.round((energy / st.capacity) * 100)}%.` });
     const powered = energy > 0;
     if (repair && powered && hp < st.hp) hp = Math.min(st.hp, hp + 1.5 * DT);
 
@@ -509,7 +530,7 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
       }
     }
 
-    frames.push({ x, y, theta: th, lvl: riding ? E.pos : level, ep: E.pos, eo: doorOpen(elevLevel()) ? 1 : 0, battery: Math.max(0, (energy / st.capacity) * 100), integrity: Math.max(0, (hp / st.hp) * 100), l: out.left, r: out.right , ...(crate ? { cx: crate.x, cy: crate.y, cc: crate.carried ? 1 : 0 } : {}), ...(gate ? { go: gateT > 0 ? 1 : 0 } : {}), ...(cps.length ? { cp: cpIdx } : {}), ...(bay ? { sx: scout.s === 0 ? x : scout.x, sy: scout.s === 0 ? y : scout.y, ss: scout.s } : {})});
+    frames.push({ x, y, theta: th, lvl: riding ? E.pos : level, ep: E.pos, eo: doorOpen(elevLevel()) ? 1 : 0, battery: Math.max(0, (energy / st.capacity) * 100), integrity: Math.max(0, (hp / st.hp) * 100), l: out.left, r: out.right , ...(crate ? { cx: crate.x, cy: crate.y, cc: crate.carried ? 1 : 0 } : {}), ...(gate ? { go: gateT > 0 ? 1 : 0 } : {}), ...(cps.length ? { cp: cpIdx } : {}), ...(bay ? { sx: scout.s === 0 ? x : scout.x, sy: scout.s === 0 ? y : scout.y, ss: scout.s } : {}), ...(world.chargers.length ? { ch: charging ? 1 : 0 } : {})});
     const gd = Math.hypot(x - world.goal.x, y - world.goal.y);
     minGoal = Math.min(minGoal, gd);
     if (cpIdx < cps.length) {
@@ -532,7 +553,7 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
     if (gd < GOAL_R && level === world.goalLevel && !staged) note(t, "nocp", "Reached the goal zone before visiting every checkpoint.");
     if (gd < GOAL_R && level === world.goalLevel && !delivered) note(t, "nocargo", "Reached the goal zone without the cargo.");
     if (gd < GOAL_R && level === world.goalLevel && delivered && staged) { cause = "goal"; events.push({ t, text: "Reached the goal!" }); break; }
-    if (!powered && speed < 0.05) { cause = "battery"; events.push({ t, text: "Out of battery and stopped." }); break; }
+    if (!powered && speed < 0.05 && !onPad) { cause = "battery"; events.push({ t, text: "Out of battery and stopped." }); break; }
     if (tick === maxTicks - 1) events.push({ t, text: "Time ran out." });
   }
 
@@ -553,7 +574,7 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
     ok: true,
     result: {
       ok, cause, summary, seed: opt.seed, time, score, progress, world, frames, events,
-      stats: { cyclesMax, truncatedTicks: truncated, energyUsed: used, integrityLeft: last.integrity, batteryLeft: last.battery, topSpeedSeen: topSeen, hits },
+      stats: { cyclesMax, truncatedTicks: truncated, energyUsed: used, integrityLeft: last.integrity, batteryLeft: last.battery, topSpeedSeen: topSeen, hits, charged },
     },
   };
 }

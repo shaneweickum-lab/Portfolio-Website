@@ -248,3 +248,25 @@ Object.assign(FIXES, {
   "c10p-hand-over": patch("armored/medium/small"),
   "c10p-final-exam": patch("light/large/medium/pit"),
 });
+
+/** Pit Stop: navigate the checkpoints, and when the battery drops below 35% break off, home on the nearest station and charge to 92%. */
+const PS_NAV = `let turn = clamp(sense.goal_bearing * 1.5, -1, 1);
+let speed = 1;
+if (mem.hold > 0) { mem.hold = mem.hold - 1; turn = mem.dir; speed = 0.6; }
+else if (sense.front < 4 || sense.ahead == PIT) { if (sense.goal_bearing > 0) { mem.dir = 1; } else { mem.dir = -1; } mem.hold = 10; }
+drive(clamp(speed + turn * 0.5, -1, 1), clamp(speed - turn * 0.5, -1, 1));`;
+export const PIT_STOP_NO_CHARGE: Blueprint = B({ chassis: "light", motor: "medium", battery: "small", cpu: "fast", sensors: ["ranger_front", "ground", "beacon", "dock"], program: PS_NAV });
+export const PIT_STOP_REF: Blueprint = { ...PIT_STOP_NO_CHARGE, program: `if (sense.battery < 35 && mem.mode == 0) { mem.mode = 1; }
+if (mem.mode == 1 && sense.charging == 1 && sense.battery > 92) { mem.mode = 0; }
+if (mem.mode == 1) {
+  if (sense.dock_dist < 0.9 || sense.charging == 1) { drive(0, 0); }
+  else {
+    let t2 = clamp(sense.dock_bearing * 1.5, -1, 1);
+    let sp = 1;
+    if (sense.dock_dist < 3) { sp = 0.35; }
+    if (sense.front < 2.5 && sense.dock_dist > 3) { t2 = 1; }
+    drive(clamp(sp + t2 * 0.5, -1, 1), clamp(sp - t2 * 0.5, -1, 1));
+  }
+} else {
+${PS_NAV}
+}` };

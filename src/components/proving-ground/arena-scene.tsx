@@ -121,6 +121,7 @@ function Playback({ res, challengeId }: { res: RunResult; challengeId: string })
           {panel && (
             <div className="mt-2 space-y-2">
               <Bar label="Battery" value={f.battery} tone="bg-signal" />
+              {f.ch === 1 && <p className="-mt-1 mb-1 text-[0.65rem] uppercase tracking-[0.2em] text-[#7cf0a0]" role="status">⚡ Charging</p>}
               <Bar label="Integrity" value={f.integrity} tone="bg-red-400" />
               <p className="font-mono text-xs text-muted">Speed {speedNow.toFixed(1)} u/s · wheels {f.l.toFixed(1)} / {f.r.toFixed(1)}</p>
               <ul className="max-h-24 space-y-0.5 overflow-hidden text-[0.7rem] text-muted">

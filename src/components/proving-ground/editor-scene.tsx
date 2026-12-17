@@ -117,7 +117,7 @@ export function EditorScene() {
             <textarea className="field min-h-16 w-full text-xs" maxLength={280} placeholder="A sentence or two for the briefing (optional)." value={spec.story} onChange={(e) => setSpecRaw((c) => ({ ...c, story: e.target.value }))} onBlur={() => setSpec({})} aria-label="Story" />
           </Section>
 
-          <Section title="Floors" note="More floors need stairs or an elevator. Three floors always have an elevator. Doors, cargo and checkpoints are for single-floor maps.">
+          <Section title="Floors" note="More floors need stairs or an elevator. Three floors always have an elevator. Doors, cargo, checkpoints and charging stations are for single-floor maps.">
             <div className="flex gap-1" role="radiogroup" aria-label="Floors">
               {([1, 2, 3] as const).map((n) => <button key={n} type="button" role="radio" aria-checked={spec.levels === n} className={chip(spec.levels === n)} onClick={() => { setLevel(0); setSpec({ levels: n, ...(n > 1 && !spec.stairs && !spec.elevator ? { elevator: true } : {}) }); }}>{n} {n === 1 ? "floor" : "floors"}</button>)}
             </div>
@@ -133,6 +133,7 @@ export function EditorScene() {
                   <button type="button" aria-pressed={spec.cargo} className={chip(spec.cargo)} onClick={() => setSpec({ cargo: !spec.cargo })}>Crate to deliver</button>
                 </div>
                 <Num label="Checkpoints, in order" value={spec.checkpoints} min={LIMITS.checkpoints[0]} max={LIMITS.checkpoints[1]} onChange={(n) => setSpec({ checkpoints: n })} />
+                <Num label="Charging stations" value={spec.chargers} min={LIMITS.chargers[0]} max={LIMITS.chargers[1]} onChange={(n) => setSpec({ chargers: n })} />
               </>
             )}
           </Section>

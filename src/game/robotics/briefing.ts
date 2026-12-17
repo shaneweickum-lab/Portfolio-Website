@@ -282,6 +282,26 @@ export const CHALLENGES: Challenge[] = [
       objects: ["0 or 1 patrol drone on a 6 to 12 unit line. A hit costs 25 damage."],
     },
   },
+  {
+    id: "pit-stop",
+    name: "Pit Stop",
+    tagline: "A long route on a small battery. Plan to recharge.",
+    story: "Four survey stops and the recovery beacon, and only the small battery is allowed. Two charging stations sit somewhere on the route. A robot that never stops to charge will usually run flat. Teach yours when to break off, find a station, charge, and carry on.",
+    limit: 150,
+    budget: { cost: 100, mass: 40 },
+    allow: { battery: ["small"] },
+    gen: { rocks: [3, 5], pits: [1, 2], floods: [0, 0], belts: [0, 0], shutters: [0, 0], drones: [0, 0], winds: [1, 1], checkpoints: 4, chargers: 2 },
+    intel: {
+      hazards: ["1 to 2 bottomless pits, positions unknown", "3 to 5 boulders, layout unknown"],
+      terrain: [
+        "4 checkpoint zones, spread west to east in the order you must visit them. The goal only counts after all four.",
+        "2 charging stations, positions unknown. Park on one, nearly still (under 0.4 units a second), and it refills the battery at about 12 energy a second. A dock finder points to the nearest one and reports when you are charging.",
+        "1 wind belt running top to bottom of the map, with gusts that swing north then south. Fighting it costs energy.",
+        "Only the small battery (60 energy) is allowed.",
+      ],
+      objects: [],
+    },
+  },
 ];
 
 /** Free-play missions are CHALLENGES; curriculum challenges (LADDER) are found by id but are not listed as free-play missions. */

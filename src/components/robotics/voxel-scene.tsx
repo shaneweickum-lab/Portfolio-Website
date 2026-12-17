@@ -432,7 +432,7 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
       elevUpdate = (ep) => { cab.position.set(el.x, ep * FH, el.y); dirty = true; };
     }
     // Button-and-door machine and cargo crate (ground floor).
-    let machineUpdate: (f: { cp?: number; go?: number; cx?: number; cy?: number; cc?: number; sx?: number; sy?: number; ss?: number }) => void = () => {};
+    let machineUpdate: (f: { x: number; y: number; ch?: number; cp?: number; go?: number; cx?: number; cy?: number; cc?: number; sx?: number; sy?: number; ss?: number }) => void = () => {};
     {
       const gt = world.gate;
       let door: THREE.Mesh | null = null, btn: THREE.Mesh | null = null;
@@ -456,10 +456,28 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
         const flag = shapesMesh(props.postShapes(1.8).slice(1, 2), quality); flag.position.y = 0; (flag.material as THREE.MeshLambertMaterial).color.setHex(0x6fd3e0); g.add(flag);
         g.position.set(c.x, 0, c.y); scene.add(g); return g;
       });
+      // Charging stations: a low plinth with a glowing ring and a mast light that brightens while charging.
+      const pads = world.chargers.map((c) => {
+        const g = new THREE.Group();
+        const plinth = new THREE.Mesh(new THREE.CylinderGeometry(c.r, c.r + 0.12, 0.12, 40), new THREE.MeshLambertMaterial({ color: 0x2a3b38 }));
+        plinth.position.y = 0.06; plinth.userData.noCast = true; g.add(plinth);
+        const ringMat = new THREE.MeshBasicMaterial({ color: 0x5fcf88 });
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(c.r - 0.12, 0.06, 8, 48), ringMat); ring.rotation.x = Math.PI / 2; ring.position.y = 0.14; g.add(ring);
+        const bolt = new THREE.Mesh(new THREE.RingGeometry(0.25, 0.42, 6), ringMat); bolt.rotation.x = -Math.PI / 2; bolt.position.y = 0.13; g.add(bolt);
+        const mast = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.4, 0.16), new THREE.MeshLambertMaterial({ color: 0x3a4a48 })); mast.position.set(c.r + 0.15, 0.7, 0); g.add(mast);
+        const lampMat = new THREE.MeshBasicMaterial({ color: 0x3f8f5c });
+        const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 8), lampMat); lamp.position.set(c.r + 0.15, 1.5, 0); g.add(lamp);
+        g.position.set(c.x, 0, c.y); scene.add(g);
+        return { c, ringMat, lampMat };
+      });
       const crateMesh = world.crate ? shapesMesh(props.crateShapes(CRATE_R * 2), quality) : null;
       if (crateMesh) scene.add(crateMesh);
       machineUpdate = (f) => {
         rings.forEach((g, i) => { const done = (f.cp ?? 0) > i; g.children.forEach((m) => (((m as THREE.Mesh).material) as THREE.MeshBasicMaterial).color.setHex(done ? 0x7fd18b : (f.cp ?? 0) === i ? 0x6fd3e0 : 0x3d7f88)); g.scale.y = done ? 0.4 : 1; });
+        for (const p of pads) {
+          const on = !!f.ch && Math.hypot(f.x - p.c.x, f.y - p.c.y) < p.c.r;
+          p.ringMat.color.setHex(on ? 0x9dffc0 : 0x5fcf88); p.lampMat.color.setHex(on ? 0xb8ffd0 : 0x3f8f5c);
+        }
         if (door && btn) { const open = !!f.go; door.position.y = open ? -1.5 : 1.3; (btn.material as THREE.MeshLambertMaterial).color.setHex(open ? 0x7fd18b : 0xffc850); }
         if (scoutMesh) {
           const out = f.ss !== undefined && f.ss !== 0 && f.sx !== undefined && f.sy !== undefined;
