@@ -10,6 +10,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RENDER_SETTINGS, type Quality } from "@/game/proving-ground/quality";
 import { PROPS, VOXEL, type Slot, type Vox } from "@/game/robotics/voxel";
 import type { Blueprint } from "@/game/robotics/parts";
+import { rockMesh } from "@/game/geometry/terrain";
 import { wheelAngles } from "@/game/geometry/animate";
 import { mergePart, sculptRobot, splitAnimated, type Anim } from "@/game/geometry/sculpt";
 import { DT, type RunResult } from "@/game/robotics/sim";
@@ -241,10 +242,14 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
     const place = (voxels: Vox[], size: number, x: number, z: number, lift = 0) => {
       const m = voxelMesh(voxels, size, true); m.position.x += x; m.position.z += z; m.position.y = lift; layer.add(m); return m;
     };
-    for (const r of fw.rocks) {
-      const vs = 0.25, n = Math.max(2, Math.round(r.r / vs));
-      place(PROPS.rock(n), vs, r.x, r.y, r.r * 0.55);
-    }
+    const rockMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    fw.rocks.forEach((r, i) => {
+      // Sculpted rock that stays inside its collision circle (see geometry/terrain.ts).
+      const m = rockMesh(r.r, Math.round(r.x * 31 + r.y * 17) + i, RENDER_SETTINGS[quality ?? "medium"].detail);
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(m.positions, 3)); geo.setAttribute("normal", new THREE.BufferAttribute(m.normals, 3)); geo.setAttribute("color", new THREE.BufferAttribute(m.colors, 3)); geo.setIndex(new THREE.BufferAttribute(m.indices, 1));
+      const mesh = new THREE.Mesh(geo, rockMat); mesh.position.set(r.x, r.r * 0.55, r.y); layer.add(mesh);
+    });
 
     const flat = (w: number, h: number, d: number, color: number, opacity = 1) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color, transparent: opacity < 1, opacity }));
     const floods = fw.floods.map((f) => { const m = flat(f.w, 0.4, ARENA.h, 0x3d9bd1, 0.5); m.position.set(f.x0 + f.w / 2, 0.15, ARENA.h / 2); layer.add(m); return { f, m }; });

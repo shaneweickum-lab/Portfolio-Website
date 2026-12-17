@@ -121,3 +121,25 @@ test("a wheeled robot has four animated wheels, a grabber has two jaws, tracks h
   assert.equal(g({ ...STARTER, drive: "wheels", extras: ["grabber"] }).filter((k) => k === "grip").length, 2);
   assert.equal(g({ ...STARTER, drive: "tracks", extras: [] }).length, 0);
 });
+
+import { ROCK_MIN_FILL, rockMesh } from "../src/game/geometry/terrain";
+test("rocks stay inside their collision circle and are deterministic", () => {
+  for (const level of [1, 2, 3] as const) for (const r of [0.8, 1.5, 3]) for (let seed = 0; seed < 20; seed++) {
+    const m = rockMesh(r, seed, level);
+    let maxH = 0;
+    for (let i = 0; i < m.positions.length; i += 3) {
+      const h = Math.hypot(m.positions[i], m.positions[i + 2]), d = Math.hypot(m.positions[i], m.positions[i + 1], m.positions[i + 2]);
+      maxH = Math.max(maxH, h);
+      assert.ok(d <= r + 1e-6, "never outside the collision radius");
+      assert.ok(m.positions[i + 1] >= -0.55 * r - 1e-6, "sits on the floor");
+    }
+    assert.ok(maxH >= ROCK_MIN_FILL * r * 0.85, "fills most of the collision circle at its widest");
+  }
+  assert.deepEqual(Array.from(rockMesh(1.5, 4, 2).positions), Array.from(rockMesh(1.5, 4, 2).positions));
+  assert.notDeepEqual(Array.from(rockMesh(1.5, 4, 2).positions), Array.from(rockMesh(1.5, 5, 2).positions));
+  assert.ok(rockMesh(1, 1, 3).vertexCount > rockMesh(1, 1, 1).vertexCount);
+});
+test("rock faces point outward", () => {
+  const m = rockMesh(2, 3, 2);
+  for (let i = 0; i < m.indices.length; i += 3) { const o = i * 3; const cx = (m.positions[o] + m.positions[o + 3] + m.positions[o + 6]) / 3, cy = (m.positions[o + 1] + m.positions[o + 4] + m.positions[o + 7]) / 3, cz = (m.positions[o + 2] + m.positions[o + 5] + m.positions[o + 8]) / 3; assert.ok(m.normals[o] * cx + m.normals[o + 1] * cy + m.normals[o + 2] * cz >= -1e-9); }
+});
