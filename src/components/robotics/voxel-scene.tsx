@@ -134,7 +134,7 @@ export function WorkbenchView({ bp, selected, onSelect, onFail, quality }: { bp:
     const pad = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.7, 0.08, 32), new THREE.MeshLambertMaterial({ color: 0x1b2d30 }));
     pad.position.y = -0.04;
     scene.add(pad, new THREE.GridHelper(3.4, 17, 0x2f6a68, 0x1f3a3b));
-    const { group, bySlot, meshes } = buildRobot(bp, quality);
+    const { group, meshes } = buildRobot(bp, quality);
     group.position.set(0, 0, 0);
     scene.add(group);
 
