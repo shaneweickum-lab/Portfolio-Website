@@ -85,7 +85,7 @@ export class SessionStore {
   }
   /** Why the current build cannot launch, or an empty list. */
   buildProblems(): string[] { return this.state.graph ? graphErrors(this.state.graph) : []; }
-  setChallenge(challengeId: string) { this.set({ challengeId, run: null, stress: null, errors: [], started: true }); }
+  setChallenge(challengeId: string) { this.set((s) => ({ challengeId, run: null, stress: null, errors: [], started: true, blind: getChallenge(challengeId)?.blind ? true : s.blind })); }
 
   saveToLibrary(name: string) {
     const entry: SavedBlueprint = { id: `${Date.now().toString(36)}${Math.floor(Math.random() * 1e4).toString(36)}`, name: name.trim() || "Untitled robot", text: serializeEnvelope(this.state.blueprint), savedAt: Date.now() };

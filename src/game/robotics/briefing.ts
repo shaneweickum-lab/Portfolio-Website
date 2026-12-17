@@ -1,6 +1,6 @@
 /** Challenge definitions and the text a player copies to an AI. The briefing never reveals a map. */
 import {
-  BATTERIES, CHASSIS, CPUS, DEFAULT_BLUEPRINT, DRIVES, EXTRAS, MOTORS, SENSORS, serialize, type Part,
+  BATTERIES, CHASSIS, CPUS, DEFAULT_BLUEPRINT, DRIVES, EXTRAS, MOTORS, SENSORS, serialize, type Blueprint, type Part,
 } from "./parts";
 import { SCRIPT_REFERENCE } from "./script";
 import type { GenConfig } from "./world";
@@ -16,6 +16,12 @@ export interface Challenge {
   gen: GenConfig;
   /** What the player is told in advance: kinds of hazards and movers, never positions. */
   intel: { hazards: string[]; terrain: string[]; objects: string[] };
+  /** Curriculum "reading the machine" challenges: a ready-made robot with a flaw in it. It is a puzzle to diagnose, never a solution. */
+  given?: { note: string; blueprint: Blueprint };
+  /** Curriculum: clear at least this many of 10 maps with Stress ×10 to count as done. Shown on the mission screen and in the stress banner. */
+  target?: number;
+  /** Curriculum: Blind Mode is switched on when this mission is chosen (the learner may switch it off). */
+  blind?: boolean;
 }
 
 export const CHALLENGES: Challenge[] = [

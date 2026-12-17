@@ -114,10 +114,10 @@ export function ProvingGroundGame() {
         </button>
         {!inMenu && stepper("ml-2 hidden items-center gap-1 md:flex", (a, off) => `flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-xs transition ${a ? "bg-signal/20 text-foreground" : "text-muted hover:text-foreground"} ${off ? "opacity-30" : ""}`)}
         <span className="flex-1" />
-        {back && <Link href={back} className="btn-ghost btn-sm whitespace-nowrap" aria-label="Back to the lesson">← <span className="hidden xl:inline">Back to the lesson</span><span className="xl:hidden">Lesson</span></Link>}
+        {back && <Link href={back} className="btn-ghost btn-sm whitespace-nowrap" aria-label="Back to the lesson">← <span className="hidden 2xl:inline">Back to the lesson</span><span className="2xl:hidden">Lesson</span></Link>}
         {!inMenu && s.scene !== "launch" && s.scene !== "arena" && (
           <>
-            <span className="hidden whitespace-nowrap text-xs text-muted xl:block">{c.name}</span>
+            <span className="hidden whitespace-nowrap text-xs text-muted 2xl:block">{c.name}</span>
             <button type="button" className="btn-ghost btn-sm" disabled={busy} onClick={stress}><Dices size={14} /> <span className="hidden sm:inline">Stress ×10</span></button>
             <button type="button" className="btn-gold btn-sm" disabled={busy} onClick={() => launch()}><Rocket size={14} /> Launch</button>
           </>
@@ -141,7 +141,7 @@ export function ProvingGroundGame() {
 
       {s.stress && s.scene !== "launch" && (
         <div role="status" className="absolute left-1/2 top-14 z-10 flex -translate-x-1/2 items-center gap-3 rounded-xl border border-signal/40 bg-[#0b1415] px-4 py-2 text-sm shadow-xl">
-          <span><b>{s.stress.wins} of {s.stress.runs}</b> maps cleared · average score {s.stress.avgScore} · {Object.entries(s.stress.causes).map(([k, v]) => `${k} ${v}`).join(", ")}</span>
+          <span><b>{s.stress.wins} of {s.stress.runs}</b> maps cleared · average score {s.stress.avgScore} · {Object.entries(s.stress.causes).map(([k, v]) => `${k} ${v}`).join(", ")}{c.target ? (s.stress.wins >= c.target ? ` · target of ${c.target} met` : ` · target is ${c.target}, not yet`) : ""}</span>
           <button type="button" aria-label="Dismiss" onClick={() => st.set({ stress: null })} className="text-muted hover:text-foreground"><X size={14} /></button>
         </div>
       )}
