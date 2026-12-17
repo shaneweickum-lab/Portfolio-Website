@@ -19,7 +19,7 @@ export const EDITIONS: Edition[] = [
     physics: ["2D rigid-body motion with friction and collisions", "Battery and power draw", "Hazards: pits, water, belts, crushers, wind"],
   },
   {
-    id: "into-the-abyss", name: "Into the Abyss", medium: ["water"], status: "physics-core",
+    id: "into-the-abyss", name: "Into the Abyss", medium: ["water"], status: "playable",
     focus: "Underwater robots: submersibles, pressure hulls, buoyancy control, sonar and tethered exploration.",
     physics: ["Hydrostatic pressure and crush depth", "Buoyancy and ballast", "Quadratic drag and currents", "Light attenuation with depth"],
   },

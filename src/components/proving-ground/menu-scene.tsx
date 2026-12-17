@@ -1,6 +1,7 @@
 "use client";
 
-import { Bot, BookOpen, Boxes, FlaskConical, GraduationCap, Library, Play, Rocket, Settings, ShieldCheck, Telescope, Wrench } from "lucide-react";
+import Link from "next/link";
+import { Waves, Bot, BookOpen, Boxes, FlaskConical, GraduationCap, Library, Play, Rocket, Settings, ShieldCheck, Telescope, Wrench } from "lucide-react";
 import { getStore, useSession } from "./use-session";
 
 function Tile({ icon, title, note, onClick, locked, primary }: { icon: React.ReactNode; title: string; note: string; onClick?: () => void; locked?: boolean; primary?: boolean }) {
@@ -40,6 +41,10 @@ export function MenuScene({ onSettings }: { onSettings: () => void }) {
           <Tile locked icon={<GraduationCap size={20} />} title="Engineering Academy" note="" />
           <Tile icon={<ShieldCheck size={20} />} title="Certification Trials" note={`Prove your design on fixed maps (${s.certificates.length} earned).`} onClick={() => st.go("trials")} />
           <Tile locked icon={<Telescope size={20} />} title="Research Laboratory" note="" />
+          <Link href="/proving-ground/abyss" className="group flex h-full min-h-[5.5rem] items-center gap-4 rounded-2xl border border-signal/25 bg-white/[0.02] p-4 text-left transition hover:border-signal/60 hover:bg-signal/10">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/[0.05] text-signal"><Waves size={20} /></span>
+            <span className="min-w-0"><span className="block text-base text-foreground">Into the Abyss <span className="ml-1 rounded-full border border-amber-400/40 px-1.5 text-[0.6rem] uppercase tracking-[0.15em] text-amber-200">Preview</span></span><span className="block text-xs leading-snug text-muted">Underwater robots: buoyancy, pressure and ten dives.</span></span>
+          </Link>
           <Tile icon={<Settings size={20} />} title="Settings" note="Graphics quality and fullscreen." onClick={onSettings} />
         </div>
       </div>
