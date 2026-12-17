@@ -76,6 +76,7 @@ function lex(src: string): Tok[] {
       i = j;
       continue;
     }
+    if (c === ":") throw new Fail(line, 'Unexpected ":". If you pasted a whole blueprint (chassis:, motor: ...) into the program box, use "Load pasted blueprint" instead. The program box takes only the code after the "program:" line.');
     const two = src.slice(i, i + 2);
     if (["==", "!=", "<=", ">=", "&&", "||"].includes(two)) { out.push({ t: "op", v: two, line }); i += 2; continue; }
     if ("+-*/%<>=!(){},;.".includes(c)) { out.push({ t: "op", v: c, line }); i++; continue; }
