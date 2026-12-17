@@ -67,6 +67,13 @@ export function drawArena(ctx: CanvasRenderingContext2D, res: RunResult, fi: num
     const p = dronePos(d, t);
     ctx.fillStyle = "#e05a5a"; ctx.beginPath(); ctx.arc(p.x * px, p.y * px, DRONE_R * px, 0, 7); ctx.fill();
   }
+  res.world.checkpoints.forEach((c, i) => {
+    const done = (f.cp ?? 0) > i, next = (f.cp ?? 0) === i;
+    ctx.strokeStyle = done ? "rgba(127,209,139,0.5)" : next ? "#6fd3e0" : "rgba(111,211,224,0.35)"; ctx.lineWidth = next ? 2.5 : 1.5; ctx.setLineDash(done ? [4, 4] : []);
+    ctx.beginPath(); ctx.arc(c.x * px, c.y * px, c.r * px, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = done ? "rgba(127,209,139,0.12)" : "rgba(111,211,224,0.14)"; ctx.fill();
+    ctx.fillStyle = done ? "#7fd18b" : "#6fd3e0"; ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center"; ctx.fillText(String(i + 1), c.x * px, c.y * px + 5); ctx.textAlign = "start";
+  });
   const gt = res.world.gate;
   if (gt && floor === 0) {
     ctx.fillStyle = "#8f98a6";

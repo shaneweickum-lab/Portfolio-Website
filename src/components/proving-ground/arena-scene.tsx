@@ -108,7 +108,7 @@ function Playback({ res, challengeId }: { res: RunResult; challengeId: string })
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-3">
         <div className="pointer-events-auto rounded-xl bg-black/50 px-3 py-2 backdrop-blur-md">
           <p className="text-[0.65rem] uppercase tracking-[0.2em] text-signal">{c.name}</p>
-          <p className="text-xs text-foreground">{res.world.crate ? "Deliver the crate to the goal zone" : res.world.levels > 1 ? `Reach the goal on floor ${res.world.goalLevel + 1}` : "Reach the goal beacon"}</p>
+          <p className="text-xs text-foreground">{res.world.checkpoints.length ? `Visit ${res.world.checkpoints.length} checkpoints in order, then the goal` : res.world.crate ? "Deliver the crate to the goal zone" : res.world.levels > 1 ? `Reach the goal on floor ${res.world.goalLevel + 1}` : "Reach the goal beacon"}</p>
           <p className="mt-0.5 font-mono text-xs text-muted">T {t.toFixed(1)}s / {c.limit}s{res.world.levels > 1 ? ` · floor ${Math.round(f.lvl) + 1}/${res.world.levels}` : ""}</p>
         </div>
         <div className="pointer-events-auto w-56 rounded-xl bg-black/50 p-3 backdrop-blur-md">

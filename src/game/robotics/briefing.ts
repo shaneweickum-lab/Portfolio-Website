@@ -252,6 +252,23 @@ export const CHALLENGES: Challenge[] = [
       objects: ["1 patrol drone on a 6 to 12 unit line, 2 to 3.8 units per second. A hit costs 25 damage.", "Your scout (if you fit a scout bay) flies over everything, so none of the above can hurt it, but it only has 45 energy."],
     },
   },
+  {
+    id: "waypoint-run",
+    name: "Waypoint Run",
+    tagline: "Three stops, in order, then home.",
+    story: "A survey route: the robot must pass through three marked zones in order before the recovery beacon will accept it. Skipping a stop does not count.",
+    limit: 100,
+    budget: { cost: 110, mass: 42 },
+    gen: { rocks: [3, 4], pits: [1, 2], floods: [1, 1], belts: [0, 0], shutters: [0, 0], drones: [0, 1], checkpoints: 3 },
+    intel: {
+      hazards: ["1 to 2 bottomless pits, positions unknown", "3 to 4 boulders, layout unknown"],
+      terrain: [
+        "3 checkpoint zones, each 4 units across, spread west to east in the order you must visit them. Driving into one counts it. The goal only counts after all three.",
+        "1 flood channel that comes and goes, position unknown.",
+      ],
+      objects: ["0 or 1 patrol drone on a 6 to 12 unit line. A hit costs 25 damage."],
+    },
+  },
 ];
 
 export const getChallenge = (id: string) => CHALLENGES.find((c) => c.id === id);

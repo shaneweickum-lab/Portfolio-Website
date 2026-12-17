@@ -1,6 +1,6 @@
 import { handleRequest, type SimRequest, type SimResponse } from "./protocol";
 
-type Job = Omit<Extract<SimRequest, { kind: "run" }>, "id"> | Omit<Extract<SimRequest, { kind: "stress" }>, "id">;
+type Job = Omit<Extract<SimRequest, { kind: "run" }>, "id"> | Omit<Extract<SimRequest, { kind: "stress" }>, "id"> | Omit<Extract<SimRequest, { kind: "trial" }>, "id">;
 type Pending = { resolve: (r: SimResponse) => void; reject: (e: unknown) => void };
 
 let worker: Worker | null = null;

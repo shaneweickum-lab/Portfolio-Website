@@ -6,10 +6,13 @@ import { graphErrors, graphToBlueprint, parseGraph, serializeGraph, type RobotGr
 import { isQuality, type Quality } from "./quality";
 
 /** The places in the game. */
-export type Scene = "menu" | "mission" | "workshop" | "lab" | "library" | "launch" | "arena" | "debrief";
+export type Scene = "menu" | "mission" | "workshop" | "lab" | "library" | "launch" | "arena" | "debrief" | "trials";
 export type CameraMode = "follow" | "orbit" | "top" | "iso";
 
 export interface SavedBlueprint { id: string; name: string; text: string; savedAt: number }
+
+/** A passed trial, kept on this device. */
+export interface Certificate { trialId: string; wins: number; of: number; at: number; fingerprint: string }
 
 export interface Session {
   scene: Scene;
@@ -26,6 +29,7 @@ export interface Session {
   library: SavedBlueprint[];
   /** Blind Mode: the map stays hidden while the robot runs; only instruments and the event log show until you reveal it. */
   blind: boolean;
+  certificates: Certificate[];
   /** True once the player has done something worth continuing from. */
   started: boolean;
   /** When set, the Arena opens its replay at this time (seconds), e.g. from a Debrief event. */
@@ -41,7 +45,7 @@ export interface Storage2 { getItem(k: string): string | null; setItem(k: string
 export function initialSession(): Session {
   return {
     scene: "menu", challengeId: CHALLENGES[0].id, blueprint: DEFAULT_BLUEPRINT, graph: null, run: null, stress: null, errors: [],
-    quality: "medium", camera: "follow", library: [], blind: false, started: false, seekTime: null,
+    quality: "medium", camera: "follow", library: [], blind: false, certificates: [], started: false, seekTime: null,
   };
 }
 
@@ -93,6 +97,13 @@ export class SessionStore {
     this.setBlueprint(p.blueprint);
     return true;
   }
+  /** Records a passed trial. A better result for the same trial replaces the old certificate. */
+  award(earned: Omit<Certificate, "at">) {
+    const c: Certificate = { ...earned, at: Date.now() };
+    const rest = this.state.certificates.filter((x) => x.trialId !== c.trialId || x.wins > c.wins);
+    const keep = this.state.certificates.find((x) => x.trialId === c.trialId && x.wins > c.wins);
+    this.set({ certificates: keep ? rest : [c, ...rest] });
+  }
   removeFromLibrary(id: string) { this.set({ library: this.state.library.filter((x) => x.id !== id) }); }
 
   /** Restores a saved session. Never throws: broken or missing data simply leaves the defaults. */
@@ -106,13 +117,14 @@ export class SessionStore {
     try {
       const raw = this.storage.getItem(SESSION_KEY);
       if (raw) {
-        const j = JSON.parse(raw) as Partial<{ challengeId: string; quality: string; camera: string; library: SavedBlueprint[]; started: boolean; graph: string; blind: boolean }>;
+        const j = JSON.parse(raw) as Partial<{ challengeId: string; quality: string; camera: string; library: SavedBlueprint[]; started: boolean; graph: string; blind: boolean; certificates: Certificate[] }>;
         if (typeof j.challengeId === "string" && getChallenge(j.challengeId)) patch.challengeId = j.challengeId;
         if (isQuality(j.quality)) patch.quality = j.quality;
         if (j.camera === "follow" || j.camera === "orbit" || j.camera === "top" || j.camera === "iso") patch.camera = j.camera;
         if (Array.isArray(j.library)) patch.library = j.library.filter((e) => e && typeof e.id === "string" && typeof e.text === "string" && typeof e.name === "string").slice(0, 40);
         if (j.started) patch.started = true;
         if (j.blind === true) patch.blind = true;
+        if (Array.isArray(j.certificates)) patch.certificates = j.certificates.filter((c) => c && typeof c.trialId === "string" && typeof c.wins === "number" && typeof c.of === "number" && typeof c.at === "number" && typeof c.fingerprint === "string").slice(0, 20);
         if (typeof j.graph === "string" && j.graph) { const g = parseGraph(j.graph); if (g.ok) { patch.graph = g.graph; const b = graphToBlueprint(g.graph, (patch.blueprint ?? this.state.blueprint).program, (patch.blueprint ?? this.state.blueprint).scoutProgram); if (b) patch.blueprint = b; } }
       }
     } catch { /* corrupt data: ignore */ }
@@ -124,8 +136,8 @@ export class SessionStore {
     if (!this.storage) return;
     try {
       this.storage.setItem(BLUEPRINT_KEY, serialize(this.state.blueprint));
-      const { challengeId, quality, camera, library, started, graph, blind } = this.state;
-      this.storage.setItem(SESSION_KEY, JSON.stringify({ challengeId, quality, camera, library, started, blind, graph: graph ? serializeGraph(graph) : "" }));
+      const { challengeId, quality, camera, library, started, graph, blind, certificates } = this.state;
+      this.storage.setItem(SESSION_KEY, JSON.stringify({ challengeId, quality, camera, library, started, blind, certificates, graph: graph ? serializeGraph(graph) : "" }));
     } catch { /* storage full or blocked */ }
   }
 }

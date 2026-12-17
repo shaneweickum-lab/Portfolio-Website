@@ -268,7 +268,7 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
       elevUpdate = (ep) => { cab.position.set(el.x, ep * FH, el.y); dirty = true; };
     }
     // Button-and-door machine and cargo crate (ground floor).
-    let machineUpdate: (f: { go?: number; cx?: number; cy?: number; cc?: number; sx?: number; sy?: number; ss?: number }) => void = () => {};
+    let machineUpdate: (f: { cp?: number; go?: number; cx?: number; cy?: number; cc?: number; sx?: number; sy?: number; ss?: number }) => void = () => {};
     {
       const box3 = (w: number, h: number, d: number, color: number) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color }));
       const gt = world.gate;
@@ -285,9 +285,17 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
         for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.04, 0.34), new THREE.MeshLambertMaterial({ color: 0x2f353d })); r.position.set(dx * 0.34, 0.1, dz * 0.34); scoutMesh.add(r); }
         scoutMesh.visible = false; scene.add(scoutMesh);
       }
+      const rings = world.checkpoints.map((c, i) => {
+        const g = new THREE.Group();
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(c.r, 0.07, 8, 40), new THREE.MeshBasicMaterial({ color: 0x6fd3e0 }));
+        ring.rotation.x = Math.PI / 2; ring.position.y = 0.1; g.add(ring);
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.8 + i * 0.0, 0.12), new THREE.MeshBasicMaterial({ color: 0x6fd3e0 })); post.position.y = 0.9; g.add(post);
+        g.position.set(c.x, 0, c.y); scene.add(g); return g;
+      });
       const crateMesh = world.crate ? box3(CRATE_R * 2, CRATE_R * 2, CRATE_R * 2, 0xb8864a) : null;
       if (crateMesh) scene.add(crateMesh);
       machineUpdate = (f) => {
+        rings.forEach((g, i) => { const done = (f.cp ?? 0) > i; g.children.forEach((m) => (((m as THREE.Mesh).material) as THREE.MeshBasicMaterial).color.setHex(done ? 0x7fd18b : (f.cp ?? 0) === i ? 0x6fd3e0 : 0x3d7f88)); g.scale.y = done ? 0.4 : 1; });
         if (door && btn) { const open = !!f.go; door.position.y = open ? -1.5 : 1.3; (btn.material as THREE.MeshBasicMaterial).color.setHex(open ? 0x7fd18b : 0xffc850); }
         if (scoutMesh) {
           const out = f.ss !== undefined && f.ss !== 0 && f.sx !== undefined && f.sy !== undefined;

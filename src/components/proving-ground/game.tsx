@@ -18,6 +18,7 @@ import { ArenaScene } from "./arena-scene";
 import { DebriefScene } from "./debrief-scene";
 import { blueprintToGraph } from "@/game/proving-ground/blueprint/graph";
 import { AssemblyScene } from "./assembly-scene";
+import { TrialsScene } from "./trials-scene";
 
 const STEPS: { id: Scene; label: string; Icon: typeof Home }[] = [
   { id: "mission", label: "Mission", Icon: Target },
@@ -156,6 +157,7 @@ export function ProvingGroundGame() {
         {s.scene === "library" && <LibraryScene />}
         {s.scene === "launch" && <LaunchScene />}
         {s.scene === "arena" && <ArenaScene />}
+        {s.scene === "trials" && <TrialsScene />}
         {s.scene === "debrief" && <DebriefScene busy={busy} onRun={(seed) => launch(seed)} />}
       </main>
 

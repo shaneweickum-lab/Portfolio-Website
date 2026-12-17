@@ -190,3 +190,15 @@ Not yet done from the Batch 1 list: PWA install prompt specific to the game rout
 - True nested blueprints (the scout is a fixed small flyer, not a design from the workshop), several scouts, ground sub-robots, docking as a physical coupling, a shared map or memory, signal strength, jamming, relays, and coordination between more than two robots.
 - Scout collisions, damage and weight (it is weightless once launched; its bay mass always counts).
 - Multi-robot scoring: the mission is still won only by the main robot reaching the goal.
+
+## Phase 6 delivery notes (multi-stage missions and certification trials)
+
+**Built**
+- **Multi-stage missions (checkpoints).** Maps can carry up to four ordered checkpoint zones (west to east, each 4 units across, cleared of boulders and pits, every leg checked reachable). The goal counts only after every checkpoint, visited in order. The goal beacon (and the scout's goal readings) point at the *current objective*, and `sense.goal_stage` says how many checkpoints are done. Replays draw numbered rings in 2D and 3D (done ones turn green), the Arena banner states the objective, and failed-run progress is scored per leg. New mission **Waypoint Run**.
+- **Certification trials** (new menu tile and scene): **Field Certificate** (Tidal Crossing, 5 maps, win 4), **Survey Certificate** (Waypoint Run, 4 maps, win 3), **Transfer Certificate** (five different missions, win 4, each under its own budget). A trial runs the current robot and program in the simulation worker; a map the robot cannot start (over budget, program error) counts as lost with the reason shown. Certificates record wins, date and a short fingerprint of the design, keep the better result per trial, and live on this device only.
+- The starter robot, as a calibration check: fails Field (2 of 5), passes Survey (4 of 4), and falls short on Transfer (3 of 5).
+- Tests: generation invariants over 40 maps, stage ordering, no win by ignoring the stages, trial determinism, budget handling, worker-protocol equivalence, certificate persistence.
+
+**Honest limits**
+- The trial maps are fixed and public (they are in the source), so a trial proves a design is robust across those layouts, not that it survived a hidden test. Certificates are stored locally and are not tamper-proof or verifiable by anyone else.
+- Not built: aerial and marine vehicle classes, hybrid missions that combine machines and stages (checkpoints are single-floor and not combined with gates or cargo), campaigns with progression and unlocks, a "hidden seed" transfer test that needs a server, and a cross-device certificate record.
