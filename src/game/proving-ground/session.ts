@@ -24,6 +24,8 @@ export interface Session {
   quality: Quality;
   camera: CameraMode;
   library: SavedBlueprint[];
+  /** Blind Mode: the map stays hidden while the robot runs; only instruments and the event log show until you reveal it. */
+  blind: boolean;
   /** True once the player has done something worth continuing from. */
   started: boolean;
   /** When set, the Arena opens its replay at this time (seconds), e.g. from a Debrief event. */
@@ -39,7 +41,7 @@ export interface Storage2 { getItem(k: string): string | null; setItem(k: string
 export function initialSession(): Session {
   return {
     scene: "menu", challengeId: CHALLENGES[0].id, blueprint: DEFAULT_BLUEPRINT, graph: null, run: null, stress: null, errors: [],
-    quality: "medium", camera: "follow", library: [], started: false, seekTime: null,
+    quality: "medium", camera: "follow", library: [], blind: false, started: false, seekTime: null,
   };
 }
 
@@ -104,12 +106,13 @@ export class SessionStore {
     try {
       const raw = this.storage.getItem(SESSION_KEY);
       if (raw) {
-        const j = JSON.parse(raw) as Partial<{ challengeId: string; quality: string; camera: string; library: SavedBlueprint[]; started: boolean; graph: string }>;
+        const j = JSON.parse(raw) as Partial<{ challengeId: string; quality: string; camera: string; library: SavedBlueprint[]; started: boolean; graph: string; blind: boolean }>;
         if (typeof j.challengeId === "string" && getChallenge(j.challengeId)) patch.challengeId = j.challengeId;
         if (isQuality(j.quality)) patch.quality = j.quality;
         if (j.camera === "follow" || j.camera === "orbit" || j.camera === "top" || j.camera === "iso") patch.camera = j.camera;
         if (Array.isArray(j.library)) patch.library = j.library.filter((e) => e && typeof e.id === "string" && typeof e.text === "string" && typeof e.name === "string").slice(0, 40);
         if (j.started) patch.started = true;
+        if (j.blind === true) patch.blind = true;
         if (typeof j.graph === "string" && j.graph) { const g = parseGraph(j.graph); if (g.ok) { patch.graph = g.graph; const b = graphToBlueprint(g.graph, (patch.blueprint ?? this.state.blueprint).program); if (b) patch.blueprint = b; } }
       }
     } catch { /* corrupt data: ignore */ }
@@ -121,8 +124,8 @@ export class SessionStore {
     if (!this.storage) return;
     try {
       this.storage.setItem(BLUEPRINT_KEY, serialize(this.state.blueprint));
-      const { challengeId, quality, camera, library, started, graph } = this.state;
-      this.storage.setItem(SESSION_KEY, JSON.stringify({ challengeId, quality, camera, library, started, graph: graph ? serializeGraph(graph) : "" }));
+      const { challengeId, quality, camera, library, started, graph, blind } = this.state;
+      this.storage.setItem(SESSION_KEY, JSON.stringify({ challengeId, quality, camera, library, started, blind, graph: graph ? serializeGraph(graph) : "" }));
     } catch { /* storage full or blocked */ }
   }
 }

@@ -156,3 +156,21 @@ Not yet done from the Batch 1 list: PWA install prompt specific to the game rout
 **Not built (still in the plan)**
 - Joints, arms and articulated manipulators; trailers and couplers; doors or elevators wired from the workshop; wiring and mount points; cargo as physical bodies (the crate is a carried point, not a rigid body); stacking or multiple crates; a button held down by a crate.
 - The Modular workshop can place the grabber and scanner (they come from the registry) but centre of mass still does not affect the simulation.
+
+## Phase 4 delivery notes (RoboScript v2 and Blind Mode)
+
+**Built**
+- **Bounded loops:** `for i in 0..8 { ... }`. Start and end must be whole numbers written out, at most 16 passes, nested at most 2 deep. There is still no `while`. The per-tick cycle budget still cuts off a program that does too much, so every tick finishes.
+- **Functions:** `function name(a, b) { ... return x; }` at the top level. Up to 8 functions, 4 parameters each, private variables, and no recursion (direct or through other functions) is checked before the run.
+- **Arrays:** `array name[8];` (1 to 32 numbers). Read `name[i]`, write `name[i] = v;`. They persist between ticks like `mem`. Out-of-range reads give 0 and writes do nothing.
+- **Memory limit by hardware:** named `mem` values plus array cells must fit the computer: basic 16, fast 64. A program over the limit fails at compile time with the count.
+- **Hardware-derived API:** `grab()` and `release()` are compile errors without a grabber, as `sense.*` already is without the sensor. The in-game reference and the editor's hint list update accordingly.
+- **Blind Mode:** a Mission Control switch (saved with the session). The Arena hides the map while the robot runs and shows the instruments and event log; the map can be revealed once the run ends. It does not change the simulation or the score.
+- The sandbox rules are unchanged: reserved JavaScript names are rejected for variables, functions and arrays, and lookups use own-property checks.
+- v1 programs run exactly as before (tested).
+
+**Not built**
+- Vectors and local arrays, strings, `while`, early `break`, and user-defined sensor fusion helpers beyond what the language can express.
+- Mapping and SLAM-style primitives; perception beyond the existing sensors (no field-of-view or occlusion model yet).
+- Blind Mode as a separate mode with its own score or a harder generator; today it only hides the replay.
+- Memory limits are per computer type, not per chip in a modular build.

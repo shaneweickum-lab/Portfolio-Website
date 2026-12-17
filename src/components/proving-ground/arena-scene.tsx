@@ -54,6 +54,8 @@ function Playback({ res, challengeId }: { res: RunResult; challengeId: string })
   const [speed, setSpeed] = useState(2);
   const [panel, setPanel] = useState(() => typeof window === "undefined" || window.innerWidth >= 640);
   const [flat, setFlat] = useState(false);
+  const [revealed, setRevealed] = useState(false);
+  const hidden = s.blind && !revealed;
   const canvas = useRef<HTMLCanvasElement>(null);
   const ended = frame >= last;
 
@@ -89,7 +91,17 @@ function Playback({ res, challengeId }: { res: RunResult; challengeId: string })
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#0d1a1b]">
-      {flat
+      {hidden
+        ? (
+          <div className="flex h-full flex-col items-center justify-end gap-2 px-4 pb-28 text-center">
+            <p className="font-display text-2xl text-foreground">Blind run</p>
+            <p className="max-w-sm text-sm text-muted">The map is hidden. Watch the instruments and the log, then reveal the map when it ends.</p>
+            <ul aria-label="Event log" className="mt-3 max-h-48 w-full max-w-md space-y-0.5 overflow-y-auto text-left font-mono text-xs text-muted">
+              {events.map((e, i) => <li key={i}><span className="text-faint">{e.t.toFixed(1)}s</span> {e.text}</li>)}
+            </ul>
+          </div>
+        )
+        : flat
         ? <div className="flex h-full items-center justify-center p-2"><canvas ref={canvas} width={960} height={480} className="max-h-full max-w-full rounded-lg" aria-label="2D replay of the run" /></div>
         : <ArenaView res={res} bp={s.blueprint} frame={frame} mode={s.camera} quality={s.quality} onFail={() => setFlat(true)} />}
 
@@ -120,7 +132,10 @@ function Playback({ res, challengeId }: { res: RunResult; challengeId: string })
         <div className="absolute inset-x-0 top-1/3 flex flex-col items-center gap-3 px-4 text-center">
           <p className={`font-display text-3xl drop-shadow ${res.ok ? "text-signal" : "text-red-300"}`}>{res.ok ? "Mission complete" : "Mission failed"}</p>
           <p className="max-w-md text-sm text-foreground drop-shadow">{res.summary}</p>
-          <button type="button" className="btn-gold" onClick={() => st.go("debrief")}><ClipboardList size={16} /> Engineering debrief</button>
+          <div className="flex flex-wrap justify-center gap-2">
+            <button type="button" className="btn-gold" onClick={() => st.go("debrief")}><ClipboardList size={16} /> Engineering debrief</button>
+            {hidden && <button type="button" className="btn-ghost" onClick={() => setRevealed(true)}>Reveal the map</button>}
+          </div>
         </div>
       )}
 
@@ -132,7 +147,7 @@ function Playback({ res, challengeId }: { res: RunResult; challengeId: string })
             {[0.5, 1, 2, 4, 8].map((v) => <option key={v} value={v}>{v}×</option>)}
           </select>
         </div>
-        {!flat && (
+        {!flat && !hidden && (
           <div className="mx-auto flex max-w-3xl flex-wrap justify-center gap-1.5" role="group" aria-label="Camera">
             {MODES.map((m) => (
               <button key={m.id} type="button" onClick={() => st.set({ camera: m.id })} aria-pressed={s.camera === m.id}
