@@ -15,6 +15,7 @@ import { EXPLODE, workshopShapes } from "@/game/geometry/workshop";
 import type { Placed } from "@/game/geometry/sculpt";
 import { overlayData, type OverlayFlags } from "@/game/geometry/overlays";
 import { rockMesh } from "@/game/geometry/terrain";
+import { applyLook, contactShadow, upgradeMaterials } from "./scene-look";
 import { wheelAngles } from "@/game/geometry/animate";
 import { mergePart, sculptRobot, splitAnimated, type Anim } from "@/game/geometry/sculpt";
 import { DT, type RunResult } from "@/game/robotics/sim";
@@ -44,15 +45,9 @@ function disposeTree(o: THREE.Object3D) {
     const m = n as THREE.Mesh;
     if (m.geometry) m.geometry.dispose();
     const mat = m.material as THREE.Material | THREE.Material[] | undefined;
-    if (Array.isArray(mat)) mat.forEach((x) => x.dispose()); else mat?.dispose();
+    const free = (x: THREE.Material) => { (x as THREE.MeshBasicMaterial).map?.dispose(); x.dispose(); };
+    if (Array.isArray(mat)) mat.forEach(free); else if (mat) free(mat);
   });
-}
-
-function lights(scene: THREE.Scene) {
-  scene.add(new THREE.HemisphereLight(0xdcecff, 0x1b2a30, 1.05));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.1);
-  sun.position.set(6, 10, 4);
-  scene.add(sun);
 }
 
 function makeRenderer(host: HTMLElement, quality: Quality = "high") {
@@ -168,8 +163,7 @@ export function WorkbenchView({ bp, selected, onSelect, onFail, quality, overlay
     try { ctx = makeRenderer(el, quality); } catch { cbs.current.onFail?.(); return; }
     const { renderer, resize } = ctx;
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0e1819);
-    lights(scene);
+    const look = applyLook(renderer, scene, quality ?? "high", { zenith: 0x05090b, horizon: 0x0e1819, shadowArea: { cx: 0, cz: 0, w: 4, d: 4, height: 2 }, sunDir: [0.6, 1.1, 0.5] });
     const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 50);
     camera.position.set(2.6, 1.7, 2.6);
     const controls = new OrbitControls(camera, renderer.domElement);
@@ -191,6 +185,7 @@ export function WorkbenchView({ bp, selected, onSelect, onFail, quality, overlay
     const { group, meshes } = buildRobot(bp, quality);
     group.position.set(0, 0, 0);
     scene.add(group);
+    upgradeMaterials(scene, quality ?? "high");
 
     const highlight = (s: Slot) => meshes.forEach((m) => { (m.material as THREE.MeshLambertMaterial).emissive.setHex(m.userData.slot === s ? 0x1f6f68 : 0x000000); });
     highlight(selRef.current);
@@ -231,7 +226,7 @@ export function WorkbenchView({ bp, selected, onSelect, onFail, quality, overlay
     return () => {
       stop = true; cancelAnimationFrame(raf); ro.disconnect(); controls.dispose();
       renderer.domElement.removeEventListener("pointerdown", onDown); renderer.domElement.removeEventListener("pointerup", onUp);
-      disposeTree(scene); renderer.dispose(); renderer.domElement.remove(); live.current = null;
+      disposeTree(scene); look.dispose(); renderer.dispose(); renderer.domElement.remove(); live.current = null;
     };
     // Rebuild when the blueprint's parts change; the selection highlight is applied separately below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -262,9 +257,29 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
     const { renderer, resize } = ctx;
     const world = res.world;
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0d1a1b);
-    scene.fog = new THREE.Fog(0x0d1a1b, 40 + (res.world.levels - 1) * 20, 90 + (res.world.levels - 1) * 30);
-    lights(scene);
+    const q = quality ?? "medium";
+    const look = applyLook(renderer, scene, q, { zenith: 0x040a10, horizon: 0x10221f, shadowArea: { cx: ARENA.w / 2, cz: ARENA.h / 2, w: ARENA.w + 4, d: ARENA.h + 4, height: (world.levels - 1) * 8 } });
+    scene.fog = new THREE.Fog(0x10221f, 45 + (res.world.levels - 1) * 20, 110 + (res.world.levels - 1) * 30);
+    // Surroundings: a dark apron around the arena, a raised kerb with a glowing edge, and floodlight masts.
+    {
+      const apron = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), new THREE.MeshLambertMaterial({ color: 0x0b1614 }));
+      apron.rotation.x = -Math.PI / 2; apron.position.set(ARENA.w / 2, -1.01, ARENA.h / 2); apron.userData.noCast = true; scene.add(apron);
+      const grid = new THREE.GridHelper(240, 60, 0x1c3b37, 0x13272a); grid.position.set(ARENA.w / 2, -0.99, ARENA.h / 2); scene.add(grid);
+      const kerbMat = new THREE.MeshLambertMaterial({ color: 0x24302f });
+      const glowMat = new THREE.MeshBasicMaterial({ color: 0x5eb8b2 });
+      const T = 0.5, H = 0.35;
+      for (const [x, z, w, d] of [[ARENA.w / 2, -T / 2, ARENA.w + 2 * T, T], [ARENA.w / 2, ARENA.h + T / 2, ARENA.w + 2 * T, T], [-T / 2, ARENA.h / 2, T, ARENA.h], [ARENA.w + T / 2, ARENA.h / 2, T, ARENA.h]] as const) {
+        const kerb = new THREE.Mesh(new THREE.BoxGeometry(w, H + 1, d), kerbMat); kerb.position.set(x, (H + 1) / 2 - 1, z); scene.add(kerb);
+        const strip = new THREE.Mesh(new THREE.BoxGeometry(w > d ? w : w * 0.25, 0.04, w > d ? d * 0.25 : d), glowMat); strip.position.set(x, H + 0.02, z); scene.add(strip);
+      }
+      const mastMat = new THREE.MeshLambertMaterial({ color: 0x3a4646 });
+      const lampMat = new THREE.MeshBasicMaterial({ color: 0xfff1c8 });
+      const mastH = 9 + (world.levels - 1) * 8;
+      for (const [x, z] of [[-3, -3], [ARENA.w + 3, -3], [-3, ARENA.h + 3], [ARENA.w + 3, ARENA.h + 3]] as const) {
+        const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, mastH, 8), mastMat); mast.position.set(x, mastH / 2 - 1, z); scene.add(mast);
+        const lamp = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.35, 0.6), lampMat); lamp.position.set(x, mastH - 1, z); lamp.lookAt(ARENA.w / 2, 0, ARENA.h / 2); scene.add(lamp);
+      }
+    }
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
     const top = ((world.levels - 1) * 8) / 2;
     camera.position.set(ARENA.w / 2, 30 + top * 1.6, ARENA.h / 2 + 30 + top);
@@ -284,7 +299,7 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
       if (fw.pits.some((p) => Math.hypot(cx - p.x, cy - p.y) < p.r)) continue;
       tiles.push({ x: i, y: -1, z: j, c: (i + j) % 2 === 0 ? 0x1d3a38 : 0x1a3432 });
     }
-    layer.add(voxelMesh(tiles, 1));
+    const tileMesh = voxelMesh(tiles, 1); tileMesh.userData.noCast = true; layer.add(tileMesh);
     for (const p of fw.pits) {
       const hole = new THREE.Mesh(new THREE.CylinderGeometry(p.r, p.r * 0.9, 1.2, 24), new THREE.MeshBasicMaterial({ color: 0x020304 }));
       hole.position.set(p.x, -0.6, p.y);
@@ -295,8 +310,8 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
     const goal = new THREE.Group();
     const ring = new THREE.Mesh(new THREE.TorusGeometry(res.world.goal.r, 0.12, 8, 40), new THREE.MeshBasicMaterial({ color: 0xe0b84c }));
     ring.rotation.x = Math.PI / 2; ring.position.y = 0.05;
-    const beam = new THREE.Mesh(new THREE.CylinderGeometry(res.world.goal.r, res.world.goal.r, 3, 32, 1, true), new THREE.MeshBasicMaterial({ color: 0xe0b84c, transparent: true, opacity: 0.12, side: THREE.DoubleSide }));
-    beam.position.y = 1.5;
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(res.world.goal.r, res.world.goal.r * 0.85, 5, 32, 1, true), new THREE.MeshBasicMaterial({ color: 0xe0b84c, transparent: true, opacity: 0.12, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+    beam.position.y = 2.5;
     goal.add(ring, beam); goal.position.set(res.world.goal.x, 0, res.world.goal.y);
     if (k === world.goalLevel) layer.add(goal);
     const startPad = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.06, 2.6), new THREE.MeshLambertMaterial({ color: 0x3a6b66 }));
@@ -309,7 +324,7 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
     const place = (voxels: Vox[], size: number, x: number, z: number, lift = 0) => {
       const m = voxelMesh(voxels, size, true); m.position.x += x; m.position.z += z; m.position.y = lift; layer.add(m); return m;
     };
-    const rockMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    const rockMat = new THREE.MeshLambertMaterial({ vertexColors: true, color: 0xa89a88 }); // tint: weathered stone, not chalk
     fw.rocks.forEach((r, i) => {
       // Sculpted rock that stays inside its collision circle (see geometry/terrain.ts).
       const m = rockMesh(r.r, Math.round(r.x * 31 + r.y * 17) + i, RENDER_SETTINGS[quality ?? "medium"].detail);
@@ -344,6 +359,7 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
     const callPad = world.elevator?.pads[k];
     if (callPad) { const d = new THREE.Mesh(new THREE.CylinderGeometry(PAD_R, PAD_R, 0.08, 24), new THREE.MeshBasicMaterial({ color: 0xffc850 })); d.position.set(callPad.x, 0.05, callPad.y); layer.add(d); }
       return (t: number) => {
+      (beam.material as THREE.MeshBasicMaterial).opacity = 0.1 + 0.07 * (0.5 + 0.5 * Math.sin(t * 2.5));
       floods.forEach(({ f: fl, m }) => { const wet = floodWet(fl, t); (m.material as THREE.MeshLambertMaterial).opacity = wet ? 0.6 : 0.14; m.scale.y = wet ? 1 : 0.4; });
         belts.forEach(({ b, stripes }) => stripes.forEach((s, k) => {
           const off = (((k * 1.2 + t * beltDir(b, t) * b.speed) % b.h) + b.h) % b.h;
@@ -409,6 +425,33 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
     const wa = wheelAngles(res.frames);
     const ov = makeOverlays(bp); robot.add(ov.group); if (ovLatest.current) ov.set(ovLatest.current);
     const robotRoot = new THREE.Group(); robotRoot.add(robot); robot.position.set(0, 0, 0); scene.add(robotRoot);
+    if (!RENDER_SETTINGS[q].shadows) { const cs = contactShadow(2.2, 1.8); cs.position.y = 0.015; robotRoot.add(cs); }
+    upgradeMaterials(scene, q);
+    // Dust kicked up behind the wheels: drawn from the last few frames of the run, so scrubbing shows the same puffs.
+    const DUST = 36;
+    const dustPos = new Float32Array(DUST * 3), dustCol = new Float32Array(DUST * 3);
+    const dustGeo = new THREE.BufferGeometry();
+    dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3)); dustGeo.setAttribute("color", new THREE.BufferAttribute(dustCol, 3));
+    const puff = document.createElement("canvas"); puff.width = puff.height = 32;
+    const pg = puff.getContext("2d");
+    if (pg) { const gr = pg.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(1, "rgba(255,255,255,0)"); pg.fillStyle = gr; pg.fillRect(0, 0, 32, 32); }
+    const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ size: 0.3, map: new THREE.CanvasTexture(puff), vertexColors: true, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false }));
+    dust.frustumCulled = false; scene.add(dust);
+    const setDust = (idx: number) => {
+      for (let k = 0; k < DUST; k++) {
+        const age = Math.floor(k / 3) + 1, j = idx - age * 2;
+        const p = res.frames[Math.max(0, j)], p0 = res.frames[Math.max(0, j - 1)];
+        const speed = j > 0 ? Math.hypot(p.x - p0.x, p.y - p0.y) / DT : 0;
+        const side = (k % 3) - 1, seed = Math.sin(j * 12.9898 + k * 78.233) * 43758.5453, rnd = seed - Math.floor(seed);
+        const back = -0.7, sideOff = side * 0.45;
+        dustPos[k * 3] = p.x + Math.cos(p.theta) * back - Math.sin(p.theta) * sideOff + (rnd - 0.5) * 0.3;
+        dustPos[k * 3 + 1] = p.lvl * FH + 0.05 + age * 0.05 + rnd * 0.1;
+        dustPos[k * 3 + 2] = p.y + Math.sin(p.theta) * back + Math.cos(p.theta) * sideOff + (rnd - 0.5) * 0.3;
+        const a = speed > 0.3 && j > 0 ? Math.min(1, speed / 3) * (1 - age / 13) * 0.45 : 0;
+        dustCol[k * 3] = 0.75 * a; dustCol[k * 3 + 1] = 0.68 * a; dustCol[k * 3 + 2] = 0.55 * a;
+      }
+      dustGeo.attributes.position.needsUpdate = true; dustGeo.attributes.color.needsUpdate = true;
+    };
     const trail = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x5eb8b2 }));
     const pts = new Float32Array(res.frames.length * 3);
     res.frames.forEach((f, i) => { pts[i * 3] = f.x; pts[i * 3 + 1] = f.lvl * FH + 0.08; pts[i * 3 + 2] = f.y; });
@@ -422,6 +465,7 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
       const f = res.frames[idx], t = idx * DT;
       robotRoot.position.set(f.x, f.lvl * FH, f.y); robotRoot.rotation.y = -f.theta;
       trail.geometry.setDrawRange(0, idx + 1);
+      setDust(idx);
       for (const a of robotAnims) {
         if (a.anim.kind === "wheel") a.obj.rotation.z = -(a.anim.side === "l" ? wa.l[idx] : wa.r[idx]);
         else a.obj.position.z = (a.anim.dir * (f.cc ? 0.12 : 0)); // jaws close inward on held cargo
@@ -470,7 +514,7 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
     loop();
     return () => {
       stop = true; cancelAnimationFrame(raf); ro.disconnect(); controls.dispose();
-      disposeTree(scene); renderer.dispose(); renderer.domElement.remove(); api.current = null;
+      disposeTree(scene); look.dispose(); renderer.dispose(); renderer.domElement.remove(); api.current = null;
     };
   }, [res, bp, quality]);
 
