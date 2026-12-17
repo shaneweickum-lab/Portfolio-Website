@@ -9,7 +9,7 @@ import { SCOUT_MEM, SCOUT_SENSE } from "@/game/robotics/sim";
 import { programFingerprint } from "@/game/proving-ground/session";
 import { getStore, useSession } from "./use-session";
 import { sfx } from "./sound";
-import { STARTER_SKETCH, sketchReport } from "@/game/proving-ground/arduino/robot";
+import { starterSketchFor, sketchReport } from "@/game/proving-ground/arduino/robot";
 import { ArduinoAside, SketchStatus } from "./arduino-panel";
 
 /** The Intelligence Laboratory: write the controller and see, live, whether it compiles with the hardware you installed. */
@@ -35,7 +35,7 @@ export function LabScene({ onLaunch }: { onLaunch: () => void }) {
   };
   const setMode = (mode: string) => {
     const { cpp: _c, arduino: _a, ...rest } = bp; void _c; void _a;
-    if (mode === "uno") { st.set({ blueprint: { ...rest, arduino: bp.arduino ?? STARTER_SKETCH }, started: true, run: null, stress: null }); return; }
+    if (mode === "uno") { st.set({ blueprint: { ...rest, arduino: bp.arduino ?? starterSketchFor(bp) }, started: true, run: null, stress: null }); return; }
     if (mode === "cpp") { setCppMode(true, rest); return; }
     st.set({ blueprint: rest, started: true, run: null, stress: null });
   };
@@ -76,7 +76,7 @@ export function LabScene({ onLaunch }: { onLaunch: () => void }) {
             </select>
           </div>
           <div className="flex gap-2">
-            <button type="button" className="btn-ghost btn-sm" onClick={() => st.set({ blueprint: isUno ? { ...bp, arduino: STARTER_SKETCH } : { ...bp, program: STARTER_PROGRAM }, started: true })}><Bot size={14} /> {isUno ? "Starter sketch" : "Starter program"}</button>
+            <button type="button" className="btn-ghost btn-sm" onClick={() => st.set({ blueprint: isUno ? { ...bp, arduino: starterSketchFor(bp) } : { ...bp, program: STARTER_PROGRAM }, started: true })}><Bot size={14} /> {isUno ? "Starter sketch" : "Starter program"}</button>
             <button type="button" className={onBoard ? "btn-ghost btn-sm" : "btn-gold btn-sm"} disabled={flashing} onClick={upload}>
               {onBoard ? <Check size={14} /> : <Upload size={14} />} {flashing ? "Uploading…" : onBoard ? "Uploaded" : "Upload to robot"}
             </button>

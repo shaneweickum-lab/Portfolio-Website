@@ -381,7 +381,13 @@ export class Uno {
   }
 
   private servo(ins: Ins) {
-    const method = ins.a as string, idx = ins.b as number, S = this.stack;
+    const method = ins.a as string, S = this.stack;
+    let idx: number;
+    if (typeof ins.b === "string") {
+      const [base, count, name] = ins.b.split(":"), i = S.pop()!;
+      if (i < 0 || i >= Number(count)) throw new BoardFault(`Line ${ins.line}: ${name}[${i}] is outside the array (it has ${count} servos, 0 to ${Number(count) - 1}). On a real Uno this calls a method on random memory; the simulator stops instead.`);
+      idx = Number(base) + i;
+    } else idx = ins.b as number;
     const counts: Record<string, number> = { attach: 3, write: 1, writeMicroseconds: 1, read: 0, attached: 0, detach: 0 };
     const args = counts[method] ? S.splice(S.length - counts[method], counts[method]) : [];
     const s = this.servos[idx];
@@ -407,6 +413,13 @@ export class Uno {
       return duty < MOTOR_DEADBAND ? 0 : dir * duty;
     };
     return { left: side(w.ena, w.in1, w.in2), right: side(w.enb, w.in3, w.in4) };
+  }
+
+  /** The pulse width (µs) a servo on `pin` is receiving, or null when no attached servo drives that pin. */
+  servoPulse(pin: number): number | null {
+    if (this.status.crashed) return null;
+    for (let i = this.servos.length - 1; i >= 0; i--) if (this.servos[i].pin === pin) return this.servos[i].us;
+    return null;
   }
 
   /** Servo angles in degrees, one per Servo object, or null when not attached. */

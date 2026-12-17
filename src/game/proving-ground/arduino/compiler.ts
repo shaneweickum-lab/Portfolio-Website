@@ -97,7 +97,7 @@ type Expr =
   | { k: "var"; name: string; line: number }
   | { k: "idx"; name: string; index: Expr; line: number }
   | { k: "call"; name: string; args: Expr[]; line: number }
-  | { k: "mcall"; obj: string; method: string; args: Expr[]; line: number }
+  | { k: "mcall"; obj: string; method: string; args: Expr[]; line: number; index?: Expr }
   | { k: "un"; op: string; e: Expr; line: number }
   | { k: "inc"; op: "++" | "--"; pre: boolean; target: Expr; line: number }
   | { k: "bin"; op: string; l: Expr; r: Expr; line: number }
@@ -144,7 +144,10 @@ class Parser {
   i = 0;
   defines = new Map<string, Tok[]>();
   includes: { name: string; line: number }[] = [];
-  objects = new Map<string, { cls: "Servo"; line: number }>();
+  objects = new Map<string, { cls: "Servo"; line: number; count: number | null; base: number }>();
+  /** Global `const` integers with constant initialisers, usable as array sizes like on a real compiler. */
+  consts = new Map<string, number>();
+  slots = 0;
   constructor(public toks: Tok[]) {}
   peek(o = 0) { return this.toks[this.i + o]; }
   line() { return (this.peek() ?? this.toks[this.toks.length - 1])?.line ?? 1; }
@@ -218,7 +221,14 @@ class Parser {
       const t = this.peek();
       if (t.t === "id" && t.v === "Servo") {
         this.next();
-        do { const name = this.ident(); this.objects.set(name, { cls: "Servo", line: t.line }); } while (this.eat(","));
+        do {
+          const name = this.ident();
+          let count: number | null = null;
+          if (this.eat("[")) { count = constValue(this.expr(), t.line, this.consts); this.want("]"); if (count < 1 || count > 12) throw new Fail(t.line, "The Servo library drives at most 12 servos on an Uno."); }
+          this.objects.set(name, { cls: "Servo", line: t.line, count, base: this.slots });
+          this.slots += count ?? 1;
+          if (this.slots > 12) throw new Fail(t.line, "The Servo library drives at most 12 servos on an Uno.");
+        } while (this.eat(","));
         this.want(";"); continue;
       }
       if (t.t === "id" && REFUSED[t.v]) throw new Fail(t.line, REFUSED[t.v]);
@@ -259,7 +269,7 @@ class Parser {
       const name = this.ident();
       const d: Decl = { k: "decl", type: ty.base, name, isStatic: ty.isStatic, isConst: ty.isConst, line };
       if (this.eat("[")) {
-        if (this.is("]")) d.size = -1; else { const e = this.expr(); d.size = constValue(e, line); }
+        if (this.is("]")) d.size = -1; else { const e = this.expr(); d.size = constValue(e, line, this.consts); }
         this.want("]");
         if (this.is("[")) throw new Fail(line, "Multi-dimensional arrays are not available.");
       }
@@ -277,6 +287,7 @@ class Parser {
       if (d.size === -1) throw new Fail(line, `Array ${name} needs a size or an initialiser list.`);
       if (d.size !== undefined && (d.size < 1 || d.size > 1024)) throw new Fail(line, `Array ${name} must have between 1 and 1024 elements.`);
       if (d.isConst && d.init === undefined) throw new Fail(line, `const ${name} needs a value.`);
+      if (d.isConst && d.size === undefined && d.init && !Array.isArray(d.init) && d.type !== "float") { try { this.consts.set(name, constValue(d.init, line, this.consts)); } catch { /* not a compile-time constant */ } }
       out.push(d);
     } while (this.eat(","));
     this.want(";");
@@ -374,7 +385,11 @@ class Parser {
       if (this.is("::")) throw new Fail(t.line, "Namespaces and static members are not available.");
       if (this.is("->")) throw new Fail(t.line, "Pointers are not available in this subset.");
       if (this.is("(")) return { k: "call", name: t.v, args: this.args(), line: t.line };
-      if (this.is("[")) { this.next(); const index = this.expr(); this.want("]"); return { k: "idx", name: t.v, index, line: t.line }; }
+      if (this.is("[")) {
+        this.next(); const index = this.expr(); this.want("]");
+        if (this.is(".")) { this.next(); const method = this.ident(); return { k: "mcall", obj: t.v, method, args: this.args(), line: t.line, index }; }
+        return { k: "idx", name: t.v, index, line: t.line };
+      }
       return { k: "var", name: t.v, line: t.line };
     }
     throw new Fail(t.line, `Unexpected "${t.v}".`);
@@ -399,12 +414,13 @@ function numLit(raw: string, line: number): Expr {
   return { k: "num", v, type, line };
 }
 
-function constValue(e: Expr, line: number): number {
+function constValue(e: Expr, line: number, consts?: Map<string, number>): number {
   const f = (x: Expr): number => {
     if (x.k === "num") return x.v;
     if (x.k === "un" && x.op === "-") return -f(x.e);
     if (x.k === "bin") { const a = f(x.l), b = f(x.r); switch (x.op) { case "+": return a + b; case "-": return a - b; case "*": return a * b; case "/": return Math.trunc(a / b); case "<<": return a << b; } }
     if (x.k === "var" && CONSTANTS[x.name] !== undefined) return CONSTANTS[x.name];
+    if (x.k === "var" && consts?.has(x.name)) return consts.get(x.name)!;
     throw new Fail(line, "This needs a constant number (array sizes and case labels must be known when the sketch compiles).");
   };
   return f(e);
@@ -528,7 +544,7 @@ class Gen {
     return {
       code: this.code, setup: starts[this.fnInfo.get("setup")!.idx], loop: starts[this.fnInfo.get("loop")!.idx],
       memory: this.memory, types: this.types, globalsBytes: this.globalsBytes,
-      functions: this.functions, objects: [...this.p.objects.keys()], includes: this.p.includes.map((x) => x.name),
+      functions: this.functions, objects: [...this.p.objects].flatMap(([n, o]) => (o.count === null ? [n] : Array.from({ length: o.count }, (_, i) => `${n}[${i}]`))), includes: this.p.includes.map((x) => x.name),
       simOnlyLines: this.simOnly, warnings: this.warnings,
     };
   }
@@ -848,9 +864,14 @@ class Gen {
       const m = SERVO[e.method];
       if (!m) throw new Fail(e.line, `Servo has no method ${e.method}(). Available: ${Object.keys(SERVO).join(", ")}.`);
       if (e.args.length < m.min || e.args.length > m.max) throw new Fail(e.line, `${e.obj}.${e.method}() takes ${m.min === m.max ? m.min : `${m.min} to ${m.max}`} argument${m.max === 1 ? "" : "s"}.`);
-      const idx = [...this.p.objects.keys()].indexOf(e.obj);
+      const o = this.p.objects.get(e.obj)!;
+      if (o.count !== null && !e.index) throw new Fail(e.line, `${e.obj} is an array of Servos; use an element such as ${e.obj}[0].${e.method}().`);
+      if (o.count === null && e.index) throw new Fail(e.line, `${e.obj} is a single Servo, not an array.`);
       for (let i = 0; i < m.max; i++) { if (e.args[i]) this.expr(e.args[i], "int16"); else this.emit("push", e.line, i === 1 ? 544 : 2400); }
-      this.emit("servo", e.line, e.method, idx, m.ret);
+      if (e.index) {
+        if (!isInt(this.expr(e.index))) throw new Fail(e.line, "An array index must be a whole number.");
+        this.emit("servo", e.line, e.method, `${o.base}:${o.count}:${e.obj}`, m.ret);
+      } else this.emit("servo", e.line, e.method, o.base, m.ret);
       return m.ret;
     }
     throw new Fail(e.line, `"${e.obj}" was not declared in this scope.`);

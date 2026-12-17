@@ -41,7 +41,7 @@ export function DebriefScene({ onRun, busy }: { onRun: (seed?: number) => void; 
   const r = run.result, m = metricsOf(r), stats = statsOf(s.blueprint);
   const rows: [string, string][] = [
     ["Outcome", r.ok ? "Goal reached" : r.cause], ["Score", String(r.score)], ["Progress", `${(r.progress * 100).toFixed(0)}%`],
-    ["Time", `${m.timeSeconds.toFixed(1)}s of ${c.limit}s`], ["Distance driven", `${m.distance.toFixed(0)} units`], ["Route efficiency", `${(m.routeEfficiency * 100).toFixed(0)}%`],
+    ["Time", `${m.timeSeconds.toFixed(1)}s of ${r.limit ?? c.limit}s`], ["Distance driven", `${m.distance.toFixed(0)} units`], ["Route efficiency", `${(m.routeEfficiency * 100).toFixed(0)}%`],
     ["Top speed", `${m.maxSpeed.toFixed(1)} u/s`], ["Energy used", `${m.energyUsed.toFixed(0)} of ${stats.capacity}`], ["Battery left", `${m.batteryLeft.toFixed(0)}%`],
     ["Integrity left", `${m.integrityLeft.toFixed(0)}%`], ["Collisions", String(m.collisions)], ...(r.board ? [["Arduino SRAM peak", `${r.board.ramPeak} of 2048 B`], ["Board", r.board.crashed ? "Crashed" : "Ran to the end"]] as [string, string][]
       : [["Peak controller load", `${m.cyclesMax} of ${stats.cycles} cycles`], ["Ticks cut off", String(m.truncatedTicks)]] as [string, string][]), ["Floors visited", String(m.floorsVisited)],
