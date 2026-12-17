@@ -568,3 +568,8 @@ html { -webkit-tap-highlight-color: transparent; }
 .threshold[data-wing="workshop"] .th-enter:hover, .threshold[data-wing="workshop"] .th-enter:focus-visible { background: rgb(94 184 178 / 0.2); box-shadow: 0 0 40px rgb(185 240 232 / 0.5), inset 0 0 22px rgb(94 184 178 / 0.2); }
 .threshold[data-wing="workshop"] .th-skip-btn:hover, .threshold[data-wing="workshop"] .th-skip-btn:focus-visible { color: #b9f0e8; }
 .threshold[data-wing="workshop"] .th-draw { stroke: #5eb8b2; filter: drop-shadow(0 0 3px rgb(185 240 232 / 0.55)); }
+
+/* The Sanctuary is an app-like space on desktop: no site footer, so its sidebar can stay in view to the very bottom. */
+@media (min-width: 1024px) {
+  body:has([data-sanctuary]) .site-footer { display: none; }
+}

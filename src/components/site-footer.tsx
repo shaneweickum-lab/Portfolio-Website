@@ -11,7 +11,7 @@ export function SiteFooter() {
   const wing = wingForPath(usePathname());
   const { tagline, links } = WING_FOOTER[wing];
   return (
-    <footer className="relative z-10 mt-32 border-t border-signal/10">
+    <footer className="site-footer relative z-10 mt-32 border-t border-signal/10">
       <div className="mx-auto max-w-6xl px-6 py-20">
         <div className="mx-auto mb-12 h-px w-16 bg-signal/40" aria-hidden />
         <div className="flex flex-col items-center gap-6 text-center">

@@ -80,7 +80,7 @@ export function PortalNav() {
 
       {/* Desktop: grouped sidebar. */}
       <aside className="hidden lg:block">
-        <nav aria-label="Sanctuary" className="sticky top-28 space-y-6">
+        <nav aria-label="Sanctuary" className="sticky top-24 space-y-6 pb-6">
           <p className="eyebrow px-3">✦ Your sanctuary</p>
           {GROUPS.map((g, gi) => (
             <div key={gi}>
