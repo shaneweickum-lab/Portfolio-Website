@@ -127,6 +127,14 @@ function Playback({ res, challengeId }: { res: RunResult; challengeId: string })
               <ul className="max-h-24 space-y-0.5 overflow-hidden text-[0.7rem] text-muted">
                 {events.slice(-4).map((e, i) => <li key={i}><span className="text-faint">{e.t.toFixed(1)}s</span> {e.text}</li>)}
               </ul>
+              {res.board && (
+                <div aria-label="Serial monitor" className="rounded border border-white/10 bg-black/40 p-1.5">
+                  <p className="text-[0.6rem] uppercase tracking-[0.2em] text-faint">Serial monitor</p>
+                  <ul className="max-h-20 space-y-0 overflow-hidden font-mono text-[0.68rem] text-signal/90">
+                    {res.board.serial.filter((l) => l.t <= t + 0.001).slice(-4).map((l, i) => <li key={i} className="truncate">{l.text}</li>)}
+                  </ul>
+                </div>
+              )}
             </div>
           )}
         </div>

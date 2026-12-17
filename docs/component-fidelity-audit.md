@@ -145,3 +145,28 @@ No part has been validated against hardware. No firmware has been compiled for a
 ## Added since approval
 
 - **Charging stations** (classic model, additive): `GenConfig.chargers` places 1 to 3 pads with their own random stream, so maps without them are unchanged (tested). A robot parked on a pad below 0.4 units/s gains 12 energy/s. The **Dock finder** is a labelled mission instrument (`dock_bearing`, `dock_dist`, `charging`). New free-play mission **Pit Stop** (small battery only, 4 checkpoints, 1 wind belt, 2 stations), calibrated in `tests/charging.test.ts`: a reference robot that charges clears most maps; the same robot without charging usually runs flat. Stations are also available in the Challenge Editor.
+- **Arduino Uno mode ("Arduino Uno (real hardware)" in the Lab).** This is the first slice of D4. A sketch written for a real Uno runs on a simulated Uno (`src/game/proving-ground/arduino/`). The robot is wired to an L298N and an HC-SR04 (default pins in `board.ts`); a bump switch is optional.
+  - **Modelled:**
+    - avr-gcc type widths and conversions (16-bit int, 32-bit long, double = float);
+    - integer truncation and wrap;
+    - real-time `delay`, `millis`, `micros` and `pulseIn`;
+    - pins that drive nothing until `pinMode(OUTPUT)`;
+    - the L298N direction and enable logic;
+    - a motor deadband;
+    - the HC-SR04 trigger (10 µs minimum) and echo timing at 343 m/s;
+    - `INPUT_PULLUP` for switches;
+    - floating inputs that read noise;
+    - Serial output that costs time at the baud rate;
+    - the Servo library taking Timer1 (no PWM on 9/10);
+    - an SRAM estimate.
+  - **Errors stricter than hardware:** array overruns and division by zero crash the simulated board. On a real Uno they silently corrupt memory instead.
+  - **Simulation only:** `ProvingGround.h` (goal beacon, dock finder) is the only non-portable part. The Lab lists every line that uses it.
+  - **Estimates, open to calibration:**
+    - per-instruction time costs (`COST` in `board.ts`);
+    - echo start delay 450 µs;
+    - HC-SR04 range 2–400 cm and a ±15° beam;
+    - motor deadband 25% duty;
+    - core RAM 184 B.
+  - **Not verified:** the compiler has not been compared against avr-gcc output. Downloading arduino-cli for that check was not permitted in this environment. Until it is checked, a real board is the reference.
+  - **Not yet supported:** String, pointers, structs, interrupts, Wire (MPU-6050), and servo-driven leg gaits. Legged robots are driven through the L298N as left and right leg pairs for now.
+  - **Tests:** `tests/arduino.test.ts`.

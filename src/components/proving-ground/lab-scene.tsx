@@ -9,6 +9,8 @@ import { SCOUT_MEM, SCOUT_SENSE } from "@/game/robotics/sim";
 import { programFingerprint } from "@/game/proving-ground/session";
 import { getStore, useSession } from "./use-session";
 import { sfx } from "./sound";
+import { STARTER_SKETCH, sketchReport } from "@/game/proving-ground/arduino/robot";
+import { ArduinoAside, SketchStatus } from "./arduino-panel";
 
 /** The Intelligence Laboratory: write the controller and see, live, whether it compiles with the hardware you installed. */
 export function LabScene({ onLaunch }: { onLaunch: () => void }) {
@@ -22,16 +24,25 @@ export function LabScene({ onLaunch }: { onLaunch: () => void }) {
   const scoutCheck = useMemo(() => (bay && bp.scoutProgram?.trim() ? compile(bp.scoutProgram, SCOUT_SENSE, SCOUT_SENSE, { role: "scout", memLimit: SCOUT_MEM }) : null), [bay, bp.scoutProgram]);
   const [note, setNote] = useState<string | null>(null);
   const [flashing, setFlashing] = useState(false);
-  const isCpp = bp.cpp !== undefined;
+  const isUno = bp.arduino !== undefined;
+  const isCpp = !isUno && bp.cpp !== undefined;
+  const report = useMemo(() => (bp.arduino !== undefined ? sketchReport(bp.arduino, bp) : null), [bp]);
   const tr = useMemo(() => (bp.cpp !== undefined ? translateCpp(bp.cpp, bp) : null), [bp]);
   const cppErrors = !tr ? [] : !tr.ok ? tr.errors : check.ok ? [] : check.errors.map((e) => ({ line: mapLine(tr.lineMap, e.line), message: e.message }));
   const onCpp = (v: string) => {
     const r = translateCpp(v, bp);
     st.set({ blueprint: { ...bp, cpp: v, program: r.ok ? r.source : bp.program }, started: true, run: null, stress: null });
   };
-  const setCppMode = (on: boolean) => {
-    if (on) { const r = translateCpp(STARTER_CPP, bp); st.set({ blueprint: { ...bp, cpp: STARTER_CPP, program: r.ok ? r.source : bp.program }, started: true, run: null, stress: null }); }
-    else { const { cpp: _drop, ...rest } = bp; void _drop; st.set({ blueprint: rest, started: true, run: null, stress: null }); }
+  const setMode = (mode: string) => {
+    const { cpp: _c, arduino: _a, ...rest } = bp; void _c; void _a;
+    if (mode === "uno") { st.set({ blueprint: { ...rest, arduino: bp.arduino ?? STARTER_SKETCH }, started: true, run: null, stress: null }); return; }
+    if (mode === "cpp") { setCppMode(true, rest); return; }
+    st.set({ blueprint: rest, started: true, run: null, stress: null });
+  };
+  const setCppMode = (on: boolean, base: typeof bp = bp) => {
+    const bp0 = base;
+    if (on) { const r = translateCpp(STARTER_CPP, bp0); st.set({ blueprint: { ...bp0, cpp: STARTER_CPP, program: r.ok ? r.source : bp0.program }, started: true, run: null, stress: null }); }
+    else { const { cpp: _drop, ...rest } = bp0; void _drop; st.set({ blueprint: rest, started: true, run: null, stress: null }); }
   };
 
   const onText = (v: string) => {
@@ -45,7 +56,7 @@ export function LabScene({ onLaunch }: { onLaunch: () => void }) {
     st.set({ blueprint: { ...bp, program: v }, started: true, run: null, stress: null });
   };
   const onBoard = s.uploaded !== null && s.uploaded === programFingerprint(bp);
-  const blocked = (isCpp ? cppErrors.length > 0 : !check.ok) || (scoutCheck !== null && !scoutCheck.ok);
+  const blocked = (isUno ? !report?.ok : isCpp ? cppErrors.length > 0 : !check.ok) || (scoutCheck !== null && !scoutCheck.ok);
   const upload = () => {
     if (flashing) return;
     if (blocked) { setNote("Fix the errors first. The robot will not accept a program that does not compile."); return; }
@@ -60,12 +71,12 @@ export function LabScene({ onLaunch }: { onLaunch: () => void }) {
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <p className="eyebrow">Controller</p>
-            <select className="field !w-auto !py-1 text-xs" value={isCpp ? "cpp" : "rs"} onChange={(e) => setCppMode(e.target.value === "cpp")} aria-label="Controller language">
-              <option value="rs">RoboScript</option><option value="cpp">Arduino C++ (subset)</option>
+            <select className="field !w-auto !py-1 text-xs" value={isUno ? "uno" : isCpp ? "cpp" : "rs"} onChange={(e) => setMode(e.target.value)} aria-label="Controller language">
+              <option value="rs">RoboScript</option><option value="cpp">Arduino C++ (simplified)</option><option value="uno">Arduino Uno (real hardware)</option>
             </select>
           </div>
           <div className="flex gap-2">
-            <button type="button" className="btn-ghost btn-sm" onClick={() => st.set({ blueprint: { ...bp, program: STARTER_PROGRAM }, started: true })}><Bot size={14} /> Starter program</button>
+            <button type="button" className="btn-ghost btn-sm" onClick={() => st.set({ blueprint: isUno ? { ...bp, arduino: STARTER_SKETCH } : { ...bp, program: STARTER_PROGRAM }, started: true })}><Bot size={14} /> {isUno ? "Starter sketch" : "Starter program"}</button>
             <button type="button" className={onBoard ? "btn-ghost btn-sm" : "btn-gold btn-sm"} disabled={flashing} onClick={upload}>
               {onBoard ? <Check size={14} /> : <Upload size={14} />} {flashing ? "Uploading…" : onBoard ? "Uploaded" : "Upload to robot"}
             </button>
@@ -75,7 +86,13 @@ export function LabScene({ onLaunch }: { onLaunch: () => void }) {
         <p role="status" className={`mb-2 text-xs ${onBoard ? "text-signal" : "text-amber-200/90"}`}>
           {flashing ? "Writing the program to the robot…" : onBoard ? "The robot holds this program." : s.uploaded === null ? "No program on the robot yet. It will not move until you upload one." : "You changed the program. The robot still holds the previous upload."}
         </p>
-        {isCpp ? (
+        {isUno ? (
+          <>
+            <textarea className="field min-h-0 w-full flex-1 resize-none font-mono text-xs leading-relaxed sm:text-sm" spellCheck={false} autoCapitalize="off" autoCorrect="off" value={bp.arduino} onChange={(e) => st.set({ blueprint: { ...bp, arduino: e.target.value }, started: true, run: null, stress: null })} aria-label="Arduino sketch" />
+            {report && <SketchStatus report={report} />}
+            {note && <p className="mt-1 text-xs text-muted">{note}</p>}
+          </>
+        ) : isCpp ? (
           <>
             <textarea className="field min-h-0 w-full flex-1 resize-none font-mono text-xs leading-relaxed sm:text-sm" spellCheck={false} autoCapitalize="off" autoCorrect="off" value={bp.cpp} onChange={(e) => onCpp(e.target.value)} aria-label="Arduino C++ controller" />
             <div className="mt-2 text-xs" role="status">
@@ -108,11 +125,13 @@ export function LabScene({ onLaunch }: { onLaunch: () => void }) {
         )}
       </div>
       <aside className="min-h-0 shrink-0 overflow-y-auto border-t border-signal/15 bg-black/25 p-4 lg:w-96 lg:border-l lg:border-t-0">
+        {isUno ? <ArduinoAside bp={bp} report={report} /> : <>
         <p className="eyebrow mb-2">Readings your hardware gives you</p>
         <p className="mb-2 text-xs text-muted">Free: {FREE_SENSE.join(", ")}.</p>
         {names.length ? <p className="flex flex-wrap gap-1.5">{names.map((n) => <code key={n} className="rounded bg-white/[0.06] px-1.5 py-0.5 text-[0.7rem] text-signal">sense.{n}</code>)}</p> : <p className="text-xs text-faint">No sensors installed. Add some in the workshop to read more.</p>}
         <p className="eyebrow mb-2 mt-5">Language reference</p>
         <pre className="whitespace-pre-wrap text-[0.7rem] leading-relaxed text-muted">{SCRIPT_REFERENCE}</pre>
+        </>}
       </aside>
     </div>
   );

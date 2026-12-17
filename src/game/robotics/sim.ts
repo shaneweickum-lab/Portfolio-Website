@@ -1,6 +1,9 @@
 /** Deterministic simulation. Same blueprint + same seed = exactly the same run, every time. */
 import { makeRng } from "./rng";
-import { CHANNELS, MEM_LIMITS, compile, runTick, type ScriptError } from "./script";
+import { CHANNELS, MEM_LIMITS, compile, runTick, type ScriptError, type TickResult } from "./script";
+import { compileSketch } from "../proving-ground/arduino/compiler";
+import { DEFAULT_WIRING, Uno, type SerialLine } from "../proving-ground/arduino/board";
+import { sketchHardwareErrors } from "../proving-ground/arduino/robot";
 import { DRIVE_PHYS, SENSORS as ALL_SENSORS, senseNamesFor, statsOf, type Blueprint } from "./parts";
 import {
   ARENA, BUTTON_R, CHARGE_MAX_SPEED, CHARGE_RATE, CHECKPOINT_R, CRATE_MASS, CRATE_R, CRUSHER_DAMAGE, GATE_OPEN_TIME, GRAB_REACH, gateRects, DRONE_R, ELEV_OPEN_TIME, ELEV_TRAVEL, GOAL_R, PAD_R, ROBOT_R, ROLLER_DAMAGE, SWEEPER_DAMAGE, beltDir,
@@ -27,6 +30,9 @@ export interface Frame { x: number; y: number; theta: number; battery: number; i
   sx?: number; sy?: number; ss?: number;
   /** 1 while charging at a station (only on maps with chargers). */
   ch?: number }
+/** The HC-SR04 hears echoes inside a cone of roughly ±15° (provisional; see the fidelity audit). Out to 4 m (40 units). */
+const ECHO_BEAM = [-15, -7.5, 0, 7.5, 15].map((d) => (d * Math.PI) / 180);
+const ECHO_MAX_UNITS = 40;
 export interface RunEvent { t: number; text: string }
 export type Cause = "goal" | "pit" | "battery" | "destroyed" | "timeout" | "cargo";
 
@@ -42,6 +48,8 @@ export interface RunResult {
   frames: Frame[];
   events: RunEvent[];
   stats: { cyclesMax: number; truncatedTicks: number; energyUsed: number; integrityLeft: number; batteryLeft: number; topSpeedSeen: number; hits: number; charged: number };
+  /** Present when an Arduino sketch drove the robot: what it printed, and how the simulated board fared. */
+  board?: { serial: SerialLine[]; crashed: string | null; ramPeak: number; notes: string[]; approxTicks: number };
 }
 export type RunOutcome = { ok: true; result: RunResult } | { ok: false; errors: string[] };
 
@@ -93,7 +101,10 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
   if (st.cost > opt.budget.cost) errors.push(`Over the cost budget: ${st.cost} of ${opt.budget.cost}.`);
   if (st.mass > opt.budget.mass) errors.push(`Over the mass limit: ${st.mass} of ${opt.budget.mass}.`);
   const allSense = ["t", "battery", "integrity", "level", ...ALL_SENSORS.flatMap((s) => s.reads)];
-  const compiled = compile(bp.program, senseNamesFor(bp), allSense, { memLimit: MEM_LIMITS[bp.cpu] ?? MEM_LIMITS.basic, grabber: bp.extras.includes("grabber"), scoutBay: bp.extras.includes("scout_bay") });
+  const sketch = bp.arduino !== undefined ? compileSketch(bp.arduino) : null;
+  if (sketch && !sketch.ok) errors.push(...sketch.errors.map((e) => `Sketch line ${e.line}: ${e.message}`));
+  if (sketch?.ok) errors.push(...sketchHardwareErrors(sketch.program, bp));
+  const compiled = compile(sketch ? "drive(0, 0);" : bp.program, senseNamesFor(bp), allSense, { memLimit: MEM_LIMITS[bp.cpu] ?? MEM_LIMITS.basic, grabber: bp.extras.includes("grabber"), scoutBay: bp.extras.includes("scout_bay") });
   if (!compiled.ok) errors.push(...compiled.errors.map((e: ScriptError) => `Line ${e.line}: ${e.message}`));
   const bay = bp.extras.includes("scout_bay");
   const scoutC = bay && bp.scoutProgram?.trim() ? compile(bp.scoutProgram, SCOUT_SENSE, SCOUT_SENSE, { role: "scout", memLimit: SCOUT_MEM }) : null;
@@ -209,6 +220,29 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
     return max;
   };
   const n = (sd: number) => (noise.next() - 0.5) * 2 * sd;
+  // The Arduino Uno, when a sketch drives the robot. 1 unit = 10 cm; bearings in degrees, positive to the right.
+  let portBump = false;
+  const board = sketch?.ok ? new Uno(sketch.program, DEFAULT_WIRING, opt.seed, {
+    echoCm: () => {
+      if (!has("ranger_front")) return null;
+      let d = ECHO_MAX_UNITS;
+      for (const a of ECHO_BEAM) d = Math.min(d, ray(th + a, ECHO_MAX_UNITS));
+      return d >= ECHO_MAX_UNITS ? null : Math.max(0, d * 10 + n(0.5));
+    },
+    bumped: () => has("bump") && portBump,
+    beacon: () => {
+      if (!has("beacon")) return null;
+      const ob = objective();
+      return { bearing: (sub(Math.atan2(ob.y - y, ob.x - x), th) * 180) / Math.PI + n(3), distCm: Math.hypot(ob.x - x, ob.y - y) * 10 + n(4) };
+    },
+    dock: () => {
+      if (!has("dock") || level !== 0 || !world.chargers.length) return null;
+      let best = Infinity, bearing = 0;
+      for (const c of world.chargers) { const d = Math.hypot(c.x - x, c.y - y); if (d < best) { best = d; bearing = sub(Math.atan2(c.y - y, c.x - x), th); } }
+      return { bearing: (bearing * 180) / Math.PI + n(2), distCm: best * 10 + n(1.5) };
+    },
+  }) : null;
+  let boardDown = false;
 
   const maxTicks = Math.round(opt.limit / DT);
   for (let tick = 0; tick < maxTicks; tick++) {
@@ -320,11 +354,19 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
         sense.door_open = gateT > 0 ? 1 : 0;
       }
     }
+    portBump = bumped === 1;
     bumped = 0;
 
     // ---- think ----
     const mainLink = bay && scout.s === 1 && Math.hypot(scout.x - x, scout.y - y) <= SCOUT_RANGE;
-    const out = runTick(compiled.body, sense, mem, st.cycles, compiled, mainLink ? chToMain.slice() : new Array<number>(CHANNELS).fill(0));
+    let out: TickResult;
+    if (board) {
+      // The board runs its sketch in real (simulated) time up to the end of this tick; the motors follow its pins.
+      board.run(Math.round((t + DT) * 1e6));
+      if (board.status.crashed && !boardDown) { boardDown = true; events.push({ t, text: `The Arduino crashed: ${board.status.crashed}` }); }
+      const m = board.motors();
+      out = { left: m.left, right: m.right, grip: 0, deploy: false, dock: false, outbox: [], cycles: 0, truncated: false };
+    } else out = runTick(compiled.body, sense, mem, st.cycles, compiled, mainLink ? chToMain.slice() : new Array<number>(CHANNELS).fill(0));
     cyclesMax = Math.max(cyclesMax, out.cycles);
     if (out.truncated) { truncated++; note(t, "trunc", "Your program ran out of cycles in a tick and was cut off. A faster computer or a shorter program helps."); }
 
@@ -575,6 +617,7 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
     result: {
       ok, cause, summary, seed: opt.seed, time, score, progress, world, frames, events,
       stats: { cyclesMax, truncatedTicks: truncated, energyUsed: used, integrityLeft: last.integrity, batteryLeft: last.battery, topSpeedSeen: topSeen, hits, charged },
+      ...(board ? { board: { serial: board.serial, crashed: board.status.crashed, ramPeak: board.status.ramPeak, notes: board.status.notes, approxTicks: board.status.approxTicks } } : {}),
     },
   };
 }
