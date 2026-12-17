@@ -2,6 +2,7 @@ import { DEFAULT_BLUEPRINT, parseBlueprint, serialize, type Blueprint } from "@/
 import { CHALLENGES, getChallenge } from "@/game/robotics/briefing";
 import type { RunResult, StressSummary } from "@/game/robotics/sim";
 import type { RunOptions } from "@/game/robotics/sim";
+import { graphErrors, graphToBlueprint, parseGraph, serializeGraph, type RobotGraph } from "./blueprint/graph";
 import { isQuality, type Quality } from "./quality";
 
 /** The places in the game. */
@@ -14,6 +15,8 @@ export interface Session {
   scene: Scene;
   challengeId: string;
   blueprint: Blueprint;
+  /** The modular build, when the player is using the assembly workshop. The blueprint is always derived from it. Null means a classic build. */
+  graph: RobotGraph | null;
   /** The last finished run (kept so Arena and Debrief show the same state). */
   run: { result: RunResult; challengeId: string } | null;
   stress: StressSummary | null;
@@ -35,7 +38,7 @@ export interface Storage2 { getItem(k: string): string | null; setItem(k: string
 
 export function initialSession(): Session {
   return {
-    scene: "menu", challengeId: CHALLENGES[0].id, blueprint: DEFAULT_BLUEPRINT, run: null, stress: null, errors: [],
+    scene: "menu", challengeId: CHALLENGES[0].id, blueprint: DEFAULT_BLUEPRINT, graph: null, run: null, stress: null, errors: [],
     quality: "medium", camera: "follow", library: [], started: false, seekTime: null,
   };
 }
@@ -65,7 +68,15 @@ export class SessionStore {
   }
 
   go(scene: Scene) { this.set({ scene }); }
-  setBlueprint(blueprint: Blueprint) { this.set({ blueprint, started: true, run: null, stress: null, errors: [] }); }
+  /** A classic (slot-based) build. Leaves modular mode. */
+  setBlueprint(blueprint: Blueprint) { this.set({ blueprint, graph: null, started: true, run: null, stress: null, errors: [] }); }
+  /** A modular build. The simulation's blueprint is derived from it; while it is not a valid robot the old blueprint stays and launching is blocked. */
+  setGraph(graph: RobotGraph) {
+    const bp = graphToBlueprint(graph, this.state.blueprint.program);
+    this.set({ graph, blueprint: bp ?? this.state.blueprint, started: true, run: null, stress: null, errors: [] });
+  }
+  /** Why the current build cannot launch, or an empty list. */
+  buildProblems(): string[] { return this.state.graph ? graphErrors(this.state.graph) : []; }
   setChallenge(challengeId: string) { this.set({ challengeId, run: null, stress: null, errors: [], started: true }); }
 
   saveToLibrary(name: string) {
@@ -93,12 +104,13 @@ export class SessionStore {
     try {
       const raw = this.storage.getItem(SESSION_KEY);
       if (raw) {
-        const j = JSON.parse(raw) as Partial<{ challengeId: string; quality: string; camera: string; library: SavedBlueprint[]; started: boolean }>;
+        const j = JSON.parse(raw) as Partial<{ challengeId: string; quality: string; camera: string; library: SavedBlueprint[]; started: boolean; graph: string }>;
         if (typeof j.challengeId === "string" && getChallenge(j.challengeId)) patch.challengeId = j.challengeId;
         if (isQuality(j.quality)) patch.quality = j.quality;
         if (j.camera === "follow" || j.camera === "orbit" || j.camera === "top" || j.camera === "iso") patch.camera = j.camera;
         if (Array.isArray(j.library)) patch.library = j.library.filter((e) => e && typeof e.id === "string" && typeof e.text === "string" && typeof e.name === "string").slice(0, 40);
         if (j.started) patch.started = true;
+        if (typeof j.graph === "string" && j.graph) { const g = parseGraph(j.graph); if (g.ok) { patch.graph = g.graph; const b = graphToBlueprint(g.graph, (patch.blueprint ?? this.state.blueprint).program); if (b) patch.blueprint = b; } }
       }
     } catch { /* corrupt data: ignore */ }
     this.state = { ...this.state, ...patch };
@@ -109,8 +121,8 @@ export class SessionStore {
     if (!this.storage) return;
     try {
       this.storage.setItem(BLUEPRINT_KEY, serialize(this.state.blueprint));
-      const { challengeId, quality, camera, library, started } = this.state;
-      this.storage.setItem(SESSION_KEY, JSON.stringify({ challengeId, quality, camera, library, started }));
+      const { challengeId, quality, camera, library, started, graph } = this.state;
+      this.storage.setItem(SESSION_KEY, JSON.stringify({ challengeId, quality, camera, library, started, graph: graph ? serializeGraph(graph) : "" }));
     } catch { /* storage full or blocked */ }
   }
 }

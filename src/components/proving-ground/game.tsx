@@ -16,6 +16,8 @@ import { LibraryScene } from "./library-scene";
 import { LaunchScene } from "./launch-scene";
 import { ArenaScene } from "./arena-scene";
 import { DebriefScene } from "./debrief-scene";
+import { blueprintToGraph } from "@/game/proving-ground/blueprint/graph";
+import { AssemblyScene } from "./assembly-scene";
 
 const STEPS: { id: Scene; label: string; Icon: typeof Home }[] = [
   { id: "mission", label: "Mission", Icon: Target },
@@ -53,6 +55,8 @@ export function ProvingGroundGame() {
 
   const launch = useCallback(async (seed?: number) => {
     const cur = st.getState();
+    const problems = st.buildProblems();
+    if (problems.length) { st.set({ scene: "launch", errors: problems, stress: null }); return; }
     st.set({ scene: "launch", errors: [], stress: null });
     setBusy(true);
     const req = runRequestOf(cur, seed ?? newSeed());
@@ -67,6 +71,8 @@ export function ProvingGroundGame() {
 
   const stress = useCallback(async () => {
     const cur = st.getState();
+    const problems = st.buildProblems();
+    if (problems.length) { st.set({ scene: "launch", errors: problems }); return; }
     setBusy(true);
     const req = runRequestOf(cur, newSeed());
     const resp = await simulate({ kind: "stress", ...req, runs: 10 });
@@ -134,7 +140,18 @@ export function ProvingGroundGame() {
       <main className="relative min-h-0 flex-1">
         {s.scene === "menu" && <MenuScene onSettings={() => setSettings(true)} />}
         {s.scene === "mission" && <MissionScene />}
-        {s.scene === "workshop" && <Workbench layout="split" bp={s.blueprint} budget={c.budget} quality={s.quality} onChange={(b) => st.setBlueprint(b)} />}
+        {s.scene === "workshop" && (
+          <div className="flex h-full min-h-0 flex-col">
+            <div className="flex shrink-0 items-center gap-1 border-b border-white/10 px-3 py-1.5 text-xs" role="tablist" aria-label="Build mode">
+              <button type="button" role="tab" aria-selected={!s.graph} onClick={() => { if (s.graph) st.setBlueprint(s.blueprint); }} className={`rounded-md px-2.5 py-1 ${!s.graph ? "bg-signal/20 text-signal" : "text-muted hover:text-foreground"}`}>Quick build</button>
+              <button type="button" role="tab" aria-selected={!!s.graph} onClick={() => { if (!s.graph) st.setGraph(blueprintToGraph(s.blueprint)); }} className={`rounded-md px-2.5 py-1 ${s.graph ? "bg-signal/20 text-signal" : "text-muted hover:text-foreground"}`}>Modular build</button>
+              <span className="ml-2 hidden text-muted sm:inline">{s.graph ? "Place every part yourself." : "Pick a part for each slot."}</span>
+            </div>
+            <div className="min-h-0 flex-1">
+              {s.graph ? <AssemblyScene /> : <Workbench layout="split" bp={s.blueprint} budget={c.budget} quality={s.quality} onChange={(b) => st.setBlueprint(b)} />}
+            </div>
+          </div>
+        )}
         {s.scene === "lab" && <LabScene onLaunch={() => launch()} />}
         {s.scene === "library" && <LibraryScene />}
         {s.scene === "launch" && <LaunchScene />}

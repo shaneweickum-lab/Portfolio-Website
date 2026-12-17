@@ -89,6 +89,8 @@ export interface Blueprint {
   sensors: string[];
   extras: string[];
   program: string;
+  /** Extra parts added by a modular (graph) build: more beams, a second battery and so on. Absent for classic builds. */
+  mods?: { cost: number; mass: number; hp: number; thrust: number; motorDraw: number; capacity: number };
 }
 
 export const DEFAULT_PROGRAM = `// runs once every tick (20 times a second)
@@ -168,11 +170,15 @@ export function statsOf(bp: Blueprint): Stats {
   const cost = all.reduce((a, p) => a + p.cost, 0);
   const mass = all.reduce((a, p) => a + p.mass, 0);
   const drive = (DRIVE_PHYS[bp.drive] ?? DRIVE_PHYS.wheels).speed;
-  const topSpeed = Math.min(6, (4.5 * mo.thrust) / mass) * drive;
+  const topSpeed = Math.min(6, (4.5 * (mo.thrust + (bp.mods?.thrust ?? 0))) / (mass + (bp.mods?.mass ?? 0))) * drive;
+  const m = bp.mods;
+  const cost2 = cost + (m?.cost ?? 0);
+  const mass2 = mass + (m?.mass ?? 0);
+  const thrust2 = mo.thrust + (m?.thrust ?? 0);
   return {
-    cost, mass, hp: ch.hp, thrust: mo.thrust, motorDraw: mo.draw * (DRIVE_PHYS[bp.drive] ?? DRIVE_PHYS.wheels).draw, capacity: ba.capacity,
+    cost: cost2, mass: mass2, hp: ch.hp + (m?.hp ?? 0), thrust: thrust2, motorDraw: mo.draw * (DRIVE_PHYS[bp.drive] ?? DRIVE_PHYS.wheels).draw + (m?.motorDraw ?? 0), capacity: ba.capacity + (m?.capacity ?? 0),
     cycles: cp.cycles, cpuDraw: cp.draw, sensorDraw: sens.reduce((a, s) => a + s.draw, 0) + (bp.extras.includes("repair") ? 0.4 : 0) + (DRIVE_PHYS[bp.drive] ?? DRIVE_PHYS.wheels).baseDraw,
-    topSpeed, accel: Math.max(0.6, Math.min(6, (mo.thrust / mass) * 1.6)),
+    topSpeed, accel: Math.max(0.6, Math.min(6, (thrust2 / mass2) * 1.6)),
   };
 }
 
