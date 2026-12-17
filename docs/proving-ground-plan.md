@@ -299,3 +299,9 @@ Security stance carried forward: controllers only ever run inside the existing w
 - `?perf` hook + `scripts/pg-perf.cjs`: reports what the arena actually submits to WebGL (draw calls, triangles) and the CPU time spent in `render()`. Measured on Lift Lobby in software GL (swiftshader, desktop Chromium): Low 32 draw calls / 34.9k triangles / 1.4 ms; Medium 31 / 40.0k / 1.6 ms; High 34 / 53.2k / 1.5 ms CPU per render. The arena renders on demand (only when something changes), so steady-state cost between frames is near zero.
 - These are NOT phone measurements. Software GL says nothing about real GPU frame time, memory or battery. Budgets for real devices remain unset until the script is run on actual phones/tablets (it works against any reachable URL with the flag on).
 - NOT built: elevator door panels, trailers, new scene families, adaptive resolution.
+
+### Graphics Batch 5 (continued) — workshop environment, exploded and x-ray views, contact shadow — BUILT
+- `geometry/workshop.ts`: a sculpted service platform (rim, floor-marking rings, heading cross, forward arrow, measuring ticks), a service gantry with lamps and storage crates replace the plain pad. The workbench adds fog and a soft contact-shadow disc under the robot.
+- Exploded view: each slot (hull, drive, motor, battery, computer, sensors, extras) eases outward along a per-slot offset (`EXPLODE`) and back. X-ray: every slot except the selected one turns translucent so the chosen part can be inspected in place. Both are chips beside the overlay chips; visual only, no effect on cost, mass or simulation.
+- Checked: unit test for the workshop mesh (valid, under 12k triangles, nothing tall inside the platform); desktop and phone screenshots with no console errors; 174 tests pass.
+- NOT built: real shadow maps / soft shadows, day-night or lighting presets, wiring and joint visualisation, animated transitions between assembly/wiring/programming views, measured phone performance.

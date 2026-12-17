@@ -195,3 +195,16 @@ test("stairs rise to full height across their footprint, conveyors and flipped w
   const cv = props.conveyorShapes(3, 8); const m = mergePart({ slot: "extras", id: "c", shapes: cv }, 2); assert.ok(m.indices.length > 0);
   for (const s of cv) { const b = shapeBounds(s); assert.ok(b.max[0] <= 1.55 && b.min[0] >= -1.55 && b.max[2] <= 4.05 && b.min[2] >= -4.05); }
 });
+
+import { EXPLODE, PLATFORM_R, workshopShapes } from "../src/game/geometry/workshop";
+test("workshop environment is valid, cheap, and keeps the platform clear for the robot", () => {
+  const sh = workshopShapes();
+  const m = mergePart({ slot: "extras", id: "w", shapes: sh }, 2);
+  assert.ok(m.indices.every((i) => i < m.positions.length / 3));
+  assert.ok(m.indices.length / 3 < 12000, `workshop triangles ${m.indices.length / 3}`);
+  for (const s of sh) { // nothing solid stands inside the platform above the floor except flat markings
+    const b = shapeBounds(s); const tall = b.max[1] > 0.05, inside = Math.hypot(Math.min(Math.abs(b.min[0]), Math.abs(b.max[0])), Math.min(Math.abs(b.min[2]), Math.abs(b.max[2]))) < PLATFORM_R - 0.1 && b.min[0] * b.max[0] <= 0 && b.min[2] * b.max[2] <= 0;
+    assert.ok(!(tall && inside), "an object towers over the robot's platform");
+  }
+  assert.deepEqual(Object.keys(EXPLODE).sort(), ["battery", "chassis", "cpu", "drive", "extras", "motor", "sensors"]);
+});

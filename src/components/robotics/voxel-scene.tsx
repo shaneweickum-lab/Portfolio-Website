@@ -11,6 +11,7 @@ import { RENDER_SETTINGS, type Quality } from "@/game/proving-ground/quality";
 import { PROPS, VOXEL, type Slot, type Vox } from "@/game/robotics/voxel";
 import type { Blueprint } from "@/game/robotics/parts";
 import * as props from "@/game/geometry/props";
+import { EXPLODE, workshopShapes } from "@/game/geometry/workshop";
 import type { Placed } from "@/game/geometry/sculpt";
 import { overlayData, type OverlayFlags } from "@/game/geometry/overlays";
 import { rockMesh } from "@/game/geometry/terrain";
@@ -149,13 +150,15 @@ export function makeOverlays(bp: Blueprint, rangeCap = Infinity) {
 }
 
 /** The workbench: orbit the robot, click a part to choose its slot. */
-export function WorkbenchView({ bp, selected, onSelect, onFail, quality, overlays }: { bp: Blueprint; selected: Slot; onSelect: (s: Slot) => void; onFail?: () => void; quality?: Quality; overlays?: OverlayFlags }) {
+export interface WorkshopView { exploded: boolean; xray: boolean }
+export function WorkbenchView({ bp, selected, onSelect, onFail, quality, overlays, view }: { bp: Blueprint; selected: Slot; onSelect: (s: Slot) => void; onFail?: () => void; quality?: Quality; overlays?: OverlayFlags; view?: WorkshopView }) {
   const host = useRef<HTMLDivElement>(null);
-  const live = useRef<{ highlight: (s: Slot) => void; overlays: (o: OverlayFlags) => void } | null>(null);
+  const live = useRef<{ highlight: (s: Slot) => void; overlays: (o: OverlayFlags) => void; view: (v: WorkshopView) => void } | null>(null);
   const ovRef = useRef(overlays);
+  const viewRef = useRef(view);
   const selRef = useRef(selected);
   const cbs = useRef({ onSelect, onFail });
-  useEffect(() => { selRef.current = selected; cbs.current = { onSelect, onFail }; ovRef.current = overlays; });
+  useEffect(() => { selRef.current = selected; cbs.current = { onSelect, onFail }; ovRef.current = overlays; viewRef.current = view; });
 
   useEffect(() => {
     const el = host.current;
@@ -175,9 +178,16 @@ export function WorkbenchView({ bp, selected, onSelect, onFail, quality, overlay
     controls.autoRotate = true; controls.autoRotateSpeed = 0.8;
     controls.addEventListener("start", () => { controls.autoRotate = false; });
 
-    const pad = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.7, 0.08, 32), new THREE.MeshLambertMaterial({ color: 0x1b2d30 }));
-    pad.position.y = -0.04;
-    scene.add(pad, new THREE.GridHelper(3.4, 17, 0x2f6a68, 0x1f3a3b));
+    // Assembly platform, floor markings, measuring edge, gantry and storage (see geometry/workshop.ts).
+    scene.add(shapesMesh(workshopShapes(), "high")); // the room is cheap and static: always full detail
+    scene.fog = new THREE.Fog(0x0e1819, 7, 16);
+    // Soft contact shadow under the robot: a radial-gradient disc (no shadow maps, so it costs one quad on every device).
+    const sh = document.createElement("canvas"); sh.width = sh.height = 64;
+    const sg = sh.getContext("2d");
+    if (sg) { const gr = sg.createRadialGradient(32, 32, 4, 32, 32, 32); gr.addColorStop(0, "rgba(0,0,0,0.55)"); gr.addColorStop(1, "rgba(0,0,0,0)"); sg.fillStyle = gr; sg.fillRect(0, 0, 64, 64); }
+    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.5), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sh), transparent: true, depthWrite: false }));
+    shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.012; scene.add(shadow);
+    scene.add(new THREE.GridHelper(3.4, 17, 0x2f6a68, 0x1f3a3b));
     const { group, meshes } = buildRobot(bp, quality);
     group.position.set(0, 0, 0);
     scene.add(group);
@@ -186,7 +196,18 @@ export function WorkbenchView({ bp, selected, onSelect, onFail, quality, overlay
     highlight(selRef.current);
     const ov = makeOverlays(bp, 2.5); group.add(ov.group);
     if (ovRef.current) ov.set(ovRef.current);
-    live.current = { highlight, overlays: ov.set };
+    // Exploded and x-ray inspection: pure presentation, eased each frame.
+    const movers = new Map<THREE.Object3D, THREE.Vector3>();
+    for (const m of meshes) { const o = m.parent === group ? m : (m.parent as THREE.Object3D); if (!movers.has(o)) movers.set(o, o.position.clone()); }
+    const slotOf = (o: THREE.Object3D) => ((o as THREE.Mesh).userData.slot ?? (o.children[0] as THREE.Mesh | undefined)?.userData.slot) as Slot;
+    let target = viewRef.current ?? { exploded: false, xray: false }, k = 0;
+    const applyXray = () => meshes.forEach((m) => { const mat = m.material as THREE.MeshLambertMaterial; const on = target.xray && m.userData.slot !== selRef.current; if (mat.transparent !== on) { mat.transparent = on; mat.needsUpdate = true; } mat.opacity = on ? 0.28 : 1; mat.depthWrite = !on; });
+    applyXray();
+    const step = () => {
+      const want = target.exploded ? 1 : 0;
+      if (Math.abs(k - want) > 0.002) { k += (want - k) * 0.18; movers.forEach((base, o) => { const e = EXPLODE[slotOf(o)] ?? [0, 0, 0]; o.position.set(base.x + e[0] * k, base.y + e[1] * k, base.z + e[2] * k); }); }
+    };
+    live.current = { highlight: (sl) => { highlight(sl); applyXray(); }, overlays: ov.set, view: (v) => { target = v; applyXray(); } };
 
     const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
     let down: { x: number; y: number } | null = null;
@@ -205,7 +226,7 @@ export function WorkbenchView({ bp, selected, onSelect, onFail, quality, overlay
     const ro = new ResizeObserver(() => { const { w, h } = resize(); camera.aspect = w / h; camera.updateProjectionMatrix(); });
     ro.observe(el);
     const { w, h } = resize(); camera.aspect = w / h; camera.updateProjectionMatrix();
-    const loop = () => { if (stop) return; controls.update(); renderer.render(scene, camera); raf = requestAnimationFrame(loop); };
+    const loop = () => { if (stop) return; controls.update(); step(); renderer.render(scene, camera); raf = requestAnimationFrame(loop); };
     loop();
     return () => {
       stop = true; cancelAnimationFrame(raf); ro.disconnect(); controls.dispose();
@@ -218,6 +239,7 @@ export function WorkbenchView({ bp, selected, onSelect, onFail, quality, overlay
 
   useEffect(() => { live.current?.highlight(selected); }, [selected]);
   useEffect(() => { if (overlays) live.current?.overlays(overlays); }, [overlays]);
+  useEffect(() => { if (view) live.current?.view(view); }, [view]);
   return <div ref={host} className="h-full w-full touch-none" role="img" aria-label="3D view of your robot. Drag to rotate, click a part to choose it." />;
 }
 
