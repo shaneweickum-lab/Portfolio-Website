@@ -81,6 +81,10 @@ export function drawArena(ctx: CanvasRenderingContext2D, res: RunResult, fi: num
     ctx.fillRect((f.cx - CRATE_R) * px, (f.cy - CRATE_R) * px, CRATE_R * 2 * px, CRATE_R * 2 * px);
     ctx.strokeRect((f.cx - CRATE_R) * px, (f.cy - CRATE_R) * px, CRATE_R * 2 * px, CRATE_R * 2 * px);
   }
+  if (f.ss !== undefined && f.ss !== 0 && f.sx !== undefined && f.sy !== undefined) {
+    ctx.strokeStyle = f.ss === 1 ? "rgba(127,209,139,0.5)" : "rgba(180,100,100,0.5)"; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(f.x * px, f.y * px); ctx.lineTo(f.sx * px, f.sy * px); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = f.ss === 1 ? "#7fd18b" : "#b46464"; ctx.beginPath(); ctx.moveTo(f.sx * px, (f.sy - 0.7) * px); ctx.lineTo((f.sx + 0.6) * px, f.sy * px); ctx.lineTo(f.sx * px, (f.sy + 0.7) * px); ctx.lineTo((f.sx - 0.6) * px, f.sy * px); ctx.closePath(); ctx.fill();
+  }
   // trail
   ctx.strokeStyle = "rgba(94,184,178,0.5)"; ctx.lineWidth = 1.5; ctx.beginPath();
   for (let i = 0; i <= fi && i < res.frames.length; i += 2) { const q = res.frames[i]; if (i === 0) ctx.moveTo(q.x * px, q.y * px); else ctx.lineTo(q.x * px, q.y * px); }

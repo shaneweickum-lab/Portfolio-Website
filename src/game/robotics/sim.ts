@@ -1,6 +1,6 @@
 /** Deterministic simulation. Same blueprint + same seed = exactly the same run, every time. */
 import { makeRng } from "./rng";
-import { MEM_LIMITS, compile, runTick, type ScriptError } from "./script";
+import { CHANNELS, MEM_LIMITS, compile, runTick, type ScriptError } from "./script";
 import { DRIVE_PHYS, SENSORS as ALL_SENSORS, senseNamesFor, statsOf, type Blueprint } from "./parts";
 import {
   ARENA, BUTTON_R, CRATE_MASS, CRATE_R, CRUSHER_DAMAGE, GATE_OPEN_TIME, GRAB_REACH, gateRects, DRONE_R, ELEV_OPEN_TIME, ELEV_TRAVEL, GOAL_R, PAD_R, ROBOT_R, ROLLER_DAMAGE, SWEEPER_DAMAGE, beltDir,
@@ -11,12 +11,18 @@ import {
 
 export const DT = 0.05;
 
+/** What the scout can read. */
+export const SCOUT_SENSE = ["t", "battery", "x", "y", "heading", "goal_bearing", "goal_dist", "pit_bearing", "pit_dist", "rock_bearing", "rock_dist", "home_bearing", "home_dist"];
+export const SCOUT_ENERGY = 45, SCOUT_SPEED = 4, SCOUT_RANGE = 25, SCOUT_DOCK = 2.5, SCOUT_CYCLES = 40, SCOUT_MEM = 8;
+
 /** One recorded tick. `lvl` is fractional while riding the elevator; `ep` is the elevator's height in levels; `eo` is 1 when its doors are open. */
 export interface Frame { x: number; y: number; theta: number; battery: number; integrity: number; l: number; r: number; lvl: number; ep: number; eo: number;
   /** Cargo crate position and whether it is being carried (only on cargo maps). */
   cx?: number; cy?: number; cc?: number;
   /** 1 when the gate's door is open (only on gate maps). */
-  go?: number }
+  go?: number;
+  /** Scout position and state: 0 docked, 1 flying, 2 out of power (only with a scout bay). */
+  sx?: number; sy?: number; ss?: number }
 export interface RunEvent { t: number; text: string }
 export type Cause = "goal" | "pit" | "battery" | "destroyed" | "timeout" | "cargo";
 
@@ -60,8 +66,12 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
   if (st.cost > opt.budget.cost) errors.push(`Over the cost budget: ${st.cost} of ${opt.budget.cost}.`);
   if (st.mass > opt.budget.mass) errors.push(`Over the mass limit: ${st.mass} of ${opt.budget.mass}.`);
   const allSense = ["t", "battery", "integrity", "level", ...ALL_SENSORS.flatMap((s) => s.reads)];
-  const compiled = compile(bp.program, senseNamesFor(bp), allSense, { memLimit: MEM_LIMITS[bp.cpu] ?? MEM_LIMITS.basic, grabber: bp.extras.includes("grabber") });
+  const compiled = compile(bp.program, senseNamesFor(bp), allSense, { memLimit: MEM_LIMITS[bp.cpu] ?? MEM_LIMITS.basic, grabber: bp.extras.includes("grabber"), scoutBay: bp.extras.includes("scout_bay") });
   if (!compiled.ok) errors.push(...compiled.errors.map((e: ScriptError) => `Line ${e.line}: ${e.message}`));
+  const bay = bp.extras.includes("scout_bay");
+  const scoutC = bay && bp.scoutProgram?.trim() ? compile(bp.scoutProgram, SCOUT_SENSE, SCOUT_SENSE, { role: "scout", memLimit: SCOUT_MEM }) : null;
+  if (scoutC && !scoutC.ok) errors.push(...scoutC.errors.map((e: ScriptError) => `Scout, line ${e.line}: ${e.message}`));
+  if (!bay && bp.scoutProgram?.trim()) errors.push("A scout program is written but no scout bay is fitted.");
   if (errors.length || !compiled.ok) return { ok: false, errors };
 
   const world = generate(opt.seed, opt.gen);
@@ -71,6 +81,9 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
   const E = { pos: el ? el.levels - 1 : 0, target: 0, dir: 0, moving: false, openT: 0 };
   let riding = false;
   let gateWasOpen = false;
+  // The scout: a small flyer launched from the bay. 0 docked, 1 flying, 2 out of power.
+  const scout = { s: 0, x: 0, y: 0, th: 0, energy: SCOUT_ENERGY, mem: {} as Record<string, number> };
+  const chToScout = new Array<number>(CHANNELS).fill(0), chToMain = new Array<number>(CHANNELS).fill(0);
   const gate = world.gate;
   let gateT = 0;
   const crate = world.crate ? { x: world.crate.x, y: world.crate.y, carried: false, lost: false } : null;
@@ -265,9 +278,55 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
     bumped = 0;
 
     // ---- think ----
-    const out = runTick(compiled.body, sense, mem, st.cycles, compiled);
+    const mainLink = bay && scout.s === 1 && Math.hypot(scout.x - x, scout.y - y) <= SCOUT_RANGE;
+    const out = runTick(compiled.body, sense, mem, st.cycles, compiled, mainLink ? chToMain.slice() : new Array<number>(CHANNELS).fill(0));
     cyclesMax = Math.max(cyclesMax, out.cycles);
     if (out.truncated) { truncated++; note(t, "trunc", "Your program ran out of cycles in a tick and was cut off. A faster computer or a shorter program helps."); }
+
+    // ---- scout and comms ----
+    if (bay) {
+      if (out.deploy && scout.s === 0) {
+        scout.s = 1; scout.x = x; scout.y = y; scout.th = th; events.push({ t, text: "Scout deployed." });
+      }
+      if (out.dock) {
+        if (scout.s !== 0 && Math.hypot(scout.x - x, scout.y - y) < SCOUT_DOCK) { scout.s = 0; scout.energy = SCOUT_ENERGY; chToMain.fill(0); chToScout.fill(0); events.push({ t, text: "Scout docked and recharged." }); }
+        else if (scout.s !== 0) note(t, "farscout", "dock() was called but the scout is more than 2.5 units away.");
+      }
+      const link = scout.s === 1 && Math.hypot(scout.x - x, scout.y - y) <= SCOUT_RANGE;
+      const scoutInbox = link ? chToScout.slice() : new Array<number>(CHANNELS).fill(0); // what the scout hears is last tick's message, and nothing when out of range
+      for (const [ch, v] of out.outbox ?? []) if (link) chToScout[ch] = v;
+      if (scout.s === 1) {
+        const sb = (px: number, py: number) => sub(Math.atan2(py - scout.y, px - scout.x), scout.th);
+        const sd = (px: number, py: number) => Math.hypot(px - scout.x, py - scout.y);
+        const near = (list: { x: number; y: number; r: number }[]) => {
+          let best: { x: number; y: number; r: number } | null = null, bd = 99;
+          for (const c of list) { const d = Math.max(0, sd(c.x, c.y) - c.r); if (d < bd && d <= 12) { bd = d; best = c; } }
+          return best ? { b: sb(best.x, best.y) + n(0.05), d: bd + n(0.3) } : { b: 0, d: 99 };
+        };
+        const pit = near(fl.pits), rock = near(fl.rocks);
+        const ss: Record<string, number> = {
+          t, battery: (scout.energy / SCOUT_ENERGY) * 100, x: scout.x + n(0.1), y: scout.y + n(0.1), heading: scout.th + n(0.01),
+          goal_bearing: sb(world.goal.x, world.goal.y) + n(0.06), goal_dist: sd(world.goal.x, world.goal.y) + n(0.4),
+          pit_bearing: pit.b, pit_dist: pit.d, rock_bearing: rock.b, rock_dist: rock.d,
+          home_bearing: sb(x, y) + n(0.04), home_dist: sd(x, y) + n(0.2),
+        };
+        let sl = 0, sr = 0;
+        if (scoutC && scoutC.ok) {
+          const so = runTick(scoutC.body, ss, scout.mem, SCOUT_CYCLES, scoutC, scoutInbox);
+          sl = so.left; sr = so.right;
+          if (link) for (const [ch, v] of so.outbox ?? []) chToMain[ch] = v;
+        }
+        const thr = (Math.abs(sl) + Math.abs(sr)) / 2;
+        scout.energy -= (0.4 + thr * 0.8) * DT;
+        if (scout.energy <= 0) { scout.s = 2; events.push({ t, text: "The scout ran out of power." }); }
+        else {
+          scout.th += ((sl - sr) / 1.4) * DT;
+          const v = ((sl + sr) / 2) * SCOUT_SPEED;
+          scout.x = Math.max(0.3, Math.min(ARENA.w - 0.3, scout.x + Math.cos(scout.th) * v * DT));
+          scout.y = Math.max(0.3, Math.min(ARENA.h - 0.3, scout.y + Math.sin(scout.th) * v * DT));
+        }
+      }
+    }
 
     // ---- grabber ----
     if (crate && out.grip !== 0) {
@@ -419,7 +478,7 @@ export function runChallenge(bp: Blueprint, opt: RunOptions): RunOutcome {
       }
     }
 
-    frames.push({ x, y, theta: th, lvl: riding ? E.pos : level, ep: E.pos, eo: doorOpen(elevLevel()) ? 1 : 0, battery: Math.max(0, (energy / st.capacity) * 100), integrity: Math.max(0, (hp / st.hp) * 100), l: out.left, r: out.right , ...(crate ? { cx: crate.x, cy: crate.y, cc: crate.carried ? 1 : 0 } : {}), ...(gate ? { go: gateT > 0 ? 1 : 0 } : {})});
+    frames.push({ x, y, theta: th, lvl: riding ? E.pos : level, ep: E.pos, eo: doorOpen(elevLevel()) ? 1 : 0, battery: Math.max(0, (energy / st.capacity) * 100), integrity: Math.max(0, (hp / st.hp) * 100), l: out.left, r: out.right , ...(crate ? { cx: crate.x, cy: crate.y, cc: crate.carried ? 1 : 0 } : {}), ...(gate ? { go: gateT > 0 ? 1 : 0 } : {}), ...(bay ? { sx: scout.s === 0 ? x : scout.x, sy: scout.s === 0 ? y : scout.y, ss: scout.s } : {})});
     const gd = Math.hypot(x - world.goal.x, y - world.goal.y);
     minGoal = Math.min(minGoal, gd);
     if (level === maxLevel) bestXY[maxLevel] = Math.min(bestXY[maxLevel] ?? Infinity, gd);

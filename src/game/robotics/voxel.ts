@@ -126,6 +126,7 @@ export function robotParts(bp: Blueprint): RobotPart[] {
     bumper: [...box(front + 2, yb, hz0 - 1, 1, 2, wid + 2, 0xb03030), ...box(hx0 - 2, yb, hz0 - 1, 1, 2, wid + 2, 0xb03030)],
     repair: [...box(hx0 + len - 8, top, 3, 3, 1, 1, 0x66ff99), ...box(hx0 + len - 7, top, 2, 1, 1, 3, 0x66ff99)],
     grabber: [...box(front + 1, yb + 1, hz0 + 1, 2, 1, 1, 0xc0c4cc), ...box(front + 1, yb + 1, hz0 + wid - 2, 2, 1, 1, 0xc0c4cc), ...box(front, yb + 1, hz0 + 1, 1, 2, wid - 2, 0x8a8f99)],
+    scout_bay: [...box(hx0 + len - 8, top, hz0 + 1, 5, 1, wid - 2, 0x3a4150), ...box(hx0 + len - 7, top + 1, 2, 3, 1, 3, 0x7fd18b), ...box(hx0 + len - 8, top + 1, 1, 1, 1, 1, 0x3a3f46), ...box(hx0 + len - 4, top + 1, 1, 1, 1, 1, 0x3a3f46), ...box(hx0 + len - 8, top + 1, 5, 1, 1, 1, 0x3a3f46), ...box(hx0 + len - 4, top + 1, 5, 1, 1, 1, 0x3a3f46)],
     ballast: box(hx0 + len - 6, top, 3, 4, 3, 4, 0x555a63),
   };
   const ev = bp.extras.flatMap((id) => extra[id] ?? []);
