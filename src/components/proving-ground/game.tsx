@@ -1,0 +1,148 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import { ClipboardList, Cpu, Dices, FlaskConical, Home, Maximize2, Minimize2, Rocket, Settings, Target, Wrench, X, Box } from "lucide-react";
+import { simulate } from "@/game/proving-ground/sim-client";
+import { runRequestOf, type Scene } from "@/game/proving-ground/session";
+import { QUALITIES, type Quality } from "@/game/proving-ground/quality";
+import { CHALLENGES, getChallenge } from "@/game/robotics/briefing";
+import { Workbench } from "@/components/robotics/workbench";
+import { getStore, useSession } from "./use-session";
+import { MenuScene } from "./menu-scene";
+import { MissionScene } from "./mission-scene";
+import { LabScene } from "./lab-scene";
+import { LibraryScene } from "./library-scene";
+import { LaunchScene } from "./launch-scene";
+import { ArenaScene } from "./arena-scene";
+import { DebriefScene } from "./debrief-scene";
+
+const STEPS: { id: Scene; label: string; Icon: typeof Home }[] = [
+  { id: "mission", label: "Mission", Icon: Target },
+  { id: "workshop", label: "Workshop", Icon: Wrench },
+  { id: "lab", label: "Laboratory", Icon: FlaskConical },
+  { id: "arena", label: "Arena", Icon: Box },
+  { id: "debrief", label: "Debrief", Icon: ClipboardList },
+];
+
+const newSeed = () => 1 + Math.floor(Math.random() * 999999);
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** The whole game in one full-viewport shell. Every scene reads and writes the same session. */
+export function ProvingGroundGame() {
+  const s = useSession();
+  const st = getStore();
+  const [busy, setBusy] = useState(false);
+  const [settings, setSettings] = useState(false);
+  const [full, setFull] = useState(false);
+
+  useEffect(() => { st.load(); }, [st]);
+  useEffect(() => {
+    // The game owns the viewport: no page scrolling underneath it.
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onFs = () => setFull(!!document.fullscreenElement);
+    document.addEventListener("fullscreenchange", onFs);
+    return () => { document.body.style.overflow = prev; document.removeEventListener("fullscreenchange", onFs); };
+  }, []);
+
+  const toggleFull = async () => {
+    try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); } catch { /* not supported here */ }
+  };
+  const canFull = typeof document !== "undefined" && !!document.documentElement.requestFullscreen;
+
+  const launch = useCallback(async (seed?: number) => {
+    const cur = st.getState();
+    st.set({ scene: "launch", errors: [], stress: null });
+    setBusy(true);
+    const req = runRequestOf(cur, seed ?? newSeed());
+    const [resp] = await Promise.all([simulate({ kind: "run", ...req }), sleep(2100)]);
+    setBusy(false);
+    if (resp.kind !== "run") return;
+    if (resp.outcome.ok) {
+      const patch = { run: { result: resp.outcome.result, challengeId: cur.challengeId }, started: true, errors: [] as string[] };
+      st.set(st.getState().scene === "launch" ? { ...patch, scene: "arena" } : patch);
+    } else st.set({ errors: resp.outcome.errors });
+  }, [st]);
+
+  const stress = useCallback(async () => {
+    const cur = st.getState();
+    setBusy(true);
+    const req = runRequestOf(cur, newSeed());
+    const resp = await simulate({ kind: "stress", ...req, runs: 10 });
+    setBusy(false);
+    if (resp.kind !== "stress") return;
+    if ("errors" in resp.outcome) st.set({ scene: "launch", errors: resp.outcome.errors });
+    else st.set({ stress: resp.outcome });
+  }, [st]);
+
+  const c = getChallenge(s.challengeId) ?? CHALLENGES[0];
+  const inMenu = s.scene === "menu";
+  const hasRun = !!s.run;
+  const disabled = (id: Scene) => (id === "arena" || id === "debrief") && !hasRun;
+
+  const stepper = (cls: string, btn: (active: boolean, off: boolean) => string, labelCls = "") => (
+    <nav aria-label="Game scenes" className={cls}>
+      {STEPS.map(({ id, label, Icon }) => (
+        <button key={id} type="button" disabled={disabled(id)} aria-current={s.scene === id ? "page" : undefined} onClick={() => st.go(id)} className={btn(s.scene === id, disabled(id))}>
+          <Icon size={16} aria-hidden /> <span className={labelCls}>{label}</span>
+        </button>
+      ))}
+    </nav>
+  );
+
+  return (
+    <div data-wing="workshop" className="fixed inset-0 z-[80] flex flex-col overflow-hidden overscroll-none bg-[#050b0c] text-foreground" style={{ paddingTop: "env(safe-area-inset-top)" }}>
+      <header className="flex h-12 shrink-0 items-center gap-2 border-b border-signal/15 bg-black/40 px-2 sm:px-3">
+        <button type="button" onClick={() => st.go("menu")} className="flex min-h-10 items-center gap-2 rounded-lg px-2 text-sm hover:bg-white/[0.05]" aria-label="Main menu">
+          <Cpu size={18} className="text-signal" aria-hidden />
+          <span className={`whitespace-nowrap font-display text-base sm:text-lg ${inMenu ? "" : "hidden sm:inline"}`}>The Proving Ground</span>
+        </button>
+        {!inMenu && stepper("ml-2 hidden items-center gap-1 md:flex", (a, off) => `flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-xs transition ${a ? "bg-signal/20 text-foreground" : "text-muted hover:text-foreground"} ${off ? "opacity-30" : ""}`)}
+        <span className="flex-1" />
+        {!inMenu && s.scene !== "launch" && s.scene !== "arena" && (
+          <>
+            <span className="hidden text-xs text-muted lg:block">{c.name}</span>
+            <button type="button" className="btn-ghost btn-sm" disabled={busy} onClick={stress}><Dices size={14} /> <span className="hidden sm:inline">Stress ×10</span></button>
+            <button type="button" className="btn-gold btn-sm" disabled={busy} onClick={() => launch()}><Rocket size={14} /> Launch</button>
+          </>
+        )}
+        <button type="button" onClick={() => setSettings((v) => !v)} aria-expanded={settings} aria-label="Settings" className="flex h-10 w-10 items-center justify-center rounded-lg text-muted hover:bg-white/[0.05] hover:text-foreground"><Settings size={18} /></button>
+        <Link href="/workshop/play" aria-label="Leave the game" className="flex h-10 w-10 items-center justify-center rounded-lg text-muted hover:bg-white/[0.05] hover:text-foreground"><X size={18} /></Link>
+      </header>
+
+      {settings && (
+        <div className="absolute right-2 top-14 z-10 w-64 rounded-xl border border-signal/25 bg-[#0b1415] p-4 shadow-2xl" role="dialog" aria-label="Settings">
+          <p className="eyebrow mb-2">Graphics quality</p>
+          <div className="grid grid-cols-3 gap-1">
+            {QUALITIES.map((q: Quality) => (
+              <button key={q} type="button" aria-pressed={s.quality === q} onClick={() => st.set({ quality: q })} className={`rounded-lg border px-2 py-1.5 text-xs capitalize ${s.quality === q ? "border-signal bg-signal/20 text-foreground" : "border-signal/25 text-muted"}`}>{q}</button>
+            ))}
+          </div>
+          <p className="mt-2 text-[0.7rem] leading-snug text-faint">Changes only how the scene is drawn. Missions play out exactly the same at every setting.</p>
+          {canFull && <button type="button" onClick={toggleFull} className="btn-ghost btn-sm mt-3 w-full">{full ? <Minimize2 size={14} /> : <Maximize2 size={14} />} {full ? "Exit fullscreen" : "Fullscreen"}</button>}
+        </div>
+      )}
+
+      {s.stress && s.scene !== "launch" && (
+        <div role="status" className="absolute left-1/2 top-14 z-10 flex -translate-x-1/2 items-center gap-3 rounded-xl border border-signal/40 bg-[#0b1415] px-4 py-2 text-sm shadow-xl">
+          <span><b>{s.stress.wins} of {s.stress.runs}</b> maps cleared · average score {s.stress.avgScore} · {Object.entries(s.stress.causes).map(([k, v]) => `${k} ${v}`).join(", ")}</span>
+          <button type="button" aria-label="Dismiss" onClick={() => st.set({ stress: null })} className="text-muted hover:text-foreground"><X size={14} /></button>
+        </div>
+      )}
+
+      <main className="relative min-h-0 flex-1">
+        {s.scene === "menu" && <MenuScene onSettings={() => setSettings(true)} />}
+        {s.scene === "mission" && <MissionScene />}
+        {s.scene === "workshop" && <Workbench layout="split" bp={s.blueprint} budget={c.budget} quality={s.quality} onChange={(b) => st.setBlueprint(b)} />}
+        {s.scene === "lab" && <LabScene onLaunch={() => launch()} />}
+        {s.scene === "library" && <LibraryScene />}
+        {s.scene === "launch" && <LaunchScene />}
+        {s.scene === "arena" && <ArenaScene />}
+        {s.scene === "debrief" && <DebriefScene busy={busy} onRun={(seed) => launch(seed)} />}
+      </main>
+
+      {!inMenu && stepper("grid shrink-0 grid-cols-5 border-t border-signal/15 bg-black/50 pb-[env(safe-area-inset-bottom)] md:hidden", (a, off) => `flex min-h-14 flex-col items-center justify-center gap-0.5 text-[0.65rem] ${a ? "text-signal" : "text-muted"} ${off ? "opacity-30" : ""}`)}
+    </div>
+  );
+}

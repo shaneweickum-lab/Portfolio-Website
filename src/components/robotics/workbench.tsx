@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Check } from "lucide-react";
 import { BATTERIES, CHASSIS, CPUS, DRIVES, EXTRAS, MOTORS, SENSORS, statsOf, type Blueprint, type Part } from "@/game/robotics/parts";
 import type { Slot } from "@/game/robotics/voxel";
+import type { Quality } from "@/game/proving-ground/quality";
 
 const WorkbenchView = dynamic(() => import("./voxel-scene").then((m) => m.WorkbenchView), {
   ssr: false,
@@ -23,7 +24,7 @@ const SLOTS: SlotDef[] = [
 ];
 
 /** A KSP-style workbench: orbit the 3D robot, click a part (or a tab) and pick what goes in that slot. */
-export function Workbench({ bp, budget, onChange }: { bp: Blueprint; budget: { cost: number; mass: number }; onChange: (b: Blueprint) => void }) {
+export function Workbench({ bp, budget, onChange, layout = "stack", quality }: { bp: Blueprint; budget: { cost: number; mass: number }; onChange: (b: Blueprint) => void; layout?: "stack" | "split"; quality?: Quality }) {
   const [slot, setSlot] = useState<Slot>("chassis");
   const [fail, setFail] = useState(false);
   const st = statsOf(bp);
@@ -44,17 +45,20 @@ export function Workbench({ bp, budget, onChange }: { bp: Blueprint; budget: { c
   for (const id of bp.sensors) { const p = look(SENSORS, id); if (p) bom.push({ name: p.label, cost: p.cost, mass: p.mass }); }
   for (const id of bp.extras) { const p = look(EXTRAS, id); if (p) bom.push({ name: p.label, cost: p.cost, mass: p.mass }); }
 
-  return (
+  const split = layout === "split";
+  const view = !fail ? (
+    <div className={split ? "h-full w-full overflow-hidden" : "h-64 overflow-hidden rounded-xl border border-signal/15 sm:h-72"}>
+      <WorkbenchView bp={bp} selected={slot} onSelect={setSlot} onFail={() => setFail(true)} quality={quality} />
+    </div>
+  ) : null;
+  const header = (
+    <div className="flex items-center justify-between gap-4">
+      <p className="eyebrow">Workbench</p>
+      <p className={`text-xs ${over ? "text-red-400" : "text-muted"}`}>Cost {st.cost}/{budget.cost} · Mass {st.mass}/{budget.mass} kg</p>
+    </div>
+  );
+  const panel = (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <p className="eyebrow">Workbench</p>
-        <p className={`text-xs ${over ? "text-red-400" : "text-muted"}`}>Cost {st.cost}/{budget.cost} · Mass {st.mass}/{budget.mass} kg</p>
-      </div>
-      {!fail && (
-        <div className="h-64 overflow-hidden rounded-xl border border-signal/15 sm:h-72">
-          <WorkbenchView bp={bp} selected={slot} onSelect={setSlot} onFail={() => setFail(true)} />
-        </div>
-      )}
       <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Robot slots">
         {SLOTS.map((s) => (
           <button key={s.id} type="button" role="tab" aria-selected={slot === s.id} onClick={() => setSlot(s.id)}
@@ -89,6 +93,24 @@ export function Workbench({ bp, budget, onChange }: { bp: Blueprint; budget: { c
           <tbody>{bom.map((r, i) => <tr key={i}><td className="py-0.5">{r.name}</td><td>{r.cost}</td><td>{r.mass}</td></tr>)}</tbody>
         </table>
       </details>
+    </div>
+  );
+  if (split) {
+    return (
+      <div className="flex h-full min-h-0 flex-col lg:flex-row">
+        <div className="relative h-[38%] min-h-[14rem] shrink-0 lg:h-full lg:min-h-0 lg:flex-1">
+          {view}
+          <div className="pointer-events-none absolute left-3 top-3 rounded-lg bg-black/40 px-3 py-1.5 backdrop-blur-sm">{header}</div>
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto border-t border-signal/15 bg-black/25 p-4 lg:w-[26rem] lg:flex-none lg:border-l lg:border-t-0">{panel}</div>
+      </div>
+    );
+  }
+  return (
+    <div className="space-y-4">
+      {header}
+      {view}
+      {panel}
     </div>
   );
 }

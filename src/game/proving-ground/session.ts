@@ -5,7 +5,7 @@ import type { RunOptions } from "@/game/robotics/sim";
 import { isQuality, type Quality } from "./quality";
 
 /** The places in the game. */
-export type Scene = "menu" | "mission" | "workshop" | "lab" | "launch" | "arena" | "debrief";
+export type Scene = "menu" | "mission" | "workshop" | "lab" | "library" | "launch" | "arena" | "debrief";
 export type CameraMode = "follow" | "orbit" | "top" | "iso";
 
 export interface SavedBlueprint { id: string; name: string; text: string; savedAt: number }
@@ -23,6 +23,8 @@ export interface Session {
   library: SavedBlueprint[];
   /** True once the player has done something worth continuing from. */
   started: boolean;
+  /** When set, the Arena opens its replay at this time (seconds), e.g. from a Debrief event. */
+  seekTime: number | null;
 }
 
 /** Where the game's text lives on the device. The blueprint key is shared with the earlier Proving Ground page. */
@@ -34,7 +36,7 @@ export interface Storage2 { getItem(k: string): string | null; setItem(k: string
 export function initialSession(): Session {
   return {
     scene: "menu", challengeId: CHALLENGES[0].id, blueprint: DEFAULT_BLUEPRINT, run: null, stress: null, errors: [],
-    quality: "medium", camera: "follow", library: [], started: false,
+    quality: "medium", camera: "follow", library: [], started: false, seekTime: null,
   };
 }
 

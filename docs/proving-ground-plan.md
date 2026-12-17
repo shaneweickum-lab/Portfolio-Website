@@ -1,6 +1,6 @@
 # The Proving Ground: audit and proposed plan
 
-Status: **proposal, awaiting approval. No game code has been changed for this.**
+Status: **approved.** Decisions: spike Rapier in Phase 2; Batch 1 as scoped below; free mission feed for the goal vector. **Batch 1 delivered** (see the bottom of this file).
 
 ## 1. Audit of what exists today
 
@@ -112,3 +112,11 @@ Not in Batch 1: new components, new physics, RoboScript changes, multi-robot, MC
 ## 7. Dependencies
 
 Likely new: a physics engine (decision 1), IndexedDB wrapper (small), nothing for the shell. `three` is already present. No new paid services or accounts.
+
+## 8. Batch 1 delivery notes
+
+Delivered: fullscreen route `/proving-ground` (flag-gated, no site chrome), one session store shared by all scenes, scene flow (menu, mission, workshop, laboratory, library, launch, arena, debrief), simulation in a Web Worker with main-thread fallback, graphics tiers that cannot reach the simulation (tested), touch/phone layouts with a bottom scene dock, debrief metrics and timeline replay, local blueprint library. 81 tests pass.
+
+Found and fixed along the way: RoboScript resolved names like `constructor` and `toString` through JavaScript's built-in object lookups; those names are now reserved and lookups use own-property checks.
+
+Not yet done from the Batch 1 list: PWA install prompt specific to the game route (the site manifest already applies), measured performance budgets and low-end device testing (needed before any compatibility claim), IndexedDB (localStorage is used for now), a guided first-robot flow. The Sandbox, Engineering Academy, Certification Trials and Research Laboratory tiles are placeholders marked "Opening in time."

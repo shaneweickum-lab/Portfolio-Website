@@ -1,0 +1,56 @@
+"use client";
+
+import { useState } from "react";
+import { Check, Copy, Wrench } from "lucide-react";
+import { CHALLENGES, aiPrompt, getChallenge } from "@/game/robotics/briefing";
+import { getStore, useSession } from "./use-session";
+
+/** Mission Control: the contract only. Nothing about where things are. */
+export function MissionScene() {
+  const s = useSession();
+  const st = getStore();
+  const c = getChallenge(s.challengeId) ?? CHALLENGES[0];
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(aiPrompt()); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* clipboard blocked */ }
+  };
+  return (
+    <div className="flex h-full min-h-0 flex-col md:flex-row">
+      <nav aria-label="Missions" className="flex shrink-0 gap-2 overflow-x-auto border-b border-signal/15 p-3 md:w-64 md:flex-col md:overflow-y-auto md:border-b-0 md:border-r">
+        {CHALLENGES.map((x, i) => (
+          <button key={x.id} type="button" onClick={() => st.setChallenge(x.id)} aria-current={x.id === c.id ? "true" : undefined}
+            className={`shrink-0 rounded-xl border px-3 py-2 text-left text-sm transition md:w-full ${x.id === c.id ? "border-signal bg-signal/15 text-foreground" : "border-signal/20 text-muted hover:text-foreground"}`}>
+            <span className="block text-[0.65rem] uppercase tracking-[0.2em] text-faint">Mission {i + 1}</span>
+            {x.name}
+          </button>
+        ))}
+      </nav>
+      <div className="min-h-0 flex-1 overflow-y-auto p-5 sm:p-8">
+        <div className="mx-auto max-w-3xl">
+          <p className="eyebrow mb-1">Mission briefing</p>
+          <h2 className="font-display text-3xl text-foreground sm:text-4xl">{c.name}</h2>
+          <p className="mt-1 text-sm italic text-muted">{c.tagline}</p>
+          <p className="mt-4 text-sm leading-relaxed text-muted">{c.story}</p>
+          <div className="mt-5 grid grid-cols-3 gap-3 text-center">
+            {[["Time limit", `${c.limit}s`], ["Cost budget", String(c.budget.cost)], ["Mass limit", `${c.budget.mass} kg`]].map(([k, v]) => (
+              <div key={k} className="rounded-xl border border-signal/20 p-3"><p className="text-[0.65rem] uppercase tracking-[0.2em] text-faint">{k}</p><p className="font-display text-xl text-foreground">{v}</p></div>
+            ))}
+          </div>
+          <div className="mt-6 grid gap-5 text-sm sm:grid-cols-3">
+            {([["Hazards", c.intel.hazards], ["Moving terrain", c.intel.terrain], ["Moving objects", c.intel.objects]] as const).map(([h, items]) => (
+              <div key={h}>
+                <p className="eyebrow mb-1">{h}</p>
+                {items.length ? <ul className="space-y-1.5 text-xs leading-relaxed text-muted">{items.map((i) => <li key={i}>{i}</li>)}</ul> : <p className="text-xs text-faint">None.</p>}
+              </div>
+            ))}
+          </div>
+          <p className="mt-6 text-xs text-faint">You are never shown the map in advance. A new one is generated every launch, so design for any layout. The AI copy holds only the rules and the RoboScript structure: describe this mission to your AI in your own words.</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <button type="button" className="btn-gold" onClick={() => st.go("workshop")}><Wrench size={16} /> Enter the workshop</button>
+            <button type="button" className="btn-ghost" onClick={copy}>{copied ? <Check size={16} /> : <Copy size={16} />} Copy the rules for my AI</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

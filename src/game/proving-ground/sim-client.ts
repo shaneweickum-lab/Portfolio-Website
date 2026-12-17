@@ -1,5 +1,6 @@
 import { handleRequest, type SimRequest, type SimResponse } from "./protocol";
 
+type Job = Omit<Extract<SimRequest, { kind: "run" }>, "id"> | Omit<Extract<SimRequest, { kind: "stress" }>, "id">;
 type Pending = { resolve: (r: SimResponse) => void; reject: (e: unknown) => void };
 
 let worker: Worker | null = null;
@@ -30,7 +31,7 @@ function getWorker(): Worker | null {
 }
 
 /** Runs a simulation in a Web Worker so the interface stays responsive; falls back to the main thread if workers are unavailable. */
-export async function simulate(req: Omit<SimRequest, "id">): Promise<SimResponse> {
+export async function simulate(req: Job): Promise<SimResponse> {
   const id = nextId++;
   const full = { ...req, id } as SimRequest;
   const w = getWorker();
