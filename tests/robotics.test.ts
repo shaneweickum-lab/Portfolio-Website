@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { DEFAULT_BLUEPRINT, parseBlueprint, serialize, statsOf, type Blueprint } from "../src/game/robotics/parts";
+import { DEFAULT_BLUEPRINT, STARTER_BLUEPRINT, validate, parseBlueprint, serialize, statsOf, type Blueprint } from "../src/game/robotics/parts";
 import { compile, runTick } from "../src/game/robotics/script";
 import { generate, routeExists } from "../src/game/robotics/world";
 import { runChallenge, stressTest } from "../src/game/robotics/sim";
@@ -117,5 +117,15 @@ describe("Helpful errors", () => {
   it("explains what to do when a whole blueprint is pasted as the program", () => {
     const c = compile("chassis: light\nmotor: small", [], []);
     assert.ok(!c.ok && c.errors[0].line === 1 && c.errors[0].message.includes("Load pasted blueprint"));
+  });
+});
+
+describe("Starter robot", () => {
+  it("fits the Tidal Crossing budget and clears most maps", () => {
+    const c = CHALLENGES[0];
+    assert.deepEqual(validate(STARTER_BLUEPRINT, c.budget), []);
+    const s = stressTest(STARTER_BLUEPRINT, { seed: 900, limit: c.limit, gen: c.gen, budget: c.budget }, 40);
+    assert.ok(!("errors" in s));
+    if (!("errors" in s)) assert.ok(s.wins >= 24, `wins ${s.wins}/40`);
   });
 });

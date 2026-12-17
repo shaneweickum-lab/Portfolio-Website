@@ -90,6 +90,35 @@ export const DEFAULT_BLUEPRINT: Blueprint = {
   program: DEFAULT_PROGRAM,
 };
 
+/** A working example for Tidal Crossing. It clears most maps but fails on some, which leaves room to improve it. */
+export const STARTER_PROGRAM = `// Steer toward the goal beacon at full speed.
+let turn = clamp(sense.goal_bearing * 1.5, -1, 1);
+let speed = 1;
+if (mem.hold > 0) {
+  // Committed to dodging: keep turning the same way for a moment.
+  mem.hold = mem.hold - 1;
+  turn = mem.dir;
+  speed = 0.6;
+} else {
+  // Something solid ahead, or a pit: pick a side and commit.
+  if (sense.front < 4 || sense.ahead == PIT) {
+    if (sense.goal_bearing > 0) { mem.dir = 1; } else { mem.dir = -1; }
+    mem.hold = 10;
+  }
+}
+drive(clamp(speed + turn * 0.5, -1, 1), clamp(speed - turn * 0.5, -1, 1));`;
+
+export const STARTER_BLUEPRINT: Blueprint = {
+  chassis: "light",
+  drive: "wheels",
+  motor: "medium",
+  battery: "medium",
+  cpu: "fast",
+  sensors: ["ranger_front", "ground", "beacon"],
+  extras: ["float"],
+  program: STARTER_PROGRAM,
+};
+
 const find = <T extends Part>(list: T[], id: string) => list.find((p) => p.id === id);
 
 export interface Stats {

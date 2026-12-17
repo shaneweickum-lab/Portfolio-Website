@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Check, Copy, Dices, Pause, Play, RotateCcw, Zap } from "lucide-react";
+import { Bot, Check, Copy, Dices, Pause, Play, RotateCcw, Zap } from "lucide-react";
 import {
-  BATTERIES, CHASSIS, CPUS, DEFAULT_BLUEPRINT, DRIVES, EXTRAS, MOTORS, SENSORS, parseBlueprint, serialize, statsOf,
+  BATTERIES, CHASSIS, CPUS, DEFAULT_BLUEPRINT, DRIVES, STARTER_BLUEPRINT, EXTRAS, MOTORS, SENSORS, parseBlueprint, serialize, statsOf,
   type Blueprint, type Part,
 } from "@/game/robotics/parts";
 import { CHALLENGES, aiPrompt, getChallenge } from "@/game/robotics/briefing";
@@ -95,6 +95,7 @@ export function ProvingGround() {
   const [speed, setSpeed] = useState(2);
   const [seedText, setSeedText] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
+  const [resetNote, setResetNote] = useState<string | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const challenge = getChallenge(cid) ?? CHALLENGES[0];
   const st = useMemo(() => statsOf(bp), [bp]);
@@ -238,8 +239,10 @@ export function ProvingGround() {
             <p className="eyebrow mb-2">Copy and paste</p>
             <div className="mb-3 flex flex-wrap gap-2">
               <button type="button" className="btn-ghost btn-sm" onClick={() => copy("bp", serialize(bp))}>{copied === "bp" ? <Check size={14} /> : <Copy size={14} />} Copy my blueprint</button>
-              <button type="button" className="btn-ghost btn-sm" onClick={() => { setBp(DEFAULT_BLUEPRINT); }}><RotateCcw size={14} /> Reset</button>
+              <button type="button" className="btn-ghost btn-sm" onClick={() => { setBp(STARTER_BLUEPRINT); setResetNote("Loaded the starter robot (built for Tidal Crossing)."); }}><Bot size={14} /> Load starter robot</button>
+              <button type="button" className="btn-ghost btn-sm" onClick={() => { setBp(DEFAULT_BLUEPRINT); setResetNote(null); }}><RotateCcw size={14} /> Reset</button>
             </div>
+            {resetNote && <p className="mb-3 text-xs text-muted">{resetNote} It clears most Tidal Crossing maps but not all, so try Run challenge and Stress test, then improve it.</p>}
             <textarea className="field h-32 w-full font-mono text-xs" spellCheck={false} placeholder="Paste a blueprint here (from your AI or a friend), then press Load." value={importText} onChange={(e) => setImportText(e.target.value)} />
             <button type="button" className="btn-gold btn-sm mt-2" disabled={!importText.trim()} onClick={doImport}>Load pasted blueprint</button>
             {importErrors.length > 0 && <ul role="alert" className="mt-3 space-y-1 text-xs text-red-400">{importErrors.map((e) => <li key={e}>{e}</li>)}</ul>}
