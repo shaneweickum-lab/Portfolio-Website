@@ -29,10 +29,13 @@ export interface DiveViewOptions {
   /** Every frame of the dive and the index being shown, for the trail, facing and bubbles. */
   frames: AbyssFrame[];
   index: number;
+  /** Set false for a clean picture (title screens): no overview strip, no depth scale. */
+  hud?: boolean;
 }
 
 export function drawDive(ctx: CanvasRenderingContext2D, w: AbyssWorld, f: AbyssFrame, width: number, height: number, o: DiveViewOptions) {
-  const mapW = Math.max(64, Math.round(width * 0.15));
+  const hud = o.hud !== false;
+  const mapW = hud ? Math.max(64, Math.round(width * 0.15)) : 0;
   const vw = width - mapW;
   const span = vw < 500 ? 60 : 90, s = vw / span;
   const cx = clamp(f.x, span / 2, Math.max(span / 2, w.width - span / 2));
@@ -214,6 +217,7 @@ export function drawDive(ctx: CanvasRenderingContext2D, w: AbyssWorld, f: AbyssF
   ctx.fillStyle = vg; ctx.fillRect(0, 0, vw, height);
 
   // Depth scale.
+  if (hud) {
   ctx.font = "11px ui-sans-serif, system-ui"; ctx.textAlign = "left";
   const stepM = span > 60 ? 20 : 10;
   for (let z = Math.ceil(top / stepM) * stepM; Z(z) < height; z += stepM) if (z >= 0) {
@@ -221,9 +225,10 @@ export function drawDive(ctx: CanvasRenderingContext2D, w: AbyssWorld, f: AbyssF
     ctx.fillStyle = "rgba(0,0,0,0.45)"; ctx.fillText(`${z} m`, 12, Z(z) + 5);
     ctx.fillStyle = "rgba(255,255,255,0.7)"; ctx.fillText(`${z} m`, 11, Z(z) + 4);
   }
+  }
   ctx.restore();
 
-  drawOverview(ctx, w, o, vw, mapW, height, { left: cx - span / 2, right: cx + span / 2, top, bottom }, t);
+  if (hud) drawOverview(ctx, w, o, vw, mapW, height, { left: cx - span / 2, right: cx + span / 2, top, bottom }, t);
 }
 
 function drawShip(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, t: number) {
