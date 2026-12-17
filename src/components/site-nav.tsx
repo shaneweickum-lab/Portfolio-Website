@@ -43,7 +43,10 @@ export function SiteNav() {
   const ALL = WING_NAV[wing];
   // "Book" becomes the header's call-to-action button instead of a plain link.
   const book = ALL.find((i) => i.href.startsWith("/appointments"));
+  const account = ALL.find((i) => i.href.startsWith("/client"));
   const NAV_ITEMS = ALL.filter((i) => i !== book);
+  // Every other page has the sidebar for navigation, so the header keeps only the essentials there.
+  const bare = /^\/client\/(login|signup)(\/|$)/.test(pathname);
   const isActive = (href: string) => {
     const path = href.split("?")[0];
     return path === "/" ? pathname === "/" : pathname === path || pathname.startsWith(`${path}/`);
@@ -56,7 +59,7 @@ export function SiteNav() {
           <Logo />
         </div>
 
-        <nav aria-label="Main" className="hidden items-center gap-0 xl:gap-2 lg:flex">
+        <nav aria-label="Main" className={`${bare ? "lg:flex" : ""} hidden items-center gap-0 xl:gap-2`}>
           {NAV_ITEMS.map((item) => {
             const active = isActive(item.href);
             return (
@@ -81,6 +84,11 @@ export function SiteNav() {
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
+          {account && !bare ? (
+            <Link href={isActive("/client") ? "/client/dashboard" : account.href} className="px-3 py-2 text-[0.68rem] uppercase tracking-[0.2em] text-muted transition-colors hover:text-foreground">
+              {account.label}
+            </Link>
+          ) : null}
           <WingSwitch wing={wing} />
           {book ? (
             <Link href={book.href} aria-current={isActive(book.href) ? "page" : undefined} className="btn-gold btn-sm">

@@ -107,11 +107,6 @@ function SiteSidebar() {
             </Link>
           </div>
         ) : null}
-        <div className="border-t border-signal/10 pt-3">
-          <Link href="/client/dashboard" className="group flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-muted transition-colors hover:bg-white/[0.03] hover:text-foreground">
-            <Moon size={16} className="text-faint group-hover:text-signal" aria-hidden /> Your sanctuary
-          </Link>
-        </div>
       </nav>
     </aside>
   );
