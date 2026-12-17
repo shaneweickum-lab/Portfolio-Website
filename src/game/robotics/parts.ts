@@ -92,6 +92,8 @@ export interface Blueprint {
   sensors: string[];
   extras: string[];
   program: string;
+  /** Arduino-style C++ source for the main controller, when the player writes in C++. `program` then holds its RoboScript translation, which is what runs. */
+  cpp?: string;
   /** The scout's own program, if a scout bay is fitted. */
   scoutProgram?: string;
   /** Extra parts added by a modular (graph) build: more beams, a second battery and so on. Absent for classic builds. */
