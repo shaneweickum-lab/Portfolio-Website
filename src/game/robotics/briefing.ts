@@ -178,7 +178,7 @@ export const CHALLENGES: Challenge[] = [
     intel: {
       hazards: ["1 bottomless pit per floor, positions unknown", "2 to 3 boulders per floor, layout unknown"],
       terrain: [
-        "2 floors joined only by an elevator. Its shaft is 4.4 units square with the door facing west, somewhere in the east half of each floor.",
+        "2 floors joined only by an elevator. Its shaft is 4.4 units square with open doors on its west and east sides (you drive in one side and out the other), somewhere in the east half of each floor.",
         "Each floor has one call button (a 1.8 unit pad on the floor, position unknown). Driving onto it calls the elevator, which takes 2.5 seconds per floor to arrive. Its doors stay open for 16 seconds, or as long as you are inside. It starts on the upper floor.",
         "Inside the cab is a ride button (a pad on the floor at the back). Driving onto it sends the cab one floor up, or back to the ground floor from the top. The goal is on the upper floor.",
       ],

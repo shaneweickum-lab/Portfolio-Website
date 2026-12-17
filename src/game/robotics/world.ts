@@ -77,9 +77,8 @@ export function elevatorRects(e: Elevator, present: boolean, open: boolean): { x
   const h = e.half;
   if (!(present && open)) return [{ x0: e.x - h, y0: e.y - h, x1: e.x + h, y1: e.y + h }];
   return [
-    { x0: e.x - h, y0: e.y - h - 0.25, x1: e.x + h + 0.25, y1: e.y - h },
-    { x0: e.x - h, y0: e.y + h, x1: e.x + h + 0.25, y1: e.y + h + 0.25 },
-    { x0: e.x + h, y0: e.y - h, x1: e.x + h + 0.25, y1: e.y + h },
+    { x0: e.x - h, y0: e.y - h - 0.25, x1: e.x + h, y1: e.y - h },
+    { x0: e.x - h, y0: e.y + h, x1: e.x + h, y1: e.y + h + 0.25 },
   ];
 }
 

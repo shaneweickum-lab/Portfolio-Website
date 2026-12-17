@@ -63,7 +63,7 @@ export function SiteNav() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`relative px-2.5 py-2 text-[0.68rem] uppercase tracking-[0.18em] xl:px-4 xl:text-[0.7rem] xl:tracking-[0.24em] transition-colors duration-500 ${
+                className={`relative whitespace-nowrap px-2.5 py-2 text-[0.68rem] uppercase tracking-[0.18em] xl:px-4 xl:text-[0.7rem] xl:tracking-[0.24em] transition-colors duration-500 ${
                   active ? "text-bright" : "text-muted hover:text-foreground"
                 }`}
               >

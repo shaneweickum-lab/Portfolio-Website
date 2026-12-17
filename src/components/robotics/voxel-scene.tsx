@@ -11,7 +11,7 @@ import { PROPS, VOXEL, robotParts, type Slot, type Vox } from "@/game/robotics/v
 import type { Blueprint } from "@/game/robotics/parts";
 import { DT, type RunResult } from "@/game/robotics/sim";
 import {
-  ARENA, beltDir, crusherRect, dronePos, floodWet, rollerPos, shutterRects, sweeperAngle, windPush,
+  ARENA, PAD_R, floorOf, beltDir, crusherRect, dronePos, floodWet, rollerPos, shutterRects, sweeperAngle, windPush,
 } from "@/game/robotics/world";
 
 function voxelMesh(voxels: Vox[], size: number, centre = false): THREE.InstancedMesh {
@@ -160,76 +160,114 @@ export function ArenaView({ res, bp, frame, follow, onFail }: { res: RunResult; 
     const world = res.world;
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x0d1a1b);
-    scene.fog = new THREE.Fog(0x0d1a1b, 40, 90);
+    scene.fog = new THREE.Fog(0x0d1a1b, 40 + (res.world.levels - 1) * 20, 90 + (res.world.levels - 1) * 30);
     lights(scene);
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
-    camera.position.set(ARENA.w / 2, 30, ARENA.h / 2 + 30);
+    const top = ((world.levels - 1) * 8) / 2;
+    camera.position.set(ARENA.w / 2, 30 + top * 1.6, ARENA.h / 2 + 30 + top);
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.set(ARENA.w / 2, 0, ARENA.h / 2);
+    controls.target.set(ARENA.w / 2, top, ARENA.h / 2);
     controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.48; controls.minDistance = 4; controls.maxDistance = 80;
     controls.addEventListener("change", () => { dirty = true; });
 
+    const FH = 8; // height of one floor in the 3D view
+    const floorUpdates = Array.from({ length: world.levels }, (_, k) => {
+      const fw = floorOf(world, k);
+      const layer = new THREE.Group(); layer.position.y = k * FH; scene.add(layer);
     // Floor: a field of thin voxel tiles with the pits left out as real holes.
     const tiles: Vox[] = [];
     for (let i = 0; i < ARENA.w; i++) for (let j = 0; j < ARENA.h; j++) {
       const cx = i + 0.5, cy = j + 0.5;
-      if (world.pits.some((p) => Math.hypot(cx - p.x, cy - p.y) < p.r)) continue;
+      if (fw.pits.some((p) => Math.hypot(cx - p.x, cy - p.y) < p.r)) continue;
       tiles.push({ x: i, y: -1, z: j, c: (i + j) % 2 === 0 ? 0x1d3a38 : 0x1a3432 });
     }
-    scene.add(voxelMesh(tiles, 1));
-    for (const p of world.pits) {
+    layer.add(voxelMesh(tiles, 1));
+    for (const p of fw.pits) {
       const hole = new THREE.Mesh(new THREE.CylinderGeometry(p.r, p.r * 0.9, 1.2, 24), new THREE.MeshBasicMaterial({ color: 0x020304 }));
       hole.position.set(p.x, -0.6, p.y);
       const rim = new THREE.Mesh(new THREE.TorusGeometry(p.r, 0.08, 6, 32), new THREE.MeshBasicMaterial({ color: 0xc0504d }));
       rim.rotation.x = Math.PI / 2; rim.position.set(p.x, 0.02, p.y);
-      scene.add(hole, rim);
+      layer.add(hole, rim);
     }
     const goal = new THREE.Group();
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(world.goal.r, 0.12, 8, 40), new THREE.MeshBasicMaterial({ color: 0xe0b84c }));
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(res.world.goal.r, 0.12, 8, 40), new THREE.MeshBasicMaterial({ color: 0xe0b84c }));
     ring.rotation.x = Math.PI / 2; ring.position.y = 0.05;
-    const beam = new THREE.Mesh(new THREE.CylinderGeometry(world.goal.r, world.goal.r, 3, 32, 1, true), new THREE.MeshBasicMaterial({ color: 0xe0b84c, transparent: true, opacity: 0.12, side: THREE.DoubleSide }));
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(res.world.goal.r, res.world.goal.r, 3, 32, 1, true), new THREE.MeshBasicMaterial({ color: 0xe0b84c, transparent: true, opacity: 0.12, side: THREE.DoubleSide }));
     beam.position.y = 1.5;
-    goal.add(ring, beam); goal.position.set(world.goal.x, 0, world.goal.y);
-    scene.add(goal);
+    goal.add(ring, beam); goal.position.set(res.world.goal.x, 0, res.world.goal.y);
+    if (k === world.goalLevel) layer.add(goal);
     const startPad = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.06, 2.6), new THREE.MeshLambertMaterial({ color: 0x3a6b66 }));
-    startPad.position.set(world.start.x, 0.03, world.start.y); scene.add(startPad);
+    startPad.position.set(res.world.start.x, 0.03, res.world.start.y); layer.add(startPad);
 
+    for (const st of world.stairs) {
+      if (st.from !== k) continue;
+      const n = 10, steps: Vox[] = [];
+      for (let i = 0; i < n; i++) for (let yy = 0; yy <= Math.floor(((i + 1) * FH) / n); yy++) for (let zz = 0; zz < Math.round(st.h); zz++) steps.push({ x: i, y: yy - 1, z: zz, c: i % 2 ? 0x8a8070 : 0x9a9080 });
+      const m = voxelMesh(steps, 1); m.scale.set((st.w / n), FH / Math.max(1, Math.floor(FH)) , 1); m.position.set(st.x, 0, st.y); layer.add(m);
+    }
     const place = (voxels: Vox[], size: number, x: number, z: number, lift = 0) => {
-      const m = voxelMesh(voxels, size, true); m.position.x += x; m.position.z += z; m.position.y = lift; scene.add(m); return m;
+      const m = voxelMesh(voxels, size, true); m.position.x += x; m.position.z += z; m.position.y = lift; layer.add(m); return m;
     };
-    for (const r of world.rocks) {
+    for (const r of fw.rocks) {
       const vs = 0.25, n = Math.max(2, Math.round(r.r / vs));
       place(PROPS.rock(n), vs, r.x, r.y, r.r * 0.55);
     }
 
     const flat = (w: number, h: number, d: number, color: number, opacity = 1) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color, transparent: opacity < 1, opacity }));
-    const floods = world.floods.map((f) => { const m = flat(f.w, 0.4, ARENA.h, 0x3d9bd1, 0.5); m.position.set(f.x0 + f.w / 2, 0.15, ARENA.h / 2); scene.add(m); return { f, m }; });
-    const belts = world.belts.map((b) => {
-      const base = flat(b.w, 0.14, b.h, 0x6d6130); base.position.set(b.x0 + b.w / 2, 0.07, b.y0 + b.h / 2); scene.add(base);
-      const stripes = Array.from({ length: Math.ceil(b.h / 1.2) }, () => { const s = flat(b.w - 0.3, 0.05, 0.28, 0xd9b84a); scene.add(s); return s; });
+    const floods = fw.floods.map((f) => { const m = flat(f.w, 0.4, ARENA.h, 0x3d9bd1, 0.5); m.position.set(f.x0 + f.w / 2, 0.15, ARENA.h / 2); layer.add(m); return { f, m }; });
+    const belts = fw.belts.map((b) => {
+      const base = flat(b.w, 0.14, b.h, 0x6d6130); base.position.set(b.x0 + b.w / 2, 0.07, b.y0 + b.h / 2); layer.add(base);
+      const stripes = Array.from({ length: Math.ceil(b.h / 1.2) }, () => { const s = flat(b.w - 0.3, 0.05, 0.28, 0xd9b84a); layer.add(s); return s; });
       return { b, stripes };
     });
-    const winds = world.winds.map((w) => {
-      const col = flat(w.w, 3, ARENA.h, 0xdfeaff, 0.05); col.position.set(w.x0 + w.w / 2, 1.5, ARENA.h / 2); scene.add(col);
-      const streaks = Array.from({ length: 14 }, (_, i) => { const s = flat(0.06, 0.06, 1.6, 0xdfeaff, 0.7); s.userData.u = i / 14; s.userData.x = w.x0 + 0.3 + ((i * 37) % 100) / 100 * (w.w - 0.6); s.userData.h = 0.4 + ((i * 13) % 10) / 6; scene.add(s); return s; });
+    const winds = fw.winds.map((w) => {
+      const col = flat(w.w, 3, ARENA.h, 0xdfeaff, 0.05); col.position.set(w.x0 + w.w / 2, 1.5, ARENA.h / 2); layer.add(col);
+      const streaks = Array.from({ length: 14 }, (_, i) => { const s = flat(0.06, 0.06, 1.6, 0xdfeaff, 0.7); s.userData.u = i / 14; s.userData.x = w.x0 + 0.3 + ((i * 37) % 100) / 100 * (w.w - 0.6); s.userData.h = 0.4 + ((i * 13) % 10) / 6; layer.add(s); return s; });
       return { w, streaks };
     });
-    const shutters = world.shutters.map((s) => ({ s, a: flat(s.w, 1.8, 1, 0xb9bcc0), b: flat(s.w, 1.8, 1, 0xb9bcc0) }));
-    shutters.forEach(({ a, b }) => scene.add(a, b));
-    const crushers = world.crushers.map((c) => { const m = flat(c.w, 2.2, 1, 0xd0763c); scene.add(m); return { c, m }; });
-    const sweepers = world.sweepers.map((s) => {
+    const shutters = fw.shutters.map((s) => ({ s, a: flat(s.w, 1.8, 1, 0xb9bcc0), b: flat(s.w, 1.8, 1, 0xb9bcc0) }));
+    shutters.forEach(({ a, b }) => layer.add(a, b));
+    const crushers = fw.crushers.map((c) => { const m = flat(c.w, 2.2, 1, 0xd0763c); layer.add(m); return { c, m }; });
+    const sweepers = fw.sweepers.map((s) => {
       const post = place(PROPS.post(5), 0.25, s.px, s.py, 0);
-      const beam3 = flat(s.len, 0.4, 0.4, 0xe08a4a); beam3.position.y = 0.8; scene.add(beam3);
+      const beam3 = flat(s.len, 0.4, 0.4, 0xe08a4a); beam3.position.y = 0.8; layer.add(beam3);
       void post; return { s, beam3 };
     });
-    const rollers = world.rollers.map((r) => { const vs = 0.25, n = Math.max(2, Math.round(r.r / vs)); const g = new THREE.Group(); const m = voxelMesh(PROPS.roller(n), vs, true); g.add(m); scene.add(g); return { r, g }; });
-    const drones = world.drones.map(() => { const g = new THREE.Group(); g.add(voxelMesh(PROPS.drone(), 0.18, true)); scene.add(g); return g; });
+    const rollers = fw.rollers.map((r) => { const vs = 0.25, n = Math.max(2, Math.round(r.r / vs)); const g = new THREE.Group(); const m = voxelMesh(PROPS.roller(n), vs, true); g.add(m); layer.add(g); return { r, g }; });
+    const drones = fw.drones.map(() => { const g = new THREE.Group(); g.add(voxelMesh(PROPS.drone(), 0.18, true)); layer.add(g); return g; });
 
+    const callPad = world.elevator?.pads[k];
+    if (callPad) { const d = new THREE.Mesh(new THREE.CylinderGeometry(PAD_R, PAD_R, 0.08, 24), new THREE.MeshBasicMaterial({ color: 0xffc850 })); d.position.set(callPad.x, 0.05, callPad.y); layer.add(d); }
+      return (t: number) => {
+      floods.forEach(({ f: fl, m }) => { const wet = floodWet(fl, t); (m.material as THREE.MeshLambertMaterial).opacity = wet ? 0.6 : 0.14; m.scale.y = wet ? 1 : 0.4; });
+        belts.forEach(({ b, stripes }) => stripes.forEach((s, k) => {
+          const off = (((k * 1.2 + t * beltDir(b, t) * b.speed) % b.h) + b.h) % b.h;
+          s.position.set(b.x0 + b.w / 2, 0.16, b.y0 + off);
+        }));
+        winds.forEach(({ w, streaks }) => { const push = windPush(w, t); streaks.forEach((s) => { const u = (((s.userData.u + t * push * 0.08) % 1) + 1) % 1; s.position.set(s.userData.x, s.userData.h, u * ARENA.h); (s.material as THREE.MeshLambertMaterial).opacity = Math.min(0.8, Math.abs(push) / 4); }); });
+        shutters.forEach(({ s, a, b }) => { const [r1, r2] = shutterRects(s, t); for (const [m, r] of [[a, r1], [b, r2]] as const) { const hgt = Math.max(0.001, r.y1 - r.y0); m.scale.z = hgt; m.position.set(s.x + s.w / 2, 0.9, (r.y0 + r.y1) / 2); } });
+        crushers.forEach(({ c, m }) => { const r = crusherRect(c, t); const hgt = Math.max(0.001, r.y1 - r.y0); m.scale.z = hgt; m.position.set(c.x + c.w / 2, 1.1, (r.y0 + r.y1) / 2); m.visible = hgt > 0.01; });
+        sweepers.forEach(({ s, beam3 }) => { const a = sweeperAngle(s, t); beam3.position.set(s.px + Math.cos(a) * s.len / 2, 0.8, s.py + Math.sin(a) * s.len / 2); beam3.rotation.y = -a; });
+        rollers.forEach(({ r, g }, k) => { const p = rollerPos(r, t); g.position.set(p.x, r.r * 0.55, p.y); g.rotation.z = -t * (k + 1); });
+        drones.forEach((g, k) => { const p = dronePos(fw.drones[k], t); g.position.set(p.x, 1.0 + Math.sin(t * 6 + k) * 0.08, p.y); g.rotation.y = t * 8; });
+      };
+    });
+    // The elevator: a cab that really travels, plus its shaft posts and ride button.
+    let elevUpdate: (ep: number) => void = () => {};
+    if (world.elevator) {
+      const el = world.elevator, hh = el.half;
+      const cab = new THREE.Group(); scene.add(cab);
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(hh * 2, 0.16, hh * 2), new THREE.MeshLambertMaterial({ color: 0x7d8ba0 })); deck.position.y = -0.05; cab.add(deck);
+      for (const sz of [-1, 1]) { const wall = new THREE.Mesh(new THREE.BoxGeometry(hh * 2, 2.6, 0.25), new THREE.MeshLambertMaterial({ color: 0x9aa6b8, transparent: true, opacity: 0.55 })); wall.position.set(0, 1.3, sz * hh); cab.add(wall); }
+      const ride = new THREE.Mesh(new THREE.CylinderGeometry(PAD_R, PAD_R, 0.08, 24), new THREE.MeshBasicMaterial({ color: 0x7fd18b })); ride.position.set(1.1, 0.05, 0); cab.add(ride);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, (world.levels - 1) * FH + 3, 0.14), new THREE.MeshLambertMaterial({ color: 0x55607a })); post.position.set(el.x + sx * hh, ((world.levels - 1) * FH + 3) / 2 - 0.5, el.y + sz * hh); scene.add(post); }
+      elevUpdate = (ep) => { cab.position.set(el.x, ep * FH, el.y); dirty = true; };
+    }
     const { group: robot } = buildRobot(bp);
     const robotRoot = new THREE.Group(); robotRoot.add(robot); robot.position.set(0, 0, 0); scene.add(robotRoot);
     const trail = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x5eb8b2 }));
     const pts = new Float32Array(res.frames.length * 3);
-    res.frames.forEach((f, i) => { pts[i * 3] = f.x; pts[i * 3 + 1] = 0.08; pts[i * 3 + 2] = f.y; });
+    res.frames.forEach((f, i) => { pts[i * 3] = f.x; pts[i * 3 + 1] = f.lvl * FH + 0.08; pts[i * 3 + 2] = f.y; });
     trail.geometry.setAttribute("position", new THREE.BufferAttribute(pts, 3));
     trail.frustumCulled = false; scene.add(trail);
 
@@ -238,22 +276,13 @@ export function ArenaView({ res, bp, frame, follow, onFail }: { res: RunResult; 
     const setFrame = (i: number) => {
       const idx = Math.max(0, Math.min(res.frames.length - 1, i));
       const f = res.frames[idx], t = idx * DT;
-      robotRoot.position.set(f.x, 0, f.y); robotRoot.rotation.y = -f.theta;
+      robotRoot.position.set(f.x, f.lvl * FH, f.y); robotRoot.rotation.y = -f.theta;
       trail.geometry.setDrawRange(0, idx + 1);
-      floods.forEach(({ f: fl, m }) => { const wet = floodWet(fl, t); (m.material as THREE.MeshLambertMaterial).opacity = wet ? 0.6 : 0.14; m.scale.y = wet ? 1 : 0.4; });
-      belts.forEach(({ b, stripes }) => stripes.forEach((s, k) => {
-        const off = (((k * 1.2 + t * beltDir(b, t) * b.speed) % b.h) + b.h) % b.h;
-        s.position.set(b.x0 + b.w / 2, 0.16, b.y0 + off);
-      }));
-      winds.forEach(({ w, streaks }) => { const push = windPush(w, t); streaks.forEach((s) => { const u = (((s.userData.u + t * push * 0.08) % 1) + 1) % 1; s.position.set(s.userData.x, s.userData.h, u * ARENA.h); (s.material as THREE.MeshLambertMaterial).opacity = Math.min(0.8, Math.abs(push) / 4); }); });
-      shutters.forEach(({ s, a, b }) => { const [r1, r2] = shutterRects(s, t); for (const [m, r] of [[a, r1], [b, r2]] as const) { const hgt = Math.max(0.001, r.y1 - r.y0); m.scale.z = hgt; m.position.set(s.x + s.w / 2, 0.9, (r.y0 + r.y1) / 2); } });
-      crushers.forEach(({ c, m }) => { const r = crusherRect(c, t); const hgt = Math.max(0.001, r.y1 - r.y0); m.scale.z = hgt; m.position.set(c.x + c.w / 2, 1.1, (r.y0 + r.y1) / 2); m.visible = hgt > 0.01; });
-      sweepers.forEach(({ s, beam3 }) => { const a = sweeperAngle(s, t); beam3.position.set(s.px + Math.cos(a) * s.len / 2, 0.8, s.py + Math.sin(a) * s.len / 2); beam3.rotation.y = -a; });
-      rollers.forEach(({ r, g }, k) => { const p = rollerPos(r, t); g.position.set(p.x, r.r * 0.55, p.y); g.rotation.z = -t * (k + 1); });
-      drones.forEach((g, k) => { const p = dronePos(world.drones[k], t); g.position.set(p.x, 1.0 + Math.sin(t * 6 + k) * 0.08, p.y); g.rotation.y = t * 8; });
+      floorUpdates.forEach((u) => u(t));
+      elevUpdate(f.ep);
       if (follow) {
-        camTarget.set(f.x, 0.4, f.y);
-        const want = new THREE.Vector3(f.x - Math.cos(f.theta) * 5, 3.2, f.y - Math.sin(f.theta) * 5);
+        camTarget.set(f.x, f.lvl * FH + 0.4, f.y);
+        const want = new THREE.Vector3(f.x - Math.cos(f.theta) * 5, f.lvl * FH + 3.2, f.y - Math.sin(f.theta) * 5);
         camera.position.lerp(want, 0.25); controls.target.lerp(camTarget, 0.35);
       }
       dirty = true;
@@ -262,7 +291,7 @@ export function ArenaView({ res, bp, frame, follow, onFail }: { res: RunResult; 
       setFrame,
       setFollow: (v) => {
         follow = v;
-        if (!v) { camera.position.set(ARENA.w / 2, 30, ARENA.h / 2 + 30); controls.target.set(ARENA.w / 2, 0, ARENA.h / 2); }
+        if (!v) { camera.position.set(ARENA.w / 2, 30 + top * 1.6, ARENA.h / 2 + 30 + top); controls.target.set(ARENA.w / 2, top, ARENA.h / 2); }
         dirty = true;
       },
     };

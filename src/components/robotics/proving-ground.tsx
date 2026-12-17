@@ -248,7 +248,7 @@ export function ProvingGround() {
         <div className="space-y-6 lg:sticky lg:top-24 lg:self-start">
           <section className="arcane-card static p-4">
             {res ? (
-              view === "3d" && res.world.levels <= 1 ? (
+              view === "3d" ? (
                 <div className="aspect-[2/1] overflow-hidden rounded-lg">
                   <ArenaView res={res} bp={bp} frame={frame} follow={follow} onFail={() => setView("2d")} />
                 </div>
@@ -262,10 +262,9 @@ export function ProvingGround() {
             )}
             {res && (
               <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-                {res.world.levels > 1 && <span className="text-xs text-muted">Multi-floor map: the 2D view follows the robot from floor to floor.</span>}
-                <button type="button" disabled={res.world.levels > 1} className={`rounded-full border px-3 py-1 disabled:opacity-40 ${view === "3d" ? "border-signal bg-signal/15 text-foreground" : "border-signal/25 text-muted"}`} onClick={() => setView("3d")}>3D</button>
+                <button type="button" className={`rounded-full border px-3 py-1 ${view === "3d" ? "border-signal bg-signal/15 text-foreground" : "border-signal/25 text-muted"}`} onClick={() => setView("3d")}>3D</button>
                 <button type="button" className={`rounded-full border px-3 py-1 ${view === "2d" ? "border-signal bg-signal/15 text-foreground" : "border-signal/25 text-muted"}`} onClick={() => setView("2d")}>2D map</button>
-                {view === "3d" && res.world.levels <= 1 && <button type="button" aria-pressed={follow} className={`rounded-full border px-3 py-1 ${follow ? "border-signal bg-signal/15 text-foreground" : "border-signal/25 text-muted"}`} onClick={() => setFollow((f) => !f)}>Follow robot</button>}
+                {view === "3d" && <button type="button" aria-pressed={follow} className={`rounded-full border px-3 py-1 ${follow ? "border-signal bg-signal/15 text-foreground" : "border-signal/25 text-muted"}`} onClick={() => setFollow((f) => !f)}>Follow robot</button>}
               </div>
             )}
             <div className="mt-3 flex flex-wrap items-center gap-2">
