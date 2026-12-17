@@ -143,3 +143,17 @@ test("rock faces point outward", () => {
   const m = rockMesh(2, 3, 2);
   for (let i = 0; i < m.indices.length; i += 3) { const o = i * 3; const cx = (m.positions[o] + m.positions[o + 3] + m.positions[o + 6]) / 3, cy = (m.positions[o + 1] + m.positions[o + 4] + m.positions[o + 7]) / 3, cz = (m.positions[o + 2] + m.positions[o + 5] + m.positions[o + 8]) / 3; assert.ok(m.normals[o] * cx + m.normals[o + 1] * cy + m.normals[o + 2] * cz >= -1e-9); }
 });
+
+import { overlayData } from "../src/game/geometry/overlays";
+import { readFileSync } from "node:fs";
+test("overlays derive from the blueprint only and give sensible diagnostics", () => {
+  const src = readFileSync("src/game/geometry/overlays.ts", "utf8");
+  assert.ok(!/from "\.\.\/robotics\/(world|sim)"/.test(src) && !/proving-ground\/session/.test(src), "no world or run access, so Blind Mode cannot leak");
+  const o = overlayData({ ...STARTER, sensors: ["ranger_front", "ranger_sides", "lidar"] });
+  assert.equal(o.sensors.length, 4);
+  assert.ok(o.footprint.x1 > o.footprint.x0 && o.footprint.z1 > o.footprint.z0);
+  assert.ok(o.com[0] > o.footprint.x0 && o.com[0] < o.footprint.x1 && o.com[2] > o.footprint.z0 && o.com[2] < o.footprint.z1, "COM lies over the footprint");
+  const heavyBack = overlayData({ ...STARTER, extras: ["ballast"] });
+  assert.ok(heavyBack.mass > overlayData({ ...STARTER, extras: [] }).mass);
+  assert.ok(overlayData({ ...STARTER, extras: ["ballast"] }).com[0] !== overlayData({ ...STARTER, extras: [] }).com[0], "adding ballast shifts the estimated COM");
+});
