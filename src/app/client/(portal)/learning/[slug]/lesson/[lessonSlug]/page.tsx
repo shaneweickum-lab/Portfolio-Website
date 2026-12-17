@@ -9,6 +9,9 @@ import { api } from "@/components/client/api";
 import { Prose } from "@/components/prose";
 import { Quiz, type QuizQ } from "@/components/learning/quiz";
 import { sparkleBurst } from "@/lib/magic-events";
+import { challengeForLesson } from "@/game/proving-ground/curriculum/links";
+
+const WORKSHOP = process.env.WORKSHOP_FLAG === "true";
 
 interface Data {
   quiz: { passing_score: number; questions: QuizQ[]; best_score: number | null } | null;
@@ -95,6 +98,18 @@ function LessonView({ slug, lessonSlug }: { slug: string; lessonSlug: string }) 
             onResult={(r) => { if (r.completed) setCompleted(true); if (r.finished) setFinished(true); }} />
         </div>
       )}
+
+      {WORKSHOP && (() => {
+        const ch = challengeForLesson(slug, lesson.position, lessonSlug);
+        return ch ? (
+          <aside className="arcane-card static mt-10 p-5 sm:p-6">
+            <p className="eyebrow mb-1">The Proving Ground</p>
+            <h2 className="font-display text-xl font-semibold">Practise this lesson: {ch.name}</h2>
+            <p className="mt-1 text-sm text-muted">A short robot challenge that uses exactly what this lesson taught. You will work with your own AI assistant by copy and paste.</p>
+            <Link href={ch.href} className="btn-gold btn-sm mt-4">Open the challenge <ArrowRight size={14} /></Link>
+          </aside>
+        ) : null;
+      })()}
 
       <div className="divider-ornate my-10" />
 

@@ -19,6 +19,7 @@ import { DebriefScene } from "./debrief-scene";
 import { blueprintToGraph } from "@/game/proving-ground/blueprint/graph";
 import { AssemblyScene } from "./assembly-scene";
 import { TrialsScene } from "./trials-scene";
+import { parseLessonContext } from "@/game/proving-ground/curriculum/links";
 
 const STEPS: { id: Scene; label: string; Icon: typeof Home }[] = [
   { id: "mission", label: "Mission", Icon: Target },
@@ -38,8 +39,14 @@ export function ProvingGroundGame() {
   const [busy, setBusy] = useState(false);
   const [settings, setSettings] = useState(false);
   const [full, setFull] = useState(false);
+  const [back, setBack] = useState<string | null>(null);
 
-  useEffect(() => { st.load(); }, [st]);
+  useEffect(() => {
+    st.load();
+    // Arriving from a lesson: open that lesson's challenge and remember the way back.
+    const ctx = parseLessonContext(window.location.search);
+    if (ctx) { st.setChallenge(ctx.challenge); st.go("mission"); const id = setTimeout(() => setBack(ctx.back), 0); return () => clearTimeout(id); }
+  }, [st]);
   useEffect(() => {
     // The game owns the viewport: no page scrolling underneath it.
     const prev = document.body.style.overflow;
@@ -107,9 +114,10 @@ export function ProvingGroundGame() {
         </button>
         {!inMenu && stepper("ml-2 hidden items-center gap-1 md:flex", (a, off) => `flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-xs transition ${a ? "bg-signal/20 text-foreground" : "text-muted hover:text-foreground"} ${off ? "opacity-30" : ""}`)}
         <span className="flex-1" />
+        {back && <Link href={back} className="btn-ghost btn-sm whitespace-nowrap" aria-label="Back to the lesson">← <span className="hidden xl:inline">Back to the lesson</span><span className="xl:hidden">Lesson</span></Link>}
         {!inMenu && s.scene !== "launch" && s.scene !== "arena" && (
           <>
-            <span className="hidden text-xs text-muted lg:block">{c.name}</span>
+            <span className="hidden whitespace-nowrap text-xs text-muted xl:block">{c.name}</span>
             <button type="button" className="btn-ghost btn-sm" disabled={busy} onClick={stress}><Dices size={14} /> <span className="hidden sm:inline">Stress ×10</span></button>
             <button type="button" className="btn-gold btn-sm" disabled={busy} onClick={() => launch()}><Rocket size={14} /> Launch</button>
           </>

@@ -52,3 +52,23 @@ no new challenge is built. Titles and goals are drafts for the author to edit.
 - The simulator is a 2D point-mass model; lessons about hardware teach concepts, not proven physical results.
 - Difficulty ordering is a design intent until measured by the calibration step above.
 - The LLM learning outcomes are claims about habits, not measured learning gains.
+
+## Phase A delivery notes (Course 1 challenges and lesson links) — BUILT, lesson text NOT written
+- `GenConfig.align`: start and goal share a height (gentlest lessons). Existing missions unchanged (same random draws).
+- `curriculum/ladder.ts`: 9 guided + 10 practice challenges for Course 1 (step 9 reuses Tidal Crossing). Same simulator, rules and Blind Mode as every mission; briefings are generated from the settings and list kinds and counts only. Found by id via `getChallenge`, not listed as free-play missions.
+- Reference solutions live in `tests/fixtures/references.ts`, not `src/`, so they never reach the browser.
+- Tests: every Course 1 challenge is won by a reference robot on >=60% of 20 maps within its budget; a straight-driving robot wins <=50% of the non-aligned ones; no briefing leaks a position.
+- Honest finding: the simulator is forgiving. Pits are the only hazard that stops a simple "steer at the goal" robot, and even then it wins ~70-80%. Course 1 is therefore easy by design; later courses will need the harder hazards (belts, shutters, crushers, drones) and tighter budgets to separate good prompting from lucky runs. Difficulty ordering inside Course 1 is intent plus these win rates, not a learner study.
+- Lesson link: `curriculum/links.ts` maps a lesson position to its built challenge. With the Workshop flag on, the lesson page shows a "Practise this lesson" card; the Proving Ground opens that challenge from `?challenge=&course=&lesson=` (known ids and slug-shaped strings only) and shows a "Back to the lesson" button. Checked in a browser for the Proving Ground side; the lesson-page card itself was not exercised (needs a signed-in enrolled account and seeded course).
+- NOT built: Course 1 lesson text, seeding the course into Supabase, server-verified completion, practice-unlock rule, Courses 2 to 10 challenges.
+
+## Course 1 lesson drafts — WRITTEN AS A DRAFT, not seeded
+- `src/data/course-seeds-first-words.ts`: ten short lessons (about 250 words each), each ending with a "Try it in the Proving Ground" section naming its challenge; a test checks titles match the outline and each lesson names the challenge it links to, and that no product names appear.
+- `scripts/seed-first-words.mjs` seeds the course UNPUBLISHED unless `PUBLISH=1`. It has NOT been run: the live database has no First Words course yet.
+- Draft quality: these are first drafts for the author to rewrite in their own voice. They have no quizzes (completion is "Mark lesson complete"); no learner has tried them. Lesson 1 introduces the whole loop early because its challenge needs it; lesson 4 then covers it in detail.
+
+## Course 2 (Clear Instructions): challenges and lesson drafts — BUILT, not seeded
+- 9 guided + 10 practice challenges in `curriculum/ladder.ts` (step 10 reuses Shifting Vault); draft lessons in `src/data/course-seeds-clear-instructions.ts`; unpublished seed script `scripts/seed-clear-instructions.mjs` (not run).
+- Measured design lever: in this simulator hazards barely separate designs, but the clock does. A winning run takes about 11 s, and motor size moves that by seconds, so Course 2 uses short clocks (12 to 22 s) and tight budgets. A test proves Pick a Winner (12 s) is lost by the smallest build and won by a large motor (>=80%). All 19 new challenges are won by a reference robot on >=60% of 20 maps.
+- Limits: reference robots are mine, not learners'. "Winnable" means a simple program can win, not that a beginner will. No lesson has been tried by a person.
+- Consequence for later courses: hazard-based difficulty needs the simulator's belts, shutters, crushers and drones to be genuinely threatening, or later courses will rely on time and budget alone. That should be examined before Course 5.
