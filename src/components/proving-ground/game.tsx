@@ -20,6 +20,8 @@ import { blueprintToGraph } from "@/game/proving-ground/blueprint/graph";
 import { AssemblyScene } from "./assembly-scene";
 import { TrialsScene } from "./trials-scene";
 import { EditorScene } from "./editor-scene";
+import { IntroScreen } from "./intro-screen";
+import { TitleBackdrop } from "./title-backdrop";
 import { parseLessonContext } from "@/game/proving-ground/curriculum/links";
 
 const STEPS: { id: Scene; label: string; Icon: typeof Home }[] = [
@@ -41,13 +43,26 @@ export function ProvingGroundGame() {
   const [settings, setSettings] = useState(false);
   const [full, setFull] = useState(false);
   const [back, setBack] = useState<string | null>(null);
+  const [intro, setIntro] = useState(false);
+  const INTRO_KEY = "pg-intro-seen";
+  const endIntro = useCallback(() => { setIntro(false); try { sessionStorage.setItem(INTRO_KEY, "1"); } catch { /* storage blocked */ } }, []);
 
   useEffect(() => {
     st.load();
     // Arriving from a lesson: open that lesson's challenge and remember the way back.
     const ctx = parseLessonContext(window.location.search);
     if (ctx) { st.setChallenge(ctx.challenge); st.go("mission"); const id = setTimeout(() => setBack(ctx.back), 0); return () => clearTimeout(id); }
+    // The title screen, once per browser session, only when the game opens on its menu.
+    let seen = true;
+    try { seen = sessionStorage.getItem(INTRO_KEY) === "1"; } catch { /* storage blocked: skip the intro */ }
+    if (!seen && st.getState().scene === "menu") { const id = setTimeout(() => setIntro(true), 0); return () => clearTimeout(id); }
   }, [st]);
+  useEffect(() => {
+    if (!settings) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setSettings(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [settings]);
   useEffect(() => {
     // The game owns the viewport: no page scrolling underneath it.
     const prev = document.body.style.overflow;
@@ -93,6 +108,7 @@ export function ProvingGroundGame() {
 
   const c = getChallenge(s.challengeId) ?? CHALLENGES[0];
   const inMenu = s.scene === "menu";
+  const titleScreens = inMenu || intro;
   const hasRun = !!s.run;
   const disabled = (id: Scene) => (id === "arena" || id === "debrief") && !hasRun;
 
@@ -108,7 +124,12 @@ export function ProvingGroundGame() {
 
   return (
     <div data-wing="workshop" className="fixed inset-0 z-[80] flex flex-col overflow-hidden overscroll-none bg-[#050b0c] text-foreground" style={{ paddingTop: "env(safe-area-inset-top)" }}>
-      <header className="flex h-12 shrink-0 items-center gap-2 border-b border-signal/15 bg-black/40 px-2 sm:px-3">
+      {titleScreens && (
+        <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse at 65% 60%, #12302c 0%, #050b0c 70%)" }}>
+          <TitleBackdrop shot={intro ? "intro" : "menu"} quality={s.quality} />
+        </div>
+      )}
+      <header className={`${titleScreens ? "hidden" : "flex"} h-12 shrink-0 items-center gap-2 border-b border-signal/15 bg-black/40 px-2 sm:px-3`}>
         <button type="button" onClick={() => st.go("menu")} className="flex min-h-10 items-center gap-2 rounded-lg px-2 text-sm hover:bg-white/[0.05]" aria-label="Main menu">
           <Cpu size={18} className="text-signal" aria-hidden />
           <span className={`whitespace-nowrap font-display text-base sm:text-lg ${inMenu ? "" : "hidden sm:inline"}`}>The Proving Ground</span>
@@ -128,8 +149,8 @@ export function ProvingGroundGame() {
       </header>
 
       {settings && (
-        <div className="absolute right-2 top-14 z-10 w-64 rounded-xl border border-signal/25 bg-[#0b1415] p-4 shadow-2xl" role="dialog" aria-label="Settings">
-          <p className="eyebrow mb-2">Graphics quality</p>
+        <div className="absolute right-2 top-14 z-30 w-64 rounded-xl border border-signal/25 bg-[#0b1415] p-4 shadow-2xl" role="dialog" aria-label="Settings">
+          <div className="mb-2 flex items-center justify-between"><p className="eyebrow">Graphics quality</p><button type="button" aria-label="Close settings" onClick={() => setSettings(false)} className="text-muted hover:text-foreground"><X size={14} /></button></div>
           <div className="grid grid-cols-3 gap-1">
             {QUALITIES.map((q: Quality) => (
               <button key={q} type="button" aria-pressed={s.quality === q} onClick={() => st.set({ quality: q })} className={`rounded-lg border px-2 py-1.5 text-xs capitalize ${s.quality === q ? "border-signal bg-signal/20 text-foreground" : "border-signal/25 text-muted"}`}>{q}</button>
@@ -148,7 +169,8 @@ export function ProvingGroundGame() {
       )}
 
       <main className="relative min-h-0 flex-1">
-        {s.scene === "menu" && <MenuScene onSettings={() => setSettings(true)} />}
+        {intro && <IntroScreen onDone={endIntro} />}
+        {inMenu && !intro && <MenuScene onSettings={() => setSettings(true)} />}
         {s.scene === "mission" && <MissionScene />}
         {s.scene === "workshop" && (
           <div className="flex h-full min-h-0 flex-col">
