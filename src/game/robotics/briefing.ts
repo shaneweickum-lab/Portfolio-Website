@@ -5,6 +5,8 @@ import {
 import { SCRIPT_REFERENCE } from "./script";
 import type { GenConfig } from "./world";
 import { LADDER } from "../proving-ground/curriculum/ladder";
+import { customChallenge } from "./custom";
+import type { PartSlot } from "./sim";
 
 export interface Challenge {
   id: string;
@@ -24,6 +26,8 @@ export interface Challenge {
   blind?: boolean;
   /** Curriculum: extras the robot must carry (the mission cannot start without them). */
   requires?: string[];
+  /** Player-made challenges: the only parts allowed in each slot. */
+  allow?: Partial<Record<PartSlot, string[]>>;
 }
 
 export const CHALLENGES: Challenge[] = [
@@ -281,7 +285,7 @@ export const CHALLENGES: Challenge[] = [
 ];
 
 /** Free-play missions are CHALLENGES; curriculum challenges (LADDER) are found by id but are not listed as free-play missions. */
-export const getChallenge = (id: string) => CHALLENGES.find((c) => c.id === id) ?? LADDER.find((c) => c.id === id);
+export const getChallenge = (id: string): Challenge | undefined => CHALLENGES.find((c) => c.id === id) ?? LADDER.find((c) => c.id === id) ?? customChallenge(id) ?? undefined;
 
 const row = (p: Part, extra = "") => `- ${p.id}: cost ${p.cost}, mass ${p.mass}${extra}. ${p.note}`;
 

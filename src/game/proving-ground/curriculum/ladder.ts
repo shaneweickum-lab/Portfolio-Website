@@ -7,24 +7,10 @@
 import type { Challenge } from "../../robotics/briefing";
 import { DEFAULT_BLUEPRINT, type Blueprint } from "../../robotics/parts";
 import type { GenConfig, Range } from "../../robotics/world";
+import { intelFor } from "../../robotics/intel";
 
 const R0: Range = [0, 0];
 const base: GenConfig = { rocks: R0, pits: R0, floods: R0, belts: R0, shutters: R0, drones: R0 };
-
-const count = (r: Range) => (r[0] === r[1] ? `${r[0]}` : `${r[0]} to ${r[1]}`);
-function intelFor(g: GenConfig): Challenge["intel"] {
-  const hazards: string[] = [], terrain: string[] = [];
-  if (g.pits[1] > 0) hazards.push(`${count(g.pits)} bottomless ${g.pits[1] === 1 ? "pit" : "pits"}, positions unknown`);
-  if (g.rocks[1] > 0) hazards.push(`${count(g.rocks)} ${g.rocks[1] === 1 ? "boulder" : "boulders"}, layout unknown`);
-  if (g.floods[1] > 0) terrain.push(`${count(g.floods)} tide ${g.floods[1] === 1 ? "channel" : "channels"} that run top to bottom of the map and fill and drain on a cycle. Water slows you and damages you unless you have flotation.`);
-  if (!hazards.length && !terrain.length) hazards.push("Nothing in the way: open ground.");
-  if (g.shutters[1] > 0) terrain.push(`${count(g.shutters)} sliding ${g.shutters[1] === 1 ? "shutter" : "shutters"}: full-height walls with a gap that slides up and down every few seconds.`);
-  if (g.belts[1] > 0) terrain.push(`${count(g.belts)} conveyor ${g.belts[1] === 1 ? "belt" : "belts"} that push sideways (up or down the map) and reverse direction every few seconds.`);
-  if (g.checkpoints) terrain.push(`${g.checkpoints} checkpoint zones, spread west to east in the order you must visit them. The goal only counts after all of them.`);
-  const objects = g.drones[1] > 0 ? [`${count(g.drones)} patrol ${g.drones[1] === 1 ? "drone" : "drones"} sweeping back and forth along a line. A hit costs 25 damage.`] : [];
-  if (g.align) terrain.push("The beacon is straight ahead of you, due east.");
-  return { hazards, terrain, objects };
-}
 
 interface Def {
   id: string; name: string; tagline: string; story: string; limit: number; budget: { cost: number; mass: number };

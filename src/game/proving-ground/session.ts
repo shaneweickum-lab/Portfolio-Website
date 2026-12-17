@@ -7,10 +7,13 @@ import { graphErrors, graphToBlueprint, parseGraph, serializeGraph, type RobotGr
 import { isQuality, type Quality } from "./quality";
 
 /** The places in the game. */
-export type Scene = "menu" | "mission" | "workshop" | "lab" | "library" | "launch" | "arena" | "debrief" | "trials";
+export type Scene = "menu" | "mission" | "workshop" | "lab" | "library" | "launch" | "arena" | "debrief" | "trials" | "editor";
 export type CameraMode = "follow" | "orbit" | "top" | "iso";
 
 export interface SavedBlueprint { id: string; name: string; text: string; savedAt: number }
+
+/** A player-made challenge kept on this device. The id holds the whole recipe. */
+export interface SavedChallenge { id: string; name: string; savedAt: number }
 
 /** A passed trial, kept on this device. */
 export interface Certificate { trialId: string; wins: number; of: number; at: number; fingerprint: string }
@@ -35,6 +38,8 @@ export interface Session {
   started: boolean;
   /** When set, the Arena opens its replay at this time (seconds), e.g. from a Debrief event. */
   seekTime: number | null;
+  /** Challenges made in the Challenge Editor, newest first. */
+  customs: SavedChallenge[];
 }
 
 /** Where the game's text lives on the device. The blueprint key is shared with the earlier Proving Ground page. */
@@ -46,14 +51,14 @@ export interface Storage2 { getItem(k: string): string | null; setItem(k: string
 export function initialSession(): Session {
   return {
     scene: "menu", challengeId: CHALLENGES[0].id, blueprint: DEFAULT_BLUEPRINT, graph: null, run: null, stress: null, errors: [],
-    quality: "medium", camera: "follow", library: [], blind: false, certificates: [], started: false, seekTime: null,
+    quality: "medium", camera: "follow", library: [], blind: false, certificates: [], started: false, seekTime: null, customs: [],
   };
 }
 
 /** The one thing the simulation is told about a mission: the blueprint plus the challenge's contract. Nothing graphical. */
 export function runRequestOf(s: Session, seed: number): { blueprint: Blueprint; options: RunOptions } {
   const c = getChallenge(s.challengeId) ?? CHALLENGES[0];
-  return { blueprint: s.blueprint, options: { seed, limit: c.limit, gen: c.gen, budget: c.budget, ...(c.requires ? { require: c.requires } : {}) } };
+  return { blueprint: s.blueprint, options: { seed, limit: c.limit, gen: c.gen, budget: c.budget, ...(c.requires ? { require: c.requires } : {}), ...(c.allow ? { allow: c.allow } : {}) } };
 }
 
 type Listener = () => void;
@@ -106,6 +111,13 @@ export class SessionStore {
     const keep = this.state.certificates.find((x) => x.trialId === c.trialId && x.wins > c.wins);
     this.set({ certificates: keep ? rest : [c, ...rest] });
   }
+  /** Keeps a player-made challenge on this device. Saving the same name again replaces it. */
+  saveCustom(id: string, name: string) {
+    if (!getChallenge(id)) return;
+    const rest = this.state.customs.filter((x) => x.name !== name && x.id !== id);
+    this.set({ customs: [{ id, name, savedAt: Date.now() }, ...rest].slice(0, 40) });
+  }
+  removeCustom(id: string) { this.set({ customs: this.state.customs.filter((x) => x.id !== id) }); }
   removeFromLibrary(id: string) { this.set({ library: this.state.library.filter((x) => x.id !== id) }); }
 
   /** Restores a saved session. Never throws: broken or missing data simply leaves the defaults. */
@@ -119,13 +131,14 @@ export class SessionStore {
     try {
       const raw = this.storage.getItem(SESSION_KEY);
       if (raw) {
-        const j = JSON.parse(raw) as Partial<{ challengeId: string; quality: string; camera: string; library: SavedBlueprint[]; started: boolean; graph: string; blind: boolean; certificates: Certificate[] }>;
+        const j = JSON.parse(raw) as Partial<{ challengeId: string; quality: string; camera: string; library: SavedBlueprint[]; started: boolean; graph: string; blind: boolean; certificates: Certificate[]; customs: SavedChallenge[] }>;
         if (typeof j.challengeId === "string" && getChallenge(j.challengeId)) patch.challengeId = j.challengeId;
         if (isQuality(j.quality)) patch.quality = j.quality;
         if (j.camera === "follow" || j.camera === "orbit" || j.camera === "top" || j.camera === "iso") patch.camera = j.camera;
         if (Array.isArray(j.library)) patch.library = j.library.filter((e) => e && typeof e.id === "string" && typeof e.text === "string" && typeof e.name === "string").slice(0, 40);
         if (j.started) patch.started = true;
         if (j.blind === true) patch.blind = true;
+        if (Array.isArray(j.customs)) patch.customs = j.customs.filter((c) => c && typeof c.id === "string" && typeof c.name === "string" && typeof c.savedAt === "number" && !!getChallenge(c.id)).slice(0, 40);
         if (Array.isArray(j.certificates)) patch.certificates = j.certificates.filter((c) => c && typeof c.trialId === "string" && typeof c.wins === "number" && typeof c.of === "number" && typeof c.at === "number" && typeof c.fingerprint === "string").slice(0, 20);
         if (typeof j.graph === "string" && j.graph) { const g = parseGraph(j.graph); if (g.ok) { patch.graph = g.graph; const cur = patch.blueprint ?? this.state.blueprint; const b = graphToBlueprint(g.graph, cur.program, cur.scoutProgram); if (b) patch.blueprint = cur.cpp !== undefined ? { ...b, cpp: cur.cpp } : b; } }
       }
@@ -138,8 +151,8 @@ export class SessionStore {
     if (!this.storage) return;
     try {
       this.storage.setItem(BLUEPRINT_KEY, serializeEnvelope(this.state.blueprint));
-      const { challengeId, quality, camera, library, started, graph, blind, certificates } = this.state;
-      this.storage.setItem(SESSION_KEY, JSON.stringify({ challengeId, quality, camera, library, started, blind, certificates, graph: graph ? serializeGraph(graph) : "" }));
+      const { challengeId, quality, camera, library, started, graph, blind, certificates, customs } = this.state;
+      this.storage.setItem(SESSION_KEY, JSON.stringify({ challengeId, quality, camera, library, started, blind, certificates, customs, graph: graph ? serializeGraph(graph) : "" }));
     } catch { /* storage full or blocked */ }
   }
 }
