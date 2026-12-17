@@ -5,6 +5,9 @@
  */
 import { CONSTANTS } from "./parts";
 
+const RESERVED = new Set(["__proto__", "constructor", "prototype", "toString", "valueOf", "hasOwnProperty", "isPrototypeOf", "propertyIsEnumerable", "toLocaleString", "__defineGetter__", "__defineSetter__", "__lookupGetter__", "__lookupSetter__"]);
+const own = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k);
+
 type Expr =
   | { k: "num"; v: number }
   | { k: "var"; name: string; line: number }
@@ -72,7 +75,10 @@ function lex(src: string): Tok[] {
     if (/[A-Za-z_]/.test(c)) {
       let j = i;
       while (j < src.length && /[A-Za-z0-9_]/.test(src[j])) j++;
-      out.push({ t: "id", v: src.slice(i, j), line });
+      const word = src.slice(i, j);
+      // Names that exist on every JavaScript object are not allowed: they must never reach a lookup table.
+      if (RESERVED.has(word)) throw new Fail(line, `"${word}" is a reserved word and cannot be used as a name.`);
+      out.push({ t: "id", v: word, line });
       i = j;
       continue;
     }
@@ -201,7 +207,7 @@ function check(body: Stmt[], allowedSense: Set<string>, allSense: Set<string>): 
   const ex = (e: Expr) => {
     switch (e.k) {
       case "var":
-        if (!locals.has(e.name) && !(e.name in CONSTANTS)) addErr(e.line, `"${e.name}" is not defined. Declare it with let first (constants: ${Object.keys(CONSTANTS).join(", ")}).`);
+        if (!locals.has(e.name) && !own(CONSTANTS, e.name)) addErr(e.line, `"${e.name}" is not defined. Declare it with let first (constants: ${Object.keys(CONSTANTS).join(", ")}).`);
         break;
       case "sense":
         if (!allowedSense.has(e.name)) {
@@ -272,9 +278,9 @@ export function runTick(
     tick();
     switch (e.k) {
       case "num": return e.v;
-      case "var": return e.name in locals ? locals[e.name] : (CONSTANTS[e.name] ?? 0);
-      case "sense": return sense[e.name] ?? 0;
-      case "mem": return mem[e.name] ?? 0;
+      case "var": return own(locals, e.name) ? locals[e.name] : own(CONSTANTS, e.name) ? CONSTANTS[e.name] : 0;
+      case "sense": return own(sense, e.name) ? sense[e.name] : 0;
+      case "mem": return own(mem, e.name) ? mem[e.name] : 0;
       case "un": { const a = ev(e.a); return e.op === "-" ? -a : a ? 0 : 1; }
       case "bin": {
         if (e.op === "&&") return ev(e.a) && ev(e.b) ? 1 : 0;
