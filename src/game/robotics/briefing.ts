@@ -44,7 +44,7 @@ export const CHALLENGES: Challenge[] = [
       hazards: ["1 bottomless pit, position unknown", "A few boulders, layout unknown"],
       terrain: [
         "1 to 2 sliding shutters: full-height walls with a 5 to 6.5 unit gap that slides up and down every 5 to 9 seconds.",
-        "1 to 2 conveyor belts, 5 to 8 units wide, that push sideways (up or down the map) at 2 to 3 units per second and reverse direction every 5 to 11 seconds.",
+        "1 to 2 conveyor belts, 5 to 8 units wide, that push sideways (up or down the map) at 3 to 4.5 units per second and reverse direction every 5 to 11 seconds.",
       ],
       objects: ["1 patrol drone sweeping back and forth along a 6 to 12 unit line at 2 to 3.8 units per second. A hit costs 25 damage."],
     },
@@ -108,7 +108,7 @@ export const CHALLENGES: Challenge[] = [
     gen: { rocks: [3, 4], pits: [2, 3], floods: [0, 0], belts: [0, 0], shutters: [0, 0], drones: [0, 0], winds: [1, 2] },
     intel: {
       hazards: ["2 to 3 bottomless pits, positions unknown", "3 to 4 boulders, layout unknown"],
-      terrain: ["1 to 2 wind belts, 6 to 9 units wide, running top to bottom of the map. Gusts of 3 to 5 units of push on a 5 to 10 second cycle that swing north then south. Light robots, hover pads and loose drives are pushed hardest. Heavy robots and legs resist."],
+      terrain: ["1 to 2 wind belts, 6 to 9 units wide, running top to bottom of the map. Gusts of 4 to 6 units of push on a 5 to 10 second cycle that swing north then south. Light robots, hover pads and loose drives are pushed hardest. Heavy robots and legs resist."],
       objects: [],
     },
   },
@@ -144,7 +144,7 @@ export const CHALLENGES: Challenge[] = [
         "1 conveyor belt that reverses every 5 to 11 seconds.",
         "1 sliding shutter wall with a moving gap.",
         "1 crusher stamping from the top or bottom (35 damage on contact).",
-        "1 wind belt with gusts of 3 to 5 units on a 5 to 10 second cycle.",
+        "1 wind belt with gusts of 4 to 6 units on a 5 to 10 second cycle.",
       ],
       objects: [
         "1 rolling boulder on a straight lane (20 damage).",
@@ -241,7 +241,7 @@ ${SENSORS.map((p) => row(p, ` (gives sense.${p.reads.join(", sense.")})`)).join(
 Every robot also gets free telemetry: sense.t (seconds), sense.battery (0-100), sense.integrity (0-100).
 Extras:
 ${EXTRAS.map((p) => row(p)).join("\n")}
-Top speed is about min(6, 4.5 x thrust / total mass) times the drive's speed (wheels 1.0, treads 0.75, legs 0.6, hover 0.9). Collision damage grows with mass and the square of speed.  Terrain codes from the ground scanner: FLOOR=0, WATER=1, PIT=2, BELT=3, STAIRS=4, PAD=5 (a button), LIFT=6 (the floor of an open elevator).
+Top speed is about min(6, 4.5 x thrust / total mass) times the drive's speed (wheels 1.0, treads 0.75, legs 0.8, hover 1.0). Collision damage grows with mass and the square of speed.  Terrain codes from the ground scanner: FLOOR=0, WATER=1, PIT=2, BELT=3, STAIRS=4, PAD=5 (a button), LIFT=6 (the floor of an open elevator).
 
 ${SCRIPT_REFERENCE}
 
