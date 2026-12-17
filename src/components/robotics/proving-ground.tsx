@@ -161,6 +161,15 @@ export function ProvingGround() {
   const copy = async (key: string, text: string) => {
     try { await navigator.clipboard.writeText(text); setCopied(key); setTimeout(() => setCopied(null), 1800); } catch { /* clipboard blocked */ }
   };
+  /** If a whole blueprint lands in the program box, load it properly instead of failing on line 1. */
+  const onProgramText = (v: string) => {
+    if (/^\s*(```\w*\s*)?chassis\s*:/im.test(v)) {
+      const p = parseBlueprint(v);
+      if (p.ok) { setBp(p.blueprint); setImportErrors([]); return; }
+      setImportErrors(p.errors); setImportText(v); return;
+    }
+    up("program", v);
+  };
   const doImport = () => {
     const p = parseBlueprint(importText);
     if (!p.ok) { setImportErrors(p.errors); return; }
@@ -221,7 +230,7 @@ export function ProvingGround() {
             <p className="text-xs text-faint">Top speed about {st.topSpeed.toFixed(1)} units/s · {st.cycles} cycles/tick · {st.capacity} energy · {st.hp} hit points.</p>
             <label className="block">
               <span className="eyebrow mb-1 block">Program (RobotScript)</span>
-              <textarea className="field h-56 w-full font-mono text-xs" spellCheck={false} value={bp.program} onChange={(e) => up("program", e.target.value)} />
+              <textarea className="field h-56 w-full font-mono text-xs" spellCheck={false} value={bp.program} onChange={(e) => onProgramText(e.target.value)} />
             </label>
           </section>
 

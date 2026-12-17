@@ -112,3 +112,10 @@ describe("AI briefing", () => {
     }
   });
 });
+
+describe("Helpful errors", () => {
+  it("explains what to do when a whole blueprint is pasted as the program", () => {
+    const c = compile("chassis: light\nmotor: small", [], []);
+    assert.ok(!c.ok && c.errors[0].line === 1 && c.errors[0].message.includes("Load pasted blueprint"));
+  });
+});
