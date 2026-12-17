@@ -163,3 +163,24 @@ describe("Challenges and mechanics", () => {
     assert.ok(out.ok);
   });
 });
+
+describe("Voxel models", () => {
+  it("every hull, drive, sensor and extra has a model and slots are stable", async () => {
+    const { robotParts } = await import("../src/game/robotics/voxel");
+    const { CHASSIS, DRIVES, SENSORS, EXTRAS } = await import("../src/game/robotics/parts");
+    for (const ch of CHASSIS) for (const dr of DRIVES) {
+      const parts = robotParts({ ...DEFAULT_BLUEPRINT, chassis: ch.id, drive: dr.id, sensors: SENSORS.map((s) => s.id), extras: EXTRAS.map((e) => e.id) });
+      const slots = new Set(parts.map((p) => p.slot));
+      for (const s of ["chassis", "drive", "motor", "battery", "cpu", "sensors", "extras"]) assert.ok(slots.has(s as never), `${ch.id}/${dr.id} missing ${s}`);
+      assert.ok(parts.every((p) => p.voxels.length > 0));
+    }
+    for (const s of SENSORS) {
+      const parts = robotParts({ ...DEFAULT_BLUEPRINT, sensors: [s.id], extras: [] });
+      assert.ok(parts.some((p) => p.slot === "sensors" && p.voxels.length > 0), `sensor ${s.id} has no model`);
+    }
+    for (const e of EXTRAS) {
+      const parts = robotParts({ ...DEFAULT_BLUEPRINT, sensors: [], extras: [e.id] });
+      assert.ok(parts.some((p) => p.slot === "extras" && p.voxels.length > 0), `extra ${e.id} has no model`);
+    }
+  });
+});

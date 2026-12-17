@@ -3,43 +3,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Bot, Check, Copy, Dices, Pause, Play, RotateCcw, Zap } from "lucide-react";
 import {
-  BATTERIES, CHASSIS, CPUS, DEFAULT_BLUEPRINT, DRIVES, STARTER_BLUEPRINT, EXTRAS, MOTORS, SENSORS, parseBlueprint, serialize, statsOf,
-  type Blueprint, type Part,
+  DEFAULT_BLUEPRINT, STARTER_BLUEPRINT, parseBlueprint, serialize, statsOf,
+  type Blueprint,
 } from "@/game/robotics/parts";
 import { CHALLENGES, aiPrompt, getChallenge } from "@/game/robotics/briefing";
+import dynamic from "next/dynamic";
+import { Workbench } from "./workbench";
+
+const ArenaView = dynamic(() => import("./voxel-scene").then((m) => m.ArenaView), { ssr: false });
 import { DT, runChallenge, stressTest, type RunResult, type StressSummary } from "@/game/robotics/sim";
 import { ARENA, ROBOT_R, beltDir, crusherRect, dronePos, floodWet, rollerPos, shutterRects, sweeperTip, windPush, DRONE_R } from "@/game/robotics/world";
 
 const DRAFT_KEY = "pg-draft-v1";
-
-function Pick({ label, value, parts, onChange }: { label: string; value: string; parts: Part[]; onChange: (v: string) => void }) {
-  const cur = parts.find((p) => p.id === value);
-  return (
-    <label className="block">
-      <span className="eyebrow mb-1 block">{label}</span>
-      <select className="field w-full" value={value} onChange={(e) => onChange(e.target.value)}>
-        {parts.map((p) => <option key={p.id} value={p.id}>{p.label} ({p.cost}c / {p.mass}kg)</option>)}
-      </select>
-      {cur && <span className="mt-1 block text-xs text-faint">{cur.note}</span>}
-    </label>
-  );
-}
-
-function Toggle({ parts, chosen, onToggle }: { parts: Part[]; chosen: string[]; onToggle: (id: string) => void }) {
-  return (
-    <div className="flex flex-wrap gap-2">
-      {parts.map((p) => {
-        const on = chosen.includes(p.id);
-        return (
-          <button key={p.id} type="button" onClick={() => onToggle(p.id)} aria-pressed={on} title={p.note}
-            className={`rounded-full border px-3 py-1 text-xs transition ${on ? "border-signal bg-signal/15 text-foreground" : "border-signal/25 text-muted hover:text-foreground"}`}>
-            {p.label} · {p.cost}c/{p.mass}kg
-          </button>
-        );
-      })}
-    </div>
-  );
-}
 
 function drawArena(ctx: CanvasRenderingContext2D, res: RunResult, fi: number, px: number) {
   const w = res.world;
@@ -106,6 +81,8 @@ export function ProvingGround() {
   const [speed, setSpeed] = useState(2);
   const [seedText, setSeedText] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
+  const [view, setView] = useState<"3d" | "2d">("3d");
+  const [follow, setFollow] = useState(false);
   const [resetNote, setResetNote] = useState<string | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const challenge = getChallenge(cid) ?? CHALLENGES[0];
@@ -129,7 +106,6 @@ export function ProvingGround() {
   }, [bp]);
 
   const up = <K extends keyof Blueprint>(k: K, v: Blueprint[K]) => { setBp((b) => ({ ...b, [k]: v })); };
-  const toggle = (k: "sensors" | "extras", id: string) => setBp((b) => ({ ...b, [k]: b[k].includes(id) ? b[k].filter((x) => x !== id) : [...b[k], id] }));
 
   const opts = (seed: number) => ({ seed, limit: challenge.limit, gen: challenge.gen, budget: challenge.budget });
 
@@ -168,7 +144,7 @@ export function ProvingGround() {
     if (!c || !res) return;
     const ctx = c.getContext("2d");
     if (ctx) drawArena(ctx, res, frame, c.width / ARENA.w);
-  }, [res, frame]);
+  }, [res, frame, view]);
 
   const copy = async (key: string, text: string) => {
     try { await navigator.clipboard.writeText(text); setCopied(key); setTimeout(() => setCopied(null), 1800); } catch { /* clipboard blocked */ }
@@ -188,7 +164,6 @@ export function ProvingGround() {
     setImportErrors([]); setBp(p.blueprint); setImportText("");
   };
 
-  const over = st.cost > challenge.budget.cost || st.mass > challenge.budget.mass;
   const f = res ? res.frames[Math.min(frame, res.frames.length - 1)] : null;
   const visibleEvents = res ? res.events.filter((e) => e.t <= frame * DT + 0.001) : [];
 
@@ -226,20 +201,7 @@ export function ProvingGround() {
           </section>
 
           <section className="arcane-card static space-y-4 p-6">
-            <div className="flex items-center justify-between">
-              <p className="eyebrow">Design</p>
-              <p className={`text-xs ${over ? "text-red-400" : "text-muted"}`}>Cost {st.cost}/{challenge.budget.cost} · Mass {st.mass}/{challenge.budget.mass} kg</p>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Pick label="Chassis" value={bp.chassis} parts={CHASSIS} onChange={(v) => up("chassis", v)} />
-              <Pick label="Drive" value={bp.drive} parts={DRIVES} onChange={(v) => up("drive", v)} />
-              <Pick label="Motor" value={bp.motor} parts={MOTORS} onChange={(v) => up("motor", v)} />
-              <Pick label="Battery" value={bp.battery} parts={BATTERIES} onChange={(v) => up("battery", v)} />
-              <Pick label="Computer" value={bp.cpu} parts={CPUS} onChange={(v) => up("cpu", v)} />
-            </div>
-            <div><p className="eyebrow mb-2">Sensors</p><Toggle parts={SENSORS} chosen={bp.sensors} onToggle={(id) => toggle("sensors", id)} /></div>
-            <div><p className="eyebrow mb-2">Extras</p><Toggle parts={EXTRAS} chosen={bp.extras} onToggle={(id) => toggle("extras", id)} /></div>
-            <p className="text-xs text-faint">Top speed about {st.topSpeed.toFixed(1)} units/s · {st.cycles} cycles/tick · {st.capacity} energy · {st.hp} hit points.</p>
+            <Workbench bp={bp} budget={challenge.budget} onChange={setBp} />
             <label className="block">
               <span className="eyebrow mb-1 block">Program (RobotScript)</span>
               <textarea className="field h-56 w-full font-mono text-xs" spellCheck={false} value={bp.program} onChange={(e) => onProgramText(e.target.value)} />
@@ -263,10 +225,23 @@ export function ProvingGround() {
         <div className="space-y-6 lg:sticky lg:top-24 lg:self-start">
           <section className="arcane-card static p-4">
             {res ? (
-              <canvas ref={canvas} width={960} height={480} className="w-full rounded-lg" aria-label="Replay of the run" />
+              view === "3d" ? (
+                <div className="aspect-[2/1] overflow-hidden rounded-lg">
+                  <ArenaView res={res} bp={bp} frame={frame} follow={follow} onFail={() => setView("2d")} />
+                </div>
+              ) : (
+                <canvas ref={canvas} width={960} height={480} className="w-full rounded-lg" aria-label="Replay of the run" />
+              )
             ) : (
               <div className="flex aspect-[2/1] items-center justify-center rounded-lg border border-dashed border-signal/25 px-6 text-center text-sm text-faint">
                 The map is hidden until you run. Press Run challenge to generate one.
+              </div>
+            )}
+            {res && (
+              <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+                <button type="button" className={`rounded-full border px-3 py-1 ${view === "3d" ? "border-signal bg-signal/15 text-foreground" : "border-signal/25 text-muted"}`} onClick={() => setView("3d")}>3D</button>
+                <button type="button" className={`rounded-full border px-3 py-1 ${view === "2d" ? "border-signal bg-signal/15 text-foreground" : "border-signal/25 text-muted"}`} onClick={() => setView("2d")}>2D map</button>
+                {view === "3d" && <button type="button" aria-pressed={follow} className={`rounded-full border px-3 py-1 ${follow ? "border-signal bg-signal/15 text-foreground" : "border-signal/25 text-muted"}`} onClick={() => setFollow((f) => !f)}>Follow robot</button>}
               </div>
             )}
             <div className="mt-3 flex flex-wrap items-center gap-2">
