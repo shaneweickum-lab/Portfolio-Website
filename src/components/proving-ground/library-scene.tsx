@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { Bot, Check, Copy, RotateCcw, Save, Trash2, Upload } from "lucide-react";
-import { DEFAULT_BLUEPRINT, STARTER_BLUEPRINT, parseBlueprint, serialize } from "@/game/robotics/parts";
+import { DEFAULT_BLUEPRINT, STARTER_BLUEPRINT } from "@/game/robotics/parts";
+import { parseEnvelope, serializeEnvelope } from "@/game/proving-ground/blueprint/envelope";
 import { getStore, useSession } from "./use-session";
 
 /** Saved robots on this device, plus copy and paste to and from an AI or a friend. */
@@ -13,11 +14,11 @@ export function LibraryScene() {
   const [paste, setPaste] = useState("");
   const [errors, setErrors] = useState<string[]>([]);
   const [copied, setCopied] = useState(false);
-  const copy = async () => { try { await navigator.clipboard.writeText(serialize(s.blueprint)); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* blocked */ } };
+  const copy = async () => { try { await navigator.clipboard.writeText(serializeEnvelope(s.blueprint)); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* blocked */ } };
   const load = () => {
-    const p = parseBlueprint(paste);
+    const p = parseEnvelope(paste);
     if (!p.ok) { setErrors(p.errors); return; }
-    setErrors([]); st.setBlueprint(p.blueprint); setPaste("");
+    setErrors(p.warnings); st.setBlueprint(p.blueprint); setPaste("");
   };
   return (
     <div className="h-full overflow-y-auto p-5 sm:p-8">

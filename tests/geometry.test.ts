@@ -1,0 +1,123 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { DETAIL, buildShape, cachedShape, clearShapeCache, shapeCacheSize, signedVolume, type ShapeSpec } from "../src/game/geometry/mesh";
+import { MATERIALS } from "../src/game/geometry/materials";
+import { mergePart, sculptRobot, shapeBounds } from "../src/game/geometry/sculpt";
+import { robotParts } from "../src/game/robotics/voxel";
+import { statsOf, type Blueprint } from "../src/game/robotics/parts";
+import { DEFAULT_BLUEPRINT as STARTER } from "../src/game/robotics/parts";
+
+const SPECS: ShapeSpec[] = [
+  { type: "box", size: [2, 3, 4] }, { type: "box", size: [2, 3, 4], radius: 0.5 },
+  { type: "cylinder", radius: 1, height: 2 }, { type: "cylinder", radius: 1, height: 2, radiusTop: 0.3 }, { type: "cylinder", radius: 1, height: 2, inner: 0.5 },
+  { type: "sphere", radius: 1 }, { type: "sphere", radius: 1, hemisphere: true }, { type: "capsule", radius: 0.5, length: 3 },
+  { type: "torus", radius: 2, tube: 0.4 }, { type: "wedge", size: [2, 2, 2] }, { type: "cylinder", radius: 1, height: 2, axis: "x" }, { type: "capsule", radius: 0.5, length: 3, axis: "z" },
+];
+
+test("every primitive is a valid, outward-facing mesh at every detail level", () => {
+  for (const level of [1, 2, 3] as const) for (const s of SPECS) {
+    const m = buildShape(s, DETAIL[level]);
+    const nv = m.positions.length / 3;
+    assert.ok(nv > 3 && m.indices.length % 3 === 0);
+    assert.ok(m.indices.every((i) => i >= 0 && i < nv), "indices in range");
+    assert.ok(m.positions.every(Number.isFinite) && m.normals.every(Number.isFinite));
+    for (let i = 0; i < m.normals.length; i += 3) assert.ok(Math.abs(Math.hypot(m.normals[i], m.normals[i + 1], m.normals[i + 2]) - 1) < 1e-6, `unit normal ${JSON.stringify(s)}`);
+    assert.ok(signedVolume(m) > 0, `outward winding ${JSON.stringify(s)}`);
+  }
+});
+
+test("shape volumes match the parameters", () => {
+  const v = (s: ShapeSpec, l: 1 | 2 | 3 = 3) => signedVolume(buildShape(s, DETAIL[l]));
+  assert.ok(Math.abs(v({ type: "box", size: [2, 3, 4] }) - 24) < 1e-9);
+  assert.ok(Math.abs(v({ type: "cylinder", radius: 1, height: 2 }) - 2 * Math.PI) < 0.35);
+  assert.ok(Math.abs(v({ type: "sphere", radius: 1 }) - (4 / 3) * Math.PI) < 0.3);
+  assert.ok(v({ type: "box", size: [2, 3, 4], radius: 0.5 }) < 24, "rounding removes volume");
+  assert.ok(v({ type: "box", size: [2, 3, 4], radius: 0.5 }, 1) < v({ type: "box", size: [2, 3, 4], radius: 0.5 }, 3), "a chamfer cuts more than a fine round");
+});
+
+test("changing a parameter changes the mesh without new assets, and detail changes only vertex counts", () => {
+  const a = buildShape({ type: "box", size: [2, 2, 2], radius: 0.2 }, DETAIL[2]).positions.length;
+  const b = buildShape({ type: "box", size: [4, 1, 2], radius: 0.2 }, DETAIL[2]).positions.length;
+  assert.equal(a, b);
+  const lo = buildShape({ type: "sphere", radius: 1 }, DETAIL[1]).positions.length, hi = buildShape({ type: "sphere", radius: 1 }, DETAIL[3]).positions.length;
+  assert.ok(hi > lo * 2);
+});
+
+test("shapes are cached and shared", () => {
+  clearShapeCache();
+  const s: ShapeSpec = { type: "torus", radius: 2, tube: 0.4 };
+  assert.equal(cachedShape(s, 2), cachedShape({ ...s }, 2));
+  assert.notEqual(cachedShape(s, 2), cachedShape(s, 3));
+  assert.equal(shapeCacheSize(), 2);
+});
+
+const BPS: Blueprint[] = [];
+for (const chassis of ["light", "standard", "heavy", "sealed", "armored"]) for (const drive of ["wheels", "tracks", "legs", "hover"])
+  BPS.push({ ...STARTER, chassis, drive, sensors: ["ranger_front", "ranger_sides", "ground", "beacon", "gyro", "odometer", "radar", "lidar", "bump", "slip", "gps", "transit", "machine", "wind"], extras: ["solar", "shield", "float", "bumper", "repair", "grabber", "scout_bay", "ballast"] } as Blueprint);
+
+test("sculpted robots have the same pickable parts as the voxel robots", () => {
+  for (const bp of [STARTER, ...BPS]) {
+    const vox = robotParts(bp).map((p) => p.slot).sort(), sc = sculptRobot(bp).map((p) => p.slot).sort();
+    assert.deepEqual(sc, vox);
+  }
+});
+
+test("sculpted and voxel robots occupy the same space within a documented tolerance", () => {
+  const TOL = 2.5; // voxel units (0.25 m): the visual hull may differ from the voxel hull by this much per side
+  for (const bp of BPS) {
+    const vmin = [1e9, 1e9, 1e9], vmax = [-1e9, -1e9, -1e9], smin = [1e9, 1e9, 1e9], smax = [-1e9, -1e9, -1e9];
+    for (const p of robotParts(bp)) for (const v of p.voxels) for (let a = 0; a < 3; a++) { const c = [v.x, v.y, v.z][a]; vmin[a] = Math.min(vmin[a], c); vmax[a] = Math.max(vmax[a], c + 1); }
+    for (const p of sculptRobot(bp)) for (const s of p.shapes) { const b = shapeBounds(s); for (let a = 0; a < 3; a++) { smin[a] = Math.min(smin[a], b.min[a]); smax[a] = Math.max(smax[a], b.max[a]); } }
+    for (let a = 0; a < 3; a++) { assert.ok(Math.abs(smin[a] - vmin[a]) <= TOL, `${bp.chassis}/${bp.drive} min axis ${a}: ${smin[a]} vs ${vmin[a]}`); assert.ok(Math.abs(smax[a] - vmax[a]) <= TOL, `${bp.chassis}/${bp.drive} max axis ${a}: ${smax[a]} vs ${vmax[a]}`); }
+  }
+});
+
+test("a merged part is one consistent buffer set", () => {
+  for (const part of sculptRobot(BPS[0], 2)) {
+    const m = mergePart(part, 2);
+    assert.equal(m.positions.length, m.normals.length); assert.equal(m.positions.length, m.colors.length);
+    const nv = m.positions.length / 3;
+    assert.ok(m.indices.every((i) => i < nv));
+  }
+});
+
+test("detail level and paint never change stats, and materials carry no physics", () => {
+  const before = JSON.stringify(statsOf(STARTER));
+  for (const l of [1, 2, 3] as const) { sculptRobot(STARTER, l); }
+  mergePart(sculptRobot(STARTER)[0], 2, { primary: 0xff0000, accent: 0x00ff00 });
+  assert.equal(JSON.stringify(statsOf(STARTER)), before);
+  for (const m of Object.values(MATERIALS)) assert.deepEqual(Object.keys(m).sort(), ["glow", "id", "sheen", "tone"]);
+});
+
+test("livery recolours only paint-tagged shapes", () => {
+  const hull = sculptRobot(STARTER, 2).find((p) => p.slot === "chassis")!;
+  const plain = mergePart(hull, 2), red = mergePart(hull, 2, { primary: 0xff0000 });
+  assert.notDeepEqual(Array.from(plain.colors), Array.from(red.colors));
+  const motor = sculptRobot(STARTER, 2).find((p) => p.slot === "motor")!;
+  assert.deepEqual(Array.from(mergePart(motor, 2).colors), Array.from(mergePart(motor, 2, { primary: 0xff0000 }).colors));
+});
+
+test("lower detail has fewer vertices on a full robot", () => {
+  const count = (l: 1 | 2 | 3) => sculptRobot(BPS[5], l).reduce((n, p) => n + mergePart(p, l).positions.length / 3, 0);
+  assert.ok(count(1) < count(2) && count(2) < count(3));
+});
+
+import { wheelAngles } from "../src/game/geometry/animate";
+import { splitAnimated } from "../src/game/geometry/sculpt";
+
+test("wheel animation follows recorded drive output and stops when the robot is dead", () => {
+  const fr = (l: number, r: number, battery = 50, integrity = 50) => ({ l, r, battery, integrity });
+  const a = wheelAngles([fr(1, 1), fr(1, -1), fr(0, 0), fr(1, 1, 0), fr(1, 1)]);
+  assert.ok(a.l[1] > 0 && a.r[1] > 0);
+  assert.ok(a.l[2] > a.l[1] && a.r[2] < a.r[1], "spinning in place turns the sides opposite ways");
+  assert.equal(a.l[3], a.l[2]);
+  assert.equal(a.l[4], a.l[3], "no spin once the battery is flat");
+  assert.deepEqual(Array.from(wheelAngles([fr(1, 1), fr(1, 1)]).l), Array.from(wheelAngles([fr(1, 1), fr(1, 1)]).l));
+});
+
+test("a wheeled robot has four animated wheels, a grabber has two jaws, tracks have none", () => {
+  const g = (bp: Blueprint) => sculptRobot(bp, 2).flatMap((p) => splitAnimated(p).groups.map((x) => x.anim.kind));
+  assert.equal(g({ ...STARTER, drive: "wheels", extras: [] }).filter((k) => k === "wheel").length, 4);
+  assert.equal(g({ ...STARTER, drive: "wheels", extras: ["grabber"] }).filter((k) => k === "grip").length, 2);
+  assert.equal(g({ ...STARTER, drive: "tracks", extras: [] }).length, 0);
+});
