@@ -10,7 +10,8 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RENDER_SETTINGS, type Quality } from "@/game/proving-ground/quality";
 import { PROPS, VOXEL, type Slot, type Vox } from "@/game/robotics/voxel";
 import type { Blueprint } from "@/game/robotics/parts";
-import { mergePart, sculptRobot } from "@/game/geometry/sculpt";
+import { wheelAngles } from "@/game/geometry/animate";
+import { mergePart, sculptRobot, splitAnimated, type Anim } from "@/game/geometry/sculpt";
 import { DT, type RunResult } from "@/game/robotics/sim";
 import {
   ARENA, BUTTON_R, CRATE_R, PAD_R, gateRects, floorOf, beltDir, crusherRect, dronePos, floodWet, rollerPos, shutterRects, sweeperAngle, windPush,
@@ -65,28 +66,43 @@ function makeRenderer(host: HTMLElement, quality: Quality = "high") {
   return { renderer, resize };
 }
 
-/** The robot as sculpted parts: one merged mesh per slot, shared by the workshop and the arena. */
+export interface RobotAnim { obj: THREE.Object3D; anim: Anim }
+/** The robot as sculpted parts: one merged mesh per slot (plus one per wheel and gripper jaw), shared by workshop and arena. */
 export function buildRobot(bp: Blueprint, quality: Quality = "medium") {
   const group = new THREE.Group();
   const bySlot = new Map<Slot, THREE.Mesh>();
+  const meshes: THREE.Mesh[] = [];
+  const anims: RobotAnim[] = [];
   const level = RENDER_SETTINGS[quality].detail;
-  const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
-  for (const part of sculptRobot(bp, level)) {
+  const make = (part: Parameters<typeof mergePart>[0], pivot?: [number, number, number]) => {
     const m = mergePart(part, level);
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.BufferAttribute(m.positions, 3));
     geo.setAttribute("normal", new THREE.BufferAttribute(m.normals, 3));
     geo.setAttribute("color", new THREE.BufferAttribute(m.colors, 3));
     geo.setIndex(new THREE.BufferAttribute(m.indices, 1));
+    if (pivot) geo.translate(-pivot[0], -pivot[1], -pivot[2]);
     geo.scale(VOXEL, VOXEL, VOXEL);
-    // Each slot owns a material so a highlight on one part leaves the others alone.
-    const mesh = new THREE.Mesh(geo, mat.clone());
+    // Each mesh owns a material so a highlight on one slot leaves the others alone.
+    const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true }));
     mesh.userData.slot = part.slot;
-    group.add(mesh);
-    bySlot.set(part.slot, mesh);
+    meshes.push(mesh);
+    return mesh;
+  };
+  for (const part of sculptRobot(bp, level)) {
+    const { fixed, groups } = splitAnimated(part);
+    if (fixed.shapes.length) { const mesh = make(fixed); group.add(mesh); bySlot.set(part.slot, mesh); }
+    for (const g of groups) {
+      const pivot: [number, number, number] = g.anim.kind === "wheel" ? g.anim.pivot : [0, 0, 0];
+      const mesh = make(g.part, pivot);
+      const holder = new THREE.Group();
+      holder.position.set(pivot[0] * VOXEL, pivot[1] * VOXEL, pivot[2] * VOXEL);
+      holder.add(mesh); group.add(holder);
+      anims.push({ obj: holder, anim: g.anim });
+      if (!bySlot.has(part.slot)) bySlot.set(part.slot, mesh);
+    }
   }
-  mat.dispose();
-  return { group, bySlot };
+  return { group, bySlot, meshes, anims };
 }
 
 /** The workbench: orbit the robot, click a part to choose its slot. */
@@ -118,11 +134,11 @@ export function WorkbenchView({ bp, selected, onSelect, onFail, quality }: { bp:
     const pad = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.7, 0.08, 32), new THREE.MeshLambertMaterial({ color: 0x1b2d30 }));
     pad.position.y = -0.04;
     scene.add(pad, new THREE.GridHelper(3.4, 17, 0x2f6a68, 0x1f3a3b));
-    const { group, bySlot } = buildRobot(bp, quality);
+    const { group, bySlot, meshes } = buildRobot(bp, quality);
     group.position.set(0, 0, 0);
     scene.add(group);
 
-    const highlight = (s: Slot) => bySlot.forEach((m, k) => { (m.material as THREE.MeshLambertMaterial).emissive.setHex(k === s ? 0x1f6f68 : 0x000000); });
+    const highlight = (s: Slot) => meshes.forEach((m) => { (m.material as THREE.MeshLambertMaterial).emissive.setHex(m.userData.slot === s ? 0x1f6f68 : 0x000000); });
     highlight(selRef.current);
     live.current = { highlight };
 
@@ -134,7 +150,7 @@ export function WorkbenchView({ bp, selected, onSelect, onFail, quality }: { bp:
       const r = renderer.domElement.getBoundingClientRect();
       ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
       ray.setFromCamera(ptr, camera);
-      const hit = ray.intersectObjects([...bySlot.values()], false)[0];
+      const hit = ray.intersectObjects(meshes, false)[0];
       if (hit) cbs.current.onSelect(hit.object.userData.slot as Slot);
     };
     renderer.domElement.addEventListener("pointerdown", onDown);
@@ -318,7 +334,8 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
         if (crateMesh && f.cx !== undefined && f.cy !== undefined) crateMesh.position.set(f.cx, CRATE_R + (f.cc ? 0.5 : 0), f.cy);
       };
     }
-    const { group: robot } = buildRobot(bp, quality);
+    const { group: robot, anims: robotAnims } = buildRobot(bp, quality);
+    const wa = wheelAngles(res.frames);
     const robotRoot = new THREE.Group(); robotRoot.add(robot); robot.position.set(0, 0, 0); scene.add(robotRoot);
     const trail = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x5eb8b2 }));
     const pts = new Float32Array(res.frames.length * 3);
@@ -333,6 +350,10 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
       const f = res.frames[idx], t = idx * DT;
       robotRoot.position.set(f.x, f.lvl * FH, f.y); robotRoot.rotation.y = -f.theta;
       trail.geometry.setDrawRange(0, idx + 1);
+      for (const a of robotAnims) {
+        if (a.anim.kind === "wheel") a.obj.rotation.z = -(a.anim.side === "l" ? wa.l[idx] : wa.r[idx]);
+        else a.obj.position.z = (a.anim.dir * (f.cc ? 0.12 : 0)); // jaws close inward on held cargo
+      }
       floorUpdates.forEach((u) => u(t));
       elevUpdate(f.ep);
       machineUpdate(f);

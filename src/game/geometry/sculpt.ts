@@ -8,7 +8,10 @@ import type { Slot } from "../robotics/voxel";
 import { DETAIL, cachedShape, type MeshData, type ShapeSpec, type Vec3 } from "./mesh";
 import { shade, type Livery, type MaterialId } from "./materials";
 
-export interface Placed { shape: ShapeSpec; at: Vec3; color: number; material: MaterialId; /** cosmetic paint slot: the player's livery may recolour this shape */ paint?: "primary" | "accent" }
+export interface Placed { shape: ShapeSpec; at: Vec3; color: number; material: MaterialId; /** cosmetic paint slot: the player's livery may recolour this shape */ paint?: "primary" | "accent";
+  /** Driven by simulation state (never the other way round): a wheel turns with its side's drive output, a gripper closes when it holds cargo. */
+  anim?: Anim }
+export type Anim = { kind: "wheel"; side: "l" | "r"; pivot: Vec3 } | { kind: "grip"; dir: 1 | -1 }
 export interface SculptPart { slot: Slot; id: string; shapes: Placed[] }
 export type DetailLevel = 1 | 2 | 3;
 
@@ -58,9 +61,12 @@ export function sculptRobot(bp: Blueprint, level: DetailLevel = 2): SculptPart[]
   if (bp.drive === "wheels") {
     for (const x of [cx1, cx2]) {
       for (const z of [hz0 - 1, hz0 + wid + 1]) {
-        drive.push(cy([x + 0.5, 3.5, z], 3, 2, "z", 0x2b2f36, "rubber", {}), cy([x + 0.5, 3.5, z + (z < 0 ? -0.15 : 0.15)], 1.5, 2.2, "z", 0xaab3bd, "aluminum"));
-        drive.push({ shape: { type: "torus", radius: 2.6, tube: 0.45, axis: "z" }, at: [x + 0.5, 3.5, z], color: 0x20242a, material: "rubber" });
-        if (deco >= 1) for (let i = 0; i < (deco >= 2 ? 12 : 8); i++) { const a = (i / (deco >= 2 ? 12 : 8)) * Math.PI * 2; drive.push(bx(x + 0.5 + Math.cos(a) * 3.05 - 0.3, 3.5 + Math.sin(a) * 3.05 - 0.3, z - 1, 0.6, 0.6, 2, 0x16191e, "rubber")); }
+        const an: Anim = { kind: "wheel", side: z < 0 ? "l" : "r", pivot: [x + 0.5, 3.5, z] };
+        const w: Placed[] = [cy([x + 0.5, 3.5, z], 3, 2, "z", 0x2b2f36, "rubber", {}), cy([x + 0.5, 3.5, z + (z < 0 ? -0.15 : 0.15)], 1.5, 2.2, "z", 0xaab3bd, "aluminum"),
+          { shape: { type: "torus", radius: 2.6, tube: 0.45, axis: "z" }, at: [x + 0.5, 3.5, z], color: 0x20242a, material: "rubber" }];
+        const n = deco >= 2 ? 12 : 8;
+        if (deco >= 1) for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; w.push(bx(x + 0.5 + Math.cos(a) * 3.05 - 0.3, 3.5 + Math.sin(a) * 3.05 - 0.3, z - 1, 0.6, 0.6, 2, 0x16191e, "rubber")); }
+        drive.push(...w.map((p) => ({ ...p, anim: an })));
       }
       drive.push(cy([x + 0.5, 3.5, midZ], 0.35, wid + 4, "z", 0x8a929c, "steel"));
     }
@@ -131,7 +137,7 @@ export function sculptRobot(bp: Blueprint, level: DetailLevel = 2): SculptPart[]
     float: [hz0 - 1, hz0 + wid].map((z) => ({ shape: { type: "capsule", radius: 0.6, length: len + 2, axis: "x" } as ShapeSpec, at: [0, yb - 0.4, z + 0.5] as Vec3, color: 0xffa040, material: "plastic" as MaterialId })),
     bumper: [bx(front + 2, yb, hz0 - 1, 1, 2, wid + 2, 0xb03030, "rubber", 0.45), bx(hx0 - 2, yb, hz0 - 1, 1, 2, wid + 2, 0xb03030, "rubber", 0.45)],
     repair: [bx(hx0 + len - 8, top, 3, 3, 0.9, 1, 0x66ff99, "emissive", 0.15), bx(hx0 + len - 7, top, 2, 1, 0.9, 3, 0x66ff99, "emissive", 0.15)],
-    grabber: [-1, 1].flatMap((s) => { const z = s < 0 ? hz0 + 1 : hz0 + wid - 2; return [bx(front + 0.5, yb + 1, z, 2.6, 1, 1, 0xc0c4cc, "aluminum", 0.35), cy([front - 0.5, yb + 1.5, z + 0.5], 0.4, 2.2, "x", 0x8a8f99, "steel")]; }).concat([bx(front, yb + 1, hz0 + 1, 1, 2, wid - 2, 0x8a8f99, "steel", 0.3)]),
+    grabber: ([-1, 1] as const).flatMap((s): Placed[] => { const z = s < 0 ? hz0 + 1 : hz0 + wid - 2; const an: Anim = { kind: "grip", dir: s < 0 ? 1 : -1 }; return [{ ...bx(front + 0.5, yb + 1, z, 2.6, 1, 1, 0xc0c4cc, "aluminum", 0.35), anim: an }, { ...cy([front - 0.5, yb + 1.5, z + 0.5], 0.4, 2.2, "x", 0x8a8f99, "steel"), anim: an }]; }).concat([bx(front, yb + 1, hz0 + 1, 1, 2, wid - 2, 0x8a8f99, "steel", 0.3)]),
     scout_bay: [bx(hx0 + len - 8, top, hz0 + 1, 5, 0.6, wid - 2, 0x3a4150, "carbon", 0.2), cy([hx0 + len - 5.5, top + 0.7, 0], 1.4, 0.3, "y", 0x7fd18b, "emissive"), ...[[1, 1], [1, 5], [5, 1], [5, 5]].map(([a, b]) => cy([hx0 + len - 8 + a * 0.8 + 0.4, top + 0.9, hz0 + 1 + b * 0.8 + 0.4], 0.35, 0.6, "y", 0x3a3f46, "steel"))],
     ballast: [bx(hx0 + len - 6, top, 3, 4, 3, 4, 0x555a63, "steel", 0.3)],
   };
@@ -175,4 +181,16 @@ export function mergePart(part: SculptPart, level: DetailLevel, livery?: Livery)
     vo += m.positions.length / 3; io += m.indices.length;
   });
   return { slot: part.slot, id: part.id, positions, normals, colors, indices };
+}
+
+/** Split a part into its fixed shapes and its animated groups (one group per wheel, one per gripper jaw). */
+export function splitAnimated(part: SculptPart): { fixed: SculptPart; groups: { key: string; anim: Anim; part: SculptPart }[] } {
+  const fixed: Placed[] = [], map = new Map<string, { anim: Anim; shapes: Placed[] }>();
+  for (const p of part.shapes) {
+    if (!p.anim) { fixed.push(p); continue; }
+    const key = p.anim.kind === "wheel" ? `w${p.anim.pivot.join(",")}` : `g${p.anim.dir}`;
+    const g = map.get(key) ?? { anim: p.anim, shapes: [] };
+    g.shapes.push(p); map.set(key, g);
+  }
+  return { fixed: { ...part, shapes: fixed }, groups: [...map].map(([key, g]) => ({ key, anim: g.anim, part: { ...part, shapes: g.shapes } })) };
 }

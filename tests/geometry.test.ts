@@ -101,3 +101,23 @@ test("lower detail has fewer vertices on a full robot", () => {
   const count = (l: 1 | 2 | 3) => sculptRobot(BPS[5], l).reduce((n, p) => n + mergePart(p, l).positions.length / 3, 0);
   assert.ok(count(1) < count(2) && count(2) < count(3));
 });
+
+import { wheelAngles } from "../src/game/geometry/animate";
+import { splitAnimated } from "../src/game/geometry/sculpt";
+
+test("wheel animation follows recorded drive output and stops when the robot is dead", () => {
+  const fr = (l: number, r: number, battery = 50, integrity = 50) => ({ l, r, battery, integrity });
+  const a = wheelAngles([fr(1, 1), fr(1, -1), fr(0, 0), fr(1, 1, 0), fr(1, 1)]);
+  assert.ok(a.l[1] > 0 && a.r[1] > 0);
+  assert.ok(a.l[2] > a.l[1] && a.r[2] < a.r[1], "spinning in place turns the sides opposite ways");
+  assert.equal(a.l[3], a.l[2]);
+  assert.equal(a.l[4], a.l[3], "no spin once the battery is flat");
+  assert.deepEqual(Array.from(wheelAngles([fr(1, 1), fr(1, 1)]).l), Array.from(wheelAngles([fr(1, 1), fr(1, 1)]).l));
+});
+
+test("a wheeled robot has four animated wheels, a grabber has two jaws, tracks have none", () => {
+  const g = (bp: Blueprint) => sculptRobot(bp, 2).flatMap((p) => splitAnimated(p).groups.map((x) => x.anim.kind));
+  assert.equal(g({ ...STARTER, drive: "wheels", extras: [] }).filter((k) => k === "wheel").length, 4);
+  assert.equal(g({ ...STARTER, drive: "wheels", extras: ["grabber"] }).filter((k) => k === "grip").length, 2);
+  assert.equal(g({ ...STARTER, drive: "tracks", extras: [] }).length, 0);
+});

@@ -252,3 +252,9 @@ Honest consequence: the browser will run a *subset* of Arduino C++ (setup/loop, 
 
 **Remaining phases (not built).** 3 portable controller runtime (C++ subset front end, `setup/loop`, simulated time, `Motor`/`DistanceSensor`); 4 simulation binding and processor/memory limits; 5 Arduino hardware backend and export package (needs real hardware choices and Arduino CLI in CI); 6 the physical demonstration (requires a physical robot and measured tests; no physical claim is made until that evidence exists); 7 expanded profiles/BOM/wiring; 8 HIL, digital twin, MCP, neural controllers.
 Security stance carried forward: controllers only ever run inside the existing worker VM with budgets; no native binaries; the sim exposes only installed-sensor reads.
+
+### Graphics Batch 3 (partial) — mechanical animation from simulation state — BUILT for wheels and gripper jaws
+- `geometry/animate.ts`: wheel angle is the cumulative recorded drive output per side, a pure function of the run, so scrubbing the replay shows the exact pose and animation never affects the sim. Wheels stop when the battery is flat or the robot is destroyed. Gripper jaws close inward when the recorded frame says cargo is held.
+- Wheels and jaws are separate small meshes (4 wheels, 2 jaws) pivoting on their own centres; everything else is still one mesh per slot.
+- NOT built: track-link scroll, suspension compression, steering articulation, arms/forklift/telescopic parts (those parts do not exist in the sim yet), propellers, trailers, couplers, damage-state visuals beyond wheel stopping. Wheel spin shows drive output, not measured wheel slip.
+- Tests: wheel pose purity, opposite-side spin, stop-when-dead, wheel and jaw group counts.
