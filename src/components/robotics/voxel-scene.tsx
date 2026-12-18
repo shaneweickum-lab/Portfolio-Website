@@ -16,7 +16,7 @@ import type { Placed } from "@/game/geometry/sculpt";
 import { overlayData, type OverlayFlags } from "@/game/geometry/overlays";
 import { rockMesh } from "@/game/geometry/terrain";
 import { applyLook, contactShadow, upgradeMaterials } from "./scene-look";
-import { buildKit, kitApplies, kitReady, loadKit, type KitAnim } from "./kit-robot";
+import { buildKit, buildRoom, kitApplies, kitReady, loadKit, loadRoom, roomReady, type KitAnim } from "./kit-robot";
 import { wheelAngles } from "@/game/geometry/animate";
 import { mergePart, sculptRobot, splitAnimated, type Anim } from "@/game/geometry/sculpt";
 import { DT, type RunResult } from "@/game/robotics/sim";
@@ -115,15 +115,18 @@ function buildAny(bp: Blueprint, quality: Quality = "medium") {
   return { ...buildRobot(bp, quality), wheels: [] as KitAnim[] };
 }
 /** Starts loading the real-hardware models when a blueprint wants them; bumps a counter so the view rebuilds when they arrive. */
-function useKitTick(bp: Blueprint, quality: Quality = "medium") {
+function useKitTick(bp: Blueprint, quality: Quality = "medium", room = false) {
   const [tick, setTick] = useState(0);
   const want = kitApplies(bp);
   useEffect(() => {
-    if (!want || kitReady(bp, quality)) return;
+    const jobs: Promise<unknown>[] = [];
+    if (want && !kitReady(bp, quality)) jobs.push(loadKit(quality));
+    if (room && quality !== "low" && !roomReady()) jobs.push(loadRoom());
+    if (!jobs.length) return;
     let alive = true;
-    loadKit(quality).then(() => { if (alive) setTick((t) => t + 1); }, () => { /* keep the voxel robot */ });
+    Promise.all(jobs).then(() => { if (alive) setTick((t) => t + 1); }, () => { /* keep what is drawn now */ });
     return () => { alive = false; };
-  }, [want, quality, bp]);
+  }, [want, quality, bp, room]);
   return tick;
 }
 
@@ -175,7 +178,7 @@ export function WorkbenchView({ bp, selected, onSelect, onFail, quality, overlay
   const viewRef = useRef(view);
   const selRef = useRef(selected);
   const cbs = useRef({ onSelect, onFail });
-  const kitTick = useKitTick(bp, quality);
+  const kitTick = useKitTick(bp, quality, true);
   useEffect(() => { selRef.current = selected; cbs.current = { onSelect, onFail }; ovRef.current = overlays; viewRef.current = view; });
 
   useEffect(() => {
@@ -196,7 +199,8 @@ export function WorkbenchView({ bp, selected, onSelect, onFail, quality, overlay
     controls.addEventListener("start", () => { controls.autoRotate = false; });
 
     // Assembly platform, floor markings, measuring edge, gantry and storage (see geometry/workshop.ts).
-    scene.add(shapesMesh(workshopShapes(), "high")); // the room is cheap and static: always full detail
+    if (quality !== "low" && roomReady()) scene.add(buildRoom());
+    else scene.add(shapesMesh(workshopShapes(), "high")); // the procedural room is cheap and static: always full detail
     scene.fog = new THREE.Fog(0x0e1819, 7, 16);
     // Soft contact shadow under the robot: a radial-gradient disc (no shadow maps, so it costs one quad on every device).
     const sh = document.createElement("canvas"); sh.width = sh.height = 64;
