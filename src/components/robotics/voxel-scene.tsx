@@ -4,7 +4,7 @@
  * Light 3D views built from nano-voxel assets: the workbench (a robot you can orbit and click parts on) and the
  * arena replay. three.js is loaded only by pages that use these components.
  */
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RENDER_SETTINGS, type Quality } from "@/game/proving-ground/quality";
@@ -16,6 +16,7 @@ import type { Placed } from "@/game/geometry/sculpt";
 import { overlayData, type OverlayFlags } from "@/game/geometry/overlays";
 import { rockMesh } from "@/game/geometry/terrain";
 import { applyLook, contactShadow, upgradeMaterials } from "./scene-look";
+import { buildKit, kitApplies, kitReady, loadKit, type KitAnim } from "./kit-robot";
 import { wheelAngles } from "@/game/geometry/animate";
 import { mergePart, sculptRobot, splitAnimated, type Anim } from "@/game/geometry/sculpt";
 import { DT, type RunResult } from "@/game/robotics/sim";
@@ -105,6 +106,27 @@ export function buildRobot(bp: Blueprint, quality: Quality = "medium") {
   return { group, bySlot, meshes, anims };
 }
 
+/** The robot for a blueprint: the real-hardware kit when its models are loaded, otherwise the voxel robot. */
+function buildAny(bp: Blueprint, quality: Quality = "medium") {
+  if (kitReady(bp, quality)) {
+    const k = buildKit(bp, quality);
+    return { group: k.group, bySlot: k.bySlot, meshes: k.meshes, anims: [] as RobotAnim[], wheels: k.wheels };
+  }
+  return { ...buildRobot(bp, quality), wheels: [] as KitAnim[] };
+}
+/** Starts loading the real-hardware models when a blueprint wants them; bumps a counter so the view rebuilds when they arrive. */
+function useKitTick(bp: Blueprint, quality: Quality = "medium") {
+  const [tick, setTick] = useState(0);
+  const want = kitApplies(bp);
+  useEffect(() => {
+    if (!want || kitReady(bp, quality)) return;
+    let alive = true;
+    loadKit(quality).then(() => { if (alive) setTick((t) => t + 1); }, () => { /* keep the voxel robot */ });
+    return () => { alive = false; };
+  }, [want, quality, bp]);
+  return tick;
+}
+
 /** One merged vertex-coloured mesh from sculpted shapes (world units). Tint it with material.color for state changes. */
 function shapesMesh(shapes: Placed[], quality: Quality = "medium"): THREE.Mesh {
   const level = RENDER_SETTINGS[quality].detail;
@@ -153,6 +175,7 @@ export function WorkbenchView({ bp, selected, onSelect, onFail, quality, overlay
   const viewRef = useRef(view);
   const selRef = useRef(selected);
   const cbs = useRef({ onSelect, onFail });
+  const kitTick = useKitTick(bp, quality);
   useEffect(() => { selRef.current = selected; cbs.current = { onSelect, onFail }; ovRef.current = overlays; viewRef.current = view; });
 
   useEffect(() => {
@@ -182,7 +205,7 @@ export function WorkbenchView({ bp, selected, onSelect, onFail, quality, overlay
     const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.5), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sh), transparent: true, depthWrite: false }));
     shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.012; scene.add(shadow);
     scene.add(new THREE.GridHelper(3.4, 17, 0x2f6a68, 0x1f3a3b));
-    const { group, meshes } = buildRobot(bp, quality);
+    const { group, meshes } = buildAny(bp, quality);
     group.position.set(0, 0, 0);
     scene.add(group);
     upgradeMaterials(scene, quality ?? "high");
@@ -200,7 +223,7 @@ export function WorkbenchView({ bp, selected, onSelect, onFail, quality, overlay
     applyXray();
     const step = () => {
       const want = target.exploded ? 1 : 0;
-      if (Math.abs(k - want) > 0.002) { k += (want - k) * 0.18; movers.forEach((base, o) => { const e = EXPLODE[slotOf(o)] ?? [0, 0, 0]; o.position.set(base.x + e[0] * k, base.y + e[1] * k, base.z + e[2] * k); }); }
+      if (Math.abs(k - want) > 0.002) { k += (want - k) * 0.18; movers.forEach((base, o) => { const e = EXPLODE[slotOf(o)] ?? [0, 0, 0]; const sc = o.parent ? o.parent.getWorldScale(new THREE.Vector3()).x || 1 : 1; o.position.set(base.x + (e[0] * k) / sc, base.y + (e[1] * k) / sc, base.z + (e[2] * k) / sc); }); }
     };
     live.current = { highlight: (sl) => { highlight(sl); applyXray(); }, overlays: ov.set, view: (v) => { target = v; applyXray(); } };
 
@@ -230,7 +253,7 @@ export function WorkbenchView({ bp, selected, onSelect, onFail, quality, overlay
     };
     // Rebuild when the blueprint's parts change; the selection highlight is applied separately below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bp.chassis, bp.drive, bp.motor, bp.battery, bp.cpu, bp.sensors.join(","), bp.extras.join(","), quality]);
+  }, [bp.chassis, bp.drive, bp.motor, bp.battery, bp.cpu, bp.sensors.join(","), bp.extras.join(","), quality, kitTick]);
 
   useEffect(() => { live.current?.highlight(selected); }, [selected]);
   useEffect(() => { if (overlays) live.current?.overlays(overlays); }, [overlays]);
@@ -246,6 +269,7 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
   const ovLatest = useRef(overlays);
   const eff: CamMode = mode ?? (follow ? "follow" : "orbit");
   const latest = useRef({ frame, eff, onFail });
+  const kitTick = useKitTick(bp, quality);
   useEffect(() => { latest.current = { frame, eff, onFail }; });
 
   useEffect(() => {
@@ -496,7 +520,7 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
         if (crateMesh && f.cx !== undefined && f.cy !== undefined) crateMesh.position.set(f.cx, CRATE_R + (f.cc ? 0.5 : 0), f.cy);
       };
     }
-    const { group: robot, anims: robotAnims } = buildRobot(bp, quality);
+    const { group: robot, anims: robotAnims, wheels: kitWheels } = buildAny(bp, quality);
     const wa = wheelAngles(res.frames);
     const ov = makeOverlays(bp); robot.add(ov.group); if (ovLatest.current) ov.set(ovLatest.current);
     const robotRoot = new THREE.Group(); robotRoot.add(robot); robot.position.set(0, 0, 0); scene.add(robotRoot);
@@ -541,6 +565,7 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
       robotRoot.position.set(f.x, f.lvl * FH, f.y); robotRoot.rotation.y = -f.theta;
       trail.geometry.setDrawRange(0, idx + 1);
       setDust(idx);
+      for (const w of kitWheels) w.obj.rotation.z = -(w.side === "l" ? wa.l[idx] : wa.r[idx]) * w.spin;
       for (const a of robotAnims) {
         if (a.anim.kind === "wheel") a.obj.rotation.z = -(a.anim.side === "l" ? wa.l[idx] : wa.r[idx]);
         else if (a.anim.kind === "leg" && f.lg) {
@@ -606,7 +631,7 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
       disposeTree(scene); look.dispose(); renderer.dispose(); renderer.domElement.remove(); api.current = null;
     };
     } catch (e) { fail(e); return; }
-  }, [res, bp, quality]);
+  }, [res, bp, quality, kitTick]);
 
   useEffect(() => { ovLatest.current = overlays; if (overlays) api.current?.setOverlays(overlays); }, [overlays]);
   useEffect(() => {

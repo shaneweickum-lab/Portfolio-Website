@@ -12,6 +12,7 @@ import { getStore, useSession } from "./use-session";
 import { sfx } from "./sound";
 import { starterSketchFor, sketchReport } from "@/game/proving-ground/arduino/robot";
 import { ArduinoAside, SketchStatus } from "./arduino-panel";
+import { HardwareBench } from "./hardware-bench";
 
 /** The Intelligence Laboratory: write the controller and see, live, whether it compiles with the hardware you installed. */
 export function LabScene({ onLaunch }: { onLaunch: () => void }) {
@@ -134,6 +135,7 @@ export function LabScene({ onLaunch }: { onLaunch: () => void }) {
         </div>
       </div>
       <aside className={`${tab === "ref" ? "block" : "hidden"} border-signal/15 bg-black/25 p-4 lg:block lg:min-h-0 lg:w-96 lg:shrink-0 lg:overflow-y-auto lg:border-l`}>
+        <HardwareBench />
         {isUno ? <ArduinoAside bp={bp} report={report} /> : <>
         <p className="eyebrow mb-2">Readings your hardware gives you</p>
         <p className="mb-2 text-xs text-muted">Free: {FREE_SENSE.join(", ")}.</p>
