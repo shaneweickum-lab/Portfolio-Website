@@ -32,8 +32,10 @@ export function loadModel(id: ModelId): Promise<THREE.Object3D> {
   return p;
 }
 
-/** Whether the real-hardware robot is used for this blueprint: the Light hull on wheels (the shape of the kit). */
-export function kitApplies(bp: Blueprint): boolean { return bp.chassis === "light" && bp.drive === "wheels"; }
+/** Whether the real-hardware robot is used for this blueprint: any wheeled build. Treads, legs and hover pads still use the voxel robot. */
+export function kitApplies(bp: Blueprint): boolean { return bp.drive === "wheels"; }
+/** The kit has one chassis model, so the other hulls are shown as the same plates in their own colour (the stats differ, the geometry does not). */
+const HULL_TINT: Record<string, number> = { light: 0xffffff, standard: 0xc4d4e6, heavy: 0x8c9db2, sealed: 0xa6e6e1, armored: 0x8d9199 };
 export function kitIds(quality: Quality): ModelId[] {
   const heavy = RENDER_SETTINGS[quality].pbr; // the heavy boards only where the device is trusted to draw them
   return (["chassis", "wheel", "motor", "ultrasonic", "imu"] as ModelId[]).concat(heavy ? ["uno", "battery"] : []);
@@ -93,7 +95,9 @@ export function buildKit(bp: Blueprint, quality: Quality) {
   const rig = new THREE.Group(); rig.scale.setScalar(K); group.add(rig);
 
   // Chassis plates (Z-up file, already rotated to Y-up by the loader). Lifted so the 65 mm tyres touch the floor.
-  const chassis = flatten(get("chassis"), "chassis"); chassis.position.y = LIFT; add(chassis, rig, "chassis");
+  const chassis = flatten(get("chassis"), "chassis"); chassis.position.y = LIFT;
+  const tint = new THREE.Color(HULL_TINT[bp.chassis] ?? 0xffffff);
+  chassis.traverse((n) => { const m = (n as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (m?.color && !(m.userData.tinted)) { m.color.multiply(tint); m.userData.tinted = true; } }); add(chassis, rig, "chassis");
 
   // Four wheels on four motors. In the motor's own frame: +z toward the chassis, MOUNT_WHEEL on the outboard shaft.
   const motorWheel = named(get("motor"), "MOUNT_WHEEL");
