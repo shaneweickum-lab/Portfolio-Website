@@ -7,7 +7,7 @@
  * check them against the data sheet that came with your own kit. Dimensions marked "model" are measured from the
  * 3D file itself.
  */
-export type ModelId = "chassis" | "wheel" | "motor" | "ultrasonic" | "uno" | "battery";
+export type ModelId = "chassis" | "wheel" | "motor" | "ultrasonic" | "uno" | "battery" | "imu" | "servo" | "camera" | "lidar" | "encoder" | "pantilt" | "workshop";
 
 export interface ModelInfo {
   id: ModelId;
@@ -64,9 +64,52 @@ export const MODELS: Record<ModelId, ModelInfo> = {
     specs: [["Cells", "4 × AA, about 6 V nominal with alkaline (datasheet, typical)"], ["Holder", "about 90 × 77 mm footprint (model)"]],
     sim: "Battery size sets capacity, with a disclosed scale factor so a level fits in minutes. Voltage sag and cell chemistry are not modelled.",
   },
+  imu: {
+    id: "imu", file: "TPG_MPU6050_Optimized.glb", label: "MPU-6050 IMU", up: "y", heavy: false,
+    blurb: "A 3-axis gyroscope and 3-axis accelerometer on a small breakout board, read over I²C.",
+    specs: [["Gyro range", "±250, 500, 1000 or 2000 °/s (datasheet)"], ["Accelerometer range", "±2, 4, 8 or 16 g (datasheet)"], ["Bus", "I²C, address 0x68 (0x69 with AD0 high) (datasheet)"], ["Chip supply", "2.375 to 3.46 V; many breakouts add a regulator (datasheet)"]],
+    sim: "The Gyroscope slot gives your heading. Reading the chip's registers through Wire, drift and noise are not modelled yet.",
+  },
+  servo: {
+    id: "servo", file: "TPG_SG90_Servo_Optimized.glb", label: "SG90 micro servo", up: "y", heavy: false,
+    blurb: "A hobby servo with a three-wire lead. The walker uses eight of them.",
+    specs: [["Supply", "about 4.8 to 6 V (datasheet, typical)"], ["Speed", "about 0.1 s per 60° (datasheet, typical)"], ["Torque", "about 1.8 kg·cm at 4.8 V (datasheet, typical)"], ["Travel", "about 180°, 1 ms pulse to 2 ms pulse, 50 Hz (datasheet, typical)"]],
+    sim: "Servo.h pulses of 544 to 2400 µs map to 0 to 180° and the servo slews at 600 °/s, matching the typical speed. Torque limits, stalling and current draw are not modelled.",
+  },
+  camera: {
+    id: "camera", file: "TPG_FPV_Camera_Optimized.glb", label: "FPV camera module", up: "y", heavy: false,
+    blurb: "A small board camera with a four-pin lead.",
+    specs: [["Ports", "four pins (A to D) on the model"]],
+    sim: "Not modelled: the simulator has no camera sensor.",
+  },
+  lidar: {
+    id: "lidar", file: "TPG_LR360_Optimized.glb", label: "LR360 spinning lidar", up: "y", heavy: false,
+    blurb: "A 360° ranging module with a rotating head and a four-pin serial port (VCC, GND, TX, RX).",
+    specs: [["Port", "VCC, GND, TX, RX on the model"], ["Mounting", "four holes, 82 × 48 mm on the model"]],
+    sim: "Not modelled: the simulator has ultrasonic rangers, not a scanning lidar.",
+  },
+  encoder: {
+    id: "encoder", file: "TPG_QE20_Optimized.glb", label: "QE20 optical encoder", up: "y", heavy: false,
+    blurb: "A slotted disc on a brass hub with a photo interrupter, giving two offset signals (A and B) to count turns and direction.",
+    specs: [["Pins", "A, B, GND, VCC on the model"], ["Channels", "two optical channels, offset (quadrature) on the model"]],
+    sim: "Not modelled yet: the simulator has no wheel encoders, so odometry is not available to your code.",
+  },
+  pantilt: {
+    id: "pantilt", file: "TPG_Pan_Tilt_Assembly.glb", label: "Pan-tilt camera mount", up: "y", heavy: true,
+    blurb: "Two servos stacked as a yaw (pan) and pitch (tilt) mount carrying the camera.",
+    specs: [["Axes", "pan and tilt, one servo each (on the model)"]],
+    sim: "Not modelled: no pan-tilt head or camera in the simulator.",
+  },
+  workshop: {
+    id: "workshop", file: "TPG_Robotics_Workshop_Optimized.glb", label: "Robotics workshop", up: "y", heavy: false,
+    blurb: "The workshop room and assembly platform behind the Workshop's workbench.",
+    specs: [["Room", "about 5.4 × 5.7 m on the model"]],
+    sim: "Scenery only.",
+  },
 };
 
-export const MODEL_ORDER: ModelId[] = ["uno", "chassis", "motor", "wheel", "ultrasonic", "battery"];
+export const MODEL_ORDER: ModelId[] = ["uno", "chassis", "motor", "wheel", "ultrasonic", "imu", "servo", "battery", "encoder", "lidar", "camera", "pantilt"];
+/** The parts shown in the viewer: every model except the room. */
 
 /**
  * The kit is drawn at this fraction of true size so the whole robot fits the simulator's collision circle

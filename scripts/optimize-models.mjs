@@ -9,7 +9,7 @@ await MeshoptSimplifier.ready;
 const io = new NodeIO();
 const src = "src/game/proving-ground/", out = "public/models/proving-ground/";
 const tris = (d) => d.getRoot().listMeshes().reduce((n, m) => n + m.listPrimitives().reduce((k, p) => k + (p.getIndices()?.getCount() ?? p.getAttribute("POSITION").getCount()) / 3, 0), 0);
-const jobs = { "TPG_Uno_R3.glb": 0.12, "TPG_AA_Battery_Optimized.glb": 0.12 };
+const jobs = { "TPG_Uno_R3.glb": 0.12, "TPG_AA_Battery_Optimized.glb": 0.12, "TPG_Pan_Tilt_Assembly.glb": 0.12 };
 for (const [f, ratio] of Object.entries(jobs)) {
   const d = await io.read(src + f); const before = tris(d);
   await d.transform(flatten(), join({ keepMeshes: false, keepNamed: false }), weld(), simplify({ simplifier: MeshoptSimplifier, ratio, error: 0.02, lockBorder: false }), dedup(), prune());

@@ -36,10 +36,21 @@ export function loadModel(id: ModelId): Promise<THREE.Object3D> {
 export function kitApplies(bp: Blueprint): boolean { return bp.chassis === "light" && bp.drive === "wheels"; }
 export function kitIds(quality: Quality): ModelId[] {
   const heavy = RENDER_SETTINGS[quality].pbr; // the heavy boards only where the device is trusted to draw them
-  return (["chassis", "wheel", "motor", "ultrasonic"] as ModelId[]).concat(heavy ? ["uno", "battery"] : []);
+  return (["chassis", "wheel", "motor", "ultrasonic", "imu"] as ModelId[]).concat(heavy ? ["uno", "battery"] : []);
 }
 export function kitReady(bp: Blueprint, quality: Quality): boolean { return kitApplies(bp) && kitIds(quality).every((i) => loaded.has(i)); }
 export function loadKit(quality: Quality): Promise<unknown> { return Promise.all(kitIds(quality).map(loadModel)); }
+export const roomReady = () => loaded.has("workshop");
+export const loadRoom = () => loadModel("workshop");
+/** The workshop room, scaled so its assembly platform matches the workbench platform, with the platform centre at the origin. */
+export function buildRoom(): THREE.Object3D {
+  const src = loaded.get("workshop")!.clone(true);
+  const platform = src.getObjectByName("PLATFORM_CENTER");
+  const k = 2.4; // metres to scene units: the 0.75 m platform radius becomes about 1.8 units
+  const wrap = new THREE.Group(); wrap.add(src); wrap.scale.setScalar(k);
+  if (platform) { const c = platform.getWorldPosition(new THREE.Vector3()); src.position.sub(c); }
+  return wrap;
+}
 
 const flatten = (src: THREE.Object3D, slot: Slot): THREE.Group => {
   // Each model becomes one holder of plain meshes with their transforms baked in, so the workshop can click, fade
@@ -140,6 +151,12 @@ export function buildKit(bp: Blueprint, quality: Quality) {
     m.position.y = h / 2; m.userData.slot = slot; holder.add(m); extra?.(holder);
     holder.position.y = y; add(holder, rig, slot);
   };
+  // The IMU, when the gyroscope is fitted: flat on the deck beside the Uno, header up.
+  if (bp.sensors.includes("gyro") && loaded.has("imu")) {
+    const imu = flatten(get("imu"), "sensors");
+    const box = new THREE.Box3().setFromObject(get("imu"));
+    imu.position.set(-0.052, deckY - box.min.y, 0.04); add(imu, rig, "sensors");
+  }
   if (!loaded.has("uno")) proxy("cpu", 0.0686, 0.0016, 0.0534, 0x1b6a8a, deckY, (h) => {
     const usb = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.011, 0.012), new THREE.MeshStandardMaterial({ color: 0xb9bec4, metalness: 0.6, roughness: 0.4 }));
     usb.position.set(-0.0343 + 0.002, 0.0071, -0.012); usb.userData.slot = "cpu"; h.add(usb);

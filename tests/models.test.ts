@@ -14,7 +14,7 @@ function glb(file: string) {
 }
 
 test("every registered model ships in public/ and parses", () => {
-  for (const id of MODEL_ORDER) {
+  for (const id of [...MODEL_ORDER, "workshop" as const]) {
     const f = join(dir, MODELS[id].file);
     assert.ok(existsSync(f), `${MODELS[id].file} missing`);
     assert.ok(statSync(f).size < 8 * 1024 * 1024, `${MODELS[id].file} is over 8 MB`);
@@ -28,6 +28,8 @@ test("the mounting points the kit builder relies on exist in the files", () => {
   assert.ok(names("wheel").includes("WHEEL_CENTER"));
   assert.ok(names("wheel").includes("MOUNT_MOTOR_SHAFT"));
   assert.ok(names("ultrasonic").includes("SENSOR_ACOUSTIC_ORIGIN"));
+  assert.ok(names("imu").includes("IMU_SENSOR_FRAME"));
+  assert.ok(names("workshop").includes("PLATFORM_CENTER"), "the room is positioned by its platform centre");
 });
 
 test("the models are built to real dimensions (metres)", () => {

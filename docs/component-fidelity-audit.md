@@ -196,3 +196,9 @@ The Proving Ground draws the **Light hull on wheels** from models of a real Ardu
 - **Not validated:** frame rate on phones and low-end GPUs has not been measured. Only headless desktop rendering was checked.
 - **Missing:** the TB6612FNG motor driver exists only as a `.blend` and needs a `.glb` export. Gyro, beacon, ground scanner and extras still draw as voxel parts.
 - **Datasheet values** in the viewer (Uno, HC-SR04, TT motor, AA cells) are typical published figures for the part family and are labelled as such. Dimensions labelled "model" are measured from the files.
+
+### Added later: sensors, servo, encoder, lidar, camera, pan-tilt and the room
+
+- **In the robot:** the MPU-6050 sits on the deck beside the Uno when the Gyroscope is fitted. The workshop room (`TPG_Robotics_Workshop_Optimized.glb`) is the Workshop's background, scaled 2.4 times so its platform matches the workbench platform (a choice of mine: the room is about 13 units across at that scale, not at true size). Low quality keeps the old procedural room.
+- **Viewer only:** SG90 servo, QE20 encoder, LR360 lidar, FPV camera and the pan-tilt mount. The simulator has no encoder, lidar, camera or pan-tilt head, and the viewer says so. The pan-tilt file is joined by material (346 meshes to 40) and lost its clearcoat and transmission extensions in that step, so its plastics look plainer than in Blender.
+- **Specs shown:** only for parts where I know typical published figures (MPU-6050, SG90). The camera, lidar and encoder show only what is visible on the models (pins, ports, mounting holes), because I do not know their exact part numbers.
