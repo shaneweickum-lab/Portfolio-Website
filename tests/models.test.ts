@@ -32,6 +32,14 @@ test("the mounting points the kit builder relies on exist in the files", () => {
   assert.ok(names("workshop").includes("PLATFORM_CENTER"), "the room is positioned by its platform centre");
 });
 
+test("every chassis keeps the mounting points the kit builder reads", () => {
+  const names = (f: string) => new Set(glb(f).nodes.map((n) => n.name));
+  const medium = names(MODELS.mediumChassis.file);
+  for (const n of ["MOTOR_LEFT_FRONT", "MOTOR_LEFT_REAR", "MOTOR_RIGHT_FRONT", "MOTOR_RIGHT_REAR", "MOUNT_FRONT_CENTER", "SENSOR_FRONT_L", "SENSOR_FRONT_R", "BATTERY_TRAY_ORIGIN", "ATTACH_MANIPULATOR_ROOT"]) assert.ok(medium.has(n), `Medium chassis lacks ${n}`);
+  const heavy = names(MODELS.heavyChassis.file);
+  for (const n of ["MOUNT_FRONT_CENTER", "MOUNT_FRONT_L", "MOUNT_FRONT_R", "BATTERY_LEFT_BAY", "ATTACH_MANIPULATOR_ROOT", "DRIVE_MODULE_LEFT_FRONT", "DRIVE_MODULE_RIGHT_REAR"]) assert.ok(heavy.has(n), `Heavy chassis lacks ${n}`);
+});
+
 test("the models are built to real dimensions (metres)", () => {
   const g = glb(MODELS.wheel.file);
   const ext = [0, 0, 0];

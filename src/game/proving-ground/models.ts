@@ -7,7 +7,7 @@
  * check them against the data sheet that came with your own kit. Dimensions marked "model" are measured from the
  * 3D file itself.
  */
-export type ModelId = "chassis" | "wheel" | "motor" | "ultrasonic" | "uno" | "battery" | "imu" | "servo" | "camera" | "lidar" | "encoder" | "pantilt" | "workshop";
+export type ModelId = "chassis" | "wheel" | "motor" | "ultrasonic" | "uno" | "battery" | "imu" | "servo" | "camera" | "lidar" | "encoder" | "pantilt" | "workshop" | "mediumChassis" | "heavyChassis" | "brushless" | "arm" | "tools" | "harness" | "differential" | "differentialCutaway" | "forklift" | "gearbox" | "gearboxOpen" | "axle" | "corner";
 
 export interface ModelInfo {
   id: ModelId;
@@ -106,9 +106,87 @@ export const MODELS: Record<ModelId, ModelInfo> = {
     specs: [["Room", "about 5.4 × 5.7 m on the model"]],
     sim: "Scenery only.",
   },
+  mediumChassis: {
+    id: "mediumChassis", file: "TPG_Medium_Chassis.glb", label: "Medium chassis", up: "y", heavy: true,
+    blurb: "A larger frame with motor pockets, cable guides, a battery tray and named attachment points for a manipulator, a forklift and suspension.",
+    specs: [["Footprint", "about 343 × 226 mm (model)"]],
+    sim: "Drawn for the Standard and Sealed hulls. The hull choice sets mass and hit points; the shape does not change collisions.",
+  },
+  heavyChassis: {
+    id: "heavyChassis", file: "TPG_Heavy_Chassis.glb", label: "Heavy chassis", up: "y", heavy: true,
+    blurb: "A tall frame with two battery bays, a control-board port, drive modules and track mounts.",
+    specs: [["Footprint", "about 534 × 319 mm (model)"]],
+    sim: "Drawn for the Heavy and Armored hulls. The hull choice sets mass and hit points; the shape does not change collisions.",
+  },
+  brushless: {
+    id: "brushless", file: "TPG_B8_Brushless_Motor.glb", label: "B8 brushless motor", up: "y", heavy: true,
+    blurb: "A brushless motor with three phase leads (U, V, W) and front and rear four-hole mounts. It needs a speed controller, not a plain H-bridge.",
+    specs: [["Size", "about 91 × 97 × 112 mm (model)"], ["Leads", "three phases, U, V and W"]],
+    sim: "Not drawn on the robot: the motor sizes in the parts list all draw the TT gear motor. Brushless control is not simulated.",
+  },
+  arm: {
+    id: "arm", file: "TPG_Manipulator_Arm.glb", label: "Manipulator arm", up: "y", heavy: true,
+    blurb: "A small arm with a parallel gripper, bolting to the four-hole pattern on the chassis top.",
+    specs: [["Mount", "four bolts, 52 × 48 mm pattern (model)"]],
+    sim: "Drawn on the robot when the Grabber is fitted. The grab and release calls work at a fixed reach; arm joints are not simulated.",
+  },
+  tools: {
+    id: "tools", file: "TPG_Manipulator_Tool_Library.glb", label: "Manipulator tool library", up: "y", heavy: false,
+    blurb: "Interchangeable tips for the arm: a parallel gripper, a vacuum cup and a probe.",
+    specs: [["Tools", "parallel gripper, vacuum, probe"]],
+    sim: "Viewer only. The simulator's Grabber is the parallel gripper.",
+  },
+  harness: {
+    id: "harness", file: "TPG_Wiring_Harness.glb", label: "Wiring harness", up: "y", heavy: false,
+    blurb: "The cable loom that follows the Medium chassis' cable guides.",
+    specs: [["Run", "about 280 × 228 mm (model)"]],
+    sim: "Drawn on the Medium-chassis builds. Wire resistance and faults are not simulated.",
+  },
+  differential: {
+    id: "differential", file: "TPG_Differential_Closed.glb", label: "Differential (closed)", up: "y", heavy: true,
+    blurb: "A gear differential in its housing.",
+    specs: [],
+    sim: "Viewer only: no drivetrain part in the parts list uses it yet.",
+  },
+  differentialCutaway: {
+    id: "differentialCutaway", file: "TPG_Differential_Cutaway.glb", label: "Differential (cutaway)", up: "y", heavy: true,
+    blurb: "The same differential with the housing cut away so the gears show.",
+    specs: [],
+    sim: "Viewer only.",
+  },
+  gearbox: {
+    id: "gearbox", file: "TPG_Modular_Gearbox_Closed.glb", label: "Modular gearbox (closed)", up: "y", heavy: true,
+    blurb: "A modular gearbox in its housing.",
+    specs: [],
+    sim: "Viewer only: gear ratios are not simulated.",
+  },
+  gearboxOpen: {
+    id: "gearboxOpen", file: "TPG_Modular_Gearbox_Open.glb", label: "Modular gearbox (open)", up: "y", heavy: true,
+    blurb: "The same gearbox with the cover off.",
+    specs: [],
+    sim: "Viewer only.",
+  },
+  axle: {
+    id: "axle", file: "TPG_Suspension_Axle.glb", label: "Suspension axle", up: "y", heavy: true,
+    blurb: "A sprung axle that attaches at the chassis' front and rear suspension points.",
+    specs: [],
+    sim: "Viewer only: suspension travel is not simulated.",
+  },
+  corner: {
+    id: "corner", file: "TPG_Suspension_Corner.glb", label: "Suspension corner", up: "y", heavy: false,
+    blurb: "A single sprung wheel corner.",
+    specs: [],
+    sim: "Viewer only.",
+  },
+  forklift: {
+    id: "forklift", file: "TPG_Forklift_Assembly.glb", label: "Forklift attachment", up: "y", heavy: false,
+    blurb: "A lifting mast and fork that attaches at the chassis' forklift point.",
+    specs: [],
+    sim: "Viewer only: no lifting attachment in the parts list yet.",
+  },
 };
 
-export const MODEL_ORDER: ModelId[] = ["uno", "chassis", "motor", "wheel", "ultrasonic", "imu", "servo", "battery", "encoder", "lidar", "camera", "pantilt"];
+export const MODEL_ORDER: ModelId[] = ["uno", "chassis", "motor", "wheel", "ultrasonic", "imu", "servo", "battery", "encoder", "lidar", "camera", "pantilt", "mediumChassis", "heavyChassis", "brushless", "arm", "tools", "harness", "differential", "differentialCutaway", "gearbox", "gearboxOpen", "axle", "corner", "forklift"];
 /** The parts shown in the viewer: every model except the room. */
 
 /**
@@ -117,5 +195,11 @@ export const MODEL_ORDER: ModelId[] = ["uno", "chassis", "motor", "wheel", "ultr
  * shows everything at true size.
  */
 export const KIT_SCALE = 0.55;
+/**
+ * Display scale per chassis (world units per metre = UNITS_PER_METRE x this). The simulator's collision circle is the
+ * same for every hull, so the bigger chassis are drawn smaller than true size to stay near it: Light 55%, Medium 46%,
+ * Heavy 34%. Proportions within each robot are exact; sizes between hulls are not.
+ */
+export const HULL_SCALE: Record<string, number> = { light: 0.55, standard: 0.46, sealed: 0.46, heavy: 0.34, armored: 0.34 };
 /** Metres to world units (1 unit = 0.1 m, decision D3). */
 export const UNITS_PER_METRE = 10;

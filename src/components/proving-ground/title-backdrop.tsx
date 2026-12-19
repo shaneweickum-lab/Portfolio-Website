@@ -5,12 +5,13 @@
  * around a goal beacon, rocks, dust in the light, and hangars fading into fog. Purely decorative: it runs no simulation
  * and reads nothing from the player's session except the graphics tier.
  */
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { RENDER_SETTINGS, type Quality } from "@/game/proving-ground/quality";
 import { STARTER_BLUEPRINT } from "@/game/robotics/parts";
 import { rockMesh } from "@/game/geometry/terrain";
-import { buildRobot } from "@/components/robotics/voxel-scene";
+import { buildRobotAuto } from "@/components/robotics/voxel-scene";
+import { kitReady, loadKit } from "@/components/robotics/kit-robot";
 import { applyLook, upgradeMaterials } from "@/components/robotics/scene-look";
 
 export type BackdropShot = "intro" | "menu";
@@ -29,6 +30,14 @@ export function TitleBackdrop({ shot, quality = "medium" }: { shot: BackdropShot
   const host = useRef<HTMLDivElement>(null);
   const shotRef = useRef(shot);
   useEffect(() => { shotRef.current = shot; }, [shot]);
+  // The real-hardware robot loads in the background; the scene rebuilds with it when it arrives (the voxel robot shows until then).
+  const [kitTick, setKitTick] = useState(0);
+  useEffect(() => {
+    if (kitReady(STARTER_BLUEPRINT, quality, true)) return;
+    let alive = true;
+    loadKit(STARTER_BLUEPRINT, quality, true).then(() => { if (alive) setKitTick((t) => t + 1); }, () => { /* keep the voxel robot */ });
+    return () => { alive = false; };
+  }, [quality]);
 
   useEffect(() => {
     const el = host.current;
@@ -104,7 +113,7 @@ export function TitleBackdrop({ shot, quality = "medium" }: { shot: BackdropShot
       if (hash(i + 45) > 0.5) { const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff5a4f })); beacon.position.set(Math.cos(a) * d, h + 0.1, Math.sin(a) * d); beacon.userData.blink = hash(i) * 6; scene.add(beacon); }
     }
     // The robot.
-    const { group: robot, anims } = buildRobot(STARTER_BLUEPRINT, quality);
+    const { group: robot, anims, wheels } = buildRobotAuto(STARTER_BLUEPRINT, quality, true);
     const robotRoot = new THREE.Group(); robotRoot.add(robot); robotRoot.scale.setScalar(1.25); scene.add(robotRoot);
     upgradeMaterials(scene, quality);
     // Dust hanging in the floodlights.
@@ -166,6 +175,7 @@ export function TitleBackdrop({ shot, quality = "medium" }: { shot: BackdropShot
       const rx = Math.cos(phi) * LAP_R, rz = Math.sin(phi) * LAP_R;
       robotRoot.position.set(rx, 0, rz); robotRoot.rotation.y = -(phi + Math.PI / 2);
       for (const a of anims) if (a.anim.kind === "wheel") a.obj.rotation.z = -(t * SPEED) / 0.32;
+      for (const w of wheels) w.obj.rotation.z = -((t * SPEED) / 0.3) * w.spin;
       for (let k = 0; k < TRAIL; k++) { const p = phi - k * 0.012; trailPos[k * 3] = Math.cos(p) * LAP_R; trailPos[k * 3 + 1] = 0.02; trailPos[k * 3 + 2] = Math.sin(p) * LAP_R; }
       trailGeo.attributes.position.needsUpdate = true;
       for (let i = 0; i < N; i++) {
@@ -194,7 +204,7 @@ export function TitleBackdrop({ shot, quality = "medium" }: { shot: BackdropShot
       });
       textures.forEach((x) => x.dispose()); look.dispose(); renderer.dispose(); renderer.domElement.remove();
     };
-  }, [quality]);
+  }, [quality, kitTick]);
 
   return <div ref={host} aria-hidden className="absolute inset-0" />;
 }

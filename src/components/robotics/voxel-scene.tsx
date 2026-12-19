@@ -106,10 +106,10 @@ export function buildRobot(bp: Blueprint, quality: Quality = "medium") {
   return { group, bySlot, meshes, anims };
 }
 
-/** The robot for a blueprint: the real-hardware kit when its models are loaded, otherwise the voxel robot. */
-function buildAny(bp: Blueprint, quality: Quality = "medium") {
-  if (kitReady(bp, quality)) {
-    const k = buildKit(bp, quality);
+/** The robot for a blueprint: the real-hardware kit when its models are loaded, otherwise the voxel robot. `light` skips the heavy boards (home screen). */
+export function buildRobotAuto(bp: Blueprint, quality: Quality = "medium", light = false) {
+  if (kitReady(bp, quality, light)) {
+    const k = buildKit(bp, quality, light);
     return { group: k.group, bySlot: k.bySlot, meshes: k.meshes, anims: [] as RobotAnim[], wheels: k.wheels };
   }
   return { ...buildRobot(bp, quality), wheels: [] as KitAnim[] };
@@ -120,7 +120,7 @@ function useKitTick(bp: Blueprint, quality: Quality = "medium", room = false) {
   const want = kitApplies(bp);
   useEffect(() => {
     const jobs: Promise<unknown>[] = [];
-    if (want && !kitReady(bp, quality)) jobs.push(loadKit(quality));
+    if (want && !kitReady(bp, quality)) jobs.push(loadKit(bp, quality));
     if (room && quality !== "low" && !roomReady()) jobs.push(loadRoom());
     if (!jobs.length) return;
     let alive = true;
@@ -209,7 +209,7 @@ export function WorkbenchView({ bp, selected, onSelect, onFail, quality, overlay
     const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.5), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sh), transparent: true, depthWrite: false }));
     shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.012; scene.add(shadow);
     scene.add(new THREE.GridHelper(3.4, 17, 0x2f6a68, 0x1f3a3b));
-    const { group, meshes } = buildAny(bp, quality);
+    const { group, meshes } = buildRobotAuto(bp, quality);
     group.position.set(0, 0, 0);
     scene.add(group);
     upgradeMaterials(scene, quality ?? "high");
@@ -524,7 +524,7 @@ export function ArenaView({ res, bp, frame, follow = false, mode, quality, onFai
         if (crateMesh && f.cx !== undefined && f.cy !== undefined) crateMesh.position.set(f.cx, CRATE_R + (f.cc ? 0.5 : 0), f.cy);
       };
     }
-    const { group: robot, anims: robotAnims, wheels: kitWheels } = buildAny(bp, quality);
+    const { group: robot, anims: robotAnims, wheels: kitWheels } = buildRobotAuto(bp, quality);
     const wa = wheelAngles(res.frames);
     const ov = makeOverlays(bp); robot.add(ov.group); if (ovLatest.current) ov.set(ovLatest.current);
     const robotRoot = new THREE.Group(); robotRoot.add(robot); robot.position.set(0, 0, 0); scene.add(robotRoot);
