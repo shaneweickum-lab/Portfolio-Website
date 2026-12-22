@@ -7,7 +7,7 @@
  * check them against the data sheet that came with your own kit. Dimensions marked "model" are measured from the
  * 3D file itself.
  */
-export type ModelId = "chassis" | "wheel" | "motor" | "ultrasonic" | "uno" | "battery" | "imu" | "servo" | "camera" | "lidar" | "encoder" | "pantilt" | "workshop" | "mediumChassis" | "heavyChassis" | "brushless" | "arm" | "tools" | "harness" | "differential" | "differentialCutaway" | "forklift" | "gearbox" | "gearboxOpen" | "axle" | "corner";
+export type ModelId = "chassis" | "wheel" | "motor" | "ultrasonic" | "uno" | "battery" | "batteryMedium" | "batteryLarge" | "imu" | "servo" | "camera" | "lidar" | "encoder" | "pantilt" | "workshop" | "mediumChassis" | "heavyChassis" | "brushless" | "arm" | "tools" | "harness" | "differential" | "differentialCutaway" | "forklift" | "gearbox" | "gearboxOpen" | "axle" | "corner";
 
 export interface ModelInfo {
   id: ModelId;
@@ -62,7 +62,19 @@ export const MODELS: Record<ModelId, ModelInfo> = {
     id: "battery", file: "TPG_AA_Battery_Optimized.glb", label: "4 × AA battery holder", up: "y", heavy: true,
     blurb: "Four AA cells in a holder, sitting between the base plate and the deck (hidden under the deck in the arena; visible in the exploded view).",
     specs: [["Cells", "4 × AA, about 6 V nominal with alkaline (datasheet, typical)"], ["Holder", "about 90 × 77 mm footprint (model)"]],
-    sim: "Battery size sets capacity, with a disclosed scale factor so a level fits in minutes. Voltage sag and cell chemistry are not modelled.",
+    sim: "Drawn for the Small battery. Battery size sets capacity, with a disclosed scale factor so a level fits in minutes. Voltage sag and cell chemistry are not modelled.",
+  },
+  batteryMedium: {
+    id: "batteryMedium", file: "TPG_Medium_Battery_Mobile.glb", label: "Medium battery pack", up: "y", heavy: false,
+    blurb: "A sealed pack in a latched case, with positive and negative terminals and a data port.",
+    specs: [["Rating", "11.1 V, 5 Ah (written in the model file)"], ["Size", "about 101 × 92 × 49 mm (model)"], ["Mount", "four lugs, 64 × 83 mm pattern (model)"]],
+    sim: "Drawn for the Medium battery. Its capacity in the game is the parts list's 120 energy, not 5 Ah. An Uno robot like this one needs a motor driver rated for 11.1 V.",
+  },
+  batteryLarge: {
+    id: "batteryLarge", file: "TPG_Large_Battery_Mobile.glb", label: "Large battery pack", up: "y", heavy: false,
+    blurb: "The same latched case, wider, with twice the rated capacity.",
+    specs: [["Rating", "11.1 V, 10 Ah (written in the model file)"], ["Size", "about 101 × 152 × 49 mm (model)"], ["Mount", "four lugs, 64 × 143 mm pattern (model)"]],
+    sim: "Drawn for the Large battery. Its capacity in the game is the parts list's 220 energy, not 10 Ah.",
   },
   imu: {
     id: "imu", file: "TPG_MPU6050_Optimized.glb", label: "MPU-6050 IMU", up: "y", heavy: false,
@@ -186,7 +198,7 @@ export const MODELS: Record<ModelId, ModelInfo> = {
   },
 };
 
-export const MODEL_ORDER: ModelId[] = ["uno", "chassis", "motor", "wheel", "ultrasonic", "imu", "servo", "battery", "encoder", "lidar", "camera", "pantilt", "mediumChassis", "heavyChassis", "brushless", "arm", "tools", "harness", "differential", "differentialCutaway", "gearbox", "gearboxOpen", "axle", "corner", "forklift"];
+export const MODEL_ORDER: ModelId[] = ["uno", "chassis", "motor", "wheel", "ultrasonic", "imu", "servo", "battery", "batteryMedium", "batteryLarge", "encoder", "lidar", "camera", "pantilt", "mediumChassis", "heavyChassis", "brushless", "arm", "tools", "harness", "differential", "differentialCutaway", "gearbox", "gearboxOpen", "axle", "corner", "forklift"];
 /** The parts shown in the viewer: every model except the room. */
 
 /**

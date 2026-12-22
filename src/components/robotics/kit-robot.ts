@@ -40,6 +40,8 @@ export const chassisFor = (hull: string): ChassisId => (hull === "light" ? "chas
 
 /** Whether the real-hardware robot is used for this blueprint: any wheeled build. Treads, legs and hover pads still use the voxel robot. */
 export function kitApplies(bp: Blueprint): boolean { return bp.drive === "wheels"; }
+/** The model for each battery size: the AA holder for Small, the latched packs for Medium and Large. */
+export const batteryFor = (battery: string): ModelId => (battery === "large" ? "batteryLarge" : battery === "medium" ? "batteryMedium" : "battery");
 /** Hulls that share a chassis model are told apart by a tint. */
 const HULL_TINT: Record<string, number> = { light: 0xffffff, standard: 0xffffff, heavy: 0xffffff, sealed: 0xa6e6e1, armored: 0x8d9199 };
 
@@ -56,7 +58,7 @@ const wanted = (bp: Blueprint) => {
 export const heavyOk = (quality: Quality) => RENDER_SETTINGS[quality].pbr;
 export function kitIds(bp: Blueprint, quality: Quality, light = false): ModelId[] {
   const ids = wanted(bp);
-  if (heavyOk(quality) && !light) ids.push("uno", "battery");
+  if (heavyOk(quality) && !light) ids.push("uno", batteryFor(bp.battery));
   return ids;
 }
 export function kitReady(bp: Blueprint, quality: Quality, light = false): boolean { return kitApplies(bp) && kitIds(bp, quality, light).every((i) => loaded.has(i)); }
@@ -110,7 +112,19 @@ interface Layout {
 }
 
 const R = 0.0325; // wheel radius
+const PACK_H = 0.049; // height of the Medium and Large packs
+/** The packs are too tall to go under a deck, so they stand in the battery position with the Uno and lidar on the lid. */
 function layoutFor(bp: Blueprint, chassis: ChassisId): Layout {
+  const L = baseLayout(bp, chassis);
+  if (batteryFor(bp.battery) === "battery") return L;
+  if (chassis === "chassis") { L.battery = V(-0.06, L.uno.y, 0); L.imu.set(0.03, L.imu.y, 0.05); }
+  else if (chassis === "mediumChassis") L.imu.x = 0.02;
+  else if (bp.battery === "large") L.battery.z = 0; // spans both bays
+  L.uno.set(L.battery.x, L.battery.y + PACK_H + 0.0015, L.battery.z);
+  if (chassis === "chassis") L.lidar.set(L.battery.x, L.uno.y + 0.03, 0);
+  return L;
+}
+function baseLayout(bp: Blueprint, chassis: ChassisId): Layout {
   const K = UNITS_PER_METRE * (HULL_SCALE[bp.chassis] ?? 0.5);
   const motor = loaded.get("motor")!;
   const mw = at(motor, "MOUNT_WHEEL")!.p;
@@ -196,8 +210,9 @@ export function buildKit(bp: Blueprint, quality: Quality, light = false) {
   const deckY = L.uno.y;
   if (loaded.has("uno")) onTop("uno", L.uno, "cpu");
   else { const m = new THREE.Mesh(new THREE.BoxGeometry(0.0686, 0.0016, 0.0534), new THREE.MeshStandardMaterial({ color: 0x1b6a8a, roughness: 0.6, metalness: 0.1 })); m.userData.slot = "cpu"; m.position.set(L.uno.x, deckY + 0.0008, L.uno.z); const h = new THREE.Group(); h.add(m); add(h, rig, "cpu"); }
-  if (loaded.has("battery")) onTop("battery", L.battery, "battery");
-  else { const m = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.017, 0.062), new THREE.MeshStandardMaterial({ color: 0x23262b, roughness: 0.6, metalness: 0.1 })); m.userData.slot = "battery"; m.position.set(L.battery.x, L.battery.y + 0.0085, L.battery.z); const h = new THREE.Group(); h.add(m); add(h, rig, "battery"); }
+  const pack = batteryFor(bp.battery);
+  if (loaded.has(pack)) onTop(pack, L.battery, "battery");
+  else { const size: [number, number, number] = pack === "battery" ? [0.09, 0.017, 0.062] : [0.1, PACK_H, pack === "batteryLarge" ? 0.152 : 0.092]; const m = new THREE.Mesh(new THREE.BoxGeometry(...size), new THREE.MeshStandardMaterial({ color: 0x23262b, roughness: 0.6, metalness: 0.1 })); m.userData.slot = "battery"; m.position.set(L.battery.x, L.battery.y + size[1] / 2, L.battery.z); const h = new THREE.Group(); h.add(m); add(h, rig, "battery"); }
   void light;
   if (quality && RENDER_SETTINGS[quality].shadows) meshes.forEach((m) => { m.castShadow = true; m.receiveShadow = true; });
   return { group, bySlot, meshes, wheels };
